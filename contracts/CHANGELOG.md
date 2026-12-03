@@ -1,5 +1,14 @@
 # Contracts changelog
 
+## 1.2.0 — 2026-12-03 (event catalogue only: PhD salary)
+
+- `event-catalog.json` 1.2.0: `start_studies` with `level = phd` is paid as a doctoral researcher according to the
+  published salary scale (new reference table `doctoral_salaries`; SNSF national reference as fallback). The
+  `side_income_mode` parameter no longer has a fixed `default`: the engine uses `keep_current` for Bachelor and
+  Master and `none` for a PhD (a frontend that sends a value explicitly is unaffected). `duration_semesters`
+  defaults to 8 semesters for a PhD (SNSF funding period, listed in `assumptions`). Help texts and effects updated. No schema change in the request or result; the result shows
+  a new income item `salary:<event_id>` with its trace.
+
 ## 1.2.0 — 2026-12-03 (scenario result)
 
 - `scenario-result.schema.json`: `schema_version` of a result is now `1.2.0`. New optional `source_note` (string or

@@ -37,6 +37,12 @@ Never invent a value: if a scale is not found, there is no row and the national 
   `salaries_graduates` rows for `phd`.
 
 The trace shows the scale value per year of the PhD with its source and the locator.
+
+**As implemented (decision log 2026-12-03).** Rows exist for ETH Zurich, EPFL, UZH (80 % contract) and UNIL; the
+SNSF row `CH` is the minimum of its published band (CHF 50,000–55,000) for every year. The scale value is the
+salary as published (not rescaled by workload). Without `duration_semesters` a PhD lasts 8 semesters (SNSF funding period, listed as an assumption). The doctoral salary follows the wage index after the start, like every salary. After `e` without a job the person is `not_working` with no unemployment benefit (same as after a Master; stated limitation). The catalogue has no
+fixed default for `side_income_mode`; the engine applies `none` for a PhD and `keep_current` otherwise. The
+graduate job after a PhD uses a new job slot.
 The event catalogue gets help text: "PhD: paid as a doctoral researcher according to the published salary
 scale".
 

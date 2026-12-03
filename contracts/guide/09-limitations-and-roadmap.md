@@ -10,7 +10,7 @@ model and data improvements, with evidence, is in [plans/backlog.md](../../plans
 | Accounts and login | none; profiles are stored under their id on the backend machine | keep the chosen `profile_id` in local storage |
 | Raw bank exports | uploads need our category per row | demo with dataset people, or with a demo person's exported rows |
 | Start without transactions (questionnaire only) | not supported | use dataset people |
-| PhD salary | `start_studies` with `level: "phd"` has no doctoral salary | `side_income_mode: "fixed"` with a net amount, labelled "estimated" ([04](04-scenarios-and-choices.md#recipes-copy-and-adapt)) |
+| PhD at a university without a published scale in the data (e.g. UNIGE, UNIBE) | the national SNSF reference (CHF 50,000/year) is used, warning `REFERENCE_FALLBACK` | show the warning text; the trace names the SNSF scale |
 | Moving abroad | catalogue has `countries`, but the template is not enabled | hide it |
 | Have a child, scholarship (phase 3) | listed in `contracts/event-catalog.json`, hidden by the API | nothing to do: they appear when enabled |
 | Progress of long runs | the call blocks until done (up to ~15 s for 30 years) | spinner with text; prefer 10-year horizons |
@@ -33,6 +33,6 @@ model and data improvements, with evidence, is in [plans/backlog.md](../../plans
   - **Major**: renamed or removed fields. You are told before it is merged.
 - Current versions: request, questionnaire, answers and profile `1.0.0`; result `1.2.0` (`1.1.0` added
   `summary.net_worth_end_mc_se`, `1.2.0` added `source_note` and the published salary percentiles);
-  event catalogue `1.1.0` (phase-2 choice types).
+  event catalogue `1.2.0` (`1.1.0` added the phase-2 choice types, `1.2.0` the PhD salary).
 - New choice types appear in `GET /catalog/events`. If the forms are generated from the catalogue, no
   frontend change is needed.
