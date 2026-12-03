@@ -8378,37 +8378,37 @@
           "p5": [
             -16899.96,
             -16899.96,
-            -10449.72,
-            14310.48,
-            43240.57
+            -10526.15,
+            13984.65,
+            42755.16
           ],
           "p25": [
             -16899.96,
             -16899.96,
-            -6555.49,
-            30719.0,
-            69546.54
+            -6629.31,
+            30384.26,
+            68997.66
           ],
           "p50": [
             -16899.96,
             -16899.96,
-            -3560.8,
-            42116.68,
-            90284.56
+            -3638.31,
+            41843.22,
+            89751.83
           ],
           "p75": [
             -16899.96,
             -16899.96,
-            -729.94,
-            54031.43,
-            112057.7
+            -806.0,
+            53738.46,
+            111553.95
           ],
           "p95": [
             -16899.96,
             -16899.96,
-            4165.8,
-            73750.36,
-            147496.04
+            4099.22,
+            73432.54,
+            146943.37
           ]
         },
         "investments": {
@@ -8467,8 +8467,8 @@
             10485.57,
             20898.97,
             27711.71,
-            27752.38,
-            27781.16
+            27755.92,
+            27782.9
           ],
           "p75": [
             11635.91,
@@ -8489,91 +8489,91 @@
           "p5": [
             -30666.27,
             -42718.85,
-            -40524.18,
-            -14486.65,
-            15516.68
+            -40594.64,
+            -14829.07,
+            14969.5
           ],
           "p25": [
             -28530.55,
             -39493.01,
-            -35130.26,
-            2111.78,
-            41823.75
+            -35208.79,
+            1789.94,
+            41267.86
           ],
           "p50": [
             -27348.82,
             -37736.86,
-            -31549.95,
-            14494.8,
-            62887.88
+            -31625.39,
+            14212.71,
+            62417.58
           ],
           "p75": [
             -26413.91,
             -36234.14,
-            -27675.51,
-            26312.97,
-            83811.82
+            -27750.52,
+            26016.11,
+            83264.56
           ],
           "p95": [
             -25071.05,
             -34065.17,
-            -22202.11,
-            46094.68,
-            119193.83
+            -22285.1,
+            45743.34,
+            118685.84
           ]
         },
         "liquid": {
           "p5": [
             -16899.96,
             -16899.96,
-            -10449.72,
-            14310.48,
-            43240.57
+            -10526.15,
+            13984.65,
+            42755.16
           ],
           "p25": [
             -16899.96,
             -16899.96,
-            -6555.49,
-            30719.0,
-            69546.54
+            -6629.31,
+            30384.26,
+            68997.66
           ],
           "p50": [
             -16899.96,
             -16899.96,
-            -3560.8,
-            42116.68,
-            90284.56
+            -3638.31,
+            41843.22,
+            89751.83
           ],
           "p75": [
             -16899.96,
             -16899.96,
-            -729.94,
-            54031.43,
-            112057.7
+            -806.0,
+            53738.46,
+            111553.95
           ],
           "p95": [
             -16899.96,
             -16899.96,
-            4165.8,
-            73750.36,
-            147496.04
+            4099.22,
+            73432.54,
+            146943.37
           ]
         }
       },
       "summary": {
         "net_worth_end": {
-          "p5": 15516.68,
-          "p25": 41823.75,
-          "p50": 62887.88,
-          "p75": 83811.82,
-          "p95": 119193.83
+          "p5": 14969.5,
+          "p25": 41267.86,
+          "p50": 62417.58,
+          "p75": 83264.56,
+          "p95": 118685.84
         },
         "net_worth_end_real": {
-          "p5": 14846.84,
-          "p25": 40222.25,
-          "p50": 61119.97,
-          "p75": 81721.1,
-          "p95": 116750.94
+          "p5": 14319.8,
+          "p25": 39714.29,
+          "p50": 60627.66,
+          "p75": 81208.55,
+          "p95": 116351.29
         },
         "p_cash_negative_ever": 1.0,
         "p_cash_negative_end": 0.0005,
@@ -8600,7 +8600,7 @@
           }
         ],
         "delta_vs_baseline": {
-          "net_worth_end_median_difference": 134603.33,
+          "net_worth_end_median_difference": 134104.32,
           "p_better_than_baseline": 0.9995,
           "goal_probability_differences": [
             {
@@ -8615,15 +8615,15 @@
           "shock": "job_loss",
           "label": "Job loss",
           "share_of_paths": 0.1745,
-          "net_worth_end_median_with": 51930.66,
-          "net_worth_end_median_without": 65586.44
+          "net_worth_end_median_with": 51477.34,
+          "net_worth_end_median_without": 65064.87
         },
         {
           "shock": "high_unexpected_expenses",
           "label": "Many unexpected expenses",
           "share_of_paths": 0.25,
-          "net_worth_end_median_with": 56101.31,
-          "net_worth_end_median_without": 64666.75
+          "net_worth_end_median_with": 55503.7,
+          "net_worth_end_median_without": 64178.98
         }
       ],
       "worst_decile_drivers": [
@@ -8682,16 +8682,16 @@
           "cash": [
             -16899.96,
             -16899.96,
-            -3716.9,
-            41899.55,
-            91008.66
+            -3792.14,
+            41705.99,
+            90591.04
           ],
           "net_worth": [
             -27473.18,
             -37864.18,
-            -31502.52,
-            14113.93,
-            63223.04
+            -31577.76,
+            13920.36,
+            62805.42
           ]
         },
         "line_items": [
@@ -8819,9 +8819,9 @@
             "values": [
               902.58,
               908.1,
-              1067.39,
-              1382.33,
-              1390.78
+              1073.52,
+              1400.77,
+              1409.34
             ],
             "segments": [
               {
@@ -8870,7 +8870,7 @@
               {
                 "from_month": "2029-09",
                 "to_month": "2031-12",
-                "formula": "reference rent for the new context × your personal factor × (1 + new-lease premium) × price index",
+                "formula": "reference rent for the new context × your rent level, partly carried over (your factor ^ exponent, limited) × (1 + new-lease premium) × price index",
                 "inputs": [
                   {
                     "name": "reference rent (zurich, 1, mean)",
@@ -8891,13 +8891,31 @@
                     "quality": "estimate"
                   },
                   {
-                    "name": "your personal factor (own level ÷ reference level)",
-                    "value": 0.973858,
+                    "name": "your rent level, partly carried over (your own level ÷ reference level, dampened)",
+                    "value": 0.986843,
                     "unit": "ratio",
                     "origin": "profile",
                     "source_id": null,
                     "fallback_level": null,
                     "quality": null
+                  },
+                  {
+                    "name": "carry-over exponent of your rent level",
+                    "value": 0.5,
+                    "unit": "ratio",
+                    "origin": "config",
+                    "source_id": null,
+                    "fallback_level": null,
+                    "quality": "placeholder"
+                  },
+                  {
+                    "name": "limits of your rent level after the change",
+                    "value": "0.5 to 2",
+                    "unit": "ratio",
+                    "origin": "config",
+                    "source_id": null,
+                    "fallback_level": null,
+                    "quality": "placeholder"
                   },
                   {
                     "name": "long-run inflation (mean)",
@@ -9619,7 +9637,7 @@
               0.0,
               0.0,
               45.51,
-              151.05,
+              149.79,
               153.25
             ],
             "segments": [
@@ -9704,7 +9722,7 @@
               },
               {
                 "from_month": "2029-09",
-                "to_month": "2030-01",
+                "to_month": "2030-02",
                 "formula": "your typical monthly amount (posterior mean) × price index × lifestyle factor (net income ratio ^ income elasticity × your lifestyle preference) × lifestyle factor 1.74 (new income ÷ your income = 4.00) × 0.90: your spending is cut by 10 % while cash is below your emergency buffer",
                 "inputs": [
                   {
@@ -9800,7 +9818,7 @@
                 ]
               },
               {
-                "from_month": "2030-02",
+                "from_month": "2030-03",
                 "to_month": "2031-12",
                 "formula": "your typical monthly amount (posterior mean) × price index × lifestyle factor (net income ratio ^ income elasticity × your lifestyle preference) × lifestyle factor 1.74 (new income ÷ your income = 4.00)",
                 "inputs": [
@@ -9889,7 +9907,7 @@
               0.0,
               0.0,
               50.59,
-              167.91,
+              166.5,
               170.35
             ],
             "segments": [
@@ -9974,7 +9992,7 @@
               },
               {
                 "from_month": "2029-09",
-                "to_month": "2030-01",
+                "to_month": "2030-02",
                 "formula": "your typical monthly amount (posterior mean) × price index × lifestyle factor (net income ratio ^ income elasticity × your lifestyle preference) × lifestyle factor 1.74 (new income ÷ your income = 4.00) × 0.90: your spending is cut by 10 % while cash is below your emergency buffer",
                 "inputs": [
                   {
@@ -10070,7 +10088,7 @@
                 ]
               },
               {
-                "from_month": "2030-02",
+                "from_month": "2030-03",
                 "to_month": "2031-12",
                 "formula": "your typical monthly amount (posterior mean) × price index × lifestyle factor (net income ratio ^ income elasticity × your lifestyle preference) × lifestyle factor 1.74 (new income ÷ your income = 4.00)",
                 "inputs": [
@@ -10159,7 +10177,7 @@
               0.0,
               0.0,
               36.67,
-              121.72,
+              120.7,
               123.5
             ],
             "segments": [
@@ -10244,7 +10262,7 @@
               },
               {
                 "from_month": "2029-09",
-                "to_month": "2030-01",
+                "to_month": "2030-02",
                 "formula": "your typical monthly amount (posterior mean) × price index × lifestyle factor (net income ratio ^ income elasticity × your lifestyle preference) × lifestyle factor 1.74 (new income ÷ your income = 4.00) × 0.90: your spending is cut by 10 % while cash is below your emergency buffer",
                 "inputs": [
                   {
@@ -10340,7 +10358,7 @@
                 ]
               },
               {
-                "from_month": "2030-02",
+                "from_month": "2030-03",
                 "to_month": "2031-12",
                 "formula": "your typical monthly amount (posterior mean) × price index × lifestyle factor (net income ratio ^ income elasticity × your lifestyle preference) × lifestyle factor 1.74 (new income ÷ your income = 4.00)",
                 "inputs": [
@@ -10429,7 +10447,7 @@
               0.0,
               0.0,
               0.0,
-              99.19,
+              94.24,
               99.8
             ],
             "segments": [
@@ -10514,7 +10532,7 @@
               },
               {
                 "from_month": "2029-09",
-                "to_month": "2030-01",
+                "to_month": "2030-02",
                 "formula": "chance per eligible month × typical size × price index × lifestyle factor (net income ratio ^ income elasticity × your lifestyle preference) × lifestyle factor 1.74 (new income ÷ your income = 4.00) × 0.90: your spending is cut by 10 % while cash is below your emergency buffer",
                 "inputs": [
                   {
@@ -10610,7 +10628,7 @@
                 ]
               },
               {
-                "from_month": "2030-02",
+                "from_month": "2030-03",
                 "to_month": "2031-12",
                 "formula": "chance per eligible month × typical size × price index × lifestyle factor (net income ratio ^ income elasticity × your lifestyle preference) × lifestyle factor 1.74 (new income ÷ your income = 4.00)",
                 "inputs": [
@@ -11898,8 +11916,8 @@
               0.0,
               0.0,
               0.0,
-              7.3,
-              24.27
+              7.27,
+              24.16
             ],
             "segments": [
               {
@@ -11937,8 +11955,8 @@
             "values": [
               158.85,
               158.85,
-              134.96,
-              0.0,
+              135.1,
+              0.03,
               0.0
             ],
             "segments": [
@@ -12004,25 +12022,25 @@
       },
       "uncertainty_breakdown": {
         "metric": "net_worth_end",
-        "total_sd_chf": 32980.68,
+        "total_sd_chf": 32978.33,
         "sources": [
           {
             "group": "salary",
             "label": "how well-paid your future job will be",
-            "sd_reduction_chf": 18991.23,
+            "sd_reduction_chf": 18990.17,
             "share": 0.8435
           },
           {
             "group": "shocks",
             "label": "unexpected events and month-to-month ups and downs",
-            "sd_reduction_chf": 2337.75,
-            "share": 0.1407
+            "sd_reduction_chf": 2335.4,
+            "share": 0.1405
           },
           {
             "group": "macro",
             "label": "inflation, wages and markets",
-            "sd_reduction_chf": 254.63,
-            "share": 0.0158
+            "sd_reduction_chf": 257.35,
+            "share": 0.016
           },
           {
             "group": "habits",
@@ -12031,7 +12049,7 @@
             "share": 0.0
           }
         ],
-        "interaction_share": 0.0161
+        "interaction_share": 0.016
       },
       "value_of_information": [
         {
@@ -12039,7 +12057,7 @@
           "label": "Knowing the salary of 'Graduate job in Zurich'",
           "description": "If the gross annual salary of 'Graduate job in Zurich' were known in advance, the spread of net worth in 2031-12 would shrink by about CHF 19,000. Low end (25th percentile): CHF 86,400; high end (75th percentile): CHF 108,000 (gross per year, CHF of 2027-01).",
           "metric": "net_worth_end",
-          "sd_reduction_chf": 18991.23,
+          "sd_reduction_chf": 18990.17,
           "goal_probability_ranges": []
         },
         {
@@ -12052,12 +12070,12 @@
         }
       ],
       "text": {
-        "headline": "Median net worth in 2031-12: CHF 62,900 (90 % of simulated futures between CHF 15,500 and CHF 119,200). In >99 % of simulated futures some spending could not be financed within the credit limit (a funding gap, e.g. family support or a study loan, counted as debt): median CHF 27,800 among those futures.",
+        "headline": "Median net worth in 2031-12: CHF 62,400 (90 % of simulated futures between CHF 15,000 and CHF 118,700). In >99 % of simulated futures some spending could not be financed within the credit limit (a funding gap, e.g. family support or a study loan, counted as debt): median CHF 27,800 among those futures.",
         "goal_lines": [
           "Chance of reaching 'Emergency savings' by 2029-12: <1 %.",
           "'Career transition' (2032-12) is after the end of this simulation."
         ],
-        "comparison": "Compared with changing nothing: median difference CHF 134,600; better in >99 % of futures.",
+        "comparison": "Compared with changing nothing: median difference CHF 134,100; better in >99 % of futures.",
         "uncertainty": "Largest source of uncertainty: how well-paid your future job will be (84 %)."
       }
     }
@@ -12240,6 +12258,17 @@
       ]
     },
     {
+      "name": "carry-over exponent of your rent level",
+      "value": 0.5,
+      "unit": "ratio",
+      "quality": "placeholder",
+      "origin": "config",
+      "source_id": null,
+      "used_in": [
+        "Rent"
+      ]
+    },
+    {
       "name": "credit limit",
       "value": 10000.0,
       "unit": "CHF",
@@ -12362,6 +12391,17 @@
       "source_id": null,
       "used_in": [
         "Utilities"
+      ]
+    },
+    {
+      "name": "limits of your rent level after the change",
+      "value": "0.5 to 2",
+      "unit": "ratio",
+      "quality": "placeholder",
+      "origin": "config",
+      "source_id": null,
+      "used_in": [
+        "Rent"
       ]
     },
     {

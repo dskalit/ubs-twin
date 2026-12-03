@@ -43,6 +43,18 @@
       4.0
     ]
   },
+  "context_factor_carryover": {
+    "_why": "Plan 03 §7.3, a placeholder judgement: after a move or a new flat, how far your rent is above or below typical rent carries over only partly. The personal factor is raised to this exponent and then limited to the clip, so a rent far above the typical level does not turn into an absurd rent in a cheap context. Categories not listed here keep exponent 1 and no extra clip.",
+    "value": {
+      "rent": {
+        "exponent": 0.5,
+        "clip": [
+          0.5,
+          2.0
+        ]
+      }
+    }
+  },
   "lifestyle_ratio_clip": {
     "_why": "Plan 03 §7.4: ratio of new to old net income is limited to [0.25, 4] before the elasticity is applied.",
     "value": [

@@ -14,7 +14,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from fintwin.engine.config import load_engine_config
+from fintwin.engine.config import carryover_factor, load_engine_config
 from fintwin.engine.context import CONTEXT_REFS, Context, ContextChange, age_group  # noqa: F401
 from fintwin.engine.employment import build_groups
 from fintwin.engine.items import Assumption, Item, LifestyleChange, MacroSpec, PlannedSpec, ResolvedEvent
@@ -367,7 +367,21 @@ class TimelineBuilder:
     def _context_layer(self, cat: Category, res, from_t: int, to_t: int) -> TraceLayer:
         pf = cat.personal_factor
         label = res.reference_label or "reference value"
-        if pf is not None:
+        carry = self.cfg["context_factor_carryover"].get(cat.category)
+        if pf is not None and carry is not None:
+            name = cat.category.replace("_", " ")
+            dampened = float(carryover_factor(pf.value, cat.category, tuple(self.cfg["factor_clip"])))
+            lo, hi = carry["clip"]
+            formula = (f"{label} for the new context × your {name} level, partly carried over "
+                       f"(your factor ^ exponent, limited){res.formula_suffix} × price index")
+            inputs = (*res.inputs,
+                      profile_input(f"your {name} level, partly carried over "
+                                    "(your own level ÷ reference level, dampened)", dampened, "ratio"),
+                      config_input(f"carry-over exponent of your {name} level", float(carry["exponent"]), "ratio",
+                                   "placeholder"),
+                      config_input(f"limits of your {name} level after the change", f"{lo:g} to {hi:g}", "ratio",
+                                   "placeholder"))
+        elif pf is not None:
             formula = f"{label} for the new context × your personal factor{res.formula_suffix} × price index"
             inputs = (*res.inputs, profile_input("your personal factor (own level ÷ reference level)",
                                                   pf.value, "ratio"))

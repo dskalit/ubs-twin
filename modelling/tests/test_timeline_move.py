@@ -51,7 +51,7 @@ def test_rent_is_recomputed_with_factor_and_new_lease_premium(profile):
     assert premium == pytest.approx(0.2)  # rule new_lease_premium, canton ZH
     first, second = rent.trace_segments()
     assert (first.from_t, first.to_t, second.from_t, second.to_t) == (0, 6, 6, 60)
-    assert "your personal factor" in second.formula and "new-lease premium" in second.formula
+    assert "your rent level, partly carried over" in second.formula and "new-lease premium" in second.formula
     names = {i.name for i in second.inputs}
     assert any(n.startswith("reference rent (zurich, 3") for n in names) and "new-lease premium" in names
     assert any(i.origin == "reference" and i.source_id for i in second.inputs)
