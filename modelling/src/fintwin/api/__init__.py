@@ -1,1 +1,1 @@
-"""API layer (plan 05): contract validation now, FastAPI app and CLI commands in milestone M6."""
+"""API layer (plan 05): contract validation (``contracts``), FastAPI app (``app``), CLI (``cli``)."""
