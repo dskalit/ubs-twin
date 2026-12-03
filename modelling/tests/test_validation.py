@@ -159,7 +159,8 @@ def test_mc_rule_b_paired_difference_tolerance():
     ok = mc_error.analyse(mc_series([98e3, 102e3, 99e3, 101e3], [19_800.0, 20_200.0, 20_000.0, 20_000.0]), large)
     assert ok["b_ok"] and ok["delta_tol"] == 500.0
     bad = mc_error.analyse(mc_series([98e3, 102e3, 99e3, 101e3], [18_000.0, 22_000.0, 20_000.0, 20_000.0]), large)
-    assert not bad["b_ok"] and not bad["passed"] and bad["branches"]["b"]["delta"]["sd"] > 500.0
+    assert not bad["b_ok"] and bad["branches"]["b"]["delta"]["sd"] > 500.0
+    assert bad["passed"]  # (b) is reported, not blocking
     big_base = {**large, "base": {**large["base"], "p50": 1_000_000.0}}  # 1 % of 1,000,000 = 10,000
     assert mc_error.analyse(mc_series([98e3, 102e3, 99e3, 101e3], [18_000.0, 22_000.0, 20_000.0, 20_000.0]), big_base)["b_ok"]
 

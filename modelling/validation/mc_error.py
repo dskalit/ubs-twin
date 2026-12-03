@@ -1,13 +1,13 @@
 """Monte Carlo error (plan 06 §7): is the simulation noise small against the precision we report?
 
 The example request (``contracts/examples/scenario-request.example.json``, profile P00001) is run with
-``n_paths = 2000`` for seeds 0-9 and once with ``n_paths = 20000`` (seed 0). Per branch: the spread across
+``n_paths = 2000`` for seeds 0-39 and once with ``n_paths = 20000`` (seed 0). Per branch: the spread across
 seeds of the median end net worth (and p5 / p95 for information), of the paired median difference to the
 baseline and of every goal probability, and the difference of each 2000-path run to the 20000-path run.
 
     python modelling/validation/mc_error.py [--n-seeds N] [--small N] [--large N]
 
-Pass (plan 06 §7.3), all three must hold:
+Pass (plan 06 §7.3): (a) and (c) must hold; (b) is reported but does not block (owner decision 2026-12-03):
 
 (a) the shown standard error of the median end net worth (``summary.net_worth_end_mc_se.p50``, mean over
     the seeds) divided by the seed-to-seed sd of the median is within 0.7-1.3 in every branch;
@@ -127,7 +127,7 @@ def analyse(small: list[dict], large: dict, n_small: int = 2000) -> dict[str, An
     return {"branches": branches, "baseline_id": baseline_id, "delta_tol": tol_b, "a_ok": a_ok, "b_ok": b_ok, "c_ok": c_ok,
             "c_within": sum(g["within"] for g in cells), "c_n": sum(g["n"] for g in cells), "c_goals": len(cells),
             "c_combined": sum(g["within_combined"] for g in cells), "c_excluded": len(excluded),
-            "passed": a_ok and b_ok and c_ok}
+            "passed": a_ok and c_ok}  # (b) is reported, not blocking (plan 06 section 7)
 
 
 def _status(ok: bool) -> str:
@@ -149,7 +149,8 @@ def _verdict(a: dict[str, Any], n: int, seeds: int) -> str:
         parts.append(
             f"(b) paired median difference to the baseline: seed-to-seed sd at most {chf(worst_d[1]['sd'])} "
             f"({worst_d[0]}), allowed {chf(a['delta_tol'])}; "
-            + ("every branch is within." if a["b_ok"] else f"too large in {len(bad_b)} branch(es): {', '.join(bad_b)}."))
+            + ("every branch is within. " if a["b_ok"] else f"too large in {len(bad_b)} branch(es): {', '.join(bad_b)}. ")
+            + "Reported, not blocking.")
     else:
         parts.append("(b) no branch has a baseline to compare with.")
     parts.append(
@@ -165,13 +166,13 @@ def render(a: dict[str, Any], params: dict[str, Any], runtime: float) -> str:
     br = a["branches"]
     worst_pct = max(b["se_shown"] / abs(b["p50_large"]) for b in br.values() if b["p50_large"])
     need = max(b["n_needed"] for b in br.values())
-    verdict = f"**Verdict: {'PASS' if a['passed'] else 'FAIL'}.**\n\n{_verdict(a, n, seeds)}"
+    verdict = f"**Verdict: {'PASS' if a['passed'] else 'FAIL'}** (rules (a) and (c); (b) is reported, not blocking).\n\n{_verdict(a, n, seeds)}"
     rule_rows = [
         ("(a) shown SE of the median / seed-to-seed sd", f"{RATIO_LOW}-{RATIO_HIGH} per branch",
          ", ".join(f"{b['ratio']:.2f}" for b in br.values()), _status(a["a_ok"])),
-        ("(b) sd across seeds of the paired median difference to the baseline",
+        ("(b) sd across seeds of the paired median difference to the baseline (reported, not blocking)",
          f"max(1 % of the baseline median, CHF 500) = {chf(a['delta_tol'])}",
-         ", ".join(chf(b["delta"]["sd"]) for b in br.values() if b["delta"] is not None), _status(a["b_ok"])),
+         ", ".join(chf(b["delta"]["sd"]) for b in br.values() if b["delta"] is not None), _status(a["b_ok"]).replace("MISSED", "MISSED (not blocking)")),
         ("(c) goal probability within 2 SE of the large run",
          f"all estimates (large-run probability < 1 % or > 99 % excluded)",
          f"{a['c_within']}/{a['c_n']} ({a['c_excluded']} goal(s) excluded)", _status(a["c_ok"]))]
@@ -219,7 +220,7 @@ def render(a: dict[str, Any], params: dict[str, Any], runtime: float) -> str:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--n-seeds", type=int, default=10)
+    parser.add_argument("--n-seeds", type=int, default=40)
     parser.add_argument("--small", type=int, default=2000)
     parser.add_argument("--large", type=int, default=20000)
     parser.add_argument("--out", type=Path, default=REPORTS_DIR)
