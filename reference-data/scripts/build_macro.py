@@ -7,6 +7,8 @@ Sources (rows in reference-data/sources.csv):
   snb_money_market_2025      SNB data portal cube zimoma, item SARON (monthly)
   snb_product_rates_2025     SNB data portal cube zikrepro, D0=M (mean value), D1=S1 (savings deposits, monthly)
   bwo_reference_rate_2025    Federal Office for Housing: history of the mortgage reference rate (web page table)
+  pictet_swiss_shares_bonds_2025  Pictet Wealth Management, 'The long-term performance of Swiss equities and
+                             bonds (1926-2024)', Table 1 (published summary statistics; no index data used)
 
 Usage:  .venv/bin/python -I reference-data/scripts/build_macro.py [--download]
 --download fetches the raw files into reference-data/raw/<source_id>/ (git-ignored); without it the script
@@ -20,6 +22,7 @@ from __future__ import annotations
 import csv
 import html
 import json
+import math
 import re
 import statistics
 import sys
@@ -37,6 +40,7 @@ FIRST_YEAR = 2000          # first history year written for every series where d
 LAST_YEAR = 2025           # last complete calendar year at retrieval (2026-12-03)
 
 DOWNLOADS = {
+    "pictet_swiss_shares_bonds_2025/performance_swiss_shares_and_bonds_en.pdf": None,  # set below
     "fso_cpi_2025/cc-d-05.02.08.xlsx":
         "https://dam-api.bfs.admin.ch/hub/api/dam/assets/37071043/master",
     "fso_wage_index_2025/je-d-03.04.03.00.04.xlsx":
@@ -48,10 +52,15 @@ DOWNLOADS = {
         "https://www.bwo.admin.ch/de/entwicklung-referenzzinssatz-und-durchschnittszinssatz",
 }
 
+PICTET_PDF = RAW / "pictet_swiss_shares_bonds_2025/performance_swiss_shares_and_bonds_en.pdf"
+PICTET_URL = ("https://www.pictet.com/content/dam/www/documents/publications/shares-and-bonds-in-switzerland/2025/"
+              "PWM_Performance-Swiss-shares-and-bonds-EN.pdf")
+
 COLUMNS = ["series", "metric", "stat", "value", "unit", "period", "source_id", "quality", "notes"]
 
 
 def download() -> None:
+    DOWNLOADS["pictet_swiss_shares_bonds_2025/performance_swiss_shares_and_bonds_en.pdf"] = PICTET_URL
     for rel, url in DOWNLOADS.items():
         dest = RAW / rel
         dest.parent.mkdir(parents=True, exist_ok=True)
@@ -171,6 +180,45 @@ def history_and_long_run(series: str, values: dict[int, float], source_id: str, 
     return rows
 
 
+# Pictet Table 1 (nominal, 1926-2024), transcribed by hand; main() checks the figures against the PDF text.
+PICTET = dict(window="1926-2024", mean_shares=0.095, mean_bonds=0.041, sd_shares=0.199, sd_bonds=0.039,
+              corr=0.280)
+PORTFOLIOS = {"portfolio_return_low": 0.25, "portfolio_return_medium": 0.50, "portfolio_return_high": 0.80}
+
+
+def check_pictet() -> None:
+    import pypdf
+    text = " ".join(p.extract_text() for p in pypdf.PdfReader(PICTET_PDF).pages[2:3])
+    text = re.sub(r"\s+", " ", text)
+    for needle in ("Arithmetic average 9.5% 4.1% 7.4% 2.2%", "Standard deviation 19.9% 3.9% 19.6% 5.2%",
+                   "Correlation 28.0% 29.0%", "1926-2024"):
+        assert needle in text, f"Pictet figure not found: {needle}"
+
+
+def portfolio_rows() -> list[dict]:
+    check_pictet()
+    P = PICTET
+    rows = []
+    for series, w in PORTFOLIOS.items():
+        mean = w * P["mean_shares"] + (1 - w) * P["mean_bonds"]
+        var = ((w * P["sd_shares"]) ** 2 + ((1 - w) * P["sd_bonds"]) ** 2
+               + 2 * w * (1 - w) * P["corr"] * P["sd_shares"] * P["sd_bonds"])
+        mix = f"{round(w * 100)}% Swiss equities / {round((1 - w) * 100)}% Swiss bonds, rebalanced annually (assumption)"
+        base = (f"Pictet Wealth Management 'The long-term performance of Swiss equities and bonds (1926-2024)', Table 1, "
+                f"nominal returns in CHF, window {P['window']} (99 years), published Feb 2025; inputs: arithmetic mean "
+                f"shares {P['mean_shares']:.1%} bonds {P['mean_bonds']:.1%}, standard deviation shares {P['sd_shares']:.1%} "
+                f"bonds {P['sd_bonds']:.1%}, correlation (nominal) {P['corr']:.1%}; portfolio {mix}; gross of fees and taxes; "
+                f"past performance, one historical window")
+        rows.append(dict(series=series, metric="annual_rate", stat="mean", value=round(mean, 8), unit="fraction/year",
+                         period="long_run", source_id="pictet_swiss_shares_bonds_2025", quality="estimate",
+                         notes=f"mean = w*mean_shares + (1-w)*mean_bonds with w={w}; {base}"))
+        rows.append(dict(series=series, metric="annual_rate", stat="sd", value=round(math.sqrt(var), 8),
+                         unit="fraction/year", period="long_run", source_id="pictet_swiss_shares_bonds_2025",
+                         quality="estimate",
+                         notes=(f"sd = sqrt(w^2 sd_s^2 + (1-w)^2 sd_b^2 + 2 w (1-w) rho sd_s sd_b) with w={w}; {base}")))
+    return rows
+
+
 def build() -> list[dict]:
     rows: list[dict] = []
     rows += history_and_long_run(
@@ -212,6 +260,7 @@ def build() -> list[dict]:
         "annual mean of the 12 monthly values, SNB cube zikrepro D0=M (mean value) D1=S1 (private clients, "
         "savings deposits)",
         FIRST_YEAR, "source SNB cube zikrepro M/S1")
+    rows += portfolio_rows()
     return rows
 
 
