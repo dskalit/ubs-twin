@@ -60,6 +60,9 @@ category; unknown categories are handled by §3.2.
 
 ### 3.2 Category map
 
+Ledger category names are normalised before the lookup (lower case, spaces and `-` → `_`, trimmed), so
+`Groceries` and `housing rent` match `groceries` and `housing_rent`.
+
 `modelling/config/category_map.csv` (created in M2, content exactly as below; extend only by plan change):
 
 | ledger_category | model_category | class | model | direction | flexible | reference_table |
@@ -98,7 +101,9 @@ Meaning of the columns:
 1. Sum amounts per `(month, model_category)`; store absolute values (direction comes from the map).
 2. **Complete months**: drop the first month if the earliest transaction day > 7, drop the last month if
    the latest transaction day < 24 (partial months distort means). Record dropped months.
-3. Months inside the range with no rows for a stream category count as 0 (they are observations).
+3. Months inside the range with no rows for a stream category count as 0 (they are observations). This
+   also holds for a mapped stream category that never appears in the ledger: n zero observations, so a
+   person without rent is learned as ≈ 0 rent, never given a peer rent (info warning `CATEGORY_NOT_OBSERVED`).
 4. `as_of_month` = last complete month. History length `n` = number of complete months.
 5. If `n < 3`: warning `INSUFFICIENT_HISTORY` (profile still built; priors dominate). If `n = 0`: the
    profile is prior-only; questionnaire answers `money.monthly_net_income_chf` and `money.monthly_rent_chf`
@@ -132,6 +137,8 @@ For each stream category and peer group, using peers with ≥ 6 complete months:
   months of data, so people who differ a lot from each other are learned mostly from their own data.
 - `α0 = prior_alpha0` (config `modelling/config/priors.json`, default 3), `β0 = within · (α0 − 1)` so the
   prior mean of σ² equals the typical within-person variance.
+- Peers with a zero total in the category are **included** (zeros are real behaviour). `within` is floored at
+  `min_within_variance_chf2` (`priors.json`) so κ0 stays finite for near-constant categories.
 - If fewer than 10 peers have the category: use the `*|*` group for that category.
 
 ### 4.3 Event priors
@@ -284,6 +291,11 @@ modelling/src/fintwin/profile/
 ├── confidence.py    §8
 └── builder.py       build_profile()
 ```
+
+Shared helpers: `fintwin/rng.py` holds `named_stream(seed, name)` (plan 03 §6 construction), used by the
+profile and re-exported by `engine/streams.py`. Additional warning codes: `CATEGORY_NOT_OBSERVED`,
+`ASSUMPTION` (stated modelling assumption, e.g. other adults' age group). Mapping tables of §7 (lifestyle
+multiplier, workload defaults, household defaults) live in `profile_defaults.json`.
 
 Profiles are cached as JSON under `modelling/.cache/profiles/<profile_id>.json` (git-ignored).
 
