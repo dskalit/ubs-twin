@@ -183,9 +183,10 @@ def build_profile(
             values = monthly.values.get(cat)
             if values is None and monthly.n == 0 and cat in resolved.observations:
                 values = np.array([resolved.observations[cat]])
-            elif values is None and monthly.n > 0:
+            elif values is None and monthly.n > 0:  # absent category: n zero observations (plan 01 §3.3)
+                values = np.zeros(monthly.n)
                 warnings.append(Warning_(code="CATEGORY_NOT_OBSERVED", category=cat, message=(
-                    f"no {cat} transactions in the ledger: the peer prior is used, not your data")))
+                    f"no {cat} transactions in the ledger: counted as zero in all {monthly.n} month(s)")))
             post, category = _stream(spec, group, values)
         else:
             values = monthly.values.get(cat, np.zeros(monthly.n))

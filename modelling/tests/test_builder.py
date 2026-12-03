@@ -28,14 +28,47 @@ def test_profile_is_schema_valid_and_sorted(alexia_profile):
     assert [c["category"] for c in doc["categories"]][:3] == ["income_main", "bonus", "rent"]
 
 
-def test_every_map_category_has_a_posterior_even_without_data(small_profiles):
-    p = small_profiles["minimal"]
+def test_every_map_category_has_a_posterior_even_without_data():
+    answers = {"about.age": 30, "about.canton": "BE", "about.employment_status": "employed", "money.cash_today_chf": 0}
+    p = build_profile(ProfileInputs.from_upload([], answers, as_of_date="2026-03-15"))
     names = {c.category for c in p.categories}
-    assert {"income_main", "bonus", "rent", "transport", "study_costs", "other_expense"} <= names
+    assert {"income_main", "bonus", "rent", "transport", "study_costs"} <= names
     by = {c.category: c for c in p.categories}
-    assert by["transport"].months_observed == 0 and by["transport"].prior_weight == 1
+    assert by["transport"].months_observed == 0 and by["transport"].prior_weight == 1  # prior only (n = 0)
     assert by["study_costs"].event.eligible_months == [2, 9]
     assert all((c.stream is None) != (c.event is None) for c in p.categories)
+
+
+def test_absent_stream_category_is_n_zero_observations(small_profiles):
+    """A mapped stream category missing from the ledger is learned as zero, never given the peer amount."""
+    p = small_profiles["minimal"]  # the ledger has no transport rows
+    prior = load_peer_priors().select("employed", 30)[0].streams["transport"]
+    transport = next(c for c in p.categories if c.category == "transport")
+    assert transport.months_observed == 8 == p.history.months_used
+    expected = (prior.kappa0 * prior.mu0) / (prior.kappa0 + 8)  # zeros pull the posterior mean towards 0
+    assert transport.stream.mean_chf == pytest.approx(expected, rel=1e-3) and expected < prior.mu0 / 1.5
+    info = [w for w in p.warnings if w.code == "CATEGORY_NOT_OBSERVED" and w.category == "transport"]
+    assert len(info) == 1 and "zero" in info[0].message
+
+
+def test_person_without_rent_is_not_given_a_peer_rent():
+    rows = [{"date": f"2025-{m:02d}-{d:02d}", "amount_chf": a, "category": c} for m in range(1, 7)
+            for d, a, c in ((2, 4000, "salary_or_support"), (10, -300, "groceries"), (27, -50, "telecom"))]
+    answers = {"about.age": 30, "about.canton": "ZH", "about.employment_status": "employed", "money.cash_today_chf": 0}
+    p = build_profile(ProfileInputs.from_upload(rows, answers))
+    rent = next(c for c in p.categories if c.category == "rent")
+    assert rent.months_observed == 6 and rent.stream.mean_chf < 700  # peers pay about CHF 2,000
+
+
+def test_capitalised_category_names_do_not_change_the_profile(ledger_small, answers_small):
+    import pandas as pd
+
+    frame = pd.read_csv(ledger_small, dtype=str)
+    shouty = frame.assign(category=frame["category"].str.replace("_", " ").str.title())
+    a = build_profile(ProfileInputs.from_upload(frame, answers_small))
+    b = build_profile(ProfileInputs.from_upload(shouty, answers_small))
+    assert [c.stream for c in a.categories] == [c.stream for c in b.categories]
+    assert not any(w.code == "UNKNOWN_CATEGORY" and "salary" in w.message for w in b.warnings)
 
 
 def test_unknown_category_becomes_other_expense_with_warning(small_profiles):

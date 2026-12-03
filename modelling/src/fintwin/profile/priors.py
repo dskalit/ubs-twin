@@ -286,7 +286,7 @@ def _stream_rows(peers: list[_Peer], category: str, min_months: int) -> list[tup
     rows = []
     for p in peers:
         x = p.values[category]
-        if p.n >= min_months and x.sum() > 0:
+        if p.n >= min_months:
             rows.append((float(x.mean()), float(x.var(ddof=1)), p.n))
     return rows
 
