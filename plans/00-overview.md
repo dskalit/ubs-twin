@@ -168,3 +168,13 @@ until real rows exist.
 | 2026-12-03 | Streams modelled on the natural CHF scale (Normal, NIG posterior, draws clipped at 0); event sizes log-normal | Natural scale is explainable ("CHF 541 ± 108"); event sizes are skewed |
 | 2026-12-03 | New code lives in `modelling/` (package `fintwin`) and `reference-data/`; `twin/` frozen | Clean separation from prototype |
 | 2026-12-03 | API: FastAPI service with JSON contracts in `contracts/` | Frontend can build against example files before the engine exists |
+| 2026-12-03 | Plan audit fixes (owner approved "apply all"): explicit `as_of_date`, never the system clock (01 §2–3) | The clock dropped December for every user and broke determinism |
+| 2026-12-03 | Job loss also for the current job (`jobloss/current`, gross from net by inverse net pay) (03 §7.2, §7.5) | Baseline had no job-loss risk, so every comparison with it was biased |
+| 2026-12-03 | Event sizes: σ fixed at posterior mean, size cap at `size_cap_z` (01 §5) | Inverse-Gamma σ² gave infinite-mean sizes (CHF 6M bonuses), breaking variance-based features |
+| 2026-12-03 | Confidence = aleatory share of the 12-month net-flow variance (01 §8) | The old ratio saturated at ≈ 0.97 for every user |
+| 2026-12-03 | Job streams keyed by job slot `job<k>`, not event id (03 §6) | Sibling job branches must share salary luck (common random numbers) |
+| 2026-12-03 | Reference: stat preference median → mean, uprating `value_at`, tax at canton level, no ALV solidarity, BVG limits, placeholder source exempt (02) | Matches what the sources publish and current law |
+| 2026-12-03 | Analysis re-runs at `analysis_n_paths`; targets 3 branches < 10 s, 9 < 25 s (03 §10, 04 §4) | 15 s with full-size re-runs was not reachable |
+| 2026-12-03 | Calibration: leave-one-out peer priors from months 1–12, ledger mode defined (06 §6, 03 §7.9) | Avoid leaking months 13–24 into the test |
+| 2026-12-03 | Health deductible: config default (300 adults, 0 children) shown as assumption; questionnaire question deferred | Avoid a contract change for the frontend now |
+| 2026-12-03 | Builder and reviewer agents run on Sonnet | Owner's usage budget |

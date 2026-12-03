@@ -29,6 +29,11 @@ Given a `profile_id`, read (all read-only):
 Questionnaire answers are optional in dataset mode. Missing answers take values from the files above or
 the defaults in `contracts/questionnaire.json`.
 
+**Reference date `as_of_date`.** No rule ever reads the system clock (determinism). Dataset mode:
+`as_of_date` = the latest transaction date in the whole `Data/synthetic-transactions.csv` (the same for
+every profile). Upload mode: optional input `as_of_date` (`YYYY-MM-DD`), default = the latest transaction
+date of the upload. `build_profile` accepts an explicit override (§9).
+
 ### 2.2 Upload mode (any new user)
 
 - Transactions: CSV or JSON rows with required fields `date` (YYYY-MM-DD), `amount_chf` (signed),
@@ -51,7 +56,7 @@ category; unknown categories are handled by §3.2.
 | Duplicate `transaction_id` | keep first | `DUPLICATE_TRANSACTIONS` |
 | Amount = 0 | drop row | `ROWS_DROPPED_INVALID` |
 | Sign contradicts `transaction_type` (income < 0 or expense > 0) | keep, use the sign of the amount | `SIGN_MISMATCH` |
-| Date after today | drop row | `FUTURE_TRANSACTIONS` |
+| Date after `as_of_date` (§2.1; never the system clock) | drop row | `FUTURE_TRANSACTIONS` |
 
 ### 3.2 Category map
 
@@ -107,7 +112,9 @@ They are pre-computed once by `python -m fintwin.profile.build_peer_priors`, whi
 
 ### 4.1 Peer groups
 
-- Age bands: `18-25`, `26-35`, `36-50`, `51-65`, `66+`.
+- Age bands: `18-25`, `26-35`, `36-50`, `51-65`, `66+`. Age = `context.age` at `as_of_month` (§7).
+- Statuses with < 30 profiles per cell in `Data/` (e.g. `student`, `unemployed`) always use the
+  `employment_status|*` level. That is expected and not a warning.
 - Cell key: `employment_status|age_band`. A cell needs ≥ 30 profiles; otherwise fall back to
   `employment_status|*`, then `*|*`. The profile records the key used and the fallback level.
 - Employment statuses from the questionnaire that do not exist in `Data/` (e.g. `apprentice`) map to the
@@ -161,6 +168,13 @@ Summary: probability `a / (a + b)`, 90 % interval from the Beta quantiles.
 Event size posterior is an NIG on `z = ln(size)`; summary `median_chf = exp(μn)`,
 `mean_chf = exp(μn + βn / (2 (αn − 1)))`.
 
+**Sampling event sizes (tail control).** Drawing σ² from the Inverse-Gamma makes `E[exp z]` infinite: the
+audit found single simulated bonuses of several million CHF. For **event sizes only**, σ² is fixed at its
+posterior mean `σ̄² = βn / (αn − 1)` and only μ is drawn, `μ ~ Normal(μn, σ̄² / κn)`; every simulated
+size is capped at `exp(μn + size_cap_z · σ̄ · sqrt(1 + 1/κn))` with `size_cap_z` in `priors.json`
+(default 3.09 = 99.9th percentile). The share of capped draws is reported in the run messages.
+Streams keep full NIG sampling (Student-t tails, finite variance).
+
 All categories in the category map get a posterior, also if the person has no data for them
 (then posterior = prior, `months_observed = 0`).
 
@@ -171,12 +185,13 @@ of their current context (plan 02). The engine uses it when the context changes 
 
 | Category | Reference lookup (plan 02 table) | Context keys |
 |---|---|---|
-| rent | `rents`, stat `median` | city (→ canton → CH fallback), `housing.rooms` answer |
-| health_insurance | `health_insurance`, stat `mean` | canton, premium region, each household member's age group, deductible answer; sum over members |
+| rent | `rents`, stat preference `median`, then `mean` (statistic used shown in the trace) | city (→ canton → CH fallback), `housing.rooms` answer |
+| health_insurance | `health_insurance`, stat `mean` | canton, premium region, each household member's age group, deductible (no question yet: `profile_defaults.json` `health_deductible_chf`, adults and young adults 300, children 0, listed as an assumption); sum over members |
 | transport | `transport`, stat `value` | city, pass type `local_monthly` |
 
 - `factor_s = μ_s / reference_value` for posterior draws `μ_s` (S = 4,000 draws, stream `profile.factors`)
   → store mean and 90 % interval.
+- Reference values are first uprated from their `period` to `as_of_month` (plan 02 §6.2).
 - Clamp to `[0.25, 4]`; if clamped: warning `FACTOR_CLAMPED`.
 - If the reference value cannot be resolved (table not yet collected): `personal_factor = null`, warning
   `REFERENCE_MISSING`. The engine then keeps the person's own amount while context is unchanged and uses
@@ -202,7 +217,7 @@ The question set is the contract `contracts/questionnaire.json`; answers follow
 | `money.debts` | `state.debts` | dataset default: liabilities |
 | `money.income_ends_month` | `preferences.income_ends_month` | the baseline stops `income_main` from this month (e.g. end of family support) |
 | `money.monthly_net_income_chf`, `money.monthly_rent_chf` | observations | only used when `n = 0` (§3.3) |
-| `goals.list` | `goals` | dataset default: `synthetic-goals.csv`; `target_month` = month of `target_date` |
+| `goals.list` | `goals` | dataset default: `synthetic-goals.csv`; `target_month` = month of `target_date`; `type` from `goal_name` via `profile_defaults.json` `goal_type_map`: Emergency savings → `emergency_fund`, Housing deposit → `home_deposit`, Education flexibility → `education`, Retirement reserve → `retirement`, Career transition → `other`, Long-term financial resilience → `other`; unknown names → `other` |
 | `habits.lifestyle_when_income_rises` | `preferences.lifestyle_multiplier` | `keep_same → 0`, `moderate → 1`, `follow_income → 1.5` (multiplies reference elasticities, plan 03 §7.4) |
 | `habits.spending_flexibility_pct` | `preferences.spending_flexibility_pct` | 0, 10, 20, 30 |
 | `habits.emergency_buffer_chf` | `preferences.emergency_buffer_chf` | default 0 |
@@ -217,21 +232,39 @@ for confidence high / medium / low (config `priors.json`). The trace cites "your
 
 ## 8. Confidence (`confidence.py`) — user-facing feature 1
 
-Quantity: expected monthly net flow
-`N = Σ_streams sign · μ + Σ_events sign · p · E[size] · (eligible months / 12)`.
+Quantity: the **net flow over the next 12 months** under current habits, `F = Σ_{m=1..12} (in_m − out_m)`
+(no scenario, no macro). By the law of total variance over the parameters θ:
+`Var(F) = Var_θ(E[F | θ])` (**epistemic**: what we do not know yet about the person's habits)
+`+ E_θ[Var(F | θ)]` (**aleatory**: month-to-month randomness and events that remain even with perfect
+knowledge).
 
-1. Draw S = 4,000 parameter sets from the **posterior** (stream `profile.confidence`) → `sd_post(N)`;
-   same from the **prior** → `sd_prior(N)`.
-2. `confidence.overall = clip(1 − sd_post / sd_prior, 0, 1)`; same per category in `by_category`.
-3. `net_flow_mean_chf`, `net_flow_ci90_chf` from the posterior draws.
+1. Draw S = 4,000 parameter sets θ_s from the posterior (stream `profile.confidence`, same sampling rules
+   as §5). Given θ, categories and months are independent: `E[F|θ_s] = Σ_m Σ_c sign_c · E[x_cm | θ_s]`,
+   `Var(F|θ_s) = Σ_m Σ_c Var(x_cm | θ_s)`; streams use μ, σ²; events in eligible months use
+   `p · E[size]` and `p · E[size²] − (p · E[size])²`.
+2. `epistemic = var_s(E[F|θ_s])`, `aleatory = mean_s(Var(F|θ_s))`,
+   `confidence.overall = aleatory / (aleatory + epistemic)` ∈ (0, 1]: the share of the remaining
+   uncertainty that more data about the person could **not** remove. For a stream with a weak prior this
+   is ≈ n / (n + 12) (3 months → 0.20, 12 → 0.50, 24 → 0.67), so it grows visibly with data.
+   `by_category`: the same ratio per category.
+3. `net_flow_mean_chf`, `net_flow_ci90_chf`: monthly, from the posterior draws of `E[F|θ] / 12`.
 4. **Projection after 6 more months** (used for value of information, plan 04 §5): update each NIG with 6
    pseudo-observations at its posterior mean (`κ + 6`, `α + 3`, `β + 3 · β / (α − 1)`) and each Beta with
    `6 · share_eligible` months at its mean rate; recompute → `projected_overall_after_6_more_months`.
    This is the expected posterior uncertainty, an approximation stated in the trace.
 
+**Seed.** Profile draws (`profile.factors`, `profile.confidence`) use the named-stream construction of
+plan 03 §6 with the fixed seed `profile_seed` from `priors.json` (default 0): a profile is deterministic.
+
 ## 9. Output and module layout
 
-`build_profile(inputs) -> Profile` in `builder.py` orchestrates:
+`build_profile(inputs, *, as_of_date=None, history_end_month=None, peer_priors=None) -> Profile` in
+`builder.py`. `as_of_date` overrides §2.1; `history_end_month` (`YYYY-MM`) drops every transaction after
+that month before anything else; `peer_priors` replaces `config/peer_priors.json`. The last two exist for
+the calibration backtest (plan 06 §6). `build_peer_priors(profile_ids=None, history_end_month=None,
+exclude=()) -> PeerPriors` is the function behind the CLI of §4 (CLI: all profiles, all months).
+Defaults that are not priors (`health_deductible_chf`, `goal_type_map`) live in
+`modelling/config/profile_defaults.json`. It orchestrates:
 ingest → categorise → monthly → peer group → posteriors → factors → questionnaire mapping → confidence →
 validate against `profile.schema.json` (fail loudly in tests, warn in production).
 
@@ -258,7 +291,8 @@ Profiles are cached as JSON under `modelling/.cache/profiles/<profile_id>.json` 
 | `test_posterior.py` | NIG and Beta updates match hand-computed values; sampling mean/variance match analytic values within 2 % for 200k draws |
 | `test_priors.py` | κ0 formula on a constructed population; fallback order of peer groups; seasonality detection gives `[12]` and `[2, 9]` on `Data/` |
 | `test_monthly.py` | complete-month trimming; zero months counted; dropped months reported |
-| `test_ingest.py` | every rule of §3.1 |
+| `test_ingest.py` | every rule of §3.1; results do not depend on the system clock (explicit `as_of_date`) |
+| `test_confidence.py` | one weak-prior stream gives ≈ n/(n+12); confidence rises with n; projection > current; event-size cap applied |
 | `test_factors.py` | factor = μ / reference; clamping; missing reference → null + warning |
 | `test_questionnaire.py` | every mapping row of §7, including dataset-mode defaults |
 | `test_profile_generality.py` | builds all 1,200 synthetic profiles: no exception, no NaN/inf, every profile validates against the schema; runtime < 60 s total |
@@ -269,3 +303,5 @@ Profiles are cached as JSON under `modelling/.cache/profiles/<profile_id>.json` 
 1. Should `income_main` be split into salary vs family support when the questionnaire says part of it is
    support? (Current plan: no split; `income_ends_month` covers the main case.)
 2. Upload mode with raw bank descriptions (no category) needs a categoriser; not planned yet.
+3. Clipping Normal stream draws at 0 raises the mean of zero-heavy streams (leisure, pharmacy) by ≈ 5 %.
+   Revisit if the calibration backtest (plan 06 §6) is pessimistic.

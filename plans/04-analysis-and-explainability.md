@@ -54,6 +54,9 @@ For each branch and metric `Y = net_worth_T`:
    `interaction_share = 1 − Σ_g reduction_g / Var_full` reported separately (can be negative; it measures
    how far the sources interact).
 
+All runs of §4 and §5 use `analysis_n_paths` (plan 03 §10): `Var_full` comes from an unfrozen run of that
+size, never from the headline run.
+
 Meaning shown to the user: *"If we knew this source exactly, the spread of your outcome would shrink by
 this much."* Cost: up to 4 extra runs per branch.
 
@@ -66,7 +69,8 @@ wages and markets", `shocks` → "unexpected events and month-to-month ups and d
 Only actionable information is listed:
 
 1. **`known_salary:<event_id>`** for the first `start_job` event of the branch without a known salary:
-   - re-run with that event's `salary` stream frozen at `z = 0` → `sd_reduction_chf`;
+   - re-run with that job's `salary/job<k>` stream frozen at `z = 0` → `sd_reduction_chf` (reuses the
+     `salary`-frozen run of §4 when the branch has only one job);
    - re-run with `z = −0.674` and `z = +0.674` (25th/75th salary percentile) → for each goal the
      probability range: *"If your salary is at the low end (CHF X), your chance is A %; at the high end
      (CHF Y), B %."*
@@ -78,7 +82,8 @@ Each item: `id`, `label`, `description`, `metric = net_worth_end`, `sd_reduction
 
 ## 6. Confidence — feature 1
 
-`result.confidence` copies the profile's confidence block (plan 01 §8) and adds, per branch,
+`result.confidence` copies the profile's confidence block (plan 01 §8: the share of the 12-month net-flow
+uncertainty that is not due to unknown habits) and adds, per branch,
 `habits_share` from §4 so the frontend can say *"X % of the uncertainty in this scenario comes from not
 knowing your habits well yet; 6 more months of data would narrow it by CHF Y."*
 

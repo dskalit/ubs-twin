@@ -91,7 +91,9 @@ At `s`:
 - Creates item `salary:<event_id>` (§7.2) with a salary distribution:
   - `graduate`: `salaries_graduates` for the context education (`degree_level`, `field_id`); log-salary
     interpolated linearly between `years_after = 1` (at `s`) and `years_after = 5` (at `s + 48`), constant
-    after; if `field_id` unresolved → `all` (fallback shown).
+    after; if `field_id` unresolved → `all` (fallback shown). Degree level = `education.highest_completed` if
+    tertiary; otherwise the degree `in_progress` or started by a `start_studies` event earlier in the
+    branch (assumed completed by `s`, trace says so); otherwise `all` with warning `DEGREE_ASSUMED`.
   - occupation: `salaries_occupations` for the job city's great region, the person's age band (re-looked
     up when the age band changes).
   - `known_gross_annual_salary_chf` given → degenerate distribution (no salary uncertainty).
@@ -169,18 +171,21 @@ carries a trace segment (plan 04 §7).
 - `stream(name) = np.random.default_rng(np.random.SeedSequence(entropy=seed, spawn_key=(zlib.crc32(name.encode()),)))`
 - Stream names never contain the branch id, so the same source gets the **same draws in every branch**
   (common random numbers): differences between branches come from the choices, not from luck.
-  Event-specific streams use the event id (a shared parent event has the same id in all its branches).
-- Every stream draws its **full array** up front (shape `(n_paths,)` for parameters, `(n_paths, T)` for
-  monthly draws), whether or not the item is active, so adding an event never shifts other draws.
+  **Job streams are keyed by job slot** `job<k>` (k-th `start_job` event along the branch, counted from the
+  root), not by event id, so sibling branches with alternative jobs share the same salary luck and
+  job-loss draws. The profile's current job uses `current`. Other event streams use the event id.
+- Parameter streams draw their `(n_paths,)` arrays up front. Monthly streams draw `(n_paths,)` once per
+  month in month order (the same numbers as a `(T, n_paths)` array, O(N) memory), whether or not the
+  item is active, so adding an event never shifts other draws.
 
 | Stream name | Draws | Source group (plan 04 §3) |
 |---|---|---|
-| `params/<category>` | NIG (μ, σ) or Beta p + size NIG (μ, σ) per path | `habits` |
+| `params/<category>` | NIG (μ, σ) or Beta p + size μ (σ fixed, plan 01 §5) per path | `habits` |
 | `factor/<category>` | none (factor = μ_p / reference, derived) | `habits` |
 | `noise/<category>` | standard normal `(N, T)` | `shocks` |
 | `events/<category>` | uniform `(N, T)` for occurrence, standard normal `(N, T)` for size | `shocks` |
-| `salary/<event_id>` | standard normal `z_p` `(N,)` | `salary` |
-| `jobloss/<event_id>` | uniform `(N, T)` hazard, uniform `(N, T)` durations | `shocks` |
+| `salary/job<k>` | standard normal `z_p` `(N,)` | `salary` |
+| `jobloss/job<k>`, `jobloss/current` | uniform `(N, T)` hazard, uniform `(N, T)` durations | `shocks` |
 | `macro/inflation`, `macro/wage` | normal `(N, years)` | `macro` |
 | `macro/returns` | normal `(N, T)` | `macro` |
 | `planned/<index>` | normal `(N,)` planned-change multiplier | `habits` |
@@ -206,12 +211,17 @@ plan 02 §6.1; interpolation for graduates per §4.2). Then, using `social_contr
 `income_tax.csv` for the context canton/household at month `t`:
 
 ```
-social  = G · rate_ahv_iv_eo + min(G, alv_ceiling) · rate_alv + max(G − alv_ceiling, 0) · rate_alv_solidarity
-        + max(G − coordination_deduction, 0) · bvg_employee_rate(age)   if G ≥ bvg_entry_threshold
+social  = G · rate_ahv_iv_eo + min(G, alv_ceiling) · rate_alv
+        + bvg_employee_rate(age) · max(min(G, bvg_upper_limit) − coordination_deduction,
+                                       bvg_min_coordinated_salary)          if G ≥ bvg_entry_threshold
         + G · rate_nbu
 tax     = G · effective_tax_rate(G, canton, household)          (interpolated, plan 02 §5.4)
 net_monthly = (G − social − tax) / 12
 ```
+
+`bvg_employee_rate` is 0 under 25. `gross_from_net(net_monthly, canton, household, age)` inverts this
+function numerically (bisection on G ∈ [0, 2,000,000], tolerance CHF 1/year); used for the current job
+(§7.5). Salary distributions are uprated to `start_month` by the wage index (plan 02 §6.2) before `W_t`.
 
 Household for tax: `single` if 1 adult; `married_no_children` if 2 adults and no children;
 `married_2_children` otherwise (stated approximation). Pension assets from BVG savings are not tracked in
@@ -221,7 +231,8 @@ MVP (trace says so).
 
 When context changes at `s`, for each context item: `base_t = reference(context_t) × factor_p`, where
 `factor_p = μ_p / reference(context at as_of)` (plan 01 §6) computed per path from the same posterior draw
-μ_p. If the profile factor is `null` (reference missing at as_of): before the change keep the person's own
+μ_p. Reference values are uprated to `start_month` (plan 02 §6.2), then follow `P_t`. Health premiums are
+looked up again when a household member changes age group (e.g. turns 26). If the profile factor is `null` (reference missing at as_of): before the change keep the person's own
 amount; after the change use `factor = 1` and warning `FACTOR_DEFAULTED`. Rent after a move with
 `new_lease = true` is multiplied by `1 + new_lease_premium` (rules table) until an `asking_rent_monthly`
 row exists.
@@ -253,13 +264,22 @@ Each month in employment mode `employed`:
    standard), else 0. Replacement = `with_dependants` rate if the household has children, else standard.
 3. After unemployment, the person returns to the same job salary position (simplification, stated).
 
+**Current job (baseline and every branch until the job ends).** If `context.employment.status` ∈
+{`employed`, `part_time`} and `income_main` is active, the process above also runs for the current job
+from t = 0 with stream `jobloss/current`: `last_gross_monthly = gross_from_net(μ_p(income_main)) / 12`;
+`months_insured` starts full (stated assumption). While unemployed, `income_main` and `bonus` are
+replaced by benefits. `self_employed` people are not insured by ALV: no job-loss process (stated);
+students' and other incomes (support, side jobs) have none either.
+
 Expected-unemployment formula (frozen `shocks` and expected path): `u_0 = 0`,
 `u_{t+1} = u_t (1 − 1/D) + (1 − u_t) h`; expected income = `(1 − u_t) · net + u_t · benefit` with benefit
-eligibility assumed once 12 months of employment have passed in the branch.
+eligibility assumed once 12 months of employment have passed in the branch (from t = 0 for the current
+job).
 
 ### 7.6 Events and shocks
 
-`profile_event` items occur only in eligible calendar months (profile). Sizes are price-indexed. Bonus
+`profile_event` items occur only in eligible calendar months (profile). Sizes are price-indexed, drawn
+with σ fixed at its posterior mean and capped (plan 01 §5). Bonus
 (`in`) only while the profile's own `income_main` is active (a new job has no bonus unless a later plan adds
 it).
 
@@ -285,7 +305,15 @@ Accounting identity (tested on every path and month):
 ### 7.8 What the baseline contains
 
 The profile's items as of `as_of_month`, the profile's planned changes, `income_ends_month` (removes
-`income_main` from that month), preference saving and flexibility. No user events.
+`income_main` from that month), preference saving and flexibility, the current job's job-loss process
+(§7.5). No user events.
+
+### 7.9 Ledger mode (validation only)
+
+Internal option `mode = "ledger"` of `simulate_branch` (not in the public request contract), used by the
+calibration backtest (plan 06 §6): inflation and wage growth 0, no interest, no investment returns, no
+job loss, no saving transfers, no flexibility cuts. Only the profile's streams and events move cash,
+like the synthetic ledger.
 
 ## 8. Outputs of one branch run (`engine/simulate.py`)
 
@@ -294,7 +322,7 @@ The profile's items as of `as_of_month`, the profile's planned changes, `income_
   derived `liquid = cash + investments`, `net_worth = cash + investments + home_value − debt`;
 - per-item monthly mean over paths `(n_items, T)` (for the line-item chart);
 - per-path tallies `(N,)`: `months_unemployed`, `job_loss_occurred`, `unexpected_total_chf`,
-  `salary_z[<event_id>]`, `avg_inflation`, `avg_investment_return`, `months_cash_negative`;
+  `salary_z[job<k>]`, `avg_inflation`, `avg_investment_return`, `months_cash_negative`;
 - `status` (`ok|infeasible|error`), `messages`, the resolved event list (start/end months), the timeline's
   trace segments.
 
@@ -308,12 +336,16 @@ explanation view; it is **not** the median of the Monte Carlo (non-linear rules)
 ## 10. Performance
 
 Vectorised over paths, Python loop over months. Targets on a laptop: one branch, 2,000 paths, 120 months
-< 0.5 s; a request with 8 branches including all plan-04 re-runs < 15 s. Pre-compute reference lookups per
+< 0.5 s. Plan-04 analysis runs (one unfrozen reference run plus the frozen re-runs) use
+`analysis_n_paths` (default 1,000) with the same seed and compare only with each other; headline
+summaries use the full run. Identical runs are computed once (e.g. the salary `z = 0` run equals the
+`salary`-frozen run when the branch has one job). Request targets including all re-runs: 3 branches
+< 10 s, 9 branches < 25 s. Pre-compute reference lookups per
 timeline segment, never inside the month loop.
 
 ## 11. Configuration `modelling/config/engine.json`
 
-`default_n_paths` 2000, `max_n_paths` 20000, `max_branches` 16, `max_events_per_branch` 12,
+`default_n_paths` 2000, `analysis_n_paths` 1000, `max_n_paths` 20000, `max_branches` 16, `max_events_per_branch` 12,
 `default_income_elasticity` 0.4 (placeholder, shown as such), `salary_monthly_cv` 0,
 `factor_clip` [0.25, 4], `lifestyle_ratio_clip` [0.25, 4]. Each entry has a `"_why"` text.
 
@@ -345,11 +377,12 @@ events/
 | `test_request.py` | branch enumeration, ids, ordering, every validation error and the warning |
 | `test_streams.py` | same seed → identical arrays; different names → independent; adding a branch or event leaves other streams unchanged |
 | `test_timeline_<template>.py` | each template's modifiers and context changes on a fixture profile (one file per template) |
-| `test_netpay.py` | monotonic in G; thresholds (BVG entry, ALV ceiling); interpolation |
+| `test_netpay.py` | monotonic in G; thresholds (BVG entry, ALV ceiling, BVG upper limit, rate 0 under 25); interpolation; `gross_from_net(net(G)) ≈ G` |
 | `test_employment.py` | eligibility with < and ≥ min contribution; benefit cap; expected-unemployment formula vs. MC mean (200k paths, within 1 %) |
 | `test_accounting.py` | identity of §7.7 on every path/month for a 3-branch fixture |
 | `test_determinism.py` | full `run_request` twice → identical JSON bytes |
-| `test_crn.py` | baseline results identical whether or not other branches are in the request |
+| `test_crn.py` | baseline results identical whether or not other branches are in the request; sibling branches with different `start_job` events share `salary/job1` draws |
+| `test_current_job.py` | baseline of an employed profile has job losses at the hazard rate; none for self-employed and students |
 | `test_expected_path.py` | all-frozen simulation equals expected path |
 | `test_performance.py` (marked slow) | targets of §10 |
 

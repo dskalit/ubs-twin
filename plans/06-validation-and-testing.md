@@ -73,9 +73,12 @@ Proves the app is not fitted to one persona.
 ## 6. Calibration backtest (`validation/calibration.py`)
 
 Checks that the Bayesian intervals are honest.
-1. 200 users drawn with seed 0. Build each profile from months 1–12 only (`history_end_month`).
-2. Simulate the baseline for months 13–24 from the observed closing cash of month 12, in **ledger mode**:
-   macro, interest and job loss switched off (the synthetic ledger has none of them).
+1. 200 users drawn with seed 0. For each user, build **leave-one-out** peer priors from months 1–12 of all
+   other users (`build_peer_priors(history_end_month=<month 12>, exclude=[user])`), then the profile with
+   `build_profile(..., history_end_month=<month 12>, peer_priors=...)` (plan 01 §9). No information from
+   months 13–24 enters.
+2. Simulate the baseline for months 13–24 from the observed closing cash of month 12 in **ledger mode**
+   (plan 03 §7.9).
 3. Compare the observed closing cash of month 24 with the simulated distribution: coverage of the central
    50 % and 90 % intervals; probability integral transform (PIT) values and their histogram (10 bins).
 4. Report `reports/calibration.md` + `reports/calibration_pit.png`.
