@@ -16,6 +16,7 @@ from typing import Any
 import numpy as np
 
 from fintwin.engine.expected import ExpectedPath, expected_path
+from fintwin.engine.home import apply_home_checks
 from fintwin.engine.request import Branch, ScenarioRequest, enumerate_branches, parse_request
 from fintwin.engine.simulate import BranchRun, simulate_branch
 from fintwin.engine.timeline import Timeline, compile_branch
@@ -108,6 +109,9 @@ def run_request(request: ScenarioRequest | Mapping[str, Any], profile: Profile, 
         timeline = compile_branch(profile, branch, request)
         run = simulate_branch(profile, timeline, request)
         expected = expected_path(profile, timeline, request) if request.options.include_expected_path else None
+        if timeline.home is not None:  # equity / affordability / cash checks on the expected path (plan 03 §4.6)
+            checked = expected or expected_path(profile, timeline, request)
+            apply_home_checks(timeline, run, checked.run)
         outcomes.append(BranchOutcome(branch, timeline, run, expected))
         warnings += [(c, m, branch.branch_id) for c, m in sorted(set(run.warnings))]  # compile + run time
     return RunOutput(request, profile.profile_id, outcomes, warnings)

@@ -141,11 +141,19 @@ def test_missing_example_and_version_mismatch_are_reported(contracts_copy):
     (contracts_copy / "examples" / "error.example.json").unlink()
     path = contracts_copy / "questionnaire.json"
     data = load(path)
-    data["schema_version"] = "1.1.0"
+    data["schema_version"] = "2.0.0"
     dump(path, data)
     text = errors_in(contracts_copy)
     assert "no example examples/error.example.json" in text
     assert "schema_version differs" in text
+
+
+def test_minor_version_of_one_document_is_allowed(contracts_copy):
+    path = contracts_copy / "event-catalog.json"
+    data = load(path)
+    data["schema_version"] = "1.7.0"
+    dump(path, data)
+    assert "schema_version differs" not in errors_in(contracts_copy)
 
 
 # ---- CLI --------------------------------------------------------------------------------------

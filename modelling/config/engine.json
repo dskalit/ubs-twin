@@ -217,5 +217,18 @@
       "second": 5,
       "ramp_months": 48
     }
+  },
+  "home_living_area_m2": {
+    "_why": "Placeholder (plan 03 §4.6): a rough living area per room class, used only to turn the home price into a price per m2 so that it can be compared with property_prices.csv and a warning raised if it looks far off. No source; not used in any amount of the simulation. Listed under assumptions.",
+    "value": {
+      "2": 55,
+      "3": 80,
+      "4": 105,
+      "5_plus": 140
+    }
+  },
+  "home_price_warn_ratio": {
+    "_why": "Placeholder (plan 03 §4.6): the home price per m2 is called far from the reference when it is below the first or above the second multiple of the reference price per m2. Only triggers the warning HOME_PRICE_FAR_FROM_REFERENCE; listed under assumptions.",
+    "value": [0.5, 2.0]
   }
 }

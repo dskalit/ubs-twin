@@ -8,7 +8,7 @@
    ``unfunded`` (interest-free funding gap);
 5. saving: if ``cash > emergency_buffer + saving_amount`` move ``saving_amount`` to investments;
 6. interest: ``cash < 0``: overdraft rate; ``cash > 0``: savings rate; debts accrue interest;
-7. investments ``· exp(ret_t)``;
+7. investments ``· exp(ret_t)``; home value ``· P_t / P_{t−1}`` (``buy_home``);
 8. record balances and tallies.
 
 Accounting identity (every path, every month): ``cash_t − cash_{t−1} = inflow_t − outflow_t + unfunded_t − saving_t + interest_t``.
@@ -37,6 +37,7 @@ class StepResult:
 
     cash: np.ndarray
     investments: np.ndarray
+    home: np.ndarray
     price_index: np.ndarray
     inflow: np.ndarray
     outflow: np.ndarray
@@ -89,7 +90,7 @@ class Simulator:
     # -- amounts ------------------------------------------------------------------------------------
     def _index(self, item: Item, t: int):
         if item.index == "price":
-            return self.P[:, t]
+            return self.P[:, t] / self.P[:, item.index_base_t] if item.index_base_t else self.P[:, t]
         if item.index == "wage":
             return self.W[:, t]
         return 1.0
@@ -108,14 +109,20 @@ class Simulator:
         return np.maximum(0.0, par.mu + par.sigma * e)
 
     def _relocation_ratio(self, group_id: str, t: int, gross: dict[str, np.ndarray]) -> np.ndarray | float:
-        """``net_pay(G_p, current canton) / net_pay(G_p, as_of canton)`` for the profile's current job after a
-        move (plan 03 §4.3); 1 otherwise."""
+        """``net_pay(G_p, current canton, workload) / net_pay(G_p, as_of canton, as_of workload)`` for the
+        profile's current job after a move (plan 03 §4.3) or a workload change (§4.6); 1 otherwise.
+        ``gross`` already carries the workload factor."""
         g = self._groups.get(group_id)
-        if g is None or g.relocated is None or not g.relocated[t] or group_id not in gross:
+        if g is None or group_id not in gross:
             return 1.0
-        pay, base = g.netpays[g.netpay_idx[t]], g.base_netpays[g.base_idx[t]]
+        moved = g.relocated is not None and bool(g.relocated[t])
+        wf = float(g.workload_factor[t]) if g.workload_factor is not None else 1.0
+        if not moved and wf == 1.0:
+            return 1.0
+        pay = g.netpays[g.netpay_idx[t]]
+        base = g.base_netpays[g.base_idx[t]] if moved else pay
         w = self.W[:, t]
-        return pay.net_annual(gross[group_id], w) / np.maximum(base.net_annual(gross[group_id], w), 1.0)
+        return pay.net_annual(gross[group_id], w) / np.maximum(base.net_annual(gross[group_id] / wf, w), 1.0)
 
     def _event_amount(self, item: Item, t: int, u: np.ndarray, z: np.ndarray) -> np.ndarray:
         par = self.p.event[item.category]
@@ -193,15 +200,18 @@ class Simulator:
         self._prepare()
         for t in range(self.T):
             self._start_month_changes(t)
+            if self.home is not None and t == self.home.start_t:
+                self.home_cash_start = self.cash.copy()  # before this month's flows, incl. the down payment
             gross, salary_gross, states = self._employment(t)
             inflow, outflow, flexible_out = self._items(t, gross, salary_gross, states)
             outflow, unfunded = self._credit_limit(t, inflow, outflow, flexible_out)
             self.cash = self.cash + inflow - outflow + unfunded
             self.months_limit += unfunded > 0
             self.unfunded_total += unfunded
-            saving = self._saving()
+            saving = self._saving(t)
             interest = self._interest()
-            self._invest(saving)
+            self._invest(saving, t)
+            self._home(t)
             self._record(t, inflow, outflow, saving, interest, unfunded)
         return self._finish()
 
@@ -223,7 +233,7 @@ class Simulator:
                                      framework_months=rules.framework_months if rules else 24)
         self.cash = np.full(N, self.profile.state.cash_chf, dtype=float)
         self.inv = np.full(N, self.profile.state.investments_chf, dtype=float)
-        self.out = {k: np.zeros((N, T)) for k in ("cash", "inv", "inflow", "outflow", "saving", "interest",
+        self.out = {k: np.zeros((N, T)) for k in ("cash", "inv", "home", "inflow", "outflow", "saving", "interest",
                                                   "unfunded")}
         self.shock_total, self.months_neg = np.zeros(N), np.zeros(N)
         self.months_limit, self.unfunded_total, self.ret_sum = np.zeros(N), np.zeros(N), np.zeros(N)
@@ -232,7 +242,11 @@ class Simulator:
         self.ratio_log: list[tuple[int, float, str]] = []
         self.r_pos = (1.0 + m.savings_rate) ** (1.0 / 12.0) - 1.0
         self.r_neg = (1.0 + m.overdraft_rate) ** (1.0 / 12.0) - 1.0
-        self.saving_amount = 0.0 if self.ledger else prefs.monthly_saving_chf
+        self.saving_t = np.zeros(T) if self.ledger else tl.invest.saving
+        self.home = tl.home
+        self.home_value = np.zeros(N)
+        self.home_cash_start = np.zeros(N)
+        self.gross_income = np.zeros(T)  # annual gross income of the household in month t (mean over paths)
         self.buffer = prefs.emergency_buffer_chf
         self.flex_cut = prefs.spending_flexibility_pct / 100.0
 
@@ -260,6 +274,8 @@ class Simulator:
                 self.gross_base[g.group_id] = (base.gross_from_net(mu, self.W[:, t]), self.W[:, t])
             base_gross, w0 = self.gross_base[g.group_id]
             gross[g.group_id] = base_gross * self.W[:, t] / w0
+            if g.workload_factor is not None:
+                gross[g.group_id] = gross[g.group_id] * g.workload_factor[t]
         return gross, salary_gross, self.emp.month(t, gross, self.W[:, t])
 
     def _items(self, t: int, gross, salary_gross, states):
@@ -273,6 +289,8 @@ class Simulator:
                 if (self.flex_cut > 0 and not self.ledger) else None)
         inflow, outflow = np.zeros(self.N), np.zeros(self.N)
         flexible_out: list[tuple[int, np.ndarray]] = []
+        self._protected = np.zeros(self.N)
+        other_income = np.zeros(self.N)
         for k, item in enumerate(self.items):
             if not item.active[t] or (self.ledger and item.kind == "debt"):
                 continue
@@ -282,10 +300,17 @@ class Simulator:
                 self.shock_total += amt
             if item.direction == "in":
                 inflow += amt
+                if self.home is not None and item.kind in ("profile_stream", "context_stream", "fixed") \
+                        and item.group not in gross:
+                    other_income = other_income + 12.0 * amt  # income that is not a job: net = gross (stated)
             else:
                 outflow += amt
+                if item.no_cut:
+                    self._protected += amt
                 if item.flexible and not self.ledger:
                     flexible_out.append((k, amt))
+        if self.home is not None:
+            self.gross_income[t] = float((sum(gross.values(), np.zeros(self.N)) + other_income).mean())
         return inflow, outflow, flexible_out
 
     def _credit_limit(self, t: int, inflow, outflow, flexible_out):
@@ -296,17 +321,20 @@ class Simulator:
         if not deficit.any():
             return outflow, unfunded
         flex_total = sum((a for _, a in flexible_out), np.zeros(self.N))
-        cut = np.where(flex_total > 0, np.minimum(deficit / np.where(flex_total > 0, flex_total, 1.0), 1.0), 0.0)
+        # a deficit caused by a protected item (the down payment of a home) is not made up by skipping groceries
+        cuttable = np.maximum(self.floor - (self.cash + inflow - (outflow - self._protected)), 0.0)
+        cut = np.where(flex_total > 0, np.minimum(cuttable / np.where(flex_total > 0, flex_total, 1.0), 1.0), 0.0)
         for k, amt in flexible_out:
             self.means[k, t] = float((amt * (1.0 - cut)).mean())
             self._log(self.items[k].item_id, "credit_cut", t, 1.0 - cut)
         return outflow - cut * flex_total, np.maximum(deficit - cut * flex_total, 0.0)
 
-    def _saving(self) -> np.ndarray:
+    def _saving(self, t: int) -> np.ndarray:
         """Step 5: move the monthly saving to investments when cash exceeds buffer + saving."""
-        if self.saving_amount <= 0:
+        amount = self.saving_t[t]
+        if amount <= 0:
             return np.zeros(self.N)
-        saving = np.where(self.cash > self.buffer + self.saving_amount, self.saving_amount, 0.0)
+        saving = np.where(self.cash > self.buffer + amount, amount, 0.0)
         self.cash = self.cash - saving
         return saving
 
@@ -318,23 +346,33 @@ class Simulator:
         self.cash = self.cash + interest
         return interest
 
-    def _invest(self, saving: np.ndarray) -> None:
-        """Step 7: investments grow with the monthly log return."""
-        m = self.tl.macro
+    def _invest(self, saving: np.ndarray, t: int) -> None:
+        """Step 7: investments grow with the monthly log return (mean and sd of the portfolio of month ``t``)."""
+        mean, sd = self.tl.invest.return_mean[t], self.tl.invest.return_sd[t]
         if self.ledger:
             ret = np.zeros(self.N)
         elif "macro" in self.freeze:
-            ret = np.full(self.N, m.return_mean / 12.0)
+            ret = np.full(self.N, mean / 12.0)
         else:
-            ret = m.return_mean / 12.0 - m.return_sd ** 2 / 24.0 + m.return_sd / math.sqrt(12.0) * self._ret_z
+            ret = mean / 12.0 - sd ** 2 / 24.0 + sd / math.sqrt(12.0) * self._ret_z
         self.inv = (self.inv + saving) * np.exp(ret)
         self.ret_sum += ret
+
+    def _home(self, t: int) -> None:
+        """Step 7 (P2): the home is worth its price in the purchase month, then follows the price index."""
+        if self.home is None or t < self.home.start_t:
+            return
+        if t == self.home.start_t:
+            self.home_value = np.full(self.N, self.home.price)
+        else:
+            self.home_value = self.home_value * self.P[:, t] / self.P[:, t - 1]
 
     def _record(self, t: int, inflow, outflow, saving, interest, unfunded) -> None:
         """Step 8: record balances, flows and tallies."""
         self.months_neg += self.cash < 0
-        for key, arr in (("cash", self.cash), ("inv", self.inv), ("inflow", inflow), ("outflow", outflow),
-                         ("saving", saving), ("interest", interest), ("unfunded", unfunded)):
+        for key, arr in (("cash", self.cash), ("inv", self.inv), ("home", self.home_value), ("inflow", inflow),
+                         ("outflow", outflow), ("saving", saving), ("interest", interest),
+                         ("unfunded", unfunded)):
             self.out[key][:, t] = arr
         n = len(self.items)
         self.means[n, t] = float(saving.mean())
@@ -352,9 +390,12 @@ class Simulator:
             **{f"salary_z:{slot}": z for slot, z in self.p.salary_z.items()},
         }
         capped = self.captured / self.occurred if self.occurred > 0 else 0.0
-        return StepResult(out["cash"], out["inv"], self.P, out["inflow"], out["outflow"], out["saving"],
+        extra = {"multipliers": self.mult_log, "lifestyle_ratio": self.ratio_log}
+        if self.home is not None:
+            extra.update(gross_income=self.gross_income, home_cash_start=self.home_cash_start)
+        return StepResult(out["cash"], out["inv"], out["home"], self.P, out["inflow"], out["outflow"], out["saving"],
                           out["interest"], out["unfunded"], self.ids, self.means, tallies, capped,
-                          extra={"multipliers": self.mult_log, "lifestyle_ratio": self.ratio_log})
+                          extra=extra)
 
     def _item_amount(self, item: Item, t: int, eps, ev, states: dict[str, GroupMonth], salary_gross,
                      sal_noise, flex, gross=None) -> np.ndarray:

@@ -105,7 +105,11 @@ def test_event_start_outside_horizon_names_node_and_event(profile):
     ("recurring_change", {"label": "x", "target": "new_item", "mode": "percent", "value": 10}, "percentage needs"),
     ("recurring_change", {"label": "x", "target": "groceries", "mode": "percent", "value": 300}, "between -100"),
     ("recurring_change", {"label": "x", "target": "salary", "mode": "amount", "value": 5}, "target"),
-    ("buy_home", {}, "phase 2"),
+    ("have_child", {}, "phase 3"),
+    ("buy_home", {}, "required parameter 'price_chf'"),
+    ("change_workload", {"workload_pct": 5}, "at least 10"),
+    ("career_break", {"duration_months": 0}, "at least 1"),
+    ("invest_monthly", {"amount_chf": 100, "risk_tolerance": "yolo"}, "risk_tolerance"),
     ("time_travel", {}, "unknown template"),
 ])
 def test_invalid_event_params(profile, template, params, fragment):

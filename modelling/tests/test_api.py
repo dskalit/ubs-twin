@@ -131,8 +131,9 @@ def test_questionnaire_is_the_contract_file(client):
 def test_event_catalog_hides_templates_of_disabled_phases(client):
     templates = client.get("/catalog/events").json()["templates"]
     ids = [t["id"] for t in templates]
-    assert ids == ["start_studies", "start_job", "move", "one_off", "recurring_change"]
-    assert all(t["phase"] <= 1 for t in templates)
+    assert ids == ["start_studies", "start_job", "move", "one_off", "recurring_change", "change_workload",
+                   "career_break", "invest_monthly", "buy_home"]
+    assert all(t["phase"] <= 2 for t in templates)
 
 
 @pytest.mark.parametrize("kind, value", [
