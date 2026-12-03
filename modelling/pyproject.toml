@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fintwin"
+version = "0.1.0"
+description = "General AI Financial Twin model: profiles, sourced reference data, Bayesian Monte Carlo scenarios"
+requires-python = ">=3.12"
+dependencies = [
+    "numpy",
+    "pandas",
+    "scipy",
+    "jsonschema",
+    "fastapi",
+    "uvicorn",
+    "pydantic>=2",
+]
+
+[project.optional-dependencies]
+test = ["pytest"]
+
+[project.scripts]
+fintwin = "fintwin.api.cli:main"
+fintwin-validate-reference = "fintwin.reference.validate:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["slow: slow tests, run with -m slow"]
+addopts = "-m 'not slow'"

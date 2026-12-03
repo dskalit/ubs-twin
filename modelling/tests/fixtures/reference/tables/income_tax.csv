@@ -1,0 +1,6 @@
+geo_level,geo_code,household,gross_income_chf_year,metric,stat,value,unit,period,source_id,quality,notes
+canton,ZH,single,20000,effective_tax_rate,rate,0.05,fraction,2023,fixture_src,official,
+canton,ZH,single,40000,effective_tax_rate,rate,0.1,fraction,2023,fixture_src,official,
+canton,ZH,single,80000,effective_tax_rate,rate,0.15,fraction,2023,fixture_src,official,
+country,CH,single,20000,effective_tax_rate,rate,0.04,fraction,2023,fixture_src,official,
+country,CH,single,100000,effective_tax_rate,rate,0.18,fraction,2023,fixture_src,official,

@@ -1,0 +1,16 @@
+geo_level,geo_code,rooms,metric,stat,value,unit,period,source_id,quality,notes
+city,zurich,2,net_rent_monthly,median,1750,CHF/month,2021,fixture_src,official,
+city,zurich,2,net_rent_monthly,median,1850,CHF/month,2023,fixture_src,official,
+city,zurich,2,net_rent_monthly,mean,1800,CHF/month,2023,fixture_src,official,
+canton,ZH,2,net_rent_monthly,median,1500,CHF/month,2023,fixture_src,official,
+canton,ZH,2,net_rent_monthly,mean,1450,CHF/month,2023,fixture_src,official,
+canton,ZH,3,net_rent_monthly,median,1900,CHF/month,2023,fixture_src,official,
+canton,ZH,3,net_rent_monthly,p25,1600,CHF/month,2023,fixture_src,official,
+canton,ZH,3,net_rent_monthly,p75,2300,CHF/month,2023,fixture_src,official,
+city,zurich,3,net_rent_monthly,median,2200,CHF/month,2023,fixture_src,official,
+city,lausanne,2,net_rent_monthly,mean,1600,CHF/month,2023,fixture_src,official,
+canton,VD,2,net_rent_monthly,median,1300,CHF/month,2023,fixture_src,official,
+canton,VD,room_in_shared_flat,net_rent_monthly,median,600,CHF/month,2023,placeholder,placeholder,TEST placeholder row
+region,CH02,3,net_rent_monthly,median,1700,CHF/month,2023,fixture_src,official,
+country,CH,2,net_rent_monthly,mean,1400,CHF/month,2023,fixture_src,official,
+country,CH,all,net_rent_monthly,median,1350,CHF/month,2023,fixture_src,estimate,

@@ -1,0 +1,3 @@
+institution_id,name,type,city_id,url,source_id,notes
+unil,University of Lausanne,university,lausanne,https://www.unil.ch,fixture_src,
+eth_zurich,ETH Zurich,federal_institute,zurich,https://ethz.ch,fixture_src,
