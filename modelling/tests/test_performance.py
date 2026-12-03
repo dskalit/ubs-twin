@@ -49,3 +49,27 @@ def test_nine_branches_under_four_seconds():
                       profile)
     assert time.perf_counter() - t0 < 4.0
     assert len(out.outcomes) == 9
+
+
+def test_analysis_example_request_timing():
+    """Plan 03 §10 with all analysis re-runs: 3 branches < 10 s, 9 branches < 25 s (example request: 3 branches
+    plus the baseline)."""
+    from engine_helpers import student_profile
+
+    from fintwin.analysis.assemble import scenario_result
+    t0 = time.perf_counter()
+    scenario_result(student_profile(), dict(EXAMPLE_REQUEST, n_paths=2000, horizon_months=120))
+    assert time.perf_counter() - t0 < 10.0
+
+
+def test_analysis_nine_branches_under_25_seconds():
+    from engine_helpers import make_request
+
+    from fintwin.analysis.assemble import scenario_result
+    profile = employed_profile()
+    kids = [node(f"c{i}", [event(f"e{i}", "start_job", 3 + i, occupation_id="software_developer", city_id="zurich")])
+            for i in range(8)]
+    t0 = time.perf_counter()
+    res = scenario_result(profile, make_request(profile, node("root", [], kids), n_paths=2000, horizon=120))
+    assert time.perf_counter() - t0 < 25.0
+    assert len(res["branches"]) == 9

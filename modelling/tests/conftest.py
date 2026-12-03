@@ -41,6 +41,13 @@ def reference_copy(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     catalog.clear_caches()
 
 
+def pytest_addoption(parser: pytest.Parser) -> None:
+    """``--update-golden`` rewrites ``tests/golden/example_result.json`` (plan 06 §4); state the reason in the
+    commit message."""
+    parser.addoption("--update-golden", action="store_true", default=False,
+                     help="rewrite the golden result files instead of comparing")
+
+
 @pytest.fixture(autouse=True, scope="session")
 def _strict_profiles():
     """Profile schema violations fail loudly in tests (plan 01 §9)."""
@@ -85,3 +92,11 @@ def example_request() -> dict:
     """``contracts/examples/scenario-request.example.json``."""
     path = REPO_ROOT / "contracts" / "examples" / "scenario-request.example.json"
     return json.loads(path.read_text(encoding="utf-8"))
+
+
+@pytest.fixture(scope="session")
+def example_result(alexia_profile, example_request) -> dict:
+    """``scenario_result`` of the example request for P00001 (computed once per session)."""
+    from fintwin.analysis.assemble import scenario_result
+
+    return scenario_result(alexia_profile, example_request)
