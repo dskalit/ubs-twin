@@ -190,4 +190,5 @@ until real rows exist.
 | 2026-12-03 | Engine review: a move rescales current pay by canton net-pay ratio; lifestyle ratio deflated and vs. total income; cohort-based expected benefits; start_month > as_of_month; thresholds wage-indexed; every cut traced (03 §3, §4.3, §7.2, §7.4, §7.5) | M4 review findings |
 | 2026-12-03 | Add `python-multipart` and `httpx` dependencies (00 §4) | Standard FastAPI upload parsing and test client instead of a hand-written multipart parser (robustness, security) |
 | 2026-12-03 | API: upload `as_of_date` field; cache-key scope (data files, event catalogue, no api.json); early size checks (05 §2–§3) | M6 review |
+| 2026-12-03 | Analysis: bootstrap SE + "no measurable change" below 2 SE for breakdown/VOI; outcomes excluded from drivers; index inputs traced; assumptions include defaults and the job-loss hazard; contract example regenerated from real output (04 §3, §4, §7) | M5 review: noise-level numbers were shown as precise |
 | 2026-12-03 | `income_tax` uses ESTV 2018 (latest published file) until a newer export exists | Later years only in the interactive ESTV tool |
