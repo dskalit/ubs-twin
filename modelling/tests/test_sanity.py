@@ -24,7 +24,8 @@ def run_job(profile, **params):
 
 def test_higher_known_salary_gives_higher_net_worth_and_goal_probability():
     profile = employed_profile(cash=2_000.0)
-    low, high = run_job(profile, known_gross_annual_salary_chf=80_000), run_job(profile, known_gross_annual_salary_chf=120_000)
+    low = run_job(profile, known_gross_annual_salary_chf=80_000)
+    high = run_job(profile, known_gross_annual_salary_chf=120_000)
     assert np.median(high.run.net_worth[:, -1]) > np.median(low.run.net_worth[:, -1])
     assert (high.run.liquid[:, -1] >= 20_000).mean() >= (low.run.liquid[:, -1] >= 20_000).mean()
 

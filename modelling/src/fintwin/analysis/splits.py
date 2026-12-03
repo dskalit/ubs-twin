@@ -6,7 +6,7 @@ from __future__ import annotations
 import numpy as np
 
 from fintwin.engine.simulate import BranchRun
-from fintwin.explain.templates import DRIVER_ORDER, SHOCK_LABELS, driver_label
+from fintwin.explain.templates import DRIVER_ORDER, OUTCOME_TALLIES, SHOCK_LABELS, driver_label
 from fintwin.explain.trace import r2, r6
 
 
@@ -37,8 +37,9 @@ def shock_splits(run: BranchRun) -> list[dict]:
 
 
 def worst_decile_drivers(run: BranchRun) -> list[dict]:
-    """For every per-path tally with non-zero spread: its mean in the worst 10 % of paths by end net worth
-    (at least one path; ties broken by path index) against the other 90 %."""
+    """For every per-path tally that is an input of the simulation (not an outcome) with non-zero spread: its
+    mean in the worst 10 % of paths by end net worth (at least one path; ties broken by path index) against
+    the other 90 %."""
     nw_end = run.net_worth[:, -1]
     n = len(nw_end)
     k = max(1, round(0.1 * n))
@@ -47,7 +48,7 @@ def worst_decile_drivers(run: BranchRun) -> list[dict]:
     if worst.all():
         return []
     keys = [k_ for k_ in DRIVER_ORDER if k_ in run.tallies]
-    keys += sorted(k_ for k_ in run.tallies if k_ not in DRIVER_ORDER)
+    keys += sorted(k_ for k_ in run.tallies if k_ not in DRIVER_ORDER and k_ not in OUTCOME_TALLIES)
     out = []
     for key in keys:
         x = np.asarray(run.tallies[key], dtype=float)

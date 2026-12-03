@@ -16,9 +16,9 @@ def test_chf_formatting(value, expected):
     assert text.chf(value) == expected
 
 
-@pytest.mark.parametrize("p,expected", [(0.0, "0"), (0.004, "<1"), (0.424, "42"), (0.425, "43"), (0.997, ">99"),
-                                        (1.0, "100")])
-def test_percent_formatting(p, expected):
+@pytest.mark.parametrize("p,expected", [(0.0, "<1"), (0.004, "<1"), (0.424, "42"), (0.425, "43"), (0.997, ">99"),
+                                        (1.0, ">99")])
+def test_percent_is_never_exactly_zero_or_hundred(p, expected):
     assert text.pct(p) == expected
 
 

@@ -1,4 +1,4 @@
-"""Plan 04 §9: quantiles, year-resolution points, real values, goal probability and standard error on synthetic arrays."""
+"""Plan 04 §9: quantiles, year points, real values, goal probability and standard error on synthetic arrays."""
 
 from __future__ import annotations
 

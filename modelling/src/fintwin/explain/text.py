@@ -23,12 +23,12 @@ def chf(value: float) -> str:
 
 
 def pct(fraction: float) -> str:
-    """Whole percent; a non-zero share below 0.5 % reads ``<1`` and a share above 99.5 % but not 1 reads
-    ``>99``, so that a rounded number never claims certainty the simulation cannot support."""
+    """Whole percent; never exactly 0 or 100: a share that rounds to 0 % reads ``<1`` and one that rounds to
+    100 % reads ``>99``, so that no number claims a certainty the simulation cannot support."""
     whole = int(math.floor(fraction * 100.0 + 0.5))
-    if whole == 0 and fraction > 0:
+    if whole <= 0:
         return "<1"
-    if whole == 100 and fraction < 1:
+    if whole >= 100:
         return ">99"
     return str(whole)
 

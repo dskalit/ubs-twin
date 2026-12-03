@@ -45,7 +45,8 @@ def test_structure_of_branches(example_result):
         assert b["uncertainty_breakdown"]["sources"] and b["value_of_information"]
         assert abs(sum(s["share"] for s in b["uncertainty_breakdown"]["sources"]) - 1) < 1e-3
         assert len(b["text"]["goal_lines"]) == len(b["summary"]["goals"])
-    assert set(example_result["confidence"]["habits_share_by_branch"]) == {b["branch_id"] for b in example_result["branches"]}
+    ids = {b["branch_id"] for b in example_result["branches"]}
+    assert set(example_result["confidence"]["habits_share_by_branch"]) == ids
 
 
 def test_determinism_identical_bytes(alexia_profile, example_request, example_result):
@@ -87,7 +88,8 @@ def test_funding_gap_sentence_only_when_there_is_a_gap(example_result):
 
 def test_warnings_carry_branch_ids(example_result):
     assert any(w["code"] == "CREDIT_LIMIT_REACHED" and w["branch_id"] == "baseline" for w in example_result["warnings"])
-    assert example_result["warnings"] == sorted(example_result["warnings"], key=lambda w: (w["code"], w["message"], w.get("branch_id", "")))
+    key = lambda w: (w["code"], w["message"], w.get("branch_id", ""))  # noqa: E731
+    assert example_result["warnings"] == sorted(example_result["warnings"], key=key)
 
 
 def test_single_baseline_request():
@@ -101,3 +103,23 @@ def test_invalid_request_raises_engine_error():
 
     with pytest.raises(RequestError):
         scenario_result(student_profile(), {"profile_id": "P00001"})
+
+
+def test_baseline_label_and_driver_wording(example_result):
+    assert example_result["branches"][0]["label_path"] == ["Nothing changes"]
+    outcomes = {"months_cash_negative", "months_at_credit_limit", "unfunded_total_chf"}
+    for b in example_result["branches"]:
+        for d in b["worst_decile_drivers"]:
+            assert d["driver"] not in outcomes
+            assert "job1" not in d["label"] and "slot" not in d["label"]
+    labels = {d["label"] for b in example_result["branches"] for d in b["worst_decile_drivers"]}
+    assert any("how well-paid your first job turns out" in label for label in labels)
+
+
+def test_no_text_claims_zero_or_hundred_percent(example_result):
+    import re
+
+    for b in example_result["branches"]:
+        lines = [b["text"]["headline"], b["text"]["comparison"] or "", b["text"]["uncertainty"] or "",
+                 *b["text"]["goal_lines"], *[v["description"] for v in b["value_of_information"]]]
+        assert not any(re.search(r"(?<![0-9.>,<])(0|100) %", line) for line in lines), lines

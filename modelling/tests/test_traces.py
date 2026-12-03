@@ -50,10 +50,32 @@ def test_placeholders_and_config_inputs_are_assumptions(result):
                if i["quality"] in ("estimate", "placeholder") or i["origin"] == "config"}
     assert flagged and flagged <= names
     assert any(a["quality"] == "placeholder" for a in result["assumptions"])
-    assert all(a["used_in"] for a in result["assumptions"] if a["origin"] != "reference" or a["name"] != "study materials not included")
+    assert all(a["used_in"] for a in result["assumptions"] if a["name"] != "study materials not included")
 
 
 def test_assumptions_are_unique_and_sorted(result):
     keys = [(a["name"], str(a["value"]), a["unit"], a["origin"], a["source_id"]) for a in result["assumptions"]]
     assert len(keys) == len(set(keys))
     assert [a["name"] for a in result["assumptions"]] == sorted(a["name"] for a in result["assumptions"])
+
+
+def test_segments_that_apply_an_index_list_its_long_run_mean_with_source(result):
+    n_price = n_wage = 0
+    for _, seg, ins in inputs(result):
+        names = {i["name"]: i for i in ins}
+        if "price index" in seg["formula"]:
+            n_price += 1
+            assert names["long-run inflation (mean)"]["source_id"] == "fso_cpi_2025"
+        if "wage index" in seg["formula"] or "net pay" in seg["formula"]:
+            n_wage += 1
+            assert names["long-run wage growth (mean)"]["source_id"] == "fso_wage_index_2025"
+    assert n_price > 10 and n_wage > 3
+
+
+def test_assumptions_list_defaults_and_the_job_loss_hazard(result):
+    by_name = {a["name"]: a for a in result["assumptions"]}
+    deductible = by_name["health insurance deductible of adults and young adults (default, not asked)"]
+    assert deductible["value"] == 300.0 and deductible["quality"] == "config" and deductible["used_in"]
+    hazards = [a for n, a in by_name.items() if n.startswith("monthly job-loss hazard")]
+    assert hazards and all("upper bound" in a["name"] for a in hazards)
+    assert all(a["quality"] in ("estimate", "placeholder", "config") for a in result["assumptions"])

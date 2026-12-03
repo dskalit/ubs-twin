@@ -33,6 +33,7 @@ from fintwin.profile.models import Profile
 from fintwin.reference import catalog
 
 SCHEMA_VERSION = "1.0.0"
+BASELINE_LABEL = "Nothing changes"
 
 
 def reference_data_hash() -> str:
@@ -97,12 +98,14 @@ def _branch_block(profile: Profile, out: RunOutput, outcome: BranchOutcome, runs
     run = outcome.run
     goals = goal_results(profile.goals, run)
     delta = None if outcome.branch.is_baseline else paired_delta(run, out.baseline.run, goals, baseline_goals)
-    breakdown = uncertainty_breakdown(outcome, runs.run) if opts.include_uncertainty_breakdown else None
-    voi = value_of_information(profile, outcome, runs.run) if opts.include_value_of_information else []
+    breakdown = uncertainty_breakdown(outcome, runs) if opts.include_uncertainty_breakdown else None
+    voi = value_of_information(profile, outcome, runs) if opts.include_value_of_information else []
     points = output_points(run.cash.shape[1], opts.output_resolution)
     expected = outcome.expected
     block = {
-        "branch_id": run.branch_id, "label_path": list(run.label_path), "is_baseline": outcome.branch.is_baseline,
+        "branch_id": run.branch_id,
+        "label_path": [BASELINE_LABEL] if outcome.branch.is_baseline else list(run.label_path),
+        "is_baseline": outcome.branch.is_baseline,
         "status": run.status, "messages": list(run.messages), "events": _events_json(outcome),
         "series": series_block(run, qs, opts.output_resolution),
         "summary": {**summary_metrics(run, qs), "goals": [g.to_json() for g in goals], "delta_vs_baseline": delta},
