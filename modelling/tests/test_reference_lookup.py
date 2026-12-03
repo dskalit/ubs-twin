@@ -3,20 +3,12 @@
 from __future__ import annotations
 
 import math
-import warnings
 
 import pytest
 
 from fintwin.reference import citation
 from fintwin.reference.catalog import GeoKey, ReferenceMissing, catalogue_ids, geo_chain, resolve_city
-from fintwin.reference.lookup import (
-    ReferenceWarning,
-    distribution,
-    interpolate,
-    lookup,
-    needs_fallback_warning,
-    value_at,
-)
+from fintwin.reference.lookup import RefValue, distribution, interpolate, lookup, value_at
 
 pytestmark = pytest.mark.usefixtures("reference_dir")
 
@@ -27,6 +19,10 @@ def city(code: str) -> GeoKey:
     return GeoKey("city", code)
 
 
+def codes(ref: RefValue) -> list[str]:
+    return [code for code, _ in ref.warnings]
+
+
 # ---- geography fallback ---------------------------------------------------------------------
 
 def test_exact_city_hit_returns_latest_period_and_full_provenance():
@@ -35,22 +31,23 @@ def test_exact_city_hit_returns_latest_period_and_full_provenance():
     assert ref.fallback_level == "city" and ref.stat == "median"
     assert ref.unit == "CHF/month" and ref.table == "rents" and ref.metric == RENT
     assert ref.source_id == "fixture_src" and ref.quality == "official"
-    assert ref.resolved_keys == {"rooms": "2", "geo_level": "city", "geo_code": "zurich"}
+    assert ref.keys_dict() == {"rooms": "2", "geo_level": "city", "geo_code": "zurich"}
+    assert ref.resolved_keys == tuple(sorted(ref.keys_dict().items())) and ref.warnings == ()
     assert ref.uprating_factor == 1.0
 
 
 def test_city_falls_back_to_canton():
     ref = lookup("rents", RENT, "median", {"rooms": "2"}, city("winterthur"))
     assert (ref.value, ref.fallback_level) == (1500, "canton")
-    assert ref.resolved_keys["geo_code"] == "ZH"
-    assert needs_fallback_warning(ref, city("winterthur"))
-    assert not needs_fallback_warning(lookup("rents", RENT, "median", {"rooms": "2"}, city("zurich")), city("zurich"))
+    assert ref.keys_dict()["geo_code"] == "ZH"
+    assert codes(ref) == ["REFERENCE_FALLBACK"] and "canton ZH" in ref.warnings[0][1]
+    assert lookup("rents", RENT, "median", {"rooms": "2"}, city("zurich")).warnings == ()
 
 
 def test_canton_falls_back_to_region():
     ref = lookup("rents", RENT, "median", {"rooms": "3"}, city("bern"))
     assert (ref.value, ref.fallback_level) == (1700, "region")
-    assert ref.resolved_keys["geo_code"] == "CH02"
+    assert ref.keys_dict()["geo_code"] == "CH02"
 
 
 def test_falls_back_to_country_and_missing_city_key_uses_canton_chain():
@@ -62,7 +59,7 @@ def test_falls_back_to_country_and_missing_city_key_uses_canton_chain():
 
 
 def test_geo_none_means_country_ch():
-    assert lookup("rents", RENT, "mean", {"rooms": "2"}).resolved_keys["geo_code"] == "CH"
+    assert lookup("rents", RENT, "mean", {"rooms": "2"}).keys_dict()["geo_code"] == "CH"
 
 
 def test_geo_chain_order():
@@ -95,8 +92,8 @@ def test_wildcard_key_used_when_exact_missing_and_flagged():
                  {"canton": "ZH", "premium_region": "2", "age_group": "adult_26_plus",
                   "deductible_chf": "300", "insurance_model": "standard"})
     assert (ref.value, ref.fallback_level) == (420, "wildcard")
-    assert ref.resolved_keys["premium_region"] == "all" and ref.resolved_keys["insurance_model"] == "all"
-    assert needs_fallback_warning(ref)
+    assert ref.keys_dict()["premium_region"] == "all" and ref.keys_dict()["insurance_model"] == "all"
+    assert codes(ref) == ["REFERENCE_FALLBACK"] and "premium_region" in ref.warnings[0][1]
 
 
 def test_exact_key_beats_wildcard_row_and_non_geo_table_is_exact():
@@ -120,12 +117,12 @@ def test_exact_key_at_coarser_stat_beats_wildcard_with_preferred_stat():
     ref = lookup("rents", RENT, ["median", "mean"], {"rooms": "2"}, GeoKey("country", "CH"))
     assert (ref.value, ref.stat) == (1400, "mean")
     ref = lookup("rents", RENT, "median", {"rooms": "2"}, GeoKey("country", "CH"))
-    assert (ref.value, ref.fallback_level) == (1350, "wildcard") and ref.resolved_keys["rooms"] == "all"
+    assert (ref.value, ref.fallback_level) == (1350, "wildcard") and ref.keys_dict()["rooms"] == "all"
 
 
 def test_missing_key_in_request_only_matches_all():
     ref = lookup("rents", RENT, "median", {}, GeoKey("country", "CH"))
-    assert ref.resolved_keys["rooms"] == "all"
+    assert ref.keys_dict()["rooms"] == "all"
 
 
 # ---- period ---------------------------------------------------------------------------------
@@ -139,17 +136,12 @@ def test_period_latest_not_after_requested():
 
 
 def test_period_before_every_row_uses_earliest_later_period_and_warns():
-    with pytest.warns(ReferenceWarning) as caught:
-        ref = lookup("rents", RENT, "median", {"rooms": "2"}, city("zurich"), period="2019")
+    ref = lookup("rents", RENT, "median", {"rooms": "2"}, city("zurich"), period="2019")
     assert (ref.value, ref.period) == (1750, "2021")
-    assert ref.resolved_keys["period"] == "2021" and ref.fallback_level == "city"
-    assert caught[0].message.code == "REFERENCE_FALLBACK"
-    assert needs_fallback_warning(ref, city("zurich"))
-    # no warning and no "period" key when an earlier or equal period exists
-    with warnings.catch_warnings():
-        warnings.simplefilter("error")
-        ok = lookup("rents", RENT, "median", {"rooms": "2"}, city("zurich"), period="2021")
-    assert "period" not in ok.resolved_keys and ok.value == 1750
+    assert ref.keys_dict()["period"] == "2021" and ref.fallback_level == "city"
+    assert codes(ref) == ["REFERENCE_FALLBACK"] and "earliest later period 2021" in ref.warnings[0][1]
+    ok = lookup("rents", RENT, "median", {"rooms": "2"}, city("zurich"), period="2021")
+    assert "period" not in ok.keys_dict() and ok.value == 1750 and ok.warnings == ()
 
 
 def test_invalid_period_is_rejected():
@@ -202,14 +194,36 @@ def test_distribution_from_p10_p90():
     d = distribution("salaries_graduates", "gross_annual_salary_fte",
                      {"degree_level": "master_uni", "field_id": "computer_science", "years_after": "1"})
     assert d.sigma == pytest.approx((math.log(120000) - math.log(70000)) / 2.563)
-    assert d.note == "sigma from p10/p90"
+    assert d.spread_sourced
 
 
 def test_distribution_median_only_uses_default_log_sd_and_says_so():
     d = distribution("salaries_graduates", "gross_annual_salary_fte",
-                     {"degree_level": "bachelor_uni", "field_id": "business_economics", "years_after": "1"})
-    assert d.sigma == pytest.approx(0.20) and not d.spread_sourced and d.note == "spread not sourced"
+                     {"degree_level": "bachelor_uni", "field_id": "computer_science", "years_after": "1"})
+    assert d.sigma == pytest.approx(0.20) and not d.spread_sourced
     assert d.mu == pytest.approx(math.log(70000))
+
+
+def test_distribution_quantiles_must_come_from_the_same_row_set_as_the_median():
+    # Median exists only for field_id=all; p25/p75 exist only for field_id=business_economics: not mixed.
+    d = distribution("salaries_graduates", "gross_annual_salary_fte",
+                     {"degree_level": "bachelor_uni", "field_id": "business_economics", "years_after": "1"})
+    assert len(d.refs) == 1 and d.refs[0].keys_dict()["field_id"] == "all"
+    assert d.sigma == pytest.approx(0.20) and not d.spread_sourced
+    assert d.refs[0].fallback_level == "wildcard" and codes(d.refs[0]) == ["REFERENCE_FALLBACK"]
+
+
+def test_distribution_quantiles_must_have_the_same_period_as_the_median():
+    # median 2023; its p25/p75 only exist for 2021: ignored
+    d = distribution("salaries_graduates", "gross_annual_salary_fte",
+                     {"degree_level": "master_uni", "field_id": "business_economics", "years_after": "5"})
+    assert not d.spread_sourced and d.refs[0].period == "2023"
+
+
+def test_distribution_period_argument_selects_the_row_set():
+    keys = {"degree_level": "master_uni", "field_id": "business_economics", "years_after": "5"}
+    d = distribution("salaries_graduates", "gross_annual_salary_fte", keys, period="2022")
+    assert d.refs[0].period == "2023" and codes(d.refs[0]) == ["REFERENCE_FALLBACK"]  # nothing earlier: later
 
 
 def test_distribution_quality_is_the_weakest_used():
@@ -251,7 +265,7 @@ def test_interpolation(x, expected):
     ref = interpolate(*TAX, x, {"household": "single"}, ZH)
     assert ref.value == pytest.approx(expected)
     assert ref.fallback_level == "canton" and ref.unit == "fraction"
-    assert ref.resolved_keys["gross_income_chf_year"] == f"{x:g}"
+    assert ref.keys_dict()["gross_income_chf_year"] == f"{x:g}"
 
 
 def test_interpolation_falls_back_in_geography():
@@ -259,6 +273,26 @@ def test_interpolation_falls_back_in_geography():
     assert ref.value == pytest.approx(0.04 + (0.18 - 0.04) * 0.5) and ref.fallback_level == "country"
     ref = interpolate(*TAX, 60000, {"household": "single"}, city("zurich"))
     assert ref.fallback_level == "canton"
+
+
+def test_interpolation_warns_on_geography_fallback_and_uses_one_period_for_the_grid(reference_copy):
+    ref = interpolate(*TAX, 60000, {"household": "single"}, GeoKey("canton", "VD"))
+    assert codes(ref) == ["REFERENCE_FALLBACK"]
+    # add an older and a newer grid for ZH: the grid of a single period is used, never a mix
+    path = reference_copy / "tables" / "income_tax.csv"
+    text = path.read_text(encoding="utf-8")
+    extra = "".join(f"canton,ZH,single,{x},effective_tax_rate,rate,{v},fraction,{p},fixture_src,official,\n"
+                    for p, pts in (("2024", [(20000, 0.06), (80000, 0.16)]), ("2022", [(20000, 0.01), (80000, 0.02)]))
+                    for x, v in pts)
+    path.write_text(text + extra, encoding="utf-8")
+    from fintwin.reference import catalog
+    catalog.clear_caches()
+    assert interpolate(*TAX, 50000, {"household": "single"}, ZH).value == pytest.approx(0.11)       # 2024 grid
+    assert interpolate(*TAX, 50000, {"household": "single"}, ZH, period="2023").value == pytest.approx(0.1125)
+    old = interpolate(*TAX, 50000, {"household": "single"}, ZH, period="2022")
+    assert old.value == pytest.approx(0.015) and old.period == "2022"
+    early = interpolate(*TAX, 50000, {"household": "single"}, ZH, period="2015")
+    assert early.period == "2022" and codes(early) == ["REFERENCE_FALLBACK"] and early.keys_dict()["period"] == "2022"
 
 
 def test_interpolation_missing_grid_raises():
@@ -323,22 +357,19 @@ def test_value_at_backwards_and_idempotent():
 
 def test_value_at_without_macro_rows_warns_and_leaves_value():
     ref = lookup("macro", "annual_rate", "mean", {"series": "cpi_inflation"}, period="long_run")
-    with pytest.warns(ReferenceWarning) as caught:
-        out = value_at(ref, "2025-01", "cpi")  # long_run has no calendar position: cannot be uprated
+    out = value_at(ref, "2025-01", "cpi")  # long_run has no calendar position: cannot be uprated
     assert out.value == ref.value and out.uprating_factor == 1.0
-    assert caught[0].message.code == "REFERENCE_MISSING"
+    assert codes(out) == ["REFERENCE_MISSING"]
 
 
 def test_value_at_missing_macro_table_does_not_crash(reference_copy):
     (reference_copy / "tables" / "macro.csv").unlink()
     from fintwin.reference import catalog
     catalog.clear_caches()
-    ref = lookup("rents", RENT, "median", {"rooms": "2"}, city("zurich"))
-    with warnings.catch_warnings(record=True) as caught:
-        warnings.simplefilter("always")
-        out = value_at(ref, "2025-01", "cpi")
+    ref = lookup("rents", RENT, "median", {"rooms": "2"}, city("winterthur"))
+    out = value_at(ref, "2025-01", "cpi")
     assert out.value == ref.value and out.uprating_factor == 1.0
-    assert [w.message.code for w in caught if isinstance(w.message, ReferenceWarning)] == ["REFERENCE_MISSING"]
+    assert codes(out) == ["REFERENCE_FALLBACK", "REFERENCE_MISSING"]   # earlier warnings are kept
 
 
 def test_value_at_validates_arguments():
@@ -382,7 +413,11 @@ def test_citation_template():
         citation("no_such_source")
 
 
-def test_lookup_is_deterministic_and_cached():
+def test_ref_values_are_immutable_and_hashable():
     a = lookup("rents", RENT, ["median", "mean"], {"rooms": "2"}, city("winterthur"))
     b = lookup("rents", RENT, ["median", "mean"], {"rooms": "2"}, city("winterthur"))
-    assert a == b
+    assert a == b and hash(a) == hash(b) and len({a, b}) == 1
+    with pytest.raises(AttributeError):
+        a.value = 1.0  # type: ignore[misc]
+    a.keys_dict()["rooms"] = "x"  # a copy: the value is unchanged
+    assert a.keys_dict()["rooms"] == "2"

@@ -1,37 +1,30 @@
 """Lookups with fallbacks, distributions from quantiles, interpolation, uprating (plan 02 §6, §7).
 
-Fallback rules: geography ``city -> canton -> region -> country`` comes first; at each level an
-exact key value beats ``all``, then the ``stat`` preference order decides, then the latest period
-<= the requested one, else the earliest later period (flagged; default: latest).
+Preference order: geography first (``city -> canton -> region -> country``); at each level an exact
+key value beats ``all``, then the ``stat`` preference order, then the latest period <= the requested
+one (else the earliest later period, flagged). Warnings (``REFERENCE_FALLBACK``,
+``REFERENCE_MISSING``) travel with the values in :attr:`RefValue.warnings`; callers collect them.
+
+Tables are indexed once per reference folder (read-only) and resolutions are memoised, so repeated
+lookups cost microseconds.
 """
 
 from __future__ import annotations
 
+import functools
 import math
-import warnings
+from collections import defaultdict
 from collections.abc import Sequence
 from dataclasses import dataclass, replace
+from typing import NamedTuple
 
-import pandas as pd
-
-from fintwin.reference import catalog
-from fintwin.reference.catalog import (
-    GeoKey,
-    ReferenceMissing,
-    geo_chain,
-    resolve_city,
-)
-from fintwin.reference.tables import (
-    LONG_RUN,
-    WILDCARD,
-    load_table,
-    period_sort_key,
-    worst_quality,
-)
+from fintwin.reference import catalog, tables
+from fintwin.reference.catalog import GeoKey, ReferenceMissing, geo_chain, resolve_city
+from fintwin.reference.tables import LONG_RUN, WILDCARD, load_table, period_sort_key, worst_quality
 
 __all__ = [
-    "GeoKey", "LogNormalRef", "RefValue", "ReferenceMissing", "ReferenceWarning", "distribution",
-    "interpolate", "lookup", "needs_fallback_warning", "resolve_city", "value_at",
+    "GeoKey", "LogNormalRef", "RefValue", "ReferenceMissing", "distribution", "interpolate", "lookup",
+    "resolve_city", "value_at",
 ]
 
 #: log-normal sigma from the interquartile range: (ln p75 - ln p25) / (2 * z_0.75)
@@ -40,20 +33,16 @@ IQR_TO_SIGMA = 1.349
 P10_P90_TO_SIGMA = 2.563
 INTERPOLATE_STATS = ("value", "rate", "mean", "median")
 UPRATING_SERIES = {"cpi": "cpi_inflation", "wage": "nominal_wage_growth"}
+FALLBACK = "REFERENCE_FALLBACK"
+MISSING = "REFERENCE_MISSING"
 
-
-class ReferenceWarning(UserWarning):
-    """Warning raised through :mod:`warnings`; ``code`` is the plan-02 warning code
-    (``REFERENCE_MISSING``). Collect with ``warnings.catch_warnings(record=True)``."""
-
-    def __init__(self, code: str, message: str) -> None:
-        super().__init__(f"{code}: {message}")
-        self.code = code
+Pairs = tuple[tuple[str, str], ...]
+Period = tuple[int, int]
 
 
 @dataclass(frozen=True)
 class RefValue:
-    """A resolved reference value with everything needed for a trace or citation."""
+    """A resolved reference value with everything needed for a trace or citation (immutable)."""
 
     value: float
     unit: str
@@ -64,8 +53,14 @@ class RefValue:
     source_id: str
     quality: str
     fallback_level: str  # exact | city | canton | region | country | wildcard
-    resolved_keys: dict[str, str]
+    resolved_keys: Pairs  # sorted (key, value) pairs; ``keys_dict()`` gives a dict copy
     uprating_factor: float = 1.0
+    warnings: Pairs = ()  # (code, message), e.g. ("REFERENCE_FALLBACK", "...")
+
+    def keys_dict(self) -> dict[str, str]:
+        """``resolved_keys`` as a fresh dict (includes ``geo_level``/``geo_code`` and, if the period
+        fell back to a later one, ``period``)."""
+        return dict(self.resolved_keys)
 
 
 @dataclass(frozen=True)
@@ -76,160 +71,189 @@ class LogNormalRef:
     sigma: float
     refs: tuple[RefValue, ...]
     quality: str
-    spread_sourced: bool
-    note: str
+    spread_sourced: bool  # False: sigma is ``default_log_sd`` ("spread not sourced")
 
     @property
     def median(self) -> float:
         return math.exp(self.mu)
 
 
-def needs_fallback_warning(ref: RefValue, requested: GeoKey | None = None) -> bool:
-    """True when the value came from a coarser geography than requested or via the ``all``
-    wildcard: callers add a ``REFERENCE_FALLBACK`` warning (plan 02 §6)."""
-    if ref.fallback_level == "wildcard" or "period" in ref.resolved_keys:
-        return True
-    if requested is None:
-        return False
-    return ref.fallback_level not in ("exact", requested.level)
-
-
 # --------------------------------------------------------------------------------------------
-# core resolution
+# table index
 # --------------------------------------------------------------------------------------------
 
-def _geo_columns(df: pd.DataFrame) -> bool:
-    return "geo_level" in df.columns and "geo_code" in df.columns
+class _Row(NamedTuple):
+    keys: tuple[str, ...]  # values of the non-geographic key columns, in ``key_cols`` order
+    metric: str
+    stat: str
+    value: float
+    unit: str
+    period: str
+    source_id: str
+    quality: str
+    pk: Period | None  # sortable period, None for long_run
 
 
-def _non_geo_keys(df: pd.DataFrame) -> list[str]:
-    n_std = 8
-    return [c for c in df.columns[:-n_std] if c not in ("geo_level", "geo_code")]
+@dataclass(frozen=True)
+class _Index:
+    key_cols: tuple[str, ...]
+    has_geo: bool
+    by_place: dict[tuple[str, str | None, str | None], tuple[_Row, ...]]
+    flat: tuple[_Row, ...]
 
 
-def _norm_stats(stat: str | Sequence[str]) -> list[str]:
-    return [stat] if isinstance(stat, str) else list(stat)
+@catalog.register_cache
+@functools.lru_cache(maxsize=64)
+def _index_in(directory: str, table: str) -> _Index:
+    df = tables._load(directory, table)
+    all_keys = list(df.columns[: -len(tables.STANDARD_COLUMNS)])
+    has_geo = "geo_level" in all_keys and "geo_code" in all_keys
+    key_cols = tuple(c for c in all_keys if c not in ("geo_level", "geo_code"))
+    groups: dict[tuple[str, str | None, str | None], list[_Row]] = defaultdict(list)
+    flat: list[_Row] = []
+    for rec in df.to_dict("records"):
+        row = _Row(
+            tuple(rec[c] for c in key_cols), rec["metric"], rec["stat"], float(rec["value"]), rec["unit"],
+            rec["period"], rec["source_id"], rec["quality"], period_sort_key(rec["period"]),
+        )
+        place = (rec["geo_level"], rec["geo_code"]) if has_geo else (None, None)
+        groups[(row.metric, *place)].append(row)
+        flat.append(row)
+    return _Index(key_cols, has_geo, {k: tuple(v) for k, v in groups.items()}, tuple(flat))
 
 
-def _match_keys(rows: pd.DataFrame, key_cols: list[str], keys: dict[str, str]) -> pd.DataFrame:
-    """Rows whose key columns equal the request or ``all``; adds ``_wild`` = number of wildcards."""
-    if rows.empty:
-        return rows.assign(_wild=pd.Series(dtype=int))
-    mask = pd.Series(True, index=rows.index)
-    wild = pd.Series(0, index=rows.index)
-    for col in key_cols:
-        want = str(keys[col]) if col in keys else WILDCARD
-        exact = rows[col] == want
-        is_all = rows[col] == WILDCARD
-        mask &= exact | is_all
-        wild += (~exact & is_all).astype(int)
-    return rows[mask].assign(_wild=wild[mask])
+def _index(table: str) -> _Index:
+    return _index_in(str(catalog.reference_dir()), table)
 
 
-def _pick_period(rows: pd.DataFrame, period: str | None) -> pd.DataFrame:
-    """Keep rows of the period resolved from the request; empty if none qualifies."""
-    if rows.empty:
-        return rows
-    if period == LONG_RUN:
-        return rows[rows["period"] == LONG_RUN]
-    keyed = rows.assign(_pk=rows["period"].map(period_sort_key))
-    dated = keyed[keyed["_pk"].notna()]
-    if period is not None:
-        limit = period_sort_key(period)
-        if limit is None:
-            raise ValueError(f"invalid period {period!r}; use YYYY, YYYY-MM or 'long_run'")
-        earlier = dated[dated["_pk"].map(lambda k: k <= limit)]
-        if earlier.empty and not dated.empty:  # nothing at or before the request: earliest later period
-            first = min(dated["_pk"])
-            return dated[dated["_pk"] == first].drop(columns="_pk")
-        dated = earlier
-    if dated.empty:
-        return rows[rows["period"] == LONG_RUN]
-    best = max(dated["_pk"])
-    return dated[dated["_pk"] == best].drop(columns="_pk")
+def _levels(idx: _Index, chain: tuple[GeoKey, ...] | None, only_level: str | None = None
+            ) -> list[GeoKey | None]:
+    if not idx.has_geo:
+        return [None]
+    places: list[GeoKey | None] = list(chain or (GeoKey("country", catalog.DEFAULT_COUNTRY),))
+    return [p for p in places if only_level is None or (p is not None and p.level == only_level)]
 
 
-def _best_row(rows: pd.DataFrame) -> pd.Series:
-    """Deterministic pick among equally preferred rows (fewest wildcards first)."""
-    key_cols = [c for c in rows.columns if c not in ("_wild", "_rank", "value", "notes")]
-    return rows.sort_values(["_wild", *key_cols], kind="mergesort").iloc[0]
-
-
-def _resolve(
-    table: str,
-    metric: str,
-    stats: list[str],
-    keys: dict[str, str],
-    chain: list[GeoKey] | None,
-    period: str | None,
-    only_level: str | None = None,
-    requested: GeoKey | None = None,
-) -> RefValue | None:
-    df = load_table(table)
-    key_cols = _non_geo_keys(df)
-    unknown = set(keys) - set(key_cols) - {"geo_level", "geo_code"}
-    if unknown:
-        raise ValueError(f"table {table!r} has no key column(s) {sorted(unknown)}; keys are {key_cols}")
-    df = df[df["metric"] == metric]
-    has_geo = _geo_columns(df)
-    levels: list[GeoKey | None] = (chain or [GeoKey("country", catalog.DEFAULT_COUNTRY)]) if has_geo else [None]
-    for place in levels:
-        if place is not None and only_level is not None and place.level != only_level:
-            continue
-        at_level = df if place is None else df[(df["geo_level"] == place.level) & (df["geo_code"] == place.code)]
-        hit = _best_at_level(at_level, key_cols, stats, keys, period)
-        if hit is not None:
-            ref = _to_ref(table, hit, key_cols, keys, place, requested or (chain[0] if chain else None))
-            return _flag_later_period(ref, period)
-    return None
-
-
-def _flag_later_period(ref: RefValue, period: str | None) -> RefValue:
-    """If the value's period is later than the requested one (nothing earlier existed), record the
-    period used in ``resolved_keys["period"]`` and warn ``REFERENCE_FALLBACK`` (plan 02 §6)."""
-    limit = period_sort_key(period) if period else None
-    used = period_sort_key(ref.period)
-    if limit is None or used is None or used <= limit:
-        return ref
-    warnings.warn(
-        ReferenceWarning(
-            "REFERENCE_FALLBACK",
-            f"{ref.table}.{ref.metric}: no value for period <= {period}; using the earliest later period {ref.period}",
-        ),
-        stacklevel=4,
-    )
-    return replace(ref, resolved_keys={**ref.resolved_keys, "period": ref.period})
-
-
-def _best_at_level(rows: pd.DataFrame, key_cols: list[str], stats: list[str], keys: dict[str, str],
-                   period: str | None) -> pd.Series | None:
-    """Preference at one geography level: fewest ``all`` wildcards, then stat order, then latest period."""
-    matched = _match_keys(rows[rows["stat"].isin(stats)], key_cols, keys)
-    if matched.empty:
-        return None
-    matched = matched.assign(_rank=matched["stat"].map(stats.index))
-    for _, group in matched.groupby(["_wild", "_rank"], sort=True):
-        chosen = _pick_period(group, period)
-        if not chosen.empty:
-            return _best_row(chosen)
-    return None
-
-
-def _to_ref(table: str, row: pd.Series, key_cols: list[str], keys: dict[str, str], place: GeoKey | None,
-            requested: GeoKey | None) -> RefValue:
-    resolved = {c: str(row[c]) for c in key_cols}
-    wildcard = any(v == WILDCARD and str(keys.get(c)) != WILDCARD for c, v in resolved.items())
+def _rows_at(idx: _Index, metric: str, place: GeoKey | None) -> tuple[_Row, ...]:
     if place is None:
-        level = "wildcard" if wildcard else "exact"
+        return idx.by_place.get((metric, None, None), ())
+    return idx.by_place.get((metric, place.level, place.code), ())
+
+
+def _check_keys(idx: _Index, table: str, keys: dict[str, str]) -> None:
+    unknown = set(keys) - set(idx.key_cols) - {"geo_level", "geo_code"}
+    if unknown:
+        raise ValueError(f"table {table!r} has no key column(s) {sorted(unknown)}; keys are {list(idx.key_cols)}")
+
+
+def _wants(idx: _Index, keys: dict[str, str]) -> tuple[str, ...]:
+    return tuple(str(keys.get(c, WILDCARD)) for c in idx.key_cols)
+
+
+def _wild(row: _Row, wants: tuple[str, ...], skip: int | None = None) -> int | None:
+    """Number of ``all`` wildcards needed to match ``row`` to ``wants``; None if it does not match."""
+    wild = 0
+    for i, (have, want) in enumerate(zip(row.keys, wants, strict=True)):
+        if have == want or i == skip:
+            continue
+        if have != WILDCARD:
+            return None
+        wild += 1
+    return wild
+
+
+def _check_period(period: str | None) -> None:
+    if period is not None and period != LONG_RUN and period_sort_key(period) is None:
+        raise ValueError(f"invalid period {period!r}; use YYYY, YYYY-MM or 'long_run'")
+
+
+def _pick_period(rows: Sequence[_Row], period: str | None) -> list[_Row]:
+    """Rows of the period resolved from the request: latest <= request (default: latest overall);
+    if none is that early, the earliest later one; ``long_run`` rows only if no dated row exists."""
+    if not rows:
+        return []
+    if period == LONG_RUN:
+        return [r for r in rows if r.pk is None]
+    dated = [r for r in rows if r.pk is not None]
+    if not dated:
+        return list(rows)
+    if period is None:
+        best = max(r.pk for r in dated)
+    else:
+        limit = period_sort_key(period)
+        earlier = [r.pk for r in dated if r.pk <= limit]
+        best = max(earlier) if earlier else min(r.pk for r in dated)
+    return [r for r in dated if r.pk == best]
+
+
+def _best_at_level(idx: _Index, rows: Sequence[_Row], stats: Sequence[str], wants: tuple[str, ...],
+                   period: str | None) -> _Row | None:
+    """Fewest ``all`` wildcards, then stat order, then period; ties broken by key values."""
+    rank = {s: i for i, s in enumerate(stats)}
+    groups: dict[tuple[int, int], list[_Row]] = defaultdict(list)
+    for row in rows:
+        if row.stat in rank:
+            wild = _wild(row, wants)
+            if wild is not None:
+                groups[(wild, rank[row.stat])].append(row)
+    for group_key in sorted(groups):
+        chosen = _pick_period(groups[group_key], period)
+        if chosen:
+            return min(chosen, key=lambda r: r.keys)
+    return None
+
+
+# --------------------------------------------------------------------------------------------
+# building RefValues
+# --------------------------------------------------------------------------------------------
+
+def _make_ref(table: str, idx: _Index, row: _Row, place: GeoKey | None, requested: GeoKey | None,
+              wants: tuple[str, ...], period: str | None, skip: int | None = None) -> RefValue:
+    resolved = dict(zip(idx.key_cols, row.keys, strict=True))
+    wildcards = [c for i, (c, want) in enumerate(zip(idx.key_cols, wants, strict=True))
+                 if row.keys[i] == WILDCARD and want != WILDCARD and i != skip]
+    notes: list[tuple[str, str]] = []
+    coarser = place is not None and requested is not None and place.level != requested.level
+    if place is None:
+        level = "wildcard" if wildcards else "exact"
     else:
         resolved["geo_level"], resolved["geo_code"] = place.level, place.code
-        coarser = requested is not None and place.level != requested.level
-        level = place.level if coarser else ("wildcard" if wildcard else place.level)
+        level = place.level if coarser else ("wildcard" if wildcards else place.level)
+    where = f"{table}.{row.metric}"
+    if coarser:
+        notes.append((FALLBACK, f"{where}: no value for {requested.level} {requested.code}; "
+                                f"used {place.level} {place.code}"))
+    if wildcards:
+        notes.append((FALLBACK, f"{where}: no value for the requested {', '.join(wildcards)}; used 'all'"))
+    limit = period_sort_key(period) if period and period != LONG_RUN else None
+    if limit is not None and row.pk is not None and row.pk > limit:
+        resolved["period"] = row.period
+        notes.append((FALLBACK, f"{where}: no value for period <= {period}; used the earliest later period "
+                                f"{row.period}"))
     return RefValue(
-        value=float(row["value"]), unit=row["unit"], table=table, metric=row["metric"],
-        stat=row["stat"], period=row["period"], source_id=row["source_id"], quality=row["quality"],
-        fallback_level=level, resolved_keys=resolved,
+        value=row.value, unit=row.unit, table=table, metric=row.metric, stat=row.stat, period=row.period,
+        source_id=row.source_id, quality=row.quality, fallback_level=level,
+        resolved_keys=tuple(sorted(resolved.items())), warnings=tuple(notes),
     )
+
+
+def _norm_stats(stat: str | Sequence[str]) -> tuple[str, ...]:
+    return (stat,) if isinstance(stat, str) else tuple(stat)
+
+
+@catalog.register_cache
+@functools.lru_cache(maxsize=65536)
+def _resolve(directory: str, table: str, metric: str, stats: tuple[str, ...], keys: Pairs,
+             chain: tuple[GeoKey, ...] | None, period: str | None) -> RefValue | None:
+    idx = _index_in(directory, table)
+    key_dict = dict(keys)
+    _check_keys(idx, table, key_dict)
+    wants = _wants(idx, key_dict)
+    for place in _levels(idx, chain):
+        hit = _best_at_level(idx, _rows_at(idx, metric, place), stats, wants, period)
+        if hit is not None:
+            return _make_ref(table, idx, hit, place, chain[0] if chain else None, wants, period)
+    return None
 
 
 def lookup(
@@ -244,10 +268,14 @@ def lookup(
 
     ``keys`` are the table's non-geographic key columns (missing ones only match ``all``);
     ``geo`` selects the geography chain (default: country CH); ``period`` is ``YYYY``,
-    ``YYYY-MM`` or ``long_run`` (default: latest available).
+    ``YYYY-MM`` or ``long_run`` (default: latest available). Fallbacks are listed in
+    ``RefValue.warnings``.
     """
-    chain = geo_chain(geo) if geo is not None else None
-    ref = _resolve(table, metric, _norm_stats(stat), keys, chain, period, requested=geo)
+    _check_period(period)
+    chain = tuple(geo_chain(geo)) if geo is not None else None
+    directory = str(catalog.reference_dir())
+    key_pairs = tuple(sorted((str(k), str(v)) for k, v in keys.items()))
+    ref = _resolve(directory, table, metric, _norm_stats(stat), key_pairs, chain, period)
     if ref is None:
         raise ReferenceMissing(
             f"no value for {table}.{metric} stat={stat} keys={keys} geo={geo} period={period}"
@@ -260,44 +288,53 @@ def lookup(
 # --------------------------------------------------------------------------------------------
 
 def distribution(
-    table: str, metric: str, keys: dict[str, str], geo: GeoKey | None = None
+    table: str, metric: str, keys: dict[str, str], geo: GeoKey | None = None, period: str | None = None
 ) -> LogNormalRef:
     """Log-normal from quantiles: ``mu = ln(median)``, ``sigma = (ln p75 - ln p25)/1.349`` or
-    ``(ln p90 - ln p10)/2.563``, else ``default_log_sd`` (spread not sourced).
+    ``(ln p90 - ln p10)/2.563``, else ``default_log_sd`` (``spread_sourced = False``).
 
-    The median fixes the geography level; the spread quantiles are taken at the same level.
-    Raises :class:`ReferenceMissing` if there is no (positive) median.
+    The quantiles come from the same resolved row set as the median: same key values (including
+    ``all`` wildcards), same geography level, same period. Raises :class:`ReferenceMissing` if there
+    is no positive median.
     """
-    chain = geo_chain(geo) if geo is not None else None
-    median = _resolve(table, metric, ["median"], keys, chain, None, requested=geo)
-    if median is None or median.value <= 0:
-        raise ReferenceMissing(f"no positive median for {table}.{metric} keys={keys} geo={geo}")
-    level = median.resolved_keys.get("geo_level")
-
-    def at_level(stat: str) -> RefValue | None:
-        return _resolve(table, metric, [stat], keys, chain, None, only_level=level, requested=geo)
-
-    refs = [median]
-    sigma: float | None = None
-    note = ""
-    p25, p75 = at_level("p25"), at_level("p75")
-    if p25 and p75 and 0 < p25.value < p75.value:
-        sigma = (math.log(p75.value) - math.log(p25.value)) / IQR_TO_SIGMA
-        refs += [p25, p75]
-        note = "sigma from p25/p75"
+    _check_period(period)
+    idx = _index(table)
+    key_dict = {str(k): str(v) for k, v in keys.items()}
+    _check_keys(idx, table, key_dict)
+    wants = _wants(idx, key_dict)
+    chain = tuple(geo_chain(geo)) if geo is not None else None
+    for place in _levels(idx, chain):
+        rows = _rows_at(idx, metric, place)
+        med = _best_at_level(idx, rows, ("median",), wants, period)
+        if med is not None:
+            break
     else:
-        p10, p90 = at_level("p10"), at_level("p90")
-        if p10 and p90 and 0 < p10.value < p90.value:
-            sigma = (math.log(p90.value) - math.log(p10.value)) / P10_P90_TO_SIGMA
-            refs += [p10, p90]
-            note = "sigma from p10/p90"
+        med, place, rows = None, None, ()
+    if med is None or med.value <= 0:
+        raise ReferenceMissing(f"no positive median for {table}.{metric} keys={keys} geo={geo}")
+    requested = chain[0] if chain else None
+
+    def same_set(stat: str) -> _Row | None:
+        found = [r for r in rows if r.stat == stat and r.keys == med.keys and r.period == med.period]
+        return found[0] if found else None
+
+    def ref(row: _Row) -> RefValue:
+        return _make_ref(table, idx, row, place, requested, wants, period)
+
+    refs = [ref(med)]
+    sigma: float | None = None
+    for lo_stat, hi_stat, divisor in (("p25", "p75", IQR_TO_SIGMA), ("p10", "p90", P10_P90_TO_SIGMA)):
+        lo, hi = same_set(lo_stat), same_set(hi_stat)
+        if lo and hi and 0 < lo.value < hi.value:
+            sigma = (math.log(hi.value) - math.log(lo.value)) / divisor
+            refs += [ref(lo), ref(hi)]
+            break
     sourced = sigma is not None
     if sigma is None:
         sigma = float(catalog.load_config()["default_log_sd"])
-        note = "spread not sourced"
     return LogNormalRef(
-        mu=math.log(median.value), sigma=sigma, refs=tuple(refs),
-        quality=worst_quality([r.quality for r in refs]), spread_sourced=sourced, note=note,
+        mu=math.log(med.value), sigma=sigma, refs=tuple(refs),
+        quality=worst_quality([r.quality for r in refs]), spread_sourced=sourced,
     )
 
 
@@ -306,66 +343,75 @@ def distribution(
 # --------------------------------------------------------------------------------------------
 
 def interpolate(
-    table: str, metric: str, x_key: str, x: float, keys: dict[str, str], geo: GeoKey | None = None
+    table: str, metric: str, x_key: str, x: float, keys: dict[str, str], geo: GeoKey | None = None,
+    period: str | None = None,
 ) -> RefValue:
     """Linear interpolation of ``metric`` over the numeric key column ``x_key``.
 
     Below the first grid point the value is interpolated towards 0 at ``x = 0``; above the last
     point the last value is used; ``x <= 0`` gives 0. The first geography level with any grid
-    point wins. Raises :class:`ReferenceMissing` if there is no grid.
+    wins; the whole grid uses one period (latest <= ``period``, default latest). Raises
+    :class:`ReferenceMissing` if there is no grid.
     """
-    df = load_table(table)
-    if x_key not in df.columns:
+    _check_period(period)
+    idx = _index(table)
+    if x_key not in idx.key_cols:
         raise ValueError(f"table {table!r} has no key column {x_key!r}")
-    key_cols = [c for c in _non_geo_keys(df) if c != x_key]
-    unknown = set(keys) - set(key_cols) - {"geo_level", "geo_code"}
-    if unknown:
-        raise ValueError(f"table {table!r} has no key column(s) {sorted(unknown)}")
-    df = df[df["metric"] == metric]
-    chain = geo_chain(geo) if geo is not None else [GeoKey("country", catalog.DEFAULT_COUNTRY)]
-    levels: list[GeoKey | None] = chain if _geo_columns(df) else [None]
-    for place in levels:
-        at = df if place is None else df[(df["geo_level"] == place.level) & (df["geo_code"] == place.code)]
+    key_dict = {str(k): str(v) for k, v in keys.items()}
+    _check_keys(idx, table, key_dict)
+    xi = idx.key_cols.index(x_key)
+    wants = _wants(idx, key_dict)
+    chain = tuple(geo_chain(geo)) if geo is not None else None
+    for place in _levels(idx, chain):
+        rows = _rows_at(idx, metric, place)
         for stat in INTERPOLATE_STATS:
-            rows = _pick_period(_match_keys(at[at["stat"] == stat], key_cols, keys), None)
-            grid = _grid(rows, x_key)
-            if grid is not None:
-                return _interpolated(table, grid, x_key, x, key_cols, keys, place, geo)
+            grid = _grid([r for r in rows if r.stat == stat], wants, xi, period)
+            if grid:
+                return _interpolated(table, idx, grid, x_key, x, place, chain[0] if chain else None,
+                                     wants, xi, period)
     raise ReferenceMissing(f"no grid for {table}.{metric} keys={keys} geo={geo}")
 
 
-def _grid(rows: pd.DataFrame, x_key: str) -> pd.DataFrame | None:
-    if rows.empty:
-        return None
-    g = rows.assign(_x=pd.to_numeric(rows[x_key], errors="coerce")).dropna(subset=["_x"])
-    if g.empty:
-        return None
-    # fewest wildcards among rows sharing an x; one row per x
-    g = g.sort_values(["_x", "_wild"], kind="mergesort").drop_duplicates("_x")
-    return g.reset_index(drop=True)
+def _grid(rows: list[_Row], wants: tuple[str, ...], xi: int, period: str | None) -> list[tuple[float, _Row]]:
+    """(x, row) sorted by x; one period for all points, one row per x (fewest wildcards)."""
+    matched = [r for r in rows if _wild(r, wants, skip=xi) is not None and _is_number(r.keys[xi])]
+    best: dict[float, tuple[int, _Row]] = {}
+    for row in _pick_period(matched, period):
+        x = float(row.keys[xi])
+        wild = _wild(row, wants, skip=xi) or 0
+        if x not in best or wild < best[x][0]:
+            best[x] = (wild, row)
+    return sorted(((x, r) for x, (_, r) in best.items()), key=lambda t: t[0])
 
 
-def _interpolated(table, grid, x_key, x, key_cols, keys, place, requested) -> RefValue:
-    xs = [0.0, *grid["_x"].tolist()] if grid["_x"].iloc[0] > 0 else grid["_x"].tolist()
-    ys = [0.0, *grid["value"].tolist()] if grid["_x"].iloc[0] > 0 else grid["value"].tolist()
-    if x <= xs[0]:
-        value, hi = ys[0], 0
-    elif x >= xs[-1]:
-        value, hi = ys[-1], len(xs) - 1
+def _is_number(text: str) -> bool:
+    try:
+        float(text)
+    except ValueError:
+        return False
+    return True
+
+
+def _interpolated(table: str, idx: _Index, grid: list[tuple[float, _Row]], x_key: str, x: float,
+                  place: GeoKey | None, requested: GeoKey | None, wants: tuple[str, ...], xi: int,
+                  period: str | None) -> RefValue:
+    points = [(0.0, 0.0, None)] if grid[0][0] > 0 else []  # towards 0 at 0 below the first point
+    points += [(gx, row.value, row) for gx, row in grid]
+    if x <= points[0][0]:
+        hi, value = 0, points[0][1]
+    elif x >= points[-1][0]:
+        hi, value = len(points) - 1, points[-1][1]
     else:
-        hi = next(i for i, xv in enumerate(xs) if xv >= x)
-        frac = (x - xs[hi - 1]) / (xs[hi] - xs[hi - 1])
-        value = ys[hi - 1] + frac * (ys[hi] - ys[hi - 1])
-    offset = len(xs) - len(grid)  # 1 if the synthetic (0, 0) point was added
-    idx = max(hi - offset, 0)
-    lo = max(idx - 1, 0)
-    bracket = grid.iloc[[lo, idx]]
-    row = grid.iloc[idx].copy()
-    ref = _to_ref(table, row, key_cols, keys, place, requested)
-    resolved = {**ref.resolved_keys, x_key: f"{x:g}"}
+        hi = next(i for i, p in enumerate(points) if p[0] >= x)
+        (x0, y0, _), (x1, y1, _) = points[hi - 1], points[hi]
+        value = y0 + (x - x0) / (x1 - x0) * (y1 - y0)
+    bracket = [p[2] for p in (points[max(hi - 1, 0)], points[hi]) if p[2] is not None]
+    upper = points[hi][2] or grid[0][1]
+    ref = _make_ref(table, idx, upper, place, requested, wants, period, skip=xi)
+    resolved = {**ref.keys_dict(), x_key: f"{x:g}"}
     return replace(
-        ref, value=float(value), resolved_keys=resolved,
-        quality=worst_quality(bracket["quality"].tolist()),
+        ref, value=float(value), resolved_keys=tuple(sorted(resolved.items())),
+        quality=worst_quality([r.quality for r in bracket] or [upper.quality]),
     )
 
 
@@ -381,24 +427,29 @@ def _month_index(period: str, annual_month: int) -> int | None:
     return year * 12 + (month - 1 if month else annual_month - 1)
 
 
-def _growth_series(series: str) -> tuple[dict[int, float], float | None]:
+@catalog.register_cache
+@functools.lru_cache(maxsize=16)
+def _growth_in(directory: str, series: str) -> tuple[dict[int, float], float | None]:
     """Yearly history ``{year: rate}`` and the long-run mean rate (or None) of a macro series."""
-    df = load_table("macro")
-    df = df[df["series"] == series]
-    hist = df[(df["stat"] == "value") & df["period"].str.fullmatch(r"\d{4}")]
-    long_run = df[(df["stat"] == "mean") & (df["period"] == LONG_RUN)]
-    history = {int(p): float(v) for p, v in zip(hist["period"], hist["value"], strict=True)}
-    return history, (float(long_run["value"].iloc[0]) if not long_run.empty else None)
+    try:
+        flat = _index_in(directory, "macro").flat
+    except ReferenceMissing:
+        return {}, None
+    rows = [r for r in flat if r.keys == (series,)]
+    history = {r.pk[0]: r.value for r in rows if r.stat == "value" and r.pk is not None and r.pk[1] == 0}
+    long_run = [r.value for r in rows if r.stat == "mean" and r.period == LONG_RUN]
+    return history, (long_run[0] if long_run else None)
 
 
 def _factor(history: dict[int, float], long_run: float | None, m0: int, m1: int) -> float | None:
     """Price/wage index ratio between month indices (``year*12 + month - 1``), monthly compounding
     of the yearly rate of each calendar year; None if a needed year has no rate."""
     lo, hi = sorted((m0, m1))
+    last_year = max(history, default=-1)
     factor = 1.0
     for m in range(lo + 1, hi + 1):
         year = m // 12
-        rate = history.get(year, long_run if year > max(history, default=-1) else None)
+        rate = history.get(year, long_run if year > last_year else None)
         if rate is None:
             return None
         factor *= (1.0 + rate) ** (1.0 / 12.0)
@@ -410,35 +461,27 @@ def value_at(ref: RefValue, target_month: str, index: str | None) -> RefValue:
 
     ``index`` is ``'cpi'`` (prices, rents, premiums, tuition), ``'wage'`` (salaries) or ``None``
     (rates and rules: unchanged). A yearly value sits in month ``annual_period_month`` of its
-    year. Beyond the last history year the long-run mean growth applies. Missing macro rows
-    give the unscaled value and a ``REFERENCE_MISSING`` :class:`ReferenceWarning`.
-    Idempotent: always rescales from the unscaled value.
+    year. Beyond the last history year the long-run mean growth applies. Missing macro rows give
+    the unscaled value and a ``REFERENCE_MISSING`` entry in ``warnings``. Idempotent: always
+    rescales from the unscaled value.
     """
     if index is None:
         return ref
     if index not in UPRATING_SERIES:
         raise ValueError(f"unknown uprating index {index!r}; use 'cpi', 'wage' or None")
-    base_value = ref.value / ref.uprating_factor
-    annual_month = int(catalog.load_config()["annual_period_month"])
     target_key = period_sort_key(target_month)
     if target_key is None or target_key[1] == 0:
         raise ValueError(f"target_month must be YYYY-MM, got {target_month!r}")
+    base_value = ref.value / ref.uprating_factor
+    annual_month = int(catalog.load_config()["annual_period_month"])
     m0, m1 = _month_index(ref.period, annual_month), _month_index(target_month, annual_month)
-    factor: float | None = None
-    if m0 is not None:
-        try:
-            history, long_run = _growth_series(UPRATING_SERIES[index])
-        except ReferenceMissing:
-            history, long_run = {}, None
-        factor = _factor(history, long_run, m0, m1) if (history or long_run is not None) else None
+    series = UPRATING_SERIES[index]
+    history, long_run = _growth_in(str(catalog.reference_dir()), series)
+    factor = None
+    if m0 is not None and m1 is not None and (history or long_run is not None):
+        factor = _factor(history, long_run, m0, m1)
     if factor is None:
-        warnings.warn(
-            ReferenceWarning(
-                "REFERENCE_MISSING",
-                f"no macro series {UPRATING_SERIES[index]!r} to uprate {ref.table}.{ref.metric} "
-                f"from {ref.period} to {target_month}; value left unscaled",
-            ),
-            stacklevel=2,
-        )
-        return replace(ref, value=base_value, uprating_factor=1.0)
+        note = (MISSING, f"no macro series {series!r} to uprate {ref.table}.{ref.metric} from {ref.period} "
+                         f"to {target_month}; value left unscaled")
+        return replace(ref, value=base_value, uprating_factor=1.0, warnings=(*ref.warnings, note))
     return replace(ref, value=base_value * factor, uprating_factor=factor)

@@ -7,3 +7,7 @@ master_uni,computer_science,1,gross_annual_salary_fte,median,95000,CHF/year,2023
 master_uni,computer_science,1,gross_annual_salary_fte,p90,120000,CHF/year,2023,fixture_src,official,
 bachelor_uni,all,1,gross_annual_salary_fte,median,70000,CHF/year,2023,fixture_src,official,
 master_uni,business_economics,5,gross_annual_salary_fte,median,110000,CHF/year,2023,fixture_src,estimate,
+bachelor_uni,business_economics,1,gross_annual_salary_fte,p25,60000,CHF/year,2023,fixture_src,official,
+bachelor_uni,business_economics,1,gross_annual_salary_fte,p75,90000,CHF/year,2023,fixture_src,official,
+master_uni,business_economics,5,gross_annual_salary_fte,p25,90000,CHF/year,2021,fixture_src,official,
+master_uni,business_economics,5,gross_annual_salary_fte,p75,130000,CHF/year,2021,fixture_src,official,

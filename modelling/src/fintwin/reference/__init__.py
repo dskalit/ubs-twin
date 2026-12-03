@@ -11,14 +11,12 @@ from fintwin.reference.citation import citation
 from fintwin.reference.lookup import (
     LogNormalRef,
     RefValue,
-    ReferenceWarning,
     distribution,
     interpolate,
-    needs_fallback_warning,
     value_at,
 )
 
 __all__ = [
-    "GeoKey", "LogNormalRef", "RefValue", "ReferenceMissing", "ReferenceWarning", "citation",
-    "distribution", "interpolate", "needs_fallback_warning", "resolve_city", "value_at",
+    "GeoKey", "LogNormalRef", "RefValue", "ReferenceMissing", "citation",
+    "distribution", "interpolate", "resolve_city", "value_at",
 ]

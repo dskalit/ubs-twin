@@ -67,14 +67,14 @@ def _load(directory: str, table_id: str) -> pd.DataFrame:
     return df.reset_index(drop=True)
 
 
-
 def load_table(table_id: str) -> pd.DataFrame:
     """A value table: key columns and text columns as strings, ``value`` as float.
 
+    The returned frame is the shared cached one: treat it as read-only (no per-call copy).
     Raises :class:`ReferenceMissing` when the table or its catalog row is missing or malformed.
     Rows whose ``value`` is empty or not finite are dropped here; the validator reports them.
     """
-    return _load(str(catalog.reference_dir()), table_id).copy()
+    return _load(str(catalog.reference_dir()), table_id)
 
 
 def has_table(table_id: str) -> bool:

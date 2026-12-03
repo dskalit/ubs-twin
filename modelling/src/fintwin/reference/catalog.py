@@ -15,15 +15,18 @@ import json
 import os
 import re
 import unicodedata
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any, TypeVar
 
 import pandas as pd
 
+_F = TypeVar("_F", bound=Callable[..., Any])
 ENV_REFERENCE_DIR = "FINTWIN_REFERENCE_DIR"
 PLACEHOLDER_SOURCE_ID = "placeholder"
 
+ENV_REPO_ROOT = "FINTWIN_REPO_ROOT"
 _REPO_ROOT = Path(__file__).resolve().parents[4]
 _MODELLING_ROOT = Path(__file__).resolve().parents[3]
 
@@ -88,16 +91,27 @@ class Source:
     notes: str
 
 
+def repo_root() -> Path:
+    """Repository root: ``$FINTWIN_REPO_ROOT`` if set, else derived from this file's location."""
+    env = os.environ.get(ENV_REPO_ROOT)
+    return Path(env).resolve() if env else _REPO_ROOT
+
+
+@functools.lru_cache(maxsize=32)
+def _resolved(path: str) -> Path:
+    return Path(path).resolve()
+
+
 def reference_dir() -> Path:
     """Folder holding ``catalog.csv``, ``sources.csv`` and ``tables/``."""
     env = os.environ.get(ENV_REFERENCE_DIR)
-    return Path(env).resolve() if env else _REPO_ROOT / "reference-data"
+    return _resolved(env) if env else repo_root() / "reference-data"
 
 
-_CACHED: list = []
+_CACHED: list[Any] = []
 
 
-def register_cache(fn):
+def register_cache(fn: _F) -> _F:
     """Register an ``lru_cache``-d loader so :func:`clear_caches` empties it too; returns ``fn``."""
     _CACHED.append(fn)
     return fn
@@ -130,12 +144,21 @@ def read_csv_strings(path: Path) -> pd.DataFrame:
     return pd.read_csv(path, dtype=str, keep_default_na=False, na_filter=False, encoding="utf-8")
 
 
-def load_config() -> dict:
-    """``modelling/config/reference_defaults.json`` without the ``_comment`` keys."""
-    path = _MODELLING_ROOT / "config" / "reference_defaults.json"
-    with path.open(encoding="utf-8") as fh:
+def load_config_file(name: str) -> dict[str, Any]:
+    """``modelling/config/<name>.json`` without the ``_*`` documentation keys (cached; do not mutate)."""
+    return _config(name)
+
+
+@functools.lru_cache(maxsize=8)
+def _config(name: str) -> dict[str, Any]:
+    with (_MODELLING_ROOT / "config" / f"{name}.json").open(encoding="utf-8") as fh:
         raw = json.load(fh)
     return {k: v for k, v in raw.items() if not k.startswith("_")}
+
+
+def load_config() -> dict[str, Any]:
+    """``modelling/config/reference_defaults.json`` without the ``_comment`` keys (cached)."""
+    return _config("reference_defaults")
 
 
 def normalise_name(text: str) -> str:
@@ -211,7 +234,7 @@ def load_catalogue_table(name: str) -> pd.DataFrame:
 
 def catalogue_ids(name: str) -> list[str]:
     """Ids of a catalogue table in file order."""
-    return load_catalogue_table(name)[CATALOGUE_ID_COLUMN[name]].tolist()
+    return _catalogue_table(str(reference_dir()), name)[CATALOGUE_ID_COLUMN[name]].tolist()
 
 
 def table_keys(table_id: str) -> list[str]:
@@ -242,31 +265,40 @@ def resolve_city(name: str, canton: str | None = None) -> GeoKey:
     raise ReferenceMissing(f"city {name!r} is not in geo.csv and no canton was given")
 
 
+@register_cache
+@functools.lru_cache(maxsize=8)
+def _geo_maps(directory: str) -> tuple[dict[str, tuple[str, str]], dict[str, str]]:
+    """``city_id -> (canton, great_region)`` and ``canton -> great_region``."""
+    cities = {r["city_id"]: (r["canton"], r["great_region"])
+              for r in _catalogue_table(directory, "geo").to_dict("records")}
+    cantons = {r["canton"]: r["great_region"] for r in _catalogue_table(directory, "cantons").to_dict("records")}
+    return cities, cantons
+
+
+@register_cache
+@functools.lru_cache(maxsize=4096)
+def _geo_chain(directory: str, geo: GeoKey) -> tuple[GeoKey, ...]:
+    cities, cantons = _geo_maps(directory)
+    chain = [geo]
+    canton: str | None = None
+    region: str | None = None
+    if geo.level == "city" and geo.code in cities:
+        canton, region = cities[geo.code]
+        chain.append(GeoKey("canton", canton))
+    elif geo.level == "canton":
+        canton = geo.code
+        region = cantons.get(canton)
+    if geo.level in ("city", "canton") and region:
+        chain.append(GeoKey("region", region))
+    if geo.level != "country":
+        chain.append(GeoKey("country", DEFAULT_COUNTRY))
+    return tuple(chain)
+
+
 def geo_chain(geo: GeoKey) -> list[GeoKey]:
     """Fallback chain ``city -> canton -> region -> country`` (plan 02 §6), starting at ``geo``.
 
     Levels that cannot be derived (unknown city or canton) are skipped; the country ``CH`` is
     appended for Swiss places. A foreign country key stays alone.
     """
-    directory = str(reference_dir())
-    chain = [geo]
-    canton: str | None = None
-    region: str | None = None
-    if geo.level == "city":
-        geo_tbl = _catalogue_table(directory, "geo")
-        hit = geo_tbl[geo_tbl["city_id"] == geo.code]
-        if not hit.empty:
-            canton, region = hit.iloc[0]["canton"], hit.iloc[0]["great_region"]
-            chain.append(GeoKey("canton", canton))
-    elif geo.level == "canton":
-        canton = geo.code
-    if geo.level in ("city", "canton") and canton is not None and region is None:
-        cantons = _catalogue_table(directory, "cantons")
-        hit = cantons[cantons["canton"] == canton]
-        if not hit.empty:
-            region = hit.iloc[0]["great_region"]
-    if geo.level in ("city", "canton") and region:
-        chain.append(GeoKey("region", region))
-    if geo.level != "country":
-        chain.append(GeoKey("country", DEFAULT_COUNTRY))
-    return chain
+    return list(_geo_chain(str(reference_dir()), geo))

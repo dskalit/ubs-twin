@@ -21,7 +21,8 @@ def citation(source_id: str) -> str:
     placeholder row are shown as ``n/a``."""
     src = get_source(source_id)
     title = f"{src.dataset_title} ({src.dataset_code})" if src.dataset_code else src.dataset_title
-    parts = [src.provider, title, src.geography, src.reference_period, f"Retrieved {src.retrieved}" if src.retrieved else "", src.url, src.license]
+    retrieved = f"Retrieved {src.retrieved}" if src.retrieved else ""
+    parts = [src.provider, title, src.geography, src.reference_period, retrieved, src.url, src.license]
     if source_id == PLACEHOLDER_SOURCE_ID:
         parts[4] = "not retrieved"
     return " — ".join(p if p else "n/a" for p in parts)
