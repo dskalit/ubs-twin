@@ -138,9 +138,18 @@ def test_period_latest_not_after_requested():
     assert lookup("rents", RENT, "median", keys, city("zurich")).value == 1850
 
 
-def test_period_before_every_row_is_missing():
-    with pytest.raises(ReferenceMissing):
-        lookup("rents", RENT, "median", {"rooms": "2"}, city("zurich"), period="2019")
+def test_period_before_every_row_uses_earliest_later_period_and_warns():
+    with pytest.warns(ReferenceWarning) as caught:
+        ref = lookup("rents", RENT, "median", {"rooms": "2"}, city("zurich"), period="2019")
+    assert (ref.value, ref.period) == (1750, "2021")
+    assert ref.resolved_keys["period"] == "2021" and ref.fallback_level == "city"
+    assert caught[0].message.code == "REFERENCE_FALLBACK"
+    assert needs_fallback_warning(ref, city("zurich"))
+    # no warning and no "period" key when an earlier or equal period exists
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        ok = lookup("rents", RENT, "median", {"rooms": "2"}, city("zurich"), period="2021")
+    assert "period" not in ok.resolved_keys and ok.value == 1750
 
 
 def test_invalid_period_is_rejected():

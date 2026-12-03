@@ -2,7 +2,7 @@
 
 Fallback rules: geography ``city -> canton -> region -> country`` comes first; at each level an
 exact key value beats ``all``, then the ``stat`` preference order decides, then the latest period
-<= the requested one (default latest).
+<= the requested one, else the earliest later period (flagged; default: latest).
 """
 
 from __future__ import annotations
@@ -87,7 +87,7 @@ class LogNormalRef:
 def needs_fallback_warning(ref: RefValue, requested: GeoKey | None = None) -> bool:
     """True when the value came from a coarser geography than requested or via the ``all``
     wildcard: callers add a ``REFERENCE_FALLBACK`` warning (plan 02 §6)."""
-    if ref.fallback_level == "wildcard":
+    if ref.fallback_level == "wildcard" or "period" in ref.resolved_keys:
         return True
     if requested is None:
         return False
@@ -138,7 +138,11 @@ def _pick_period(rows: pd.DataFrame, period: str | None) -> pd.DataFrame:
         limit = period_sort_key(period)
         if limit is None:
             raise ValueError(f"invalid period {period!r}; use YYYY, YYYY-MM or 'long_run'")
-        dated = dated[dated["_pk"].map(lambda k: k <= limit)]
+        earlier = dated[dated["_pk"].map(lambda k: k <= limit)]
+        if earlier.empty and not dated.empty:  # nothing at or before the request: earliest later period
+            first = min(dated["_pk"])
+            return dated[dated["_pk"] == first].drop(columns="_pk")
+        dated = earlier
     if dated.empty:
         return rows[rows["period"] == LONG_RUN]
     best = max(dated["_pk"])
@@ -175,8 +179,26 @@ def _resolve(
         at_level = df if place is None else df[(df["geo_level"] == place.level) & (df["geo_code"] == place.code)]
         hit = _best_at_level(at_level, key_cols, stats, keys, period)
         if hit is not None:
-            return _to_ref(table, hit, key_cols, keys, place, requested or (chain[0] if chain else None))
+            ref = _to_ref(table, hit, key_cols, keys, place, requested or (chain[0] if chain else None))
+            return _flag_later_period(ref, period)
     return None
+
+
+def _flag_later_period(ref: RefValue, period: str | None) -> RefValue:
+    """If the value's period is later than the requested one (nothing earlier existed), record the
+    period used in ``resolved_keys["period"]`` and warn ``REFERENCE_FALLBACK`` (plan 02 §6)."""
+    limit = period_sort_key(period) if period else None
+    used = period_sort_key(ref.period)
+    if limit is None or used is None or used <= limit:
+        return ref
+    warnings.warn(
+        ReferenceWarning(
+            "REFERENCE_FALLBACK",
+            f"{ref.table}.{ref.metric}: no value for period <= {period}; using the earliest later period {ref.period}",
+        ),
+        stacklevel=4,
+    )
+    return replace(ref, resolved_keys={**ref.resolved_keys, "period": ref.period})
 
 
 def _best_at_level(rows: pd.DataFrame, key_cols: list[str], stats: list[str], keys: dict[str, str],
