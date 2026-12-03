@@ -14,6 +14,7 @@ import pytest
 from fastapi.testclient import TestClient
 from jsonschema import Draft202012Validator
 
+import fintwin
 from fintwin.api import hashing
 from fintwin.api.app import create_app
 from fintwin.api.errors import ApiError
@@ -95,11 +96,32 @@ def post_json(client: TestClient, path: str, doc) -> object:
 
 # ---- documents ----------------------------------------------------------------------------------
 
+def _reference_hash_by_hand(root: Path) -> str:
+    """SHA-256 over path + bytes of tables/*.csv|json (sorted) and sources.csv, computed independently."""
+    import hashlib
+    digest = hashlib.sha256()
+    files = sorted(f for f in (root / "tables").iterdir() if f.suffix in (".csv", ".json")) + [root / "sources.csv"]
+    for f in files:
+        digest.update(f.relative_to(root).as_posix().encode() + b"\0" + f.read_bytes() + b"\0")
+    return digest.hexdigest()
+
+
 def test_health(client):
     body = client.get("/health").json()
     assert set(body) == {"status", "engine_version", "contracts_version", "reference_data_hash"}
     assert body["status"] == "ok" and body["contracts_version"] == "1.0.0"
-    assert len(body["reference_data_hash"]) == 64
+    assert body["engine_version"] == fintwin.__version__
+    assert body["reference_data_hash"] == _reference_hash_by_hand(CONTRACTS.parent / "reference-data")
+
+
+def test_health_hash_follows_the_reference_folder(client, reference_copy):
+    from fintwin.reference import catalog
+    before = client.get("/health").json()["reference_data_hash"]
+    assert before == _reference_hash_by_hand(reference_copy)
+    _touch(reference_copy / "tables" / "geo.csv", "\n")
+    catalog.clear_caches()
+    after = client.get("/health").json()["reference_data_hash"]
+    assert after != before and after == _reference_hash_by_hand(reference_copy)
 
 
 def test_questionnaire_is_the_contract_file(client):
@@ -127,8 +149,16 @@ def test_city_options_carry_their_canton_for_the_dependent_dropdown(client):
     assert city["extra"]["canton"] == "VD" and city["group"] == "VD"
 
 
-def test_countries_options_are_a_list_even_without_table(client):
-    assert isinstance(client.get("/catalog/options/countries").json(), list)
+def test_countries_options_come_from_the_countries_table(client, reference_copy):
+    from fintwin.reference import catalog
+    assert client.get("/catalog/options/countries").json() == []  # the fixture folder has no countries table
+    (reference_copy / "tables" / "countries.csv").write_text(
+        "country,name_en,currency,source_id,notes\nCH,Switzerland,CHF,placeholder,\nDE,Germany,EUR,placeholder,\n",
+        encoding="utf-8")
+    catalog.clear_caches()
+    assert client.get("/catalog/options/countries").json() == [
+        {"value": "CH", "label": "Switzerland", "extra": {"currency": "CHF"}},
+        {"value": "DE", "label": "Germany", "extra": {"currency": "EUR"}}]
 
 
 def test_profile_categories_options_need_a_built_profile(client, alexia):
@@ -227,6 +257,9 @@ def test_upload_accepts_answers_as_a_plain_form_field_and_as_of_date(client, led
                            data={"answers": json.dumps(answers_small), "as_of_date": "2025-08-31"})
     assert response.status_code == 200, response.content[:300]
     assert_valid("profile.schema.json", response.json())
+    text = hashing.canonical_json(answers_small) + "2025-08-31"
+    expected = hashlib.sha256(ledger_small.read_bytes() + text.encode()).hexdigest()[:8]
+    assert response.json()["profile_id"] == "U-" + expected  # plan 05: bytes + canonical answers + as_of_date
 
 
 def test_upload_errors(client, ledger_small, answers_small):
@@ -463,6 +496,33 @@ def test_engine_codes_outside_the_error_enum_become_invalid_request(client, runn
     finally:
         runner.fail = None
     assert error["details"]["reason"] == "SOME_FUTURE_CODE"
+
+
+def test_identical_concurrent_requests_compute_once(client, alexia, request_doc):
+    import threading
+    import time
+    from concurrent.futures import ThreadPoolExecutor
+
+    service = client.app.state.service
+    calls = []
+
+    def slow(profile, request):
+        calls.append(1)
+        time.sleep(0.3)
+        return _json("examples/scenario-result.example.json")
+
+    request_doc["seed"] = 31337
+    barrier = threading.Barrier(4)
+
+    def one(_):
+        barrier.wait()
+        return service.run_scenario(copy.deepcopy(request_doc), slow)
+
+    with ThreadPoolExecutor(4) as pool:
+        outcomes = list(pool.map(one, range(4)))
+    assert len(calls) == 1
+    assert len({data for data, _, _ in outcomes}) == 1 and sorted(hit for _, _, hit in outcomes) == [False, True, True, True]
+    assert not service._locks  # nothing left behind
 
 
 # ---- size limits --------------------------------------------------------------------------------

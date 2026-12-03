@@ -3,13 +3,15 @@ the cached scenario run (plan 05 §2)."""
 
 from __future__ import annotations
 
+import contextlib
 import dataclasses
 import functools
 import hashlib
 import io
 import json
 import logging
-from collections.abc import Callable
+import threading
+from collections.abc import Callable, Iterator
 from pathlib import Path
 from typing import Any
 
@@ -83,6 +85,8 @@ class Service:
         self.settings = settings or load_settings()
         self.profiles = ProfileStore(self.settings.cache_dir)
         self.results = ResultCache(self.settings.cache_dir)
+        self._locks: dict[str, tuple[threading.Lock, int]] = {}
+        self._locks_guard = threading.Lock()
 
     # ---- static documents ------------------------------------------------------------------
 
@@ -180,6 +184,33 @@ class Service:
         cached = self.results.get(key)
         if cached is not None:
             return cached, key, True
+        with self._key_lock(key):  # identical concurrent requests compute once; the others wait and hit
+            cached = self.results.get(key)
+            if cached is not None:
+                return cached, key, True
+            data = self._compute(profile, doc, runner)
+            self.results.put(key, data)
+        return data, key, False
+
+    @contextlib.contextmanager
+    def _key_lock(self, key: str) -> Iterator[None]:
+        """A lock per cache key, forgotten when nobody waits for it any more."""
+        with self._locks_guard:
+            lock, users = self._locks.get(key, (threading.Lock(), 0))
+            self._locks[key] = (lock, users + 1)
+        try:
+            with lock:
+                yield
+        finally:
+            with self._locks_guard:
+                lock, users = self._locks[key]
+                if users == 1:
+                    del self._locks[key]
+                else:
+                    self._locks[key] = (lock, users - 1)
+
+    def _compute(self, profile: Profile, doc: dict[str, Any], runner: ScenarioRunner) -> bytes:
+        """Run the engine and serialise (and, if configured, contract-check) the result."""
         result = runner(profile, doc)
         if self.settings.validate_results:
             problems = [f"{'/'.join(map(str, e.absolute_path))}: {e.message[:120]}"
@@ -189,9 +220,7 @@ class Service:
                 log.error("scenario result violates the contract: %s", problems[:5])
                 raise ApiError("INTERNAL_ERROR", "the scenario result violated the result contract",
                                {"violations": problems[:5]})
-        data = json.dumps(result, ensure_ascii=False, separators=(",", ":"), allow_nan=False).encode("utf-8")
-        self.results.put(key, data)
-        return data, key, False
+        return json.dumps(result, ensure_ascii=False, separators=(",", ":"), allow_nan=False).encode("utf-8")
 
 
 def _read_ledger(data: bytes, filename: str | None) -> pd.DataFrame:
