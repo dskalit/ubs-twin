@@ -1,0 +1,146 @@
+{
+  "pragmatiq": {
+    "generated_users": 5000,
+    "kept_users": 1411,
+    "kept_share": 0.282,
+    "dropped_transactions": {
+      "crypto_topup": {
+        "rows": 3392,
+        "gbp": 180531.7
+      },
+      "overdraft_fee": {
+        "rows": 962,
+        "gbp": 4810.0
+      },
+      "p2p_in": {
+        "rows": 50621,
+        "gbp": 2267497.31
+      },
+      "p2p_out": {
+        "rows": 51211,
+        "gbp": 2297598.77
+      }
+    },
+    "chf_per_gbp": 2.6901,
+    "health_insurance_imputed": true,
+    "donors_used": 629,
+    "max_times_one_donor_used": 10,
+    "median_income_ratio_to_donor": 1.017
+  },
+  "rows": {
+    "profiles": 2611,
+    "transactions": 1589041,
+    "goals": 3246,
+    "assets": 5218,
+    "liabilities": 668
+  },
+  "summary": {
+    "pragmatiq": {
+      "profiles": 1411,
+      "employment_mix": {
+        "employed": 0.637,
+        "retired": 0.207,
+        "self_employed": 0.123,
+        "student": 0.033
+      },
+      "household_mix": {
+        "single": 0.441,
+        "couple": 0.264,
+        "family": 0.175,
+        "shared_housing": 0.12
+      },
+      "age_median": 45.0,
+      "transactions_per_person_month": 30.6,
+      "imputed_transaction_share": 0.033,
+      "category_share_of_rows": {
+        "groceries": 0.186,
+        "retail": 0.178,
+        "restaurants": 0.17,
+        "transport": 0.14,
+        "leisure": 0.112,
+        "pharmacy": 0.057,
+        "salary_or_support": 0.035,
+        "health_insurance": 0.033,
+        "telecom": 0.031,
+        "utilities": 0.024,
+        "travel": 0.02,
+        "housing_rent": 0.013
+      },
+      "median_monthly_chf": {
+        "income": 6733.0,
+        "fixed_costs": 1535.0,
+        "variable_spending": 2538.0,
+        "one_off_net": -342.0,
+        "net_cash_flow": 1523.0
+      },
+      "median_income_by_employment": {
+        "employed": 7824.0,
+        "retired": 4112.0,
+        "self_employed": 7547.0,
+        "student": 2242.0
+      },
+      "median_savings_rate": 0.241,
+      "share_with_rent": 0.407,
+      "share_negative_net_cash_flow": 0.03,
+      "share_irregular_income_cv_over_0.12": 0.399,
+      "median_opening_cash_chf": 54482.0
+    },
+    "starter_kit": {
+      "profiles": 1200,
+      "employment_mix": {
+        "employed": 0.568,
+        "retired": 0.18,
+        "part_time": 0.1,
+        "self_employed": 0.088,
+        "student": 0.032,
+        "unemployed": 0.031
+      },
+      "household_mix": {
+        "single": 0.393,
+        "couple": 0.291,
+        "family": 0.2,
+        "shared_housing": 0.116
+      },
+      "age_median": 46.0,
+      "transactions_per_person_month": 19.2,
+      "imputed_transaction_share": 0.0,
+      "category_share_of_rows": {
+        "groceries": 0.339,
+        "restaurants": 0.13,
+        "retail": 0.078,
+        "leisure": 0.078,
+        "pharmacy": 0.052,
+        "housing_rent": 0.052,
+        "health_insurance": 0.052,
+        "utilities": 0.052,
+        "transport": 0.052,
+        "telecom": 0.052,
+        "salary_or_support": 0.052,
+        "travel": 0.004,
+        "unexpected_expense": 0.004,
+        "annual_bonus": 0.002,
+        "education": 0.0
+      },
+      "median_monthly_chf": {
+        "income": 5570.0,
+        "fixed_costs": 2653.0,
+        "variable_spending": 682.0,
+        "one_off_net": -38.0,
+        "net_cash_flow": 2239.0
+      },
+      "median_income_by_employment": {
+        "employed": 7744.0,
+        "part_time": 4316.0,
+        "retired": 3798.0,
+        "self_employed": 7074.0,
+        "student": 1176.0,
+        "unemployed": 511.0
+      },
+      "median_savings_rate": 0.418,
+      "share_with_rent": 1.0,
+      "share_negative_net_cash_flow": 0.174,
+      "share_irregular_income_cv_over_0.12": 0.088,
+      "median_opening_cash_chf": 53116.0
+    }
+  }
+}

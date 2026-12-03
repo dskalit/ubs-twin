@@ -1,0 +1,6 @@
+# isolated environment for the pragmatiq generator
+.venv-pragmatiq/
+# generator output and the built dataset are reproducible: see README.md
+raw/
+output/*.csv
+__pycache__/

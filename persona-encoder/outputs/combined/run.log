@@ -1,0 +1,33 @@
+device cpu; loading combined data from /Users/adnana24/ubshackathon/ubs-twin/unified-data/output
+  profiles: starter_kit 1200, pragmatiq 1411
+[pretrain] masked-event pretraining on training profiles, months up to 2025-12
+frequency baseline on validation: category CE 2.211, amount CE 2.235, relative CE 1.842
+epoch  1  train 7.321  val 6.609 (category acc 0.247, amount acc 0.164, relative acc 0.303)  39.7s
+epoch  2  train 6.374  val 6.221 (category acc 0.248, amount acc 0.220, relative acc 0.294)  39.6s
+epoch  3  train 6.217  val 6.154 (category acc 0.249, amount acc 0.228, relative acc 0.306)  39.6s
+epoch  4  train 6.177  val 6.128 (category acc 0.250, amount acc 0.235, relative acc 0.309)  42.1s
+epoch  5  train 6.146  val 6.096 (category acc 0.252, amount acc 0.237, relative acc 0.309)  39.4s
+epoch  6  train 6.127  val 6.077 (category acc 0.250, amount acc 0.239, relative acc 0.310)  37.6s
+epoch  7  train 6.097  val 6.059 (category acc 0.250, amount acc 0.245, relative acc 0.303)  38.4s
+epoch  8  train 6.068  val 6.035 (category acc 0.253, amount acc 0.246, relative acc 0.306)  38.3s
+epoch  9  train 6.045  val 6.024 (category acc 0.254, amount acc 0.250, relative acc 0.310)  38.6s
+epoch 10  train 6.034  val 6.008 (category acc 0.252, amount acc 0.254, relative acc 0.314)  38.1s
+epoch 11  train 6.020  val 5.997 (category acc 0.254, amount acc 0.253, relative acc 0.312)  38.1s
+epoch 12  train 6.008  val 5.976 (category acc 0.254, amount acc 0.253, relative acc 0.315)  38.6s
+epoch 13  train 5.978  val 5.940 (category acc 0.255, amount acc 0.256, relative acc 0.315)  38.6s
+epoch 14  train 5.899  val 5.872 (category acc 0.266, amount acc 0.260, relative acc 0.318)  38.3s
+epoch 15  train 5.855  val 5.816 (category acc 0.282, amount acc 0.266, relative acc 0.311)  38.5s
+epoch 16  train 5.823  val 5.810 (category acc 0.278, amount acc 0.263, relative acc 0.319)  38.3s
+epoch 17  train 5.790  val 5.786 (category acc 0.281, amount acc 0.270, relative acc 0.319)  37.9s
+epoch 18  train 5.743  val 5.736 (category acc 0.291, amount acc 0.275, relative acc 0.321)  41.0s
+epoch 19  train 5.733  val 5.723 (category acc 0.290, amount acc 0.276, relative acc 0.325)  38.8s
+epoch 20  train 5.695  val 5.692 (category acc 0.295, amount acc 0.275, relative acc 0.327)  39.7s
+epoch 21  train 5.667  val 5.672 (category acc 0.300, amount acc 0.283, relative acc 0.330)  39.5s
+epoch 22  train 5.648  val 5.657 (category acc 0.299, amount acc 0.278, relative acc 0.335)  39.0s
+epoch 23  train 5.623  val 5.637 (category acc 0.300, amount acc 0.284, relative acc 0.338)  41.5s
+epoch 24  train 5.608  val 5.608 (category acc 0.303, amount acc 0.290, relative acc 0.344)  40.6s
+epoch 25  train 5.577  val 5.611 (category acc 0.301, amount acc 0.289, relative acc 0.344)  43.9s
+epoch 26  train 5.573  val 5.587 (category acc 0.306, amount acc 0.293, relative acc 0.350)  40.2s
+epoch 27  train 5.551  val 5.591 (category acc 0.305, amount acc 0.293, relative acc 0.349)  39.5s
+epoch 28  train 5.549  val 5.576 (category acc 0.311, amount acc 0.293, relative acc 0.349)  39.5s
+epoch 29  train 5.545  val 5.560 (category acc 0.309, amount acc 0.297, relative acc 0.352)  39.9s

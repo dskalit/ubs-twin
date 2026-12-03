@@ -1,0 +1,114 @@
+{
+  "profile_id": "P00001",
+  "display_name": "Alexia",
+  "synthetic": true,
+  "as_of": "2025-12-31",
+  "history_months": 12,
+  "split": "test",
+  "personal_share": 0.87,
+  "fields": [
+    {
+      "key": "monthly_income_chf",
+      "label": "Regular monthly income",
+      "value": 1198.81,
+      "display": "CHF 1,199 / month",
+      "provenance": "account",
+      "confidence": 1.0,
+      "confidence_label": "high",
+      "last_updated": "2025-12-31",
+      "method": "Recency-weighted mean of the last 12 months (half-life 6 months), pulled toward the population mean of CHF 6,096, which weighs as much as 0.0 months of own data.",
+      "feeds": "phases[].monthly_income_chf",
+      "personal_share": 0.996
+    },
+    {
+      "key": "monthly_fixed_costs_chf",
+      "label": "Fixed monthly costs",
+      "value": 1349.79,
+      "display": "CHF 1,350 / month",
+      "provenance": "account",
+      "confidence": 1.0,
+      "confidence_label": "high",
+      "last_updated": "2025-12-31",
+      "method": "Recency-weighted mean of the last 12 months (half-life 6 months), pulled toward the population mean of CHF 2,722, which weighs as much as 0.0 months of own data.",
+      "feeds": "phases[].monthly_expenses_chf (part)",
+      "personal_share": 0.997
+    },
+    {
+      "key": "monthly_variable_spending_chf",
+      "label": "Variable everyday spending",
+      "value": 619.72,
+      "display": "CHF 620 / month",
+      "provenance": "account",
+      "confidence": 0.985,
+      "confidence_label": "high",
+      "last_updated": "2025-12-31",
+      "method": "Recency-weighted mean of the last 12 months (half-life 6 months), pulled toward the population mean of CHF 691, which weighs as much as 6.5 months of own data.",
+      "feeds": "phases[].monthly_expenses_chf (part)",
+      "personal_share": 0.617
+    },
+    {
+      "key": "income_variation",
+      "label": "Month-to-month income variation",
+      "value": 0.0813,
+      "display": "\u00b18% (regular)",
+      "provenance": "account",
+      "confidence": 0.987,
+      "confidence_label": "high",
+      "last_updated": "2025-12-31",
+      "method": "Coefficient of variation of the last 12 monthly incomes; confidence is the chance that the regular call (threshold 12%) is right given 12 months.",
+      "feeds": "Monte Carlo income noise"
+    },
+    {
+      "key": "irregular_income_probability",
+      "label": "Irregular income (learned)",
+      "value": 0.0049,
+      "display": "Unlikely (0%), no held-out skill",
+      "provenance": "learned-model",
+      "confidence": 0.911,
+      "confidence_label": "high",
+      "last_updated": "2025-12-31",
+      "method": "Gradient-boosted probe on the 64-dimensional persona-encoder embedding of the last 12 months. On 241 held-out profiles: ROC-AUC 0.672, PR-AUC 0.187, Brier 0.0798 against 0.0795 for the population rate. It showed no held-out skill over the population rate, so its confidence is only the population rate's (91% of people have regular income).",
+      "feeds": "Monte Carlo income noise: expected variation 5.4% = p x 21.0% + (1 - p) x 5.3%",
+      "expected_income_variation": 0.0541,
+      "held_out_skill": false
+    }
+  ],
+  "simulation_inputs": {
+    "monthly_income_chf": 1198.81,
+    "monthly_expenses_chf": 1969.51,
+    "income_variation": 0.0813,
+    "income_variation_source": "account",
+    "income_variation_rule": "learned-model only if its probe beat raw aggregates on held-out profiles (95 % paired bootstrap interval of the PR-AUC difference above zero)"
+  },
+  "one_off_events": {
+    "annual_bonus": {
+      "observed_per_year": 0.0,
+      "observed_median_chf": null,
+      "population_per_year": 0.38,
+      "population_median_chf": 4207.11
+    },
+    "education": {
+      "observed_per_year": 2.0,
+      "observed_median_chf": 773.09,
+      "population_per_year": 0.065,
+      "population_median_chf": 857.92
+    },
+    "travel": {
+      "observed_per_year": 1.0,
+      "observed_median_chf": 137.99,
+      "population_per_year": 0.838,
+      "population_median_chf": 883.08
+    },
+    "unexpected_expense": {
+      "observed_per_year": 1.0,
+      "observed_median_chf": 1060.56,
+      "population_per_year": 0.816,
+      "population_median_chf": 963.7
+    }
+  },
+  "notes": [
+    "Synthetic data only. Conditional estimates for exploring scenarios, not forecasts or advice.",
+    "The learned-model row estimates an input to the simulation (income noise). The simulation engine remains the only thing that projects money.",
+    "personal_share: how much of an amount comes from this person's own months rather than the population prior."
+  ]
+}

@@ -24,6 +24,7 @@ from . import config
 from .data import EventStore
 from .features import aggregate_features, estimate_level, fit_priors, group_series, recency_weights
 from .model import PersonaEncoder, pad_batch
+from .train import score_masked, validation_batches
 
 METRICS = ("roc_auc", "pr_auc", "brier")
 PROBES = ("gbt", "logreg")  # gbt is primary: the plan's first option and PRAGMA's default probe
@@ -202,13 +203,14 @@ def _salary_event_states(model, store, pids, end_month, n_months, device, max_ev
     return np.concatenate(out)
 
 
-def _salary_bucket_stats(store, pids, end_month, n_months) -> np.ndarray:
-    """No model: how many distinct amount buckets the salary tokens use, and their spread."""
+def _salary_bucket_stats(store, pids, end_month, n_months, column: int = 1) -> np.ndarray:
+    """No model: how many distinct buckets the salary tokens use in one token column
+    (1 = magnitude bucket, 4 = relative amount), and their spread."""
     salary = store.tokenizer.category_id("salary_or_support")
     rows = []
     for p in pids:
         tokens = store.tokens(p, end_month, n_months)
-        buckets = tokens[tokens[:, 0] == salary, 1]
+        buckets = tokens[tokens[:, 0] == salary, column]
         rows.append([len(np.unique(buckets)), buckets.std()])
     return np.asarray(rows, dtype=float)
 
@@ -227,6 +229,8 @@ def where_the_signal_goes(model, mcfg, store, splits, device) -> dict:
         variants = {
             "salary amount buckets, no model": (_salary_bucket_stats(store, fit_ids, cut, h),
                                                 _salary_bucket_stats(store, test_ids, cut, h)),
+            "salary relative-amount tokens, no model": (_salary_bucket_stats(store, fit_ids, cut, h, column=4),
+                                                        _salary_bucket_stats(store, test_ids, cut, h, column=4)),
             "encoder states over salary events only": (
                 _salary_event_states(model, store, fit_ids, cut, h, device, mcfg.max_events),
                 _salary_event_states(model, store, test_ids, cut, h, device, mcfg.max_events)),
@@ -261,6 +265,89 @@ def cold_start_check(store, splits) -> dict:
     return out
 
 
+POOLINGS = {"mean": "mean over all events", "salary": "mean over salary events"}
+
+
+def compare_encoders(encoders: dict, splits: dict, profiles, tcfg: config.TrainConfig, device, log=print) -> dict:
+    """Two encoders, same profiles, same questions. `encoders` maps a name to (model,
+    model config, EventStore built with that model's tokenizer); the first is the
+    baseline. Differences are paired bootstrap intervals on the same test profiles."""
+    base, new = list(encoders)
+    store0 = encoders[base][2]
+    cut = store0.month_index(config.CUT_MONTH)
+    fit_ids, test_ids = splits["train"] + splits["val"], splits["test"]
+    y_fit = (income_variation(store0, fit_ids, cut) > config.IRREGULAR_INCOME_CV).astype(int)
+    y_test = (income_variation(store0, test_ids, cut) > config.IRREGULAR_INCOME_CV).astype(int)
+    out = {"encoders": list(encoders), "fit_profiles": len(fit_ids), "test_profiles": len(test_ids),
+           "test_positives": int(y_test.sum()), "masked_events": {}, "embedding_checks": {}, "by_history": {}}
+    for name, (model, mcfg, store) in encoders.items():
+        _, batches = validation_batches(store, splits["val"], mcfg, tcfg)
+        out["masked_events"][name] = score_masked(model, batches, device)
+        out["embedding_checks"][name] = embedding_checks(model, mcfg, store, splits, profiles, device)
+    pairs = [(f"{new}/{pool}/{kind}", f"{base}/{pool}/{kind}") for pool in POOLINGS for kind in PROBES]
+    pairs.append((f"{new}/mean/gbt", "aggregates/gbt"))
+    for h in config.HISTORY_MONTHS:
+        preds = {"prior": np.full(len(test_ids), y_fit.mean())}
+        agg_fit, agg_test = (aggregate_features(store0, ids, cut, h).to_numpy() for ids in (fit_ids, test_ids))
+        preds["aggregates/gbt"] = make_probe("gbt").fit(agg_fit, y_fit).predict_proba(agg_test)[:, 1]
+        for name, (model, mcfg, store) in encoders.items():
+            model.eval()
+            features = {
+                "mean": (embed(model, store, fit_ids, cut, h, device, mcfg.max_events),
+                         embed(model, store, test_ids, cut, h, device, mcfg.max_events)),
+                "salary": (_salary_event_states(model, store, fit_ids, cut, h, device, mcfg.max_events),
+                           _salary_event_states(model, store, test_ids, cut, h, device, mcfg.max_events)),
+            }
+            for pool, (x_fit, x_test) in features.items():
+                for kind in PROBES:
+                    preds[f"{name}/{pool}/{kind}"] = make_probe(kind).fit(x_fit, y_fit).predict_proba(x_test)[:, 1]
+        scores, comparisons = bootstrap(y_test, preds, pairs)
+        out["by_history"][str(h)] = {"scores": scores, "comparisons": comparisons}
+        log(f"{h:2d} months  PR-AUC (mean pooling, gbt)  {base} {scores[f'{base}/mean/gbt']['pr_auc']['value']:.3f}  "
+            f"{new} {scores[f'{new}/mean/gbt']['pr_auc']['value']:.3f}  "
+            f"aggregates {scores['aggregates/gbt']['pr_auc']['value']:.3f}")
+    return out
+
+
+def render_comparison(comparison: dict, title: str, notes: list[str]) -> str:
+    base, new = comparison["encoders"]
+    lines = [f"# {title}", "", *notes, "",
+             f"Same {comparison['test_profiles']} held-out starter-kit profiles ({comparison['test_positives']} "
+             f"positive) and the same {comparison['fit_profiles']} starter-kit profiles to fit each probe. "
+             "95 % paired bootstrap intervals in brackets.", "",
+             "## Masked-event prediction on starter-kit validation windows", "",
+             "Identical windows and masks for both encoders (lower cross-entropy is better).", ""]
+    fields = [f for f in ("category", "amount", "relative") if f"{f}_ce" in comparison["masked_events"][base]]
+    lines += ["| Encoder | " + " | ".join(f"{f} CE" for f in fields) + " | " + " | ".join(f"{f} acc" for f in fields)
+              + " |", "|---" * (1 + 2 * len(fields)) + "|"]
+    for name, row in comparison["masked_events"].items():
+        lines.append(f"| {name} | " + " | ".join(f"{row[f'{f}_ce']:.3f}" for f in fields) + " | "
+                     + " | ".join(f"{row[f'{f}_acc']:.3f}" for f in fields) + " |")
+    lines += ["", "## Embedding checks (12 months of history)", "",
+              "| Encoder | Neighbours sharing employment (10-NN) | Self-retrieval top-1 | Self-retrieval top-5 | "
+              "Participation ratio (of 64) |", "|---|---|---|---|---|"]
+    for name, checks in comparison["embedding_checks"].items():
+        knn, ret = checks["employment_status_knn10_purity"], checks["self_retrieval_first_to_second_half_year"]
+        lines.append(f"| {name} | {knn['embedding']:.3f} (chance {knn['chance']:.3f}) | {ret['embedding']['top1']:.3f} | "
+                     f"{ret['embedding']['top5']:.3f} | {checks['spectrum_12_months']['participation_ratio']:.1f} |")
+    lines += ["", "## Probe: irregular income (PR-AUC)", ""]
+    for h, block in comparison["by_history"].items():
+        s, c = block["scores"], block["comparisons"]
+        lines += [f"### {h} months of history", "",
+                  f"Reference: raw aggregates (gbt) {_fmt(s['aggregates/gbt']['pr_auc'])}; "
+                  f"population rate {s['prior']['pr_auc']['value']:.3f}.", "",
+                  f"| Pooling, probe | {base} | {new} | Difference |", "|---|---|---|---|"]
+        for pool, label in POOLINGS.items():
+            for kind in PROBES:
+                a, b = f"{new}/{pool}/{kind}", f"{base}/{pool}/{kind}"
+                lines.append(f"| {label}, {kind} | {_fmt(s[b]['pr_auc'])} | {_fmt(s[a]['pr_auc'])} | "
+                             f"{_fmt_diff(c[f'{a} vs {b}']['pr_auc'])} |")
+        lines.append(f"| {new} mean/gbt vs raw aggregates | | | "
+                     f"{_fmt_diff(c[f'{new}/mean/gbt vs aggregates/gbt']['pr_auc'])} |")
+        lines.append("")
+    return "\n".join(lines) + "\n"
+
+
 # --- report ------------------------------------------------------------------------
 
 def _fmt(metric: dict) -> str:
@@ -278,6 +365,7 @@ def render_results(pretraining: dict, evaluation: dict) -> str:
     ref, best = pretraining["frequency_baseline_validation"], pretraining["best_validation"]
     checks, probe, cold = evaluation["embedding_checks"], evaluation["probe"], evaluation["cold_start"]
     knn, ret = checks["employment_status_knn10_purity"], checks["self_retrieval_first_to_second_half_year"]
+    fields = [f for f in ("category", "amount", "relative") if f"{f}_ce" in best]
     lines = [
         "# Persona encoder: results", "",
         f"Generated by `run_pipeline.py` (seed {config.SEED}, device `{pretraining['device']}`). "
@@ -286,12 +374,12 @@ def render_results(pretraining: dict, evaluation: dict) -> str:
         f"{pretraining['parameters']:,} parameters, {pretraining['train_profiles']} training profiles, "
         f"best epoch {pretraining['best_epoch']} of {len(pretraining['history'])}. Scored on "
         f"{pretraining['validation_windows']} fixed masked windows from validation profiles.", "",
-        "| Predictor | Category CE | Amount CE | Category accuracy | Amount accuracy |",
-        "|---|---|---|---|---|",
-        f"| Population frequencies | {ref['category_ce']:.3f} | {ref['amount_ce']:.3f} | "
-        f"{ref['category_acc']:.3f} | {ref['amount_acc']:.3f} |",
-        f"| Encoder | {best['category_ce']:.3f} | {best['amount_ce']:.3f} | "
-        f"{best['category_acc']:.3f} | {best['amount_acc']:.3f} |", "",
+        "| Predictor | " + " | ".join(f"{f.capitalize()} CE" for f in fields) + " | "
+        + " | ".join(f"{f.capitalize()} accuracy" for f in fields) + " |",
+        "|---" * (1 + 2 * len(fields)) + "|",
+        *(f"| {name} | " + " | ".join(f"{row[f'{f}_ce']:.3f}" for f in fields) + " | "
+          + " | ".join(f"{row[f'{f}_acc']:.3f}" for f in fields) + " |"
+          for name, row in (("Population frequencies", ref), ("Encoder", best))), "",
         f"## 2. Embedding checks ({checks['test_profiles']} test profiles)", "",
         "| Check | Encoder embedding | Raw aggregates | Chance |", "|---|---|---|---|",
         f"| Neighbours sharing employment status (10-NN) | {knn['embedding']:.3f} | {knn['aggregates']:.3f} | "

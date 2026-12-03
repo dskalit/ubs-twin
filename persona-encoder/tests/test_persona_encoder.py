@@ -13,7 +13,7 @@ import torch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from persona_encoder import config  # noqa: E402
-from persona_encoder.data import EventStore, split_profiles  # noqa: E402
+from persona_encoder.data import EventStore, restrict, split_by_source, split_profiles  # noqa: E402
 from persona_encoder.features import Prior, aggregate_features, estimate_level  # noqa: E402
 from persona_encoder.model import IGNORE, PersonaEncoder, mask_events, pad_batch  # noqa: E402
 from persona_encoder.tokenizer import MASK, UNK, EventTokenizer  # noqa: E402
@@ -52,6 +52,11 @@ class TokenizerTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.tok.recency_ids([-1])
 
+    def test_relative_amount_is_against_the_category_median(self):
+        # rent-like category: median of 100, 104, 121, 50 is 102; groceries has one event
+        ids = self.tok.relative_ids([100, -104, 121, 50, 45], [5, 5, 5, 5, 3]) - 2
+        np.testing.assert_array_equal(ids, [4, 4, 7, 0, 4])  # typical, typical, +15-30 %, below -30 %, typical
+
     def test_unknown_category(self):
         self.assertEqual(self.tok.category_ids(["lottery"])[0], UNK)
 
@@ -72,7 +77,7 @@ class StoreTest(unittest.TestCase):
 
     def test_tokens_stop_at_the_as_of_date(self):
         tokens = self.store.tokens("P1", end_month=5, n_months=3)
-        self.assertEqual(len(tokens), 9)
+        self.assertEqual(tokens.shape, (9, 5))
         self.assertEqual(sorted(set(tokens[:, 3].tolist())), [4, 5, 6])  # April to June
 
     def test_window_outside_the_ledger_is_rejected(self):
@@ -97,21 +102,34 @@ class SplitTest(unittest.TestCase):
         self.assertEqual(len(set(ids)), 100)
         self.assertIn(config.DEMO_PROFILE_ID, splits["test"])
 
+    def test_adding_another_source_leaves_the_starter_kit_split_unchanged(self):
+        statuses = ["employed"] * 60 + ["student"] * 20 + ["retired"] * 20
+        starter = pd.DataFrame({"employment_status": statuses, "source_dataset": "starter_kit"},
+                               index=[f"P{i:05d}" for i in range(1, 101)])
+        other = pd.DataFrame({"employment_status": ["employed"] * 40 + ["retired"] * 10, "source_dataset": "pragmatiq"},
+                             index=[f"PQ{i:05d}" for i in range(1, 51)])
+        alone = split_by_source(starter)
+        together = split_by_source(pd.concat([starter, other]))
+        self.assertEqual(restrict(together, starter.index), alone)
+        self.assertEqual(alone, split_profiles(starter))
+        ids = together["train"] + together["val"] + together["test"]
+        self.assertEqual(sorted(ids), sorted(starter.index.tolist() + other.index.tolist()))
+
 
 class ModelTest(unittest.TestCase):
     def setUp(self):
         torch.manual_seed(0)
-        self.model = PersonaEncoder(n_category=8, n_amount=23, n_recency=12, n_month=13,
+        self.model = PersonaEncoder(n_category=8, n_amount=23, n_recency=12, n_month=13, n_relative=11,
                                     d_model=16, n_heads=2, n_layers=1, d_ff=32, dropout=0.0)
         rng = np.random.default_rng(0)
         seqs = [np.stack([rng.integers(3, 8, n), rng.integers(2, 23, n), rng.integers(1, 12, n),
-                          rng.integers(1, 13, n)], axis=1) for n in (5, 9)]
+                          rng.integers(1, 13, n), rng.integers(2, 11, n)], axis=1) for n in (5, 9)]
         self.tokens, self.pad = pad_batch(seqs, max_events=320)
 
     def test_padding_content_does_not_change_the_embedding(self):
         self.model.eval()
         noisy = self.tokens.clone()
-        noisy[0, 5:] = torch.tensor([3, 5, 2, 4])  # sequence 0 has 5 events; the rest is padding
+        noisy[0, 5:] = torch.tensor([3, 5, 2, 4, 6])  # sequence 0 has 5 events; the rest is padding
         torch.testing.assert_close(self.model.embed(self.tokens, self.pad), self.model.embed(noisy, self.pad))
 
     def test_masking(self):
@@ -122,6 +140,8 @@ class ModelTest(unittest.TestCase):
         self.assertTrue(bool(picked.any(dim=1).all()))  # at least one event per sequence
         self.assertFalse(bool(picked[self.pad].any()))  # padding is never a target
         self.assertTrue(bool((masked[..., 1][picked] == MASK).all()))
+        self.assertTrue(bool((masked[..., 4][picked] == MASK).all()))  # relative amount hidden with the amount
+        self.assertTrue(bool(((targets[..., 2] != IGNORE) == picked).all()))
         self.assertFalse(bool((hidden_category & ~picked).any()))
 
     def test_loss_falls_when_overfitting_one_batch(self):
@@ -129,16 +149,25 @@ class ModelTest(unittest.TestCase):
         opt = torch.optim.Adam(self.model.parameters(), lr=1e-2)
         losses = []
         for _ in range(80):
-            loss = sum(self.model.mlm_losses(masked, self.pad, targets))
+            loss = sum(self.model.mlm_losses(masked, self.pad, targets).values())
             opt.zero_grad()
             loss.backward()
             opt.step()
             losses.append(loss.item())
         self.assertLess(losses[-1], 0.5 * losses[0])
 
+    def test_plan_literal_model_ignores_the_relative_token(self):
+        torch.manual_seed(0)
+        plan = PersonaEncoder(n_category=8, n_amount=23, n_recency=12, n_month=13,
+                              d_model=16, n_heads=2, n_layers=1, d_ff=32, dropout=0.0).eval()
+        changed = self.tokens.clone()
+        changed[..., 4] = 2
+        torch.testing.assert_close(plan.embed(self.tokens, self.pad), plan.embed(changed, self.pad))
+        self.assertEqual(set(plan.heads()), {"category", "amount"})
+
     def test_empty_window_is_rejected(self):
         with self.assertRaises(ValueError):
-            pad_batch([np.zeros((0, 4), dtype=np.int64)], max_events=10)
+            pad_batch([np.zeros((0, 5), dtype=np.int64)], max_events=10)
 
 
 class InterpretableLayerTest(unittest.TestCase):

@@ -7,6 +7,10 @@ from pathlib import Path
 PROJECT_DIR = Path(__file__).resolve().parents[1]  # persona-encoder/
 DATA_DIR = PROJECT_DIR.parent / "Data"
 OUTPUT_DIR = PROJECT_DIR / "outputs"
+# Starter kit + pragmatiq people in the same format (built by ../unified-data/build_dataset.py).
+COMBINED_DATA_DIR = PROJECT_DIR.parent / "unified-data" / "output"
+COMBINED_OUTPUT_DIR = OUTPUT_DIR / "combined"
+PRIMARY_SOURCE = "starter_kit"  # the source Alexia and the twin's users come from
 
 SEED = 7
 DEMO_PROFILE_ID = "P00001"  # Alexia. Always placed in the test split.
@@ -21,6 +25,11 @@ AMOUNT_EDGES_CHF = (10, 15, 20, 30, 50, 70, 100, 150, 200, 300, 500, 700,
 # Recency bucket = floor(log2(1 + days before the as-of date)); 2**10 days covers the
 # two-year ledger.
 RECENCY_MAX_BUCKET = 10
+# Relative amount, added after the first run (outputs/v1_plan_tokenizer): each event's CHF
+# divided by the median of its category in the same window. The amount bins are 1.4-1.7x
+# wide, so a salary moving ±4 % and one moving ±21 % mostly share a bin; these edges
+# (ratios to the median) tell them apart.
+RELATIVE_EDGES = (0.70, 0.85, 0.93, 0.97, 1.03, 1.07, 1.15, 1.30)
 
 # Evaluation protocol ---------------------------------------------------------------
 CUT_MONTH = "2025-12"        # encoder and probe inputs end here; labels come after it
@@ -52,6 +61,7 @@ class ModelConfig:
     d_ff: int = 256
     dropout: float = 0.1
     max_events: int = 320  # a 12-month window holds about 230 events; longer ones keep the latest
+    relative_amount: bool = True  # False reproduces the plan-literal tokenizer (v1)
 
 
 @dataclass(frozen=True)
