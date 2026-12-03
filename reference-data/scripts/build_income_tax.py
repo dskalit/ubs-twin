@@ -82,7 +82,8 @@ def main() -> int:
                          f"({pages} of the ESTV publication), block 'Steuerbelastung in Franken', row '{cap}' and row "
                          "'Direkte Bundessteuer'. Church tax of the largest parish confession in the capital included. "
                          "Only deductions without proof; no wealth tax; ESTV 2018 assumptions (fixed 5% BVG, health-premium "
-                         "deduction net of premium reduction).")
+                         "deduction net of premium reduction); AHV/IV/EO deducted at the 2018 rate of 5.125% (2026: 5.3%). Grid starts at "
+                         "CHF 12,500: the lookup interpolates to 0 below it, a slight understatement for UR, SZ, AI, ZG where tax starts earlier.")
                 out_rows.append([
                     "canton", canton, household, f"{x:g}", "effective_tax_rate", "rate", f"{rate:.6f}".rstrip("0").rstrip(".") or "0",
                     "fraction", "2018", SOURCE_ID, "official_derived", notes])
