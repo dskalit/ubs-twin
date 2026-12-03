@@ -207,7 +207,8 @@ of their current context (plan 02). The engine uses it when the context changes 
   `personal_factor = null`, warning `REFERENCE_MISSING`. The engine then keeps the person's own amount while context is unchanged and uses
   reference × 1.0 after a context change (plan 03 §7.3).
 - The synthetic ledger is not calibrated to real Swiss prices, so factors for synthetic users may be far
-  from 1. That is expected and shown, not corrected.
+  from 1. That is expected and shown, not corrected. After a context change the engine carries the rent and health-insurance factors over only partly
+  (plan 03 §7.3); the stored factor itself is unchanged.
 
 ## 7. Questionnaire (`questionnaire.py`)
 
