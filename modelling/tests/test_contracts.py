@@ -159,8 +159,3 @@ def test_cli_validate_contracts_fails_on_broken_contracts(contracts_copy, capsys
     (contracts_copy / "examples" / "error.example.json").write_text("{}", encoding="utf-8")
     assert cli.main(["validate-contracts", "--contracts-dir", str(contracts_copy)]) == 1
     assert "ERROR" in capsys.readouterr().err
-
-
-def test_cli_other_commands_are_not_implemented_yet(capsys):
-    assert cli.main(["run", "--request", "x.json"]) == 2
-    assert "not implemented yet" in capsys.readouterr().err

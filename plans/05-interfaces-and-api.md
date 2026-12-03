@@ -51,7 +51,7 @@ FastAPI app `fintwin.api.app:app`; run locally with
 | GET | `/catalog/options/{kind}` | — | `[{value, label, group?, extra?}]` | kinds: `cantons`, `cities`, `fields_of_study`, `occupations`, `institutions`, `countries`, `profile_categories` (needs `?profile_id=`) |
 | GET | `/profiles/dataset` | — | `[{profile_id, display_name, age, employment_status, city}]` | synthetic users for the demo picker |
 | POST | `/profiles/dataset/{profile_id}` | optional `QuestionnaireAnswers` | `Profile` | builds or rebuilds |
-| POST | `/profiles/upload` | multipart: `transactions` (CSV/JSON file), `answers` (JSON) | `Profile` | `profile_id = "U-" + first 8 hex of SHA-256(transactions bytes + answers JSON)` |
+| POST | `/profiles/upload` | multipart: `transactions` (CSV/JSON file), `answers` (JSON), optional `as_of_date` (plan 01 §2.1) | `Profile` | `profile_id = "U-" + first 8 hex of SHA-256(transactions bytes + canonical answers JSON + as_of_date)` |
 | GET | `/profiles/{profile_id}` | — | `Profile` | 404 if not built |
 | POST | `/scenarios/run` | `ScenarioRequest` | `ScenarioResult` | synchronous; target < 15 s |
 | GET | `/sources/{source_id}` | — | source row + citation | |
@@ -64,7 +64,10 @@ request id; message never leaks stack traces).
 Storage: JSON files under `modelling/.cache/` (`profiles/`, `results/<request_hash>.json`). No database.
 Same request → served from cache (results are deterministic). Cache key = SHA-256 of the canonical
 request JSON + the profile content hash + the package version + a hash of `reference-data/` tables and
-`modelling/config/` (a rebuilt profile keeps its id, so the id alone is not enough).
+`modelling/config/` (a rebuilt profile keeps its id, so the id alone is not enough). The hashes cover only `*.csv`/`*.json` data
+files, the event catalogue and request schema, and exclude `api.json` (server settings do not change results);
+they are computed once when data is loaded, so key and data always match. Requests are size-checked from
+`Content-Length` and while streaming (413), and JSON nesting errors return 400 `BAD_JSON`.
 
 ## 3. CLI (`fintwin.api.cli`)
 

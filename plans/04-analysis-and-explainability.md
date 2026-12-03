@@ -35,7 +35,9 @@ at most whole-percent precision and never claims more precision than ± 2 standa
 - `shock_splits[]`: for `job_loss` (paths with `job_loss_occurred`) and `high_unexpected_expenses` (top
   quartile of `unexpected_total_chf`): `share_of_paths`, `net_worth_end_median_with`,
   `net_worth_end_median_without`. Omitted when the share is 0 or 1.
-- `worst_decile_drivers[]`: for each per-path tally (plan 03 §8) with non-zero spread:
+- `worst_decile_drivers[]`: for each per-path tally (plan 03 §8) with non-zero spread that is an input, not
+  an outcome (exclude `months_cash_negative`, `months_at_credit_limit`, `unfunded_total_chf`); labels are
+  plain language ("how well-paid your first job turns out", never internal slot names):
   mean in the worst 10 % of paths by `net_worth_T` vs. the other 90 %, with unit.
 
 These answer "how do different paths work out depending on different shocks" without extra simulation.
@@ -53,6 +55,10 @@ For each branch and metric `Y = net_worth_T`:
 4. `share_g = reduction_g / Σ_g reduction_g` (shares sum to 1 for display);
    `interaction_share = 1 − Σ_g reduction_g / Var_full` reported separately (can be negative; it measures
    how far the sources interact).
+
+**Noise rule (§4 and §5).** Each `sd_reduction_chf` gets a paired-bootstrap standard error (B = 200,
+named stream `analysis.bootstrap`, deterministic). A reduction below 2 SE is treated as 0 for shares and
+worded "no measurable change"; raw values are never shown as precise when they are noise.
 
 All runs of §4 and §5 use `analysis_n_paths` (plan 03 §10): `Var_full` comes from an unfrozen run of that
 size, never from the headline run.
@@ -119,7 +125,9 @@ formula or inputs change):
 
 - `result.sources[]`: every `source_id` used in any trace of any branch, with the citation string
   (plan 02 §3.1), `url`, `quality`, `license`.
-- `result.assumptions[]`: every input with `quality` ∈ `estimate`, `placeholder`, or `origin = config`,
+- `result.assumptions[]`: every input with `quality` ∈ `estimate`, `placeholder`, or `origin = config`
+  (whatever the item's origin), plus defaults used instead of an answer (e.g. health deductible) and the
+  job-loss hazard (an upper bound: all new SECO registrations),
   with its value and where it is used. The frontend shows these under "assumptions to check".
 
 ### 7.3 Text (`explain/text.py`)
