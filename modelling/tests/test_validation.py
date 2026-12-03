@@ -112,23 +112,79 @@ def test_mc_summary_matches_the_reported_result(example_request):
     mine = mc_error.summarise_run(profile, req, 400, 3)
     reported = scenario_result(profile, req, analysis_n_paths=200)
     for b in reported["branches"]:
-        assert mine[b["branch_id"]]["p50"] == pytest.approx(b["summary"]["net_worth_end"]["p50"], abs=0.01)
+        m = mine[b["branch_id"]]
+        assert m["p50"] == pytest.approx(b["summary"]["net_worth_end"]["p50"], abs=0.01)
+        assert m["se_p50"] == pytest.approx(b["summary"]["net_worth_end_mc_se"]["p50"], abs=0.01)
+        delta = b["summary"]["delta_vs_baseline"]
+        assert m["delta"] == (None if delta is None else delta["net_worth_end_median_difference"])
         for g in b["summary"]["goals"]:
             if g["probability"] is not None:
-                p, se, _ = mine[b["branch_id"]]["goals"][g["goal_id"]]
+                p, se, _ = m["goals"][g["goal_id"]]
                 assert p == pytest.approx(g["probability"], abs=1e-4) and se == pytest.approx(g["mc_standard_error"], abs=1e-5)
 
 
-def test_mc_analyse_pass_and_fail_rules():
-    def run(p50, p, se):
-        return {"b": {"p5": 0.0, "p50": p50, "p95": 2.0, "goals": {"g": (p, se, "Goal")}}}
+def mc_run(p50=100_000.0, se=2_000.0, delta=20_000.0, p=0.5, pse=0.011):
+    """One synthetic run: a baseline and one branch."""
+    return {"base": {"p5": 0.0, "p50": 50_000.0, "p95": 2.0, "se_p50": 1_000.0, "delta": None,
+                     "goals": {"g": (0.5, 0.01, "Goal")}},
+            "b": {"p5": 0.0, "p50": p50, "p95": 2.0, "se_p50": se, "delta": delta, "goals": {"g": (p, pse, "Goal")}}}
 
-    large = run(100_000.0, 0.5, 0.004)
-    ok = mc_error.analyse([run(100_900.0, 0.505, 0.011) for _ in range(3)], large)
-    assert ok["passed"] and ok["branches"]["b"]["p50_tol"] == 1000.0  # 1 % of 100,000 beats CHF 500
-    bad = mc_error.analyse([run(103_000.0, 0.505, 0.011) for _ in range(3)], large)
-    assert not bad["medians_ok"] and not bad["passed"]
-    far = mc_error.analyse([run(100_000.0, 0.6, 0.011) for _ in range(3)], large)
-    assert far["prob_within"] == 0 and not far["passed"]
-    small_value = mc_error.analyse([run(1_000.0 + 400.0, 0.5, 0.01)] * 2, run(1_000.0, 0.5, 0.01))
-    assert small_value["branches"]["b"]["p50_tol"] == 500.0 and small_value["medians_ok"]
+
+def mc_series(p50s, deltas, **kw):
+    return [{**mc_run(p50=a, delta=d, **kw), "base": {**mc_run()["base"], "p50": 49_000.0 + 2_000.0 * (i % 2)}}
+            for i, (a, d) in enumerate(zip(p50s, deltas, strict=True))]
+
+
+def test_mc_analyse_passes_when_all_three_rules_hold():
+    large = mc_run(p50=100_000.0, delta=20_000.0, p=0.5)
+    small = mc_series([98_000.0, 102_000.0, 99_000.0, 101_000.0], [19_900.0, 20_100.0, 20_000.0, 19_950.0],
+                      p=0.505)
+    a = mc_error.analyse(small, large)
+    assert a["baseline_id"] == "base" and a["delta_tol"] == 500.0  # 1 % of 50,000 is below CHF 500
+    assert a["a_ok"] and a["b_ok"] and a["c_ok"] and a["passed"]
+    assert a["branches"]["b"]["ratio"] == pytest.approx(2_000.0 / np.std([98e3, 102e3, 99e3, 101e3], ddof=1))
+
+
+def test_mc_rule_a_ratio_band():
+    large = mc_run()
+    wide = mc_error.analyse(mc_series([90_000.0, 110_000.0, 95_000.0, 105_000.0], [20_000.0] * 4), large)
+    assert wide["branches"]["b"]["ratio"] < 0.7 and not wide["a_ok"] and not wide["passed"]
+    narrow = mc_error.analyse(mc_series([99_900.0, 100_100.0, 99_950.0, 100_050.0], [20_000.0] * 4), large)
+    assert narrow["branches"]["b"]["ratio"] > 1.3 and not narrow["a_ok"]
+    assert mc_error.analyse(mc_series([100_000.0] * 3, [20_000.0] * 3, se=0.0), large)["branches"]["b"]["ratio"] == 1.0
+
+
+def test_mc_rule_b_paired_difference_tolerance():
+    large = mc_run(p50=100_000.0)
+    ok = mc_error.analyse(mc_series([98e3, 102e3, 99e3, 101e3], [19_800.0, 20_200.0, 20_000.0, 20_000.0]), large)
+    assert ok["b_ok"] and ok["delta_tol"] == 500.0
+    bad = mc_error.analyse(mc_series([98e3, 102e3, 99e3, 101e3], [18_000.0, 22_000.0, 20_000.0, 20_000.0]), large)
+    assert not bad["b_ok"] and not bad["passed"] and bad["branches"]["b"]["delta"]["sd"] > 500.0
+    big_base = {**large, "base": {**large["base"], "p50": 1_000_000.0}}  # 1 % of 1,000,000 = 10,000
+    assert mc_error.analyse(mc_series([98e3, 102e3, 99e3, 101e3], [18_000.0, 22_000.0, 20_000.0, 20_000.0]), big_base)["b_ok"]
+
+
+def test_mc_rule_c_probabilities_and_exclusion():
+    large = mc_run(p=0.5)
+    far = mc_error.analyse(mc_series([99e3, 101e3, 100e3], [20_000.0] * 3, p=0.6), large)
+    assert far["c_within"] == 3 and far["c_n"] == 6 and not far["c_ok"] and not far["passed"]  # only the baseline goal fits
+    # a large-run probability below 1 % or above 99 % is excluded however far the small runs are
+    for p_large in (0.005, 0.995):
+        excl = mc_error.analyse(mc_series([99e3, 101e3, 100e3], [20_000.0] * 3, p=0.3), mc_run(p=p_large))
+        assert excl["c_ok"] and excl["c_n"] == 3 and excl["branches"]["b"]["goals"]["g"]["excluded"]  # only the baseline goal is checked
+
+
+def test_mc_render_states_computed_numbers_and_no_old_rule():
+    large = mc_run()
+    a = mc_error.analyse(mc_series([98e3, 102e3, 99e3, 101e3], [19_800.0, 20_200.0, 20_000.0, 20_000.0]), large)
+    text = mc_error.render(a, {"small": 2000, "large": 20000, "n_seeds": 4}, 1.0)
+    assert "Verdict: PASS" in text and "(a)" in text and "(b)" in text and "(c)" in text
+    assert "90 %" not in text and "only goal" not in text and "below 0.1 %" not in text
+    failed = mc_error.render(mc_error.analyse(mc_series([90e3, 110e3, 95e3, 105e3], [20_000.0] * 4), large),
+                             {"small": 2000, "large": 20000, "n_seeds": 4}, 1.0)
+    assert "Verdict: FAIL" in failed and "outside in 1 branch(es): b" in failed
+
+
+def test_order_of_magnitude():
+    assert mc_error.order_of_magnitude(27_500) == "30,000" and mc_error.order_of_magnitude(149) == "100"
+    assert mc_error.order_of_magnitude(0) == "n/a"
