@@ -82,8 +82,17 @@ def _schema_errors(doc: Any) -> None:
     errors = sorted(validator.iter_errors(doc), key=lambda e: [str(p) for p in e.absolute_path])
     if errors:
         err = errors[0]
-        where = "/".join(str(p) for p in err.absolute_path) or "request"
-        raise RequestError(f"invalid request at {where}: {err.message}", "INVALID_REQUEST")
+        path = list(err.absolute_path)
+        where = "/".join(str(p) for p in path) or "request"
+        if err.validator == "maxItems" and path and path[-1] in ("children", "events"):
+            parent = doc
+            for part in path[:-1]:
+                parent = parent[part]
+            what = "children (branches)" if path[-1] == "children" else "events"
+            raise RequestError(f"node '{parent.get('id', '?')}' has {len(err.instance)} {what}; at most "
+                               f"{err.validator_value} are allowed", "TOO_MANY_BRANCHES")
+        message = err.message if len(err.message) <= 200 else err.message[:200] + "…"
+        raise RequestError(f"invalid request at {where}: {message}", "INVALID_REQUEST")
 
 
 def parse_request(doc: dict[str, Any], profile: Profile) -> ScenarioRequest:
@@ -139,8 +148,8 @@ def _parse_node(raw: dict, horizon: int, ids: dict[str, set[str]], categories: l
         if ev["start_month_offset"] >= horizon:
             raise RequestError(f"{where}: start_month_offset {ev['start_month_offset']} is outside the horizon "
                                f"(0 to {horizon - 1})", "INVALID_REQUEST")
-        params = validate_params(ev["template"], ev.get("params", {}), where, categories)
         template = get_template(ev["template"])
+        params = validate_params(ev["template"], ev.get("params", {}), where, categories)
         params = template.validate(params, ValidationContext(profile, start_month, horizon, where))
         events.append(EventSpec(ev["id"], ev["template"], ev.get("label") or template_label(ev["template"]),
                                 ev["start_month_offset"], params))

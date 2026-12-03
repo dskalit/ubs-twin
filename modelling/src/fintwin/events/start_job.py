@@ -165,4 +165,4 @@ class StartJobTemplate:
                                      {"occupation_id": occ, "age_band": band}, geo=geo, drop=("age_band",))
         if dist is None:
             raise ScenarioError(f"event '{event_id}': no salary data for occupation '{occ}'")
-        return dist, ctx.refs.uprate(dist.refs[0], ctx.start_month, "wage"), 0
+        return dist, ctx.refs.uprate(dist.refs[0], ctx.start_month, "wage", drop=("age_band",)), 0

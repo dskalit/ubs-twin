@@ -122,9 +122,9 @@ class Refs:
             return None
         return self.note(ref)
 
-    def uprate(self, ref: RefValue, month: str, index: str | None) -> RefValue:
-        """``value_at`` with its warnings collected."""
-        return self.note(value_at(ref, month, index))
+    def uprate(self, ref: RefValue, month: str, index: str | None, *, drop: Sequence[str] = ()) -> RefValue:
+        """``value_at`` with its warnings collected (``drop``: expected wildcard keys, as in ``lookup``)."""
+        return self._note_filtered(value_at(ref, month, index), drop)
 
     def rule(self, rule_id: str, canton: str | None, period: str | None = None) -> RefValue | None:
         """A rule value: scope ``canton`` first, then ``CH`` (plan 02 §5.10, plan 03 §7.3). Missing -> None."""
