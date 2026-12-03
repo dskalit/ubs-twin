@@ -22,7 +22,9 @@ otherwise, so typos fail loudly.
 ### 1.1 Versioning
 
 - Every document carries `schema_version` (semver). Current: `1.0.0` for all except the scenario result,
-  `1.2.0` (additive: optional `summary.net_worth_end_mc_se`, plan 04 §2; `source_note`, plan 07 §B), and the
+  `1.3.0` (additive: optional `summary.net_worth_end_mc_se`, plan 04 §2; `source_note`, plan 07 §B; goal readings,
+  `delta_vs_reference`, `cash_low`, `break_even`, `text.conflict_lines`, plan 09 §7), the scenario request, `1.1.0`
+  (options `compare_to` and `balances`; the engine accepts `1.0.0` and `1.1.0`), and the
   event catalogue, `1.2.0` (phase 2 templates; PhD salary, plan 07 §A). Contract files may differ in minor version; `validate-contracts` checks the major
   version only. `api.json` `enabled_phase` = 2.
 - **Patch**: wording, descriptions. **Minor**: new optional fields, new enum values the consumer can ignore,

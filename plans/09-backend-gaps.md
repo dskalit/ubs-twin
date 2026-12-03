@@ -194,6 +194,25 @@ Request `options.balances`: subset of `cash`, `investments`, `debt`, `net_worth`
 then contains `months` plus only those keys; the result schema makes the five keys optional (only `months` required).
 Summaries are unchanged (computed on all balances).
 
+### 7.4a Implementation notes (done, branch `feat/goal-readings`)
+
+- Config: `goal_conflict` in `engine.json` holds `min_drop_pp` = 15 and also `min_se_multiple` = 2 (the "2 SE" of
+  §7.2 is a config value too, with the same `_why`). The 15-point rule is inclusive (a drop of exactly 15 points
+  counts, with a 1e-9 float tolerance).
+- `mc_standard_error` of a goal difference is the sample sd (ddof 1) of the paired indicator difference over
+  `sqrt(N)`; it is omitted only for goals without a month in the horizon (those have no difference either).
+- Schema: all new result fields are optional in `scenario-result.schema.json` (additive minor, like
+  `net_worth_end_mc_se`) but always emitted; `goals[].liquid_at_target`, `median_gap_chf` and
+  `month_median_reaches_target` are `null` outside the horizon.
+- With `compare_to` set, the baseline is compared too (it gets `delta_vs_reference`, `break_even` and, if it is
+  clearly worse on a goal, a conflict line); `delta_vs_baseline` stays `null` for it. Only the reference branch
+  itself has `delta_vs_reference`, `break_even`, `comparison_reference` null and no conflict lines. Without
+  `compare_to`, `delta_vs_reference` is `null` everywhere and `break_even` is against the baseline.
+- `break_even.month` is the first month of the final stretch in which the median paired difference is at least 0
+  (the first simulated month if it never is below 0); `null` if the last month is below 0.
+- Reference label in sentences: "Nothing changes" for the baseline, else the labels of the branch below the root
+  joined by " / ".
+
 ### 7.5 Contracts, tests, acceptance
 
 - Result `schema_version` 1.3.0, request 1.1.0 (the engine accepts 1.0.0 and 1.1.0 requests), CHANGELOG entries,
