@@ -46,6 +46,8 @@ class SalarySpec:
     known: bool = False
     start_t: int = 0
     event_id: str = ""
+    #: fixed-term contract (a doctoral position, plan 07 A): no job-loss process while it lasts
+    fixed_term: bool = False
 
 
 @dataclass
@@ -89,6 +91,8 @@ class JobGroup:
     base_netpays: list[NetPay] | None = None
     base_idx: np.ndarray | None = None
     relocated: np.ndarray | None = None
+    #: fixed-term contract: hazard 0, no benefit item, no "share unemployed" trace layer (plan 07 A)
+    fixed_term: bool = False
     #: current job after ``change_workload``: (T,) multiplier new ÷ old workload of the as_of gross salary
     #: (plan 03 §4.6); None = never changed
     workload_factor: np.ndarray | None = None

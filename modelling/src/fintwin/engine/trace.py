@@ -19,6 +19,7 @@ FORMULAS = {
     "rent_new_lease": " × (1 + new-lease premium)",
     "salary_graduate": "net pay of a graduate job: gross (reference salary for degree and field, regional wage level) − social contributions − tax",
     "salary_occupation": "net pay of the occupation: gross (reference salary for the job's great region) − social contributions − tax",
+    "salary_doctoral": "net pay of a doctoral position: gross from the published salary scale (year {year} of the PhD) − social contributions − tax",
     "salary_known": "net pay of the offered salary: gross (your offer) − social contributions − tax",
     "benefit": "unemployment benefit: replacement rate × last gross monthly salary × (1 − tax rate), for the months you are unemployed",
     "tuition": "tuition fee per semester × price index, paid every 6 months",
