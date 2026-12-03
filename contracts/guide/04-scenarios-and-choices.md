@@ -103,8 +103,7 @@ user set, plus required ones. Unknown params are rejected (`422 INVALID_PARAMS` 
 
 ## All choices (current catalogue)
 
-Phase 1 is live. Phase 2 is being built: it appears in `GET /catalog/events` when enabled, and its fields
-may still change slightly until then. Phase 3 is planned only. **Always render from the catalogue
+Phases 1 and 2 are live (`GET /catalog/events` lists them). Phase 3 is planned only and hidden by the API. **Always render from the catalogue
 response**; the tables below are for orientation.
 
 ### `start_studies` — Start studies (phase 1)
@@ -187,9 +186,9 @@ Work more or fewer hours in your current job.
 
 | Param | Type | Required | Default | Allowed values / range | Notes |
 |---|---|---|---|---|---|
-| `workload_pct` | integer | yes | — | 10 – 100 % |  |
+| `workload_pct` | integer | yes | — | 10 – 100 % | Share of a full-time job, e.g. 80 for four days a week. Applies to the job you have at that time. |
 
-Effects shown to the user: Salary scales with workload.
+Effects shown to the user: Gross salary scales with the new workload compared with your current one; Tax and social contributions are recalculated on the new salary.
 
 ### `career_break` — Career break (phase 2)
 
@@ -197,9 +196,9 @@ Stop working for some months (travel, family, sabbatical) and return to the same
 
 | Param | Type | Required | Default | Allowed values / range | Notes |
 |---|---|---|---|---|---|
-| `duration_months` | integer | yes | — | 1 – 36 months |  |
+| `duration_months` | integer | yes | — | 1 – 36 months | You keep your spending habits but earn nothing during the break. |
 
-Effects shown to the user: No salary during the break; No unemployment insurance during the break.
+Effects shown to the user: No salary during the break; No unemployment insurance during the break (no job loss either); The job resumes afterwards at the same salary level.
 
 ### `invest_monthly` — Invest every month (phase 2)
 
@@ -207,10 +206,10 @@ Move a fixed amount from cash to investments every month.
 
 | Param | Type | Required | Default | Allowed values / range | Notes |
 |---|---|---|---|---|---|
-| `amount_chf` | currency | yes | — | 1 – |  |
-| `risk_tolerance` | choice | no | `medium` | `low`, `medium`, `high` |  |
+| `amount_chf` | currency | yes | — | 1 – | Moved from cash to investments each month, as long as your cash stays above your emergency buffer. |
+| `risk_tolerance` | choice | no | `medium` | `low`, `medium`, `high` | Safe, balanced and growth portfolios have different average returns and ups and downs, based on long-run Swiss data. Past returns are no promise. |
 
-Effects shown to the user: Replaces your current saving habit.
+Effects shown to the user: Replaces your current saving habit; Your investments follow the chosen style's returns from the start month.
 
 ### `buy_home` — Buy a home (phase 2)
 
@@ -218,16 +217,16 @@ Buy a flat or house with a mortgage. Checks Swiss affordability and equity rules
 
 | Param | Type | Required | Default | Allowed values / range | Notes |
 |---|---|---|---|---|---|
-| `price_chf` | currency | yes | — | 50000 – |  |
-| `city_id` | choice | yes | — | `GET /catalog/options/cities` |  |
+| `price_chf` | currency | yes | — | 50000 – | Purchase price in CHF at the time of buying. Notary and land-register costs are not included. |
+| `city_id` | choice | yes | — | `GET /catalog/options/cities` | You move there when you buy. |
 | `property_type` | choice | yes | — | `apartment`, `house` |  |
 | `rooms` | choice | yes | — | `2`, `3`, `4`, `5_plus` |  |
-| `down_payment_chf` | currency | yes | — | 0 – |  |
-| `mortgage_product` | choice | no | `fixed_10y` | `saron`, `fixed_5y`, `fixed_10y` |  |
+| `down_payment_chf` | currency | yes | — | 0 – | The cash you put in. Banks usually want at least 20 % of the price, and at least 10 % must be your own cash, not pension-fund money. |
+| `mortgage_product` | choice | no | `fixed_10y` | `saron`, `fixed_5y`, `fixed_10y` | The interest rate is the average rate for this product at the time of the purchase and is kept constant. |
 
-Effects shown to the user: Affordability and equity check; Rent replaced by mortgage interest, amortisation and maintenance; Home value counted in net worth.
+Effects shown to the user: Affordability and equity check: if you do not pass, the branch is shown but marked as not feasible; Rent stops; mortgage interest, amortisation and maintenance start; The down payment moves from cash into the home; Home value (follows prices) counts in net worth, the mortgage counts as debt.
 
-### `have_child` (not available yet) — Have a child (phase 3)
+### `have_child` — Have a child (phase 3, not available yet)
 
 Child costs, family allowances and childcare; optional workload change.
 
@@ -238,7 +237,7 @@ Child costs, family allowances and childcare; optional workload change.
 
 Effects shown to the user: Child costs and allowances; Childcare costs; Optional workload change.
 
-### `scholarship` (not available yet) — Scholarship (phase 3)
+### `scholarship` — Scholarship (phase 3, not available yet)
 
 A grant paid monthly for a period.
 
@@ -248,7 +247,6 @@ A grant paid monthly for a period.
 | `duration_months` | integer | yes | — | 1 – 72 months |  |
 
 Effects shown to the user: Monthly income for the duration.
-
 
 ## What each choice does (so the UI can explain it)
 
@@ -278,7 +276,7 @@ Effects shown to the user: Monthly income for the duration.
   200, e.g. `-20` = spend 20 % less on restaurants), or add a new regular amount (`target: "new_item"`,
   `mode: "amount"`, `value` CHF per month, `direction`). Optionally for `duration_months`; rises with
   inflation unless `indexed: false`. The targets come from `GET /catalog/options/profile_categories?profile_id=…`.
-- **Phase 2** (when enabled): `change_workload` scales the current salary; `career_break` stops the
+- **Phase 2**: `change_workload` scales the current salary; `career_break` stops the
   salary for some months and resumes the same job; `invest_monthly` invests a fixed amount each month
   (replacing the saving habit); `buy_home` checks Swiss affordability rules (at least 20 % equity, of
   which 10 % not from pension funds; housing costs at an imputed 5 % rate ≤ one third of income). A branch

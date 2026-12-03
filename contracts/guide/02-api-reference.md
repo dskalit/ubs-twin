@@ -45,10 +45,10 @@ Returns [`contracts/questionnaire.json`](../questionnaire.json) unchanged: 4 sec
 ## 3. `GET /catalog/events`
 
 Returns [`contracts/event-catalog.json`](../event-catalog.json), without the choice types of phases that
-are not enabled yet. Today phase 1 is enabled: `start_studies`, `start_job`, `move`, `one_off`,
-`recurring_change`. Phase 2 (`change_workload`, `career_break`, `invest_monthly`, `buy_home`) is being
-built and will appear here without any frontend change. Every field of every choice:
-[04-scenarios-and-choices.md](04-scenarios-and-choices.md).
+are not enabled yet. Enabled today (phases 1 and 2): `start_studies`, `start_job`, `move`, `one_off`,
+`recurring_change`, `change_workload`, `career_break`, `invest_monthly`, `buy_home`. Phase 3 (`have_child`,
+`scholarship`) is hidden until it is built; it will then appear here without any frontend change. Every field of
+every choice: [04-scenarios-and-choices.md](04-scenarios-and-choices.md).
 
 ## 4. `GET /catalog/options/{kind}`
 

@@ -36,9 +36,9 @@ assumes the UI follows them.
 | `NO_JOB_AFTER_STUDIES` | Studies end without a following job in this scenario |
 | `DEGREE_ASSUMED` | A graduate job without a known degree: an average over all degrees was used |
 | `FACTOR_DEFAULTED` | Typical level used instead of the person's own (no reference at today's place) |
-| `NO_ACTIVE_JOB` | (phase 2) workload change or career break without a job to apply it to |
-| `DOWN_PAYMENT_CASH_SHORT` | (phase 2) in more than 5 % of futures, cash for the down payment is not there |
-| `HOME_PRICE_FAR_FROM_REFERENCE` | (phase 2) the home price is far from typical prices per m² there |
+| `NO_ACTIVE_JOB` | workload change or career break without a job to apply it to |
+| `DOWN_PAYMENT_CASH_SHORT` | in more than 5 % of futures, cash for the down payment is not there |
+| `HOME_PRICE_FAR_FROM_REFERENCE` | the home price is far from typical prices per m² there |
 
    Unknown codes: show the `message`; it is always readable.
 
