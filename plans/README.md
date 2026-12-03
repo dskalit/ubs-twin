@@ -12,6 +12,7 @@ An agent or a person picking up work reads `00-overview.md` first, then the plan
 | [04-analysis-and-explainability.md](04-analysis-and-explainability.md) | Goal probabilities, confidence, uncertainty breakdown, value of information, traces | Agreed |
 | [05-interfaces-and-api.md](05-interfaces-and-api.md) | Contracts, API endpoints, versioning, coordination with the frontend | Agreed |
 | [06-validation-and-testing.md](06-validation-and-testing.md) | Tests, generality run, calibration backtest, Monte Carlo error, data checks | Agreed |
+| [07-final-round.md](07-final-round.md) | PhD salary, checkable justifications (source locators, published salary percentiles), checklist tests, submission overview | Agreed |
 | [backlog.md](backlog.md) | Known limitations and possible fixes/improvements after the MVP; not agreed work | Backlog |
 
 ## Rules for working with plans
