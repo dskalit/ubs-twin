@@ -13,7 +13,7 @@ health_insurance,tables/health_insurance.csv,P1,canton;premium_region;age_group;
 tuition,tables/tuition.csv,P1,institution_id;level;student_origin,fee_per_semester;typical_duration;study_material_monthly,planned,institution fee pages
 macro,tables/macro.csv,P1,series,value (history) and mean/sd (long_run),planned,FSO CPI and wage index; SNB
 labour_market,tables/labour_market.csv,P1,geo_level;geo_code;age_band,unemployment_rate;monthly_job_loss_hazard;mean_unemployment_duration,done,SECO 2025 annual averages: unemployment_rate for CH 26 cantons 7 great regions and CH by age band (canton x age not published); mean completed duration (stock / inflow) CH all ages only; job-loss hazard CH all only (upper bound: all new registrations)
-rules,tables/rules.csv,P1,rule_id;scope,value,in_progress,"unemployment insurance; finance; housing (estimates); mortgage; minimum wages GE BS JU NE (TI sector-specific: no row). moving_cost_abroad: no source, no row"
+rules,tables/rules.csv,P1,rule_id;scope,value,done,"unemployment insurance; finance; housing (estimates); mortgage; minimum wages GE BS JU NE (TI sector-specific: no row). moving_cost_abroad absent: phase-2, no source found"
 transport,tables/transport.csv,P2,geo_level;geo_code;product,price,planned,SBB and fare networks
 spending_elasticities,tables/spending_elasticities.csv,P2,model_category,income_elasticity,planned,derived from FSO household budget survey
 countries,tables/countries.csv,P2,country,catalogue,planned,9 countries
