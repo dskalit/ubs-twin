@@ -1,0 +1,4 @@
+{
+  "_why": "Employment statuses of the questionnaire that do not exist in Data/ use the peer group of the nearest status that does (plan 01 §4.1). An apprentice has a small training income and is still in education, like a student.",
+  "apprentice": "student"
+}

@@ -1,0 +1,12 @@
+table_id,file,priority,key_columns,metrics,status,notes
+cantons,tables/cantons.csv,P1,canton,catalogue,done,fixture
+geo,tables/geo.csv,P1,city_id,catalogue,done,fixture
+fields_of_study,tables/fields_of_study.csv,P1,field_id,catalogue,done,fixture
+occupations,tables/occupations.csv,P1,occupation_id,catalogue,done,fixture
+institutions,tables/institutions.csv,P1,institution_id,catalogue,done,fixture
+rents,tables/rents.csv,P1,geo_level;geo_code;rooms,net_rent_monthly,done,fixture
+salaries_graduates,tables/salaries_graduates.csv,P1,degree_level;field_id;years_after,gross_annual_salary_fte,done,fixture
+income_tax,tables/income_tax.csv,P1,geo_level;geo_code;household;gross_income_chf_year,effective_tax_rate,done,fixture
+health_insurance,tables/health_insurance.csv,P1,canton;premium_region;age_group;deductible_chf;insurance_model,premium_monthly,done,fixture
+macro,tables/macro.csv,P1,series,rate,done,fixture
+tuition,tables/tuition.csv,P1,institution_id;level;student_origin,fee_per_semester,planned,fixture: not collected

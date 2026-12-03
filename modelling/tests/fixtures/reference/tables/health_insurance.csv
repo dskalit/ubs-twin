@@ -1,0 +1,4 @@
+canton,premium_region,age_group,deductible_chf,insurance_model,metric,stat,value,unit,period,source_id,quality,notes
+ZH,1,adult_26_plus,300,all,premium_monthly,mean,440,CHF/month,2023,fixture_src,official,
+ZH,all,adult_26_plus,300,all,premium_monthly,mean,420,CHF/month,2023,fixture_src,official,
+VD,all,adult_26_plus,300,all,premium_monthly,mean,450,CHF/month,2023,fixture_src,official,

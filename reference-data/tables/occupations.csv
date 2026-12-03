@@ -1,0 +1,31 @@
+occupation_id,label_en,isco08_code,typical_education,source_id,notes
+software_developer,Software developer,2512,tertiary_uas,ilo_isco08_2008,"typical_education is a project classification of the usual Swiss entry route (efz = federal VET diploma), not a statistic. ISCO-08 2512 Software Developers."
+data_analyst,Data analyst,2120,tertiary_uas,ilo_isco08_2008,"ISCO-08 2120 Mathematicians, Actuaries and Statisticians; no unit group named data analyst exists; alternative 2511 Systems Analysts."
+mechanical_engineer,Mechanical engineer,2144,tertiary_uas,ilo_isco08_2008,ISCO-08 2144 Mechanical Engineers.
+civil_engineer,Civil engineer,2142,tertiary_uas,ilo_isco08_2008,ISCO-08 2142 Civil Engineers.
+electrician,Electrician,7411,vet_efz,ilo_isco08_2008,ISCO-08 7411 Building and Related Electricians.
+polymechanic,Polymechanic,7223,vet_efz,ilo_isco08_2008,ISCO-08 7223 Metal Working Machine Tool Setters and Operators; alternative 7222 Toolmakers.
+carpenter,Carpenter,7115,vet_efz,ilo_isco08_2008,ISCO-08 7115 Carpenters and Joiners.
+commercial_employee,Commercial employee,4110,vet_efz,ilo_isco08_2008,ISCO-08 4110 General Office Clerks.
+accountant,Accountant,2411,tertiary_uas,ilo_isco08_2008,ISCO-08 2411 Accountants.
+bank_relationship_manager,Bank relationship manager,2412,tertiary_uas,ilo_isco08_2008,ISCO-08 2412 Financial and Investment Advisers.
+marketing_specialist,Marketing specialist,2431,tertiary_uas,ilo_isco08_2008,ISCO-08 2431 Advertising and Marketing Professionals.
+project_manager,Project manager,1219,tertiary_uas,ilo_isco08_2008,ISCO-08 1219 Business Services and Administration Managers Not Elsewhere Classified; alternative 2421 Management and Organization Analysts.
+administrative_assistant,Administrative assistant,3343,vet_efz,ilo_isco08_2008,ISCO-08 3343 Administrative and Executive Secretaries.
+customer_service_agent,Customer service agent,4222,vet_efz,ilo_isco08_2008,ISCO-08 4222 Contact Centre Information Clerks.
+retail_sales_assistant,Retail sales assistant,5223,vet_efz,ilo_isco08_2008,ISCO-08 5223 Shop Sales Assistants.
+cook,Cook,5120,vet_efz,ilo_isco08_2008,ISCO-08 5120 Cooks.
+hospitality_staff,Hospitality staff,5131,vet_efz,ilo_isco08_2008,ISCO-08 5131 Waiters.
+logistics_worker,Logistics worker,9333,vet_efz,ilo_isco08_2008,ISCO-08 9333 Freight Handlers; alternative 4321 Stock Clerks.
+nurse,Nurse,2221,tertiary_uas,ilo_isco08_2008,ISCO-08 2221 Nursing Professionals.
+physician_resident,Physician (resident),2211,tertiary_uni,ilo_isco08_2008,ISCO-08 2211 Generalist Medical Practitioners; alternative 2212 Specialist Medical Practitioners.
+pharmacy_assistant,Pharmacy assistant,3213,vet_efz,ilo_isco08_2008,ISCO-08 3213 Pharmaceutical Technicians and Assistants.
+social_worker,Social worker,2635,tertiary_uas,ilo_isco08_2008,ISCO-08 2635 Social Work and Counselling Professionals.
+childcare_worker,Childcare worker,5311,vet_efz,ilo_isco08_2008,ISCO-08 5311 Child Care Workers.
+primary_teacher,Primary teacher,2341,tertiary_teacher_education,ilo_isco08_2008,ISCO-08 2341 Primary School Teachers.
+secondary_teacher,Secondary teacher,2330,tertiary_teacher_education,ilo_isco08_2008,ISCO-08 2330 Secondary Education Teachers.
+police_officer,Police officer,5412,vocational_federal_exam,ilo_isco08_2008,ISCO-08 5412 Police Officers.
+laboratory_technician,Laboratory technician,3111,vet_efz,ilo_isco08_2008,ISCO-08 3111 Chemical and Physical Science Technicians; alternative 3212 Medical and Pathology Laboratory Technicians.
+architect,Architect,2161,tertiary_uni,ilo_isco08_2008,ISCO-08 2161 Building Architects.
+graphic_designer,Graphic designer,2166,tertiary_uas,ilo_isco08_2008,ISCO-08 2166 Graphic and Multimedia Designers.
+lawyer_junior,Junior lawyer,2611,tertiary_uni,ilo_isco08_2008,ISCO-08 2611 Lawyers.

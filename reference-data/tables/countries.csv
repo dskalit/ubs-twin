@@ -1,0 +1,10 @@
+country,name_en,currency,source_id,notes
+DE,Germany,EUR,snb_exchange_rates_2026,Currency code EUR (ISO 4217) as listed in the SNB exchange-rate cubes; country code ISO 3166-1 alpha-2 (plan 02 section 4.5 ids).
+FR,France,EUR,snb_exchange_rates_2026,Currency code EUR (ISO 4217) as listed in the SNB exchange-rate cubes; country code ISO 3166-1 alpha-2 (plan 02 section 4.5 ids).
+IT,Italy,EUR,snb_exchange_rates_2026,Currency code EUR (ISO 4217) as listed in the SNB exchange-rate cubes; country code ISO 3166-1 alpha-2 (plan 02 section 4.5 ids).
+AT,Austria,EUR,snb_exchange_rates_2026,Currency code EUR (ISO 4217) as listed in the SNB exchange-rate cubes; country code ISO 3166-1 alpha-2 (plan 02 section 4.5 ids).
+ES,Spain,EUR,snb_exchange_rates_2026,Currency code EUR (ISO 4217) as listed in the SNB exchange-rate cubes; country code ISO 3166-1 alpha-2 (plan 02 section 4.5 ids).
+NL,Netherlands,EUR,snb_exchange_rates_2026,Currency code EUR (ISO 4217) as listed in the SNB exchange-rate cubes; country code ISO 3166-1 alpha-2 (plan 02 section 4.5 ids).
+SE,Sweden,SEK,snb_exchange_rates_2026,Currency is quoted per 100 units by the SNB (item SEK100); converted in abroad.csv. Currency code SEK (ISO 4217) as listed in the SNB exchange-rate cubes; country code ISO 3166-1 alpha-2 (plan 02 section 4.5 ids).
+GB,United Kingdom,GBP,snb_exchange_rates_2026,ISO 3166-1 alpha-2 GB; Eurostat uses the code UK (mapped in build_abroad.py); OECD uses GBR. Currency code GBP (ISO 4217) as listed in the SNB exchange-rate cubes; country code ISO 3166-1 alpha-2 (plan 02 section 4.5 ids).
+US,United States,USD,snb_exchange_rates_2026,Currency code USD (ISO 4217) as listed in the SNB exchange-rate cubes; country code ISO 3166-1 alpha-2 (plan 02 section 4.5 ids).

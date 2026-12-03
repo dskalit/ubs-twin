@@ -1,0 +1,113 @@
+{
+  "profiles": 1200,
+  "transactions": 552295,
+  "months": "2025-01 to 2026-12 (24 months)",
+  "events_per_profile_month": 19.2,
+  "categories": [
+    "annual_bonus",
+    "education",
+    "groceries",
+    "health_insurance",
+    "housing_rent",
+    "leisure",
+    "pharmacy",
+    "restaurants",
+    "retail",
+    "salary_or_support",
+    "telecom",
+    "transport",
+    "travel",
+    "unexpected_expense",
+    "utilities"
+  ],
+  "exactly_once_every_month": [
+    "health_insurance",
+    "housing_rent",
+    "salary_or_support",
+    "telecom",
+    "transport",
+    "utilities"
+  ],
+  "seasonal_categories_month_of_year": {
+    "annual_bonus": [
+      12
+    ],
+    "education": [
+      2,
+      9
+    ],
+    "travel": [
+      2,
+      8
+    ]
+  },
+  "income_variation_cv_by_employment_status": {
+    "employed": {
+      "min": 0.029,
+      "median": 0.044,
+      "max": 0.056
+    },
+    "part_time": {
+      "min": 0.03,
+      "median": 0.044,
+      "max": 0.053
+    },
+    "retired": {
+      "min": 0.061,
+      "median": 0.082,
+      "max": 0.103
+    },
+    "self_employed": {
+      "min": 0.148,
+      "median": 0.212,
+      "max": 0.261
+    },
+    "student": {
+      "min": 0.063,
+      "median": 0.083,
+      "max": 0.101
+    },
+    "unemployed": {
+      "min": 0.063,
+      "median": 0.081,
+      "max": 0.096
+    }
+  },
+  "income_level_shift_last_vs_first_6_months": {
+    "p01": -0.116,
+    "p99": 0.19,
+    "profiles_beyond_30_percent": 4
+  },
+  "one_offs_without_personal_propensity": {
+    "travel_variance_to_mean": {
+      "observed": 0.584,
+      "if_everyone_shared_one_rate": 0.573
+    },
+    "unexpected_expense_variance_to_mean": {
+      "observed": 0.97,
+      "if_everyone_shared_one_rate": 1.0
+    },
+    "bonus_2026_rate_among_employed_and_self_employed": {
+      "after_a_2025_bonus": 0.582,
+      "after_no_2025_bonus": 0.548
+    }
+  },
+  "variable_spending_share_of_variance_between_people": 0.137,
+  "life_events": {
+    "by_status": {
+      "proposed_not_executed": 600
+    },
+    "with_cash_effect": 0
+  },
+  "profiles_ever_negative_cash": {
+    "count": 61,
+    "by_employment_status": {
+      "student": 32,
+      "unemployed": 20,
+      "retired": 4,
+      "part_time": 3,
+      "employed": 1,
+      "self_employed": 1
+    }
+  }
+}

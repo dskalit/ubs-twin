@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ubs-twin.local/contracts/error.schema.json",
+  "title": "ErrorResponse",
+  "description": "Body of every non-2xx API response (plans/05-interfaces-and-api.md §2).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["error"],
+  "properties": {
+    "error": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "message", "details"],
+      "properties": {
+        "code": {"enum": ["BAD_JSON", "NOT_FOUND", "INVALID_REQUEST", "INVALID_PARAMS", "UNKNOWN_TEMPLATE",
+                          "TOO_MANY_BRANCHES", "PROFILE_INPUT_ERROR", "INTERNAL_ERROR"]},
+        "message": {"type": "string", "description": "Readable by an end user."},
+        "details": {"type": "object", "description": "Machine-readable context, e.g. {\"node_id\": \"masters\", \"param\": \"level\"}."}
+      }
+    }
+  }
+}

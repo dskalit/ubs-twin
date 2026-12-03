@@ -1,0 +1,45 @@
+{
+  "_note": "Decisions for Alexia (P00001). 'learned' means the value comes from her ledger posterior. 'data:<parameter>' is read from Data/scenario-assumptions.csv. Salaries and moving costs reuse the illustrative figures from starter-kit/scenario_config.json and are not official statistics.",
+  "profile_id": "P00001",
+  "scenarios": {
+    "status_quo": {
+      "label": "Nothing changes",
+      "description": "Current income and spending habits continue, as learned from the ledger.",
+      "phases": [
+        {"income": "learned", "employed": false}
+      ]
+    },
+    "start_working": {
+      "label": "Start working",
+      "description": "Full-time job straight away. Study costs stop; work-related costs are added.",
+      "sources": ["Net salary CHF 4,200 from starter-kit/scenario_config.json (illustrative)"],
+      "phases": [
+        {"income": {"net_monthly_chf": 4200, "uncertainty_cv": 0.10, "monthly_cv": 0.02},
+         "employed": true, "events_off": ["study_costs"], "extra_monthly_costs_chf": 500}
+      ]
+    },
+    "masters": {
+      "label": "Master's degree",
+      "description": "Studies with her current student income, paying tuition, then a better-paid job.",
+      "sources": ["Graduate net salary CHF 4,800 from starter-kit/scenario_config.json (illustrative)"],
+      "phases": [
+        {"duration_years": "data:study_duration_years", "income": "learned", "employed": false,
+         "events_off": ["study_costs"], "tuition_annual_chf": "data:annual_tuition_chf"},
+        {"income": {"net_monthly_chf": 4800, "uncertainty_cv": 0.12, "monthly_cv": 0.02},
+         "employed": true, "events_off": ["study_costs"], "extra_monthly_costs_chf": 500}
+      ]
+    },
+    "move_abroad": {
+      "label": "Move abroad",
+      "description": "Relocates for a job: one-off moving cost, lower salary in CHF, cheaper living costs.",
+      "sources": ["Net salary CHF 3,700 and moving cost CHF 6,500 from starter-kit/scenario_config.json (illustrative)",
+                  "Cost multiplier 0.85 is a placeholder; replace with destination price-level data"],
+      "phases": [
+        {"income": {"net_monthly_chf": 3700, "uncertainty_cv": 0.15, "monthly_cv": 0.02},
+         "employed": true, "events_off": ["study_costs"], "cost_multiplier": 0.85,
+         "extra_monthly_costs_chf": 400}
+      ],
+      "one_offs": [{"month": 0, "amount_chf": 6500, "label": "relocation"}]
+    }
+  }
+}

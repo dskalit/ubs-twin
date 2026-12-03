@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0.0",
+  "answers": {
+    "about.age": 34,
+    "about.canton": "ZH",
+    "about.city": "zurich",
+    "about.household_adults": 2,
+    "about.household_children": 1,
+    "about.housing_rooms": "3",
+    "about.employment_status": "employed",
+    "about.workload_pct": 80,
+    "about.education_completed": "master_uni",
+    "about.education_in_progress": "none",
+    "money.cash_today_chf": 12000,
+    "money.investments_chf": 5000,
+    "money.debts": [{"type": "car_loan", "principal_chf": 9000, "annual_interest_rate": 4.5, "monthly_payment_chf": 300}],
+    "money.income_ends_month": "2027-06",
+    "goals.list": [{"name": "Holiday", "type": "travel", "target_chf": 3000, "target_month": "2026-06", "priority": "low"}],
+    "habits.lifestyle_when_income_rises": "follow_income",
+    "habits.spending_flexibility_pct": 20,
+    "habits.emergency_buffer_chf": 2000,
+    "habits.planned_changes": [{"category": "restaurants", "change_pct": -20, "from_month": "2025-12", "confidence": "high"}],
+    "habits.monthly_saving_chf": 250,
+    "habits.risk_tolerance": "high"
+  }
+}

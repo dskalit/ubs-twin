@@ -1,0 +1,12 @@
+# Pinned in milestone M1 (plans/00-overview.md §4). Only these direct dependencies are allowed;
+# adding one needs a decision-log entry. Install: pip install -r modelling/requirements.txt && pip install -e modelling
+numpy==2.5.5
+pandas==3.1.2
+scipy==1.18.1
+jsonschema==4.26.0
+fastapi==0.165.1
+uvicorn==0.55.0
+pydantic==2.14.4
+pytest==9.2.0
+python-multipart==0.0.34
+httpx==0.29.0

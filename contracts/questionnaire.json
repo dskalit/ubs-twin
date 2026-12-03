@@ -1,0 +1,102 @@
+{
+  "schema_version": "1.0.0",
+  "title": "Your financial twin",
+  "description": "Questions that complete what transactions cannot show. Mapping to the profile: plans/01-profile.md §7. 'maps_to' is a JSON path in profile.schema.json, or null when the answer is only used while building the profile.",
+  "question_types": {
+    "single_choice": "one value from options or options_source",
+    "number": "number between min and max",
+    "currency": "CHF amount (number)",
+    "month": "YYYY-MM",
+    "boolean": "true/false",
+    "text": "free text",
+    "list": "array of objects; each object has the fields in item_fields"
+  },
+  "sections": [
+    {
+      "id": "about",
+      "title": "About you",
+      "description": "Where and how you live today.",
+      "questions": [
+        {"id": "about.age", "type": "number", "label": "How old are you?", "required": true, "min": 15, "max": 110, "unit": "years", "maps_to": "context.age"},
+        {"id": "about.canton", "type": "single_choice", "label": "In which canton do you live?", "required": true, "options_source": "catalog:cantons", "maps_to": "context.canton"},
+        {"id": "about.city", "type": "single_choice", "label": "In which city?", "required": false, "options_source": "catalog:cities", "depends_on": {"question": "about.canton", "filter_key": "canton"}, "help": "Pick the closest city. Leave empty if yours is not listed: the canton is then used.", "maps_to": "context.city_id"},
+        {"id": "about.household_adults", "type": "number", "label": "How many adults live in your household (including you)?", "required": true, "min": 1, "max": 6, "default": 1, "maps_to": "context.household.adults"},
+        {"id": "about.household_children", "type": "number", "label": "How many children live in your household?", "required": true, "min": 0, "max": 10, "default": 0, "maps_to": "context.household.children"},
+        {"id": "about.housing_rooms", "type": "single_choice", "label": "What kind of home do you rent?", "required": true,
+         "options": [{"value": "room_in_shared_flat", "label": "A room in a shared flat"}, {"value": "1", "label": "1 to 1.5 rooms"}, {"value": "2", "label": "2 to 2.5 rooms"}, {"value": "3", "label": "3 to 3.5 rooms"}, {"value": "4", "label": "4 to 4.5 rooms"}, {"value": "5_plus", "label": "5 rooms or more"}],
+         "maps_to": "context.housing_rooms"},
+        {"id": "about.employment_status", "type": "single_choice", "label": "What do you mainly do today?", "required": true,
+         "options": [{"value": "student", "label": "Studying"}, {"value": "apprentice", "label": "Apprenticeship"}, {"value": "employed", "label": "Employed full-time"}, {"value": "part_time", "label": "Employed part-time"}, {"value": "self_employed", "label": "Self-employed"}, {"value": "unemployed", "label": "Looking for work"}, {"value": "retired", "label": "Retired"}],
+         "maps_to": "context.employment.status"},
+        {"id": "about.workload_pct", "type": "number", "label": "What is your workload?", "required": false, "min": 0, "max": 100, "unit": "%", "show_if": {"question": "about.employment_status", "in": ["employed", "part_time", "self_employed"]}, "maps_to": "context.employment.workload_pct"},
+        {"id": "about.occupation_id", "type": "single_choice", "label": "Which occupation is closest to your job?", "required": false, "options_source": "catalog:occupations", "show_if": {"question": "about.employment_status", "in": ["employed", "part_time", "self_employed"]}, "maps_to": "context.employment.occupation_id"},
+        {"id": "about.education_completed", "type": "single_choice", "label": "Highest education you have completed", "required": true,
+         "options": [{"value": "compulsory", "label": "Compulsory school"}, {"value": "vocational", "label": "Vocational training (EFZ/CFC)"}, {"value": "matura", "label": "Matura / baccalaureate"}, {"value": "bachelor_uas", "label": "Bachelor, university of applied sciences"}, {"value": "bachelor_uni", "label": "Bachelor, university"}, {"value": "master_uas", "label": "Master, university of applied sciences"}, {"value": "master_uni", "label": "Master, university"}, {"value": "phd", "label": "PhD"}, {"value": "none", "label": "None of these"}],
+         "maps_to": "context.education.highest_completed"},
+        {"id": "about.education_in_progress", "type": "single_choice", "label": "Are you studying for a degree right now?", "required": true, "default": "none",
+         "options": [{"value": "none", "label": "No"}, {"value": "vocational", "label": "Vocational training"}, {"value": "matura", "label": "Matura"}, {"value": "bachelor_uas", "label": "Bachelor, university of applied sciences"}, {"value": "bachelor_uni", "label": "Bachelor, university"}, {"value": "master_uas", "label": "Master, university of applied sciences"}, {"value": "master_uni", "label": "Master, university"}, {"value": "phd", "label": "PhD"}],
+         "help": "'No' is stored as null in the profile.", "maps_to": "context.education.in_progress"},
+        {"id": "about.education_field", "type": "single_choice", "label": "Field of your current or last studies", "required": false, "options_source": "catalog:fields_of_study", "maps_to": "context.education.field_id"}
+      ]
+    },
+    {
+      "id": "money",
+      "title": "Your money today",
+      "description": "Balances and income facts that may not be visible in your transactions.",
+      "questions": [
+        {"id": "money.cash_today_chf", "type": "currency", "label": "How much cash do you have today across your accounts?", "required": false, "required_in": ["upload"], "help": "Negative if your accounts are overdrawn.", "maps_to": "state.cash_chf"},
+        {"id": "money.investments_chf", "type": "currency", "label": "Value of your investments (funds, shares, pillar 3a)", "required": false, "min": 0, "default": 0, "maps_to": "state.investments_chf"},
+        {"id": "money.debts", "type": "list", "label": "Do you have loans or other debts?", "required": false, "maps_to": "state.debts",
+         "item_fields": [
+           {"id": "type", "type": "single_choice", "label": "Type", "required": true, "options": [{"value": "personal_loan", "label": "Personal loan"}, {"value": "student_loan", "label": "Student loan"}, {"value": "car_loan", "label": "Car loan or leasing"}, {"value": "credit_card", "label": "Credit card debt"}, {"value": "other", "label": "Other"}]},
+           {"id": "principal_chf", "type": "currency", "label": "Amount still owed", "required": true, "min": 0},
+           {"id": "annual_interest_rate", "type": "number", "label": "Interest rate per year", "required": true, "min": 0, "max": 100, "unit": "%", "help": "Converted to a fraction in the profile."},
+           {"id": "monthly_payment_chf", "type": "currency", "label": "Monthly payment", "required": true, "min": 0}
+         ]},
+        {"id": "money.income_ends_month", "type": "month", "label": "Will your current income stop at a known date (e.g. family support or a scholarship ends)? When?", "required": false, "maps_to": "preferences.income_ends_month"},
+        {"id": "money.monthly_net_income_chf", "type": "currency", "label": "Your usual net income per month", "required": false, "min": 0, "help": "Only asked when no transactions are available.", "show_if": {"question": "_system.has_transactions", "in": [false]}, "maps_to": null},
+        {"id": "money.monthly_rent_chf", "type": "currency", "label": "Your rent per month", "required": false, "min": 0, "help": "Only asked when no transactions are available.", "show_if": {"question": "_system.has_transactions", "in": [false]}, "maps_to": null}
+      ]
+    },
+    {
+      "id": "goals",
+      "title": "Your goals",
+      "description": "What you want to achieve and by when. The twin shows the chance of reaching each goal in every scenario.",
+      "questions": [
+        {"id": "goals.list", "type": "list", "label": "Your financial goals", "required": false, "maps_to": "goals",
+         "item_fields": [
+           {"id": "name", "type": "text", "label": "Name", "required": true},
+           {"id": "type", "type": "single_choice", "label": "Type", "required": true, "options": [{"value": "emergency_fund", "label": "Emergency savings"}, {"value": "education", "label": "Education"}, {"value": "home_deposit", "label": "Home deposit"}, {"value": "travel", "label": "Travel"}, {"value": "car", "label": "Car"}, {"value": "retirement", "label": "Retirement"}, {"value": "other", "label": "Other"}]},
+           {"id": "target_chf", "type": "currency", "label": "Amount", "required": true, "min": 1},
+           {"id": "target_month", "type": "month", "label": "By when", "required": true},
+           {"id": "priority", "type": "single_choice", "label": "Priority", "required": true, "default": "medium", "options": [{"value": "high", "label": "High"}, {"value": "medium", "label": "Medium"}, {"value": "low", "label": "Low"}]}
+         ]}
+      ]
+    },
+    {
+      "id": "habits",
+      "title": "Your habits and plans",
+      "description": "How you would react to changes. These answers shape every scenario.",
+      "questions": [
+        {"id": "habits.lifestyle_when_income_rises", "type": "single_choice", "label": "If your income rises, what happens to your spending?", "required": true, "default": "moderate",
+         "options": [{"value": "keep_same", "label": "I keep my current lifestyle"}, {"value": "moderate", "label": "I spend somewhat more, like most people"}, {"value": "follow_income", "label": "My spending grows with my income"}],
+         "maps_to": "preferences.lifestyle_choice"},
+        {"id": "habits.spending_flexibility_pct", "type": "single_choice", "label": "If money gets tight, how much of your restaurant, shopping, leisure and travel spending could you cut?", "required": true, "default": 10,
+         "options": [{"value": 0, "label": "Nothing"}, {"value": 10, "label": "About 10%"}, {"value": 20, "label": "About 20%"}, {"value": 30, "label": "About 30%"}],
+         "maps_to": "preferences.spending_flexibility_pct"},
+        {"id": "habits.emergency_buffer_chf", "type": "currency", "label": "Below which cash balance would you start cutting spending?", "required": false, "min": 0, "default": 0, "maps_to": "preferences.emergency_buffer_chf"},
+        {"id": "habits.planned_changes", "type": "list", "label": "Do you already plan to change some spending?", "required": false, "maps_to": "preferences.planned_changes",
+         "item_fields": [
+           {"id": "category", "type": "single_choice", "label": "Spending category", "required": true, "options_source": "catalog:profile_categories"},
+           {"id": "change_pct", "type": "number", "label": "Change", "required": true, "min": -100, "max": 200, "unit": "%"},
+           {"id": "from_month", "type": "month", "label": "From", "required": true},
+           {"id": "confidence", "type": "single_choice", "label": "How sure are you?", "required": true, "default": "medium", "options": [{"value": "low", "label": "Not very"}, {"value": "medium", "label": "Fairly"}, {"value": "high", "label": "Very"}]}
+         ]},
+        {"id": "habits.monthly_saving_chf", "type": "currency", "label": "How much do you put aside or invest each month on purpose?", "required": false, "min": 0, "default": 0, "maps_to": "preferences.monthly_saving_chf"},
+        {"id": "habits.risk_tolerance", "type": "single_choice", "label": "How do you invest your savings?", "required": true, "default": "medium",
+         "options": [{"value": "low", "label": "Safely (mostly bonds or savings)"}, {"value": "medium", "label": "Balanced"}, {"value": "high", "label": "Growth (mostly shares)"}],
+         "maps_to": "preferences.risk_tolerance"}
+      ]
+    }
+  ]
+}

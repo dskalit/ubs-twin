@@ -1,0 +1,9 @@
+{
+  "_comment": "Tunable defaults of the reference-data layer (plans/02-reference-data.md §6, §9). Facts about the world live in reference-data/, not here.",
+  "default_log_sd": 0.20,
+  "_default_log_sd_comment": "Log-normal sigma used when a table gives only a median (plan 02 §6.1); the trace says 'spread not sourced'.",
+  "annual_period_month": 7,
+  "_annual_period_month_comment": "Month at which a yearly value (period YYYY) is placed when uprating it with value_at() (a yearly average is centred mid-year).",
+  "coverage_probe_gross_income_chf": 80000,
+  "_coverage_probe_gross_income_chf_comment": "Gross income at which the coverage report probes income_tax (plan 02 §9); used only by the report."
+}

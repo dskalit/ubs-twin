@@ -1,0 +1,234 @@
+{
+  "_comment": "Engine settings (plans/03-scenario-engine.md §11). Every entry is an object with a 'value' and a '_why'. Facts about the world live in reference-data/, not here.",
+  "default_n_paths": {
+    "_why": "Plan 03 §2: default Monte Carlo size of a request; 2,000 paths give a standard error of about 1 percentage point on a probability near 50 %.",
+    "value": 2000
+  },
+  "analysis_n_paths": {
+    "_why": "Plan 03 §10: re-runs of the uncertainty breakdown and value of information use fewer paths so that 3 branches finish in < 10 s.",
+    "value": 1000
+  },
+  "max_n_paths": {
+    "_why": "Contract maximum (scenario-request.schema.json); protects the service from huge requests.",
+    "value": 20000
+  },
+  "max_branches": {
+    "_why": "Plan 03 §3: a tree has at most 16 branches (root-to-leaf paths), so the result stays readable and the run time bounded.",
+    "value": 16
+  },
+  "max_events_per_branch": {
+    "_why": "Plan 03 §3: at most 12 events along one branch.",
+    "value": 12
+  },
+  "default_horizon_months": {
+    "_why": "Plan 03 §2: ten years is long enough for studies plus a first job and short enough for the reference data to be meaningful.",
+    "value": 120
+  },
+  "credit_limit_chf": {
+    "_why": "Placeholder (plan 03 §7.7): a typical account overdraft plus credit card limit. Cash never goes below minus this amount; flexible spending is cut first, the rest is reported as unfunded spending, not as debt. Listed under assumptions.",
+    "value": 10000
+  },
+  "default_income_elasticity": {
+    "_why": "Placeholder used until spending_elasticities.csv exists (plan 03 §7.4): spending on a habit category rises by about 0.4 % when income rises by 1 %. Shown as 'config' in traces and listed under assumptions.",
+    "value": 0.4
+  },
+  "salary_monthly_cv": {
+    "_why": "Plan 03 §11: month-to-month noise of a salary as a share of its level; 0 because wages are contractual and the uncertainty about a future job is in the salary draw (z), not in the months.",
+    "value": 0.0
+  },
+  "factor_clip": {
+    "_why": "Plan 01 §6 and plan 03 §7.3: personal factor (own level / reference level) is limited to [0.25, 4] per path so one extreme posterior draw cannot make a rent absurd.",
+    "value": [
+      0.25,
+      4.0
+    ]
+  },
+  "context_factor_carryover": {
+    "_why": "Plan 03 §7.3, a placeholder judgement: after a move or a new flat, how far your rent (or health premium) is above or below the typical level carries over only partly (health added after the synthetic ledger showed the same premium for every household type). The personal factor is raised to this exponent and then limited to the clip, so a rent far above the typical level does not turn into an absurd rent in a cheap context. Categories not listed here keep exponent 1 and no extra clip.",
+    "value": {
+      "rent": {
+        "exponent": 0.5,
+        "clip": [
+          0.5,
+          2.0
+        ]
+      },
+      "health_insurance": {
+        "exponent": 0.5,
+        "clip": [
+          0.5,
+          2.0
+        ]
+      }
+    }
+  },
+  "lifestyle_ratio_clip": {
+    "_why": "Plan 03 §7.4: ratio of new to old net income is limited to [0.25, 4] before the elasticity is applied.",
+    "value": [
+      0.25,
+      4.0
+    ]
+  },
+  "relative_risk_clip": {
+    "_why": "Plan 03 §7.5: relative job-loss risks of canton and age band are limited to [0.25, 4] so that a noisy small-canton unemployment rate cannot dominate.",
+    "value": [
+      0.25,
+      4.0
+    ]
+  },
+  "gross_from_net_max_chf": {
+    "_why": "Plan 03 §7.2: upper end of the bisection that inverts net pay (CHF per year); far above any realistic salary.",
+    "value": 2000000
+  },
+  "gross_from_net_tolerance_chf": {
+    "_why": "Plan 03 §7.2: precision of the inversion of net pay (CHF per year).",
+    "value": 1.0
+  },
+  "tax_ladder_step_chf": {
+    "_why": "The effective-tax-rate grid of the source has knots on multiples of CHF 2,500 up to CHF 500,000; the engine samples the interpolated rate on this ladder so that it can interpolate whole arrays of paths at once (exact for these knots).",
+    "value": 2500
+  },
+  "tax_ladder_max_chf": {
+    "_why": "Upper end of the ladder above (CHF per year); above it the rate of the last point is used, as in plan 02 §5.4.",
+    "value": 1000000
+  },
+  "job_loss_statuses": {
+    "_why": "Plan 03 §7.5: only employees are insured against unemployment; self-employed people, students and others have no job-loss process.",
+    "value": [
+      "employed",
+      "part_time"
+    ]
+  },
+  "mode_of_status": {
+    "_why": "Plan 03 §5.1: employment mode used by the engine for each questionnaire employment status (apprentices count as students; they are not modelled as job-loss exposed).",
+    "value": {
+      "student": "student",
+      "apprentice": "student",
+      "employed": "employed",
+      "part_time": "employed",
+      "self_employed": "employed",
+      "unemployed": "not_working",
+      "retired": "not_working"
+    }
+  },
+  "labour_age_bands": {
+    "_why": "Plan 03 §7.5: age bands of the labour_market table (its own bands, not the profile's); ages above the last band use 'all'.",
+    "value": [
+      [
+        15,
+        24,
+        "15-24"
+      ],
+      [
+        25,
+        49,
+        "25-49"
+      ],
+      [
+        50,
+        64,
+        "50-64"
+      ]
+    ]
+  },
+  "bvg_age_bands": {
+    "_why": "Plan 02 §5.3: age bands of the BVG savings contribution rates; the rate is 0 below 25.",
+    "value": [
+      [
+        0,
+        24,
+        "18-24"
+      ],
+      [
+        25,
+        34,
+        "25-34"
+      ],
+      [
+        35,
+        44,
+        "35-44"
+      ],
+      [
+        45,
+        54,
+        "45-54"
+      ],
+      [
+        55,
+        200,
+        "55-65"
+      ]
+    ]
+  },
+  "occupation_age_bands": {
+    "_why": "Plan 02 §5.2: age bands of salaries_occupations; the table currently has 'all' only, so the wildcard is used.",
+    "value": [
+      [
+        0,
+        25,
+        "18-25"
+      ],
+      [
+        26,
+        35,
+        "26-35"
+      ],
+      [
+        36,
+        50,
+        "36-50"
+      ],
+      [
+        51,
+        200,
+        "51-65"
+      ]
+    ]
+  },
+  "health_age_groups": {
+    "_why": "Plan 02 §5.6: age groups of the health-insurance premium table (child to 18, young adult 19-25, adult 26+).",
+    "value": [
+      [
+        0,
+        18,
+        "child_0_18"
+      ],
+      [
+        19,
+        25,
+        "young_adult_19_25"
+      ],
+      [
+        26,
+        200,
+        "adult_26_plus"
+      ]
+    ]
+  },
+  "graduate_default_degree": {
+    "_why": "Plan 03 §4.2: when the degree of a 'graduate' job cannot be determined (no completed or in-progress tertiary degree, no studies earlier in the branch) the graduate table has no 'all' degree row; this level is assumed and the warning DEGREE_ASSUMED is raised. Bachelor (university) is the most common tertiary degree.",
+    "value": "bachelor_uni"
+  },
+  "graduate_years_after": {
+    "_why": "Plan 03 §4.2: the graduate survey gives salaries 1 and 5 years after graduation; the log-salary rises linearly between them over this many months and is constant afterwards.",
+    "value": {
+      "first": 1,
+      "second": 5,
+      "ramp_months": 48
+    }
+  },
+  "home_living_area_m2": {
+    "_why": "Placeholder (plan 03 §4.6): a rough living area per room class, used only to turn the home price into a price per m2 so that it can be compared with property_prices.csv and a warning raised if it looks far off. No source; not used in any amount of the simulation. Listed under assumptions.",
+    "value": {
+      "2": 55,
+      "3": 80,
+      "4": 105,
+      "5_plus": 140
+    }
+  },
+  "home_price_warn_ratio": {
+    "_why": "Placeholder (plan 03 §4.6): the home price per m2 is called far from the reference when it is below the first or above the second multiple of the reference price per m2. Only triggers the warning HOME_PRICE_FAR_FROM_REFERENCE; listed under assumptions.",
+    "value": [0.5, 2.0]
+  }
+}

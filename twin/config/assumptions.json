@@ -1,0 +1,48 @@
+{
+  "_note": "External-world assumptions. Each entry records its value, unit, source and status. status = placeholder | to_verify | sourced. Replace placeholders with documented official data (see twin/README.md). Not financial advice.",
+  "inflation_annual": {
+    "mean": 0.01, "sd": 0.01, "unit": "fraction per year (one draw per simulated year)",
+    "source": "Placeholder. Replace with FSO/BFS CPI or World Bank FP.CPI.TOTL.ZG (resources/data/swiss-economic-data.md)",
+    "status": "placeholder"
+  },
+  "wage_growth_annual": {
+    "mean": 0.01, "sd": 0.01, "unit": "fraction per year (one draw per simulated year)",
+    "source": "Placeholder. Replace with FSO Swiss wage index",
+    "status": "placeholder"
+  },
+  "job_loss_monthly_probability": {
+    "value": 0.004, "unit": "probability per month while employed (about 5% per year)",
+    "source": "Placeholder. Replace with SECO/FSO unemployment inflow rates for the relevant age group",
+    "status": "placeholder"
+  },
+  "unemployment_duration_months": {
+    "value": 6, "unit": "mean months (geometric distribution)",
+    "source": "Placeholder. Replace with SECO average unemployment duration",
+    "status": "placeholder"
+  },
+  "unemployment_replacement_rate": {
+    "value": 0.7, "unit": "fraction of insured salary",
+    "source": "Swiss unemployment insurance (AVIG/LACI): 70%, or 80% with dependants or a low salary. Verify on arbeit.swiss",
+    "status": "to_verify"
+  },
+  "unemployment_min_contribution_months": {
+    "value": 12, "unit": "months of contributions needed for benefits",
+    "source": "AVIG/LACI contribution period: 12 months within the last 2 years. Verify on arbeit.swiss",
+    "status": "to_verify"
+  },
+  "investment_return_annual": {
+    "mean": 0.05, "sd": 0.15, "unit": "log-return per year, applied monthly",
+    "source": "Placeholder for a diversified equity portfolio. Replace with a documented long-run series (e.g. SNB data portal)",
+    "status": "placeholder"
+  },
+  "cash_interest_annual": {
+    "value": 0.0, "unit": "fraction per year on positive cash",
+    "source": "Placeholder. Replace with SNB savings-deposit rates",
+    "status": "placeholder"
+  },
+  "overdraft_interest_annual": {
+    "value": 0.10, "unit": "fraction per year on negative cash (financing need)",
+    "source": "Placeholder near the Swiss consumer-credit interest ceiling. Verify the current ceiling",
+    "status": "to_verify"
+  }
+}

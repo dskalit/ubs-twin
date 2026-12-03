@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ubs-twin.local/contracts/scenario-request.schema.json",
+  "title": "ScenarioRequest",
+  "description": "A decision tree of user choices for one profile (plans/03-scenario-engine.md §3). Every root-to-leaf path is a branch; a baseline without events is always added by the engine.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "profile_id", "tree"],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "request_id": {"type": "string", "maxLength": 80},
+    "profile_id": {"type": "string", "pattern": "^(P[0-9]{5}|U-[0-9a-f]{8})$"},
+    "start_month": {"type": "string", "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$", "description": "Default: profile as_of_month + 1."},
+    "horizon_months": {"type": "integer", "minimum": 12, "maximum": 360, "default": 120},
+    "n_paths": {"type": "integer", "minimum": 200, "maximum": 20000, "default": 2000},
+    "seed": {"type": "integer", "minimum": 0, "default": 0},
+    "options": {
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "output_resolution": {"enum": ["month", "year"], "default": "month"},
+        "quantiles": {"type": "array", "items": {"type": "integer", "minimum": 1, "maximum": 99},
+                      "minItems": 1, "maxItems": 9, "uniqueItems": true, "default": [5, 25, 50, 75, 95]},
+        "include_expected_path": {"type": "boolean", "default": true},
+        "include_uncertainty_breakdown": {"type": "boolean", "default": true},
+        "include_value_of_information": {"type": "boolean", "default": true}
+      }
+    },
+    "tree": {"$ref": "#/$defs/node"}
+  },
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[a-z0-9_-]{1,40}$"},
+    "node": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "label", "events", "children"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "label": {"type": "string", "maxLength": 80},
+        "events": {"type": "array", "maxItems": 12, "items": {"$ref": "#/$defs/event"}},
+        "children": {"type": "array", "maxItems": 16, "items": {"$ref": "#/$defs/node"}}
+      }
+    },
+    "event": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "template", "start_month_offset", "params"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "template": {"type": "string", "description": "Template id from contracts/event-catalog.json."},
+        "label": {"type": "string", "maxLength": 80},
+        "start_month_offset": {"type": "integer", "minimum": 0, "maximum": 359, "description": "Months after start_month (0 = first simulated month)."},
+        "params": {"type": "object", "description": "Validated against the template's params in event-catalog.json."}
+      }
+    }
+  }
+}

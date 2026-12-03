@@ -1,0 +1,278 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ubs-twin.local/contracts/scenario-result.schema.json",
+  "title": "ScenarioResult",
+  "description": "Simulated futures for every branch of a ScenarioRequest (plans/03 and 04). Money in nominal CHF unless a field says real. Probabilities are fractions.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "request_id", "profile_id", "engine_version", "reference_data_hash", "seed", "n_paths",
+               "start_month", "horizon_months", "output_resolution", "quantiles", "disclaimer", "confidence",
+               "baseline_branch_id", "branches", "sources", "assumptions", "warnings"],
+  "properties": {
+    "schema_version": {"const": "1.1.0"},
+    "request_id": {"type": ["string", "null"]},
+    "profile_id": {"type": "string"},
+    "engine_version": {"type": "string"},
+    "reference_data_hash": {"type": "string"},
+    "seed": {"type": "integer", "minimum": 0},
+    "n_paths": {"type": "integer", "minimum": 1},
+    "start_month": {"$ref": "#/$defs/month"},
+    "horizon_months": {"type": "integer", "minimum": 1},
+    "output_resolution": {"enum": ["month", "year"]},
+    "quantiles": {"type": "array", "items": {"type": "integer", "minimum": 1, "maximum": 99}},
+    "disclaimer": {"type": "string"},
+    "confidence": {
+      "type": "object", "additionalProperties": false,
+      "required": ["overall", "projected_overall_after_6_more_months", "net_flow_mean_chf", "net_flow_ci90_chf", "habits_share_by_branch"],
+      "properties": {
+        "overall": {"$ref": "#/$defs/fraction"},
+        "projected_overall_after_6_more_months": {"$ref": "#/$defs/fraction"},
+        "net_flow_mean_chf": {"type": "number"},
+        "net_flow_ci90_chf": {"$ref": "#/$defs/interval"},
+        "habits_share_by_branch": {"type": "object", "additionalProperties": {"anyOf": [{"$ref": "#/$defs/fraction"}, {"type": "null"}]}}
+      }
+    },
+    "baseline_branch_id": {"const": "baseline"},
+    "branches": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/branch"}},
+    "sources": {"type": "array", "items": {"$ref": "#/$defs/source"}},
+    "assumptions": {"type": "array", "items": {"$ref": "#/$defs/assumption"}},
+    "warnings": {"type": "array", "items": {"$ref": "#/$defs/warning"}}
+  },
+  "$defs": {
+    "month": {"type": "string", "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$"},
+    "fraction": {"type": "number", "minimum": 0, "maximum": 1},
+    "interval": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2},
+    "quantile_values": {
+      "type": "object", "additionalProperties": false, "minProperties": 1,
+      "patternProperties": {"^p[0-9]{1,2}$": {"type": "number"}}
+    },
+    "quantile_series": {
+      "type": "object", "additionalProperties": false, "minProperties": 1,
+      "patternProperties": {"^p[0-9]{1,2}$": {"type": "array", "items": {"type": "number"}}}
+    },
+    "branch": {
+      "type": "object", "additionalProperties": false,
+      "required": ["branch_id", "label_path", "is_baseline", "status", "messages", "events", "series", "summary",
+                   "shock_splits", "worst_decile_drivers", "expected_path", "uncertainty_breakdown",
+                   "value_of_information", "text"],
+      "properties": {
+        "branch_id": {"type": "string", "description": "'baseline' or node ids joined by '/'"},
+        "label_path": {"type": "array", "items": {"type": "string"}},
+        "is_baseline": {"type": "boolean"},
+        "status": {"enum": ["ok", "infeasible", "error"]},
+        "messages": {"type": "array", "items": {"type": "string"}},
+        "events": {"type": "array", "items": {"$ref": "#/$defs/resolved_event"}},
+        "series": {
+          "type": "object", "additionalProperties": false,
+          "required": ["months", "cash", "investments", "debt", "net_worth", "liquid"],
+          "properties": {
+            "months": {"type": "array", "items": {"$ref": "#/$defs/month"}},
+            "cash": {"$ref": "#/$defs/quantile_series"},
+            "investments": {"$ref": "#/$defs/quantile_series"},
+            "debt": {"$ref": "#/$defs/quantile_series"},
+            "net_worth": {"$ref": "#/$defs/quantile_series"},
+            "liquid": {"$ref": "#/$defs/quantile_series"}
+          }
+        },
+        "summary": {"$ref": "#/$defs/summary"},
+        "shock_splits": {"type": "array", "items": {"$ref": "#/$defs/shock_split"}},
+        "worst_decile_drivers": {"type": "array", "items": {"$ref": "#/$defs/driver"}},
+        "expected_path": {"anyOf": [{"$ref": "#/$defs/expected_path"}, {"type": "null"}]},
+        "uncertainty_breakdown": {"anyOf": [{"$ref": "#/$defs/uncertainty_breakdown"}, {"type": "null"}]},
+        "value_of_information": {"type": "array", "items": {"$ref": "#/$defs/voi_item"}},
+        "text": {"$ref": "#/$defs/text"}
+      }
+    },
+    "resolved_event": {
+      "type": "object", "additionalProperties": false,
+      "required": ["event_id", "template", "label", "start_month", "end_month"],
+      "properties": {
+        "event_id": {"type": "string"}, "template": {"type": "string"}, "label": {"type": "string"},
+        "start_month": {"$ref": "#/$defs/month"},
+        "end_month": {"anyOf": [{"$ref": "#/$defs/month"}, {"type": "null"}]}
+      }
+    },
+    "summary": {
+      "type": "object", "additionalProperties": false,
+      "required": ["net_worth_end", "net_worth_end_real", "p_cash_negative_ever", "p_cash_negative_end",
+                   "median_months_cash_negative", "cash_low_p5", "goals", "delta_vs_baseline"],
+      "properties": {
+        "net_worth_end": {"$ref": "#/$defs/quantile_values"},
+        "net_worth_end_mc_se": {"$ref": "#/$defs/quantile_values", "description": "Monte Carlo standard error of each net_worth_end quantile (plan 04 section 2); optional in the schema, always emitted by the engine"},
+        "net_worth_end_real": {"$ref": "#/$defs/quantile_values"},
+        "p_cash_negative_ever": {"$ref": "#/$defs/fraction"},
+        "p_cash_negative_end": {"$ref": "#/$defs/fraction"},
+        "median_months_cash_negative": {"type": "number", "minimum": 0},
+        "cash_low_p5": {"type": "number"},
+        "goals": {"type": "array", "items": {"$ref": "#/$defs/goal_result"}},
+        "delta_vs_baseline": {"anyOf": [{"$ref": "#/$defs/delta"}, {"type": "null"}]}
+      }
+    },
+    "goal_result": {
+      "type": "object", "additionalProperties": false,
+      "required": ["goal_id", "name", "target_chf", "target_month", "in_horizon", "probability", "mc_standard_error"],
+      "properties": {
+        "goal_id": {"type": "string"}, "name": {"type": "string"},
+        "target_chf": {"type": "number"}, "target_month": {"$ref": "#/$defs/month"},
+        "in_horizon": {"type": "boolean"},
+        "probability": {"anyOf": [{"$ref": "#/$defs/fraction"}, {"type": "null"}]},
+        "mc_standard_error": {"anyOf": [{"type": "number", "minimum": 0}, {"type": "null"}]}
+      }
+    },
+    "delta": {
+      "type": "object", "additionalProperties": false,
+      "required": ["net_worth_end_median_difference", "p_better_than_baseline", "goal_probability_differences"],
+      "properties": {
+        "net_worth_end_median_difference": {"type": "number"},
+        "p_better_than_baseline": {"$ref": "#/$defs/fraction"},
+        "goal_probability_differences": {"type": "array", "items": {
+          "type": "object", "additionalProperties": false, "required": ["goal_id", "difference"],
+          "properties": {"goal_id": {"type": "string"}, "difference": {"type": "number", "minimum": -1, "maximum": 1}}}}
+      }
+    },
+    "shock_split": {
+      "type": "object", "additionalProperties": false,
+      "required": ["shock", "label", "share_of_paths", "net_worth_end_median_with", "net_worth_end_median_without"],
+      "properties": {
+        "shock": {"enum": ["job_loss", "high_unexpected_expenses"]},
+        "label": {"type": "string"},
+        "share_of_paths": {"$ref": "#/$defs/fraction"},
+        "net_worth_end_median_with": {"type": "number"},
+        "net_worth_end_median_without": {"type": "number"}
+      }
+    },
+    "driver": {
+      "type": "object", "additionalProperties": false,
+      "required": ["driver", "label", "unit", "worst_10_mean", "other_90_mean"],
+      "properties": {
+        "driver": {"type": "string"}, "label": {"type": "string"}, "unit": {"type": "string"},
+        "worst_10_mean": {"type": "number"}, "other_90_mean": {"type": "number"}
+      }
+    },
+    "expected_path": {
+      "type": "object", "additionalProperties": false,
+      "required": ["months", "balances", "line_items"],
+      "description": "Deterministic explanation path (parameters at posterior means, shocks at expectation). Not the median of the simulation.",
+      "properties": {
+        "months": {"type": "array", "items": {"$ref": "#/$defs/month"}},
+        "balances": {
+          "type": "object", "additionalProperties": false, "required": ["cash", "net_worth"],
+          "properties": {"cash": {"type": "array", "items": {"type": "number"}},
+                         "net_worth": {"type": "array", "items": {"type": "number"}}}
+        },
+        "line_items": {"type": "array", "items": {"$ref": "#/$defs/line_item"}}
+      }
+    },
+    "line_item": {
+      "type": "object", "additionalProperties": false,
+      "required": ["item_id", "label", "class", "direction", "values", "segments"],
+      "properties": {
+        "item_id": {"type": "string"},
+        "label": {"type": "string"},
+        "class": {"enum": ["income", "habit_cost", "context_cost", "decision_cost", "shock", "balance_flow"]},
+        "direction": {"enum": ["in", "out"]},
+        "values": {"type": "array", "items": {"type": "number"}, "description": "Monthly amount (CHF/month) at each point of expected_path.months; 0 when inactive."},
+        "segments": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/trace_segment"}}
+      }
+    },
+    "trace_segment": {
+      "type": "object", "additionalProperties": false,
+      "required": ["from_month", "to_month", "formula", "inputs"],
+      "properties": {
+        "from_month": {"$ref": "#/$defs/month"},
+        "to_month": {"$ref": "#/$defs/month"},
+        "formula": {"type": "string"},
+        "inputs": {"type": "array", "items": {"$ref": "#/$defs/trace_input"}}
+      }
+    },
+    "trace_input": {
+      "type": "object", "additionalProperties": false,
+      "required": ["name", "value", "unit", "origin", "source_id", "fallback_level", "quality"],
+      "properties": {
+        "name": {"type": "string"},
+        "value": {"type": ["number", "string"]},
+        "unit": {"type": "string"},
+        "origin": {"enum": ["profile", "reference", "user", "rule", "config"]},
+        "source_id": {"type": ["string", "null"]},
+        "fallback_level": {"anyOf": [{"enum": ["exact", "city", "canton", "region", "country", "wildcard"]}, {"type": "null"}]},
+        "quality": {"anyOf": [{"enum": ["official", "official_derived", "estimate", "placeholder"]}, {"type": "null"}]}
+      }
+    },
+    "uncertainty_breakdown": {
+      "type": "object", "additionalProperties": false,
+      "required": ["metric", "total_sd_chf", "sources", "interaction_share"],
+      "properties": {
+        "metric": {"const": "net_worth_end"},
+        "total_sd_chf": {"type": "number", "minimum": 0},
+        "sources": {"type": "array", "items": {
+          "type": "object", "additionalProperties": false,
+          "required": ["group", "label", "sd_reduction_chf", "share"],
+          "properties": {
+            "group": {"enum": ["habits", "salary", "macro", "shocks"]},
+            "label": {"type": "string"},
+            "sd_reduction_chf": {"type": "number"},
+            "share": {"$ref": "#/$defs/fraction"}
+          }}},
+        "interaction_share": {"type": "number"}
+      }
+    },
+    "voi_item": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "label", "description", "metric", "sd_reduction_chf", "goal_probability_ranges"],
+      "properties": {
+        "id": {"type": "string"},
+        "label": {"type": "string"},
+        "description": {"type": "string"},
+        "metric": {"const": "net_worth_end"},
+        "sd_reduction_chf": {"type": "number"},
+        "goal_probability_ranges": {"type": "array", "items": {
+          "type": "object", "additionalProperties": false,
+          "required": ["goal_id", "low_case_salary_chf", "low_case_probability", "high_case_salary_chf", "high_case_probability"],
+          "properties": {
+            "goal_id": {"type": "string"},
+            "low_case_salary_chf": {"type": "number"},
+            "low_case_probability": {"$ref": "#/$defs/fraction"},
+            "high_case_salary_chf": {"type": "number"},
+            "high_case_probability": {"$ref": "#/$defs/fraction"}
+          }}}
+      }
+    },
+    "text": {
+      "type": "object", "additionalProperties": false,
+      "required": ["headline", "goal_lines", "comparison", "uncertainty"],
+      "properties": {
+        "headline": {"type": "string"},
+        "goal_lines": {"type": "array", "items": {"type": "string"}},
+        "comparison": {"type": ["string", "null"]},
+        "uncertainty": {"type": ["string", "null"]}
+      }
+    },
+    "source": {
+      "type": "object", "additionalProperties": false,
+      "required": ["source_id", "citation", "url", "quality", "license"],
+      "properties": {
+        "source_id": {"type": "string"}, "citation": {"type": "string"}, "url": {"type": "string"},
+        "quality": {"enum": ["official", "official_derived", "estimate", "placeholder"]},
+        "license": {"type": "string"}
+      }
+    },
+    "assumption": {
+      "type": "object", "additionalProperties": false,
+      "required": ["name", "value", "unit", "quality", "origin", "source_id", "used_in"],
+      "properties": {
+        "name": {"type": "string"},
+        "value": {"type": ["number", "string"]},
+        "unit": {"type": "string"},
+        "quality": {"enum": ["estimate", "placeholder", "config"]},
+        "origin": {"enum": ["reference", "rule", "config"]},
+        "source_id": {"type": ["string", "null"]},
+        "used_in": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "warning": {
+      "type": "object", "additionalProperties": false, "required": ["code", "message"],
+      "properties": {"code": {"type": "string", "pattern": "^[A-Z_]+$"}, "message": {"type": "string"},
+                     "branch_id": {"type": "string"}}
+    }
+  }
+}

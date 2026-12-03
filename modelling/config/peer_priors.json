@@ -1,0 +1,2299 @@
+{
+ "groups": {
+  "*|*": {
+   "age_band": "*",
+   "employment_status": "*",
+   "events": {
+    "bonus": {
+     "a0": 4.96,
+     "b0": 8.040000000000001,
+     "n_eligible_months": 2400,
+     "n_occurrences": 892,
+     "rate": 0.37166666666666665,
+     "size_alpha0": 3.0,
+     "size_beta0": 0.5735203220818331,
+     "size_kappa0": 2.0,
+     "size_mu0": 8.281102118546363,
+     "size_source": "group"
+    },
+    "study_costs": {
+     "a0": 0.89,
+     "b0": 12.11,
+     "n_eligible_months": 4800,
+     "n_occurrences": 156,
+     "rate": 0.0325,
+     "size_alpha0": 3.0,
+     "size_beta0": 0.5243489967913793,
+     "size_kappa0": 2.0,
+     "size_mu0": 6.65228521040453,
+     "size_source": "group"
+    },
+    "travel": {
+     "a0": 5.625,
+     "b0": 7.375000000000001,
+     "n_eligible_months": 4800,
+     "n_occurrences": 2050,
+     "rate": 0.4270833333333333,
+     "size_alpha0": 3.0,
+     "size_beta0": 0.9112127917455537,
+     "size_kappa0": 2.0,
+     "size_mu0": 6.584100082556738,
+     "size_source": "group"
+    },
+    "unexpected_expense": {
+     "a0": 1.3329166666666667,
+     "b0": 11.667083333333334,
+     "n_eligible_months": 28800,
+     "n_occurrences": 1999,
+     "rate": 0.06940972222222222,
+     "size_alpha0": 3.0,
+     "size_beta0": 0.9008429550414315,
+     "size_kappa0": 2.0,
+     "size_mu0": 6.674193408254125,
+     "size_source": "group"
+    }
+   },
+   "size": 1200,
+   "streams": {
+    "groceries": {
+     "alpha0": 3.0,
+     "beta0": 19986.794338405798,
+     "kappa0": 5.0,
+     "mu0": 333.9964583333333,
+     "n_peers": 1200,
+     "source_group": "*|*"
+    },
+    "health_insurance": {
+     "alpha0": 3.0,
+     "beta0": 18092.640329528986,
+     "kappa0": 5.0,
+     "mu0": 375.1116666666667,
+     "n_peers": 1200,
+     "source_group": "*|*"
+    },
+    "income_main": {
+     "alpha0": 3.0,
+     "beta0": 196871.58989474643,
+     "kappa0": 0.011915849174757314,
+     "mu0": 5569.694375,
+     "n_peers": 1200,
+     "source_group": "*|*"
+    },
+    "leisure": {
+     "alpha0": 3.0,
+     "beta0": 10396.353899818841,
+     "kappa0": 5.0,
+     "mu0": 85.96604166666667,
+     "n_peers": 1200,
+     "source_group": "*|*"
+    },
+    "pharmacy": {
+     "alpha0": 3.0,
+     "beta0": 1945.3190063405798,
+     "kappa0": 5.0,
+     "mu0": 34.48895833333333,
+     "n_peers": 1200,
+     "source_group": "*|*"
+    },
+    "rent": {
+     "alpha0": 3.0,
+     "beta0": 971.9299157608682,
+     "kappa0": 0.001162980697455899,
+     "mu0": 1942.9885416666666,
+     "n_peers": 1200,
+     "source_group": "*|*"
+    },
+    "restaurants": {
+     "alpha0": 3.0,
+     "beta0": 12221.75798460145,
+     "kappa0": 5.0,
+     "mu0": 108.44854166666667,
+     "n_peers": 1200,
+     "source_group": "*|*"
+    },
+    "retail": {
+     "alpha0": 3.0,
+     "beta0": 19070.588465036228,
+     "kappa0": 5.0,
+     "mu0": 119.85166666666666,
+     "n_peers": 1200,
+     "source_group": "*|*"
+    },
+    "telecom": {
+     "alpha0": 3.0,
+     "beta0": 701.6868954710144,
+     "kappa0": 5.0,
+     "mu0": 62.57,
+     "n_peers": 1200,
+     "source_group": "*|*"
+    },
+    "transport": {
+     "alpha0": 3.0,
+     "beta0": 5053.0343068840575,
+     "kappa0": 5.0,
+     "mu0": 132.78395833333332,
+     "n_peers": 1200,
+     "source_group": "*|*"
+    },
+    "utilities": {
+     "alpha0": 3.0,
+     "beta0": 4284.22534692029,
+     "kappa0": 5.0,
+     "mu0": 137.32583333333335,
+     "n_peers": 1200,
+     "source_group": "*|*"
+    }
+   }
+  },
+  "employed|*": {
+   "age_band": "*",
+   "employment_status": "employed",
+   "events": {
+    "bonus": {
+     "a0": 7.318181818181818,
+     "b0": 5.681818181818182,
+     "n_eligible_months": 1364,
+     "n_occurrences": 775,
+     "rate": 0.5681818181818182,
+     "size_alpha0": 3.0,
+     "size_beta0": 0.5513113179318619,
+     "size_kappa0": 2.0,
+     "size_mu0": 8.286615838646433,
+     "size_source": "group"
+    },
+    "study_costs": {
+     "a0": 0.5,
+     "b0": 12.5,
+     "n_eligible_months": 2728,
+     "n_occurrences": 0,
+     "rate": 0.0,
+     "size_alpha0": 3.0,
+     "size_beta0": 0.5243489967913793,
+     "size_kappa0": 2.0,
+     "size_mu0": 6.65228521040453,
+     "size_source": "population"
+    },
+    "travel": {
+     "a0": 5.602639296187683,
+     "b0": 7.397360703812316,
+     "n_eligible_months": 2728,
+     "n_occurrences": 1160,
+     "rate": 0.4252199413489736,
+     "size_alpha0": 3.0,
+     "size_beta0": 0.9306127634329375,
+     "size_kappa0": 2.0,
+     "size_mu0": 6.572996828934232,
+     "size_source": "group"
+    },
+    "unexpected_expense": {
+     "a0": 1.314516129032258,
+     "b0": 11.685483870967742,
+     "n_eligible_months": 16368,
+     "n_occurrences": 1111,
+     "rate": 0.0678763440860215,
+     "size_alpha0": 3.0,
+     "size_beta0": 0.8900336482448143,
+     "size_kappa0": 2.0,
+     "size_mu0": 6.667272086065865,
+     "size_source": "group"
+    }
+   },
+   "size": 682,
+   "streams": {
+    "groceries": {
+     "alpha0": 3.0,
+     "beta0": 19972.97758804348,
+     "kappa0": 5.0,
+     "mu0": 334.20229166666667,
+     "n_peers": 682,
+     "source_group": "employed|*"
+    },
+    "health_insurance": {
+     "alpha0": 3.0,
+     "beta0": 17995.10149710145,
+     "kappa0": 5.0,
+     "mu0": 375.37874999999997,
+     "n_peers": 682,
+     "source_group": "employed|*"
+    },
+    "income_main": {
+     "alpha0": 3.0,
+     "beta0": 227401.63514746385,
+     "kappa0": 0.021999765964047967,
+     "mu0": 7743.518749999999,
+     "n_peers": 682,
+     "source_group": "employed|*"
+    },
+    "leisure": {
+     "alpha0": 3.0,
+     "beta0": 10414.087101992753,
+     "kappa0": 5.0,
+     "mu0": 85.87437499999999,
+     "n_peers": 682,
+     "source_group": "employed|*"
+    },
+    "pharmacy": {
+     "alpha0": 3.0,
+     "beta0": 1941.5548634057973,
+     "kappa0": 5.0,
+     "mu0": 34.56708333333333,
+     "n_peers": 682,
+     "source_group": "employed|*"
+    },
+    "rent": {
+     "alpha0": 3.0,
+     "beta0": 997.4294759057965,
+     "kappa0": 0.001176934125386552,
+     "mu0": 1953.5375,
+     "n_peers": 682,
+     "source_group": "employed|*"
+    },
+    "restaurants": {
+     "alpha0": 3.0,
+     "beta0": 12299.91393097826,
+     "kappa0": 5.0,
+     "mu0": 108.17791666666668,
+     "n_peers": 682,
+     "source_group": "employed|*"
+    },
+    "retail": {
+     "alpha0": 3.0,
+     "beta0": 19221.745950000004,
+     "kappa0": 5.0,
+     "mu0": 119.35874999999999,
+     "n_peers": 682,
+     "source_group": "employed|*"
+    },
+    "telecom": {
+     "alpha0": 3.0,
+     "beta0": 704.4002286231884,
+     "kappa0": 5.0,
+     "mu0": 62.58395833333334,
+     "n_peers": 682,
+     "source_group": "employed|*"
+    },
+    "transport": {
+     "alpha0": 3.0,
+     "beta0": 5049.444197644927,
+     "kappa0": 5.0,
+     "mu0": 132.95270833333333,
+     "n_peers": 682,
+     "source_group": "employed|*"
+    },
+    "utilities": {
+     "alpha0": 3.0,
+     "beta0": 4264.03954692029,
+     "kappa0": 5.0,
+     "mu0": 136.90437500000002,
+     "n_peers": 682,
+     "source_group": "employed|*"
+    }
+   }
+  },
+  "employed|18-25": {
+   "age_band": "18-25",
+   "employment_status": "employed",
+   "events": {
+    "bonus": {
+     "a0": 7.033333333333333,
+     "b0": 5.966666666666667,
+     "n_eligible_months": 180,
+     "n_occurrences": 98,
+     "rate": 0.5444444444444444,
+     "size_alpha0": 3.0,
+     "size_beta0": 0.5175250798718033,
+     "size_kappa0": 2.0,
+     "size_mu0": 8.251467950966388,
+     "size_source": "group"
+    },
+    "study_costs": {
+     "a0": 0.5,
+     "b0": 12.5,
+     "n_eligible_months": 360,
+     "n_occurrences": 0,
+     "rate": 0.0,
+     "size_alpha0": 3.0,
+     "size_beta0": 0.5243489967913793,
+     "size_kappa0": 2.0,
+     "size_mu0": 6.65228521040453,
+     "size_source": "population"
+    },
+    "travel": {
+     "a0": 5.633333333333333,
+     "b0": 7.366666666666666,
+     "n_eligible_months": 360,
+     "n_occurrences": 154,
+     "rate": 0.42777777777777776,
+     "size_alpha0": 3.0,
+     "size_beta0": 1.0421485706348568,
+     "size_kappa0": 2.0,
+     "size_mu0": 6.537140595443807,
+     "size_source": "group"
+    },
+    "unexpected_expense": {
+     "a0": 1.4944444444444445,
+     "b0": 11.505555555555556,
+     "n_eligible_months": 2160,
+     "n_occurrences": 179,
+     "rate": 0.08287037037037037,
+     "size_alpha0": 3.0,
+     "size_beta0": 0.8217827952119192,
+     "size_kappa0": 2.0,
+     "size_mu0": 6.699384148508345,
+     "size_source": "group"
+    }
+   },
+   "size": 90,
+   "streams": {
+    "groceries": {
+     "alpha0": 3.0,
+     "beta0": 20522.811001449278,
+     "kappa0": 5.0,
+     "mu0": 333.838125,
+     "n_peers": 90,
+     "source_group": "employed|18-25"
+    },
+    "health_insurance": {
+     "alpha0": 3.0,
+     "beta0": 18043.84111648551,
+     "kappa0": 5.0,
+     "mu0": 373.37104166666666,
+     "n_peers": 90,
+     "source_group": "employed|18-25"
+    },
+    "income_main": {
+     "alpha0": 3.0,
+     "beta0": 244769.29608079692,
+     "kappa0": 0.024936476267339358,
+     "mu0": 8237.111666666668,
+     "n_peers": 90,
+     "source_group": "employed|18-25"
+    },
+    "leisure": {
+     "alpha0": 3.0,
+     "beta0": 9812.912683333334,
+     "kappa0": 5.0,
+     "mu0": 83.808125,
+     "n_peers": 90,
+     "source_group": "employed|18-25"
+    },
+    "pharmacy": {
+     "alpha0": 3.0,
+     "beta0": 1945.9213778985506,
+     "kappa0": 5.0,
+     "mu0": 33.836875,
+     "n_peers": 90,
+     "source_group": "employed|18-25"
+    },
+    "rent": {
+     "alpha0": 3.0,
+     "beta0": 1037.985935507245,
+     "kappa0": 0.0013344027077021262,
+     "mu0": 2034.2058333333334,
+     "n_peers": 90,
+     "source_group": "employed|18-25"
+    },
+    "restaurants": {
+     "alpha0": 3.0,
+     "beta0": 12353.77119384058,
+     "kappa0": 5.0,
+     "mu0": 108.54249999999999,
+     "n_peers": 90,
+     "source_group": "employed|18-25"
+    },
+    "retail": {
+     "alpha0": 3.0,
+     "beta0": 18501.418434420288,
+     "kappa0": 5.0,
+     "mu0": 119.06666666666666,
+     "n_peers": 90,
+     "source_group": "employed|18-25"
+    },
+    "telecom": {
+     "alpha0": 3.0,
+     "beta0": 704.2925230072462,
+     "kappa0": 5.0,
+     "mu0": 63.44604166666667,
+     "n_peers": 90,
+     "source_group": "employed|18-25"
+    },
+    "transport": {
+     "alpha0": 3.0,
+     "beta0": 4872.504491123189,
+     "kappa0": 5.0,
+     "mu0": 132.61979166666669,
+     "n_peers": 90,
+     "source_group": "employed|18-25"
+    },
+    "utilities": {
+     "alpha0": 3.0,
+     "beta0": 4209.029604166666,
+     "kappa0": 5.0,
+     "mu0": 138.51187500000003,
+     "n_peers": 90,
+     "source_group": "employed|18-25"
+    }
+   }
+  },
+  "employed|26-35": {
+   "age_band": "26-35",
+   "employment_status": "employed",
+   "events": {
+    "bonus": {
+     "a0": 7.690839694656489,
+     "b0": 5.309160305343511,
+     "n_eligible_months": 262,
+     "n_occurrences": 157,
+     "rate": 0.5992366412213741,
+     "size_alpha0": 3.0,
+     "size_beta0": 0.5700330813208918,
+     "size_kappa0": 2.0,
+     "size_mu0": 8.244770249558483,
+     "size_source": "group"
+    },
+    "study_costs": {
+     "a0": 0.5,
+     "b0": 12.5,
+     "n_eligible_months": 524,
+     "n_occurrences": 0,
+     "rate": 0.0,
+     "size_alpha0": 3.0,
+     "size_beta0": 0.5243489967913793,
+     "size_kappa0": 2.0,
+     "size_mu0": 6.65228521040453,
+     "size_source": "population"
+    },
+    "travel": {
+     "a0": 5.4465648854961835,
+     "b0": 7.5534351145038165,
+     "n_eligible_months": 524,
+     "n_occurrences": 216,
+     "rate": 0.4122137404580153,
+     "size_alpha0": 3.0,
+     "size_beta0": 0.8819788576697073,
+     "size_kappa0": 2.0,
+     "size_mu0": 6.593747087983544,
+     "size_source": "group"
+    },
+    "unexpected_expense": {
+     "a0": 1.2748091603053435,
+     "b0": 11.725190839694656,
+     "n_eligible_months": 3144,
+     "n_occurrences": 203,
+     "rate": 0.0645674300254453,
+     "size_alpha0": 3.0,
+     "size_beta0": 0.9377722849356888,
+     "size_kappa0": 2.0,
+     "size_mu0": 6.602079154662002,
+     "size_source": "group"
+    }
+   },
+   "size": 131,
+   "streams": {
+    "groceries": {
+     "alpha0": 3.0,
+     "beta0": 19553.157391304347,
+     "kappa0": 5.0,
+     "mu0": 329.29083333333335,
+     "n_peers": 131,
+     "source_group": "employed|26-35"
+    },
+    "health_insurance": {
+     "alpha0": 3.0,
+     "beta0": 17082.770207246376,
+     "kappa0": 5.0,
+     "mu0": 377.0441666666666,
+     "n_peers": 131,
+     "source_group": "employed|26-35"
+    },
+    "income_main": {
+     "alpha0": 3.0,
+     "beta0": 231320.88411268097,
+     "kappa0": 0.021786041391532243,
+     "mu0": 7691.536666666667,
+     "n_peers": 131,
+     "source_group": "employed|26-35"
+    },
+    "leisure": {
+     "alpha0": 3.0,
+     "beta0": 10455.495008695652,
+     "kappa0": 5.0,
+     "mu0": 84.48916666666666,
+     "n_peers": 131,
+     "source_group": "employed|26-35"
+    },
+    "pharmacy": {
+     "alpha0": 3.0,
+     "beta0": 1960.0925184782607,
+     "kappa0": 5.0,
+     "mu0": 35.791666666666664,
+     "n_peers": 131,
+     "source_group": "employed|26-35"
+    },
+    "rent": {
+     "alpha0": 3.0,
+     "beta0": 1093.5373822463785,
+     "kappa0": 0.001360801171600021,
+     "mu0": 1992.6587499999998,
+     "n_peers": 131,
+     "source_group": "employed|26-35"
+    },
+    "restaurants": {
+     "alpha0": 3.0,
+     "beta0": 11100.89731594203,
+     "kappa0": 5.0,
+     "mu0": 104.11083333333333,
+     "n_peers": 131,
+     "source_group": "employed|26-35"
+    },
+    "retail": {
+     "alpha0": 3.0,
+     "beta0": 19438.823017028986,
+     "kappa0": 5.0,
+     "mu0": 116.53333333333335,
+     "n_peers": 131,
+     "source_group": "employed|26-35"
+    },
+    "telecom": {
+     "alpha0": 3.0,
+     "beta0": 729.3716605072462,
+     "kappa0": 5.0,
+     "mu0": 63.18083333333334,
+     "n_peers": 131,
+     "source_group": "employed|26-35"
+    },
+    "transport": {
+     "alpha0": 3.0,
+     "beta0": 5116.716460507246,
+     "kappa0": 5.0,
+     "mu0": 132.17625,
+     "n_peers": 131,
+     "source_group": "employed|26-35"
+    },
+    "utilities": {
+     "alpha0": 3.0,
+     "beta0": 4113.837883695653,
+     "kappa0": 5.0,
+     "mu0": 135.45666666666668,
+     "n_peers": 131,
+     "source_group": "employed|26-35"
+    }
+   }
+  },
+  "employed|36-50": {
+   "age_band": "36-50",
+   "employment_status": "employed",
+   "events": {
+    "bonus": {
+     "a0": 7.1521739130434785,
+     "b0": 5.8478260869565215,
+     "n_eligible_months": 460,
+     "n_occurrences": 255,
+     "rate": 0.5543478260869565,
+     "size_alpha0": 3.0,
+     "size_beta0": 0.5500688912672163,
+     "size_kappa0": 2.0,
+     "size_mu0": 8.335645970491543,
+     "size_source": "group"
+    },
+    "study_costs": {
+     "a0": 0.5,
+     "b0": 12.5,
+     "n_eligible_months": 920,
+     "n_occurrences": 0,
+     "rate": 0.0,
+     "size_alpha0": 3.0,
+     "size_beta0": 0.5243489967913793,
+     "size_kappa0": 2.0,
+     "size_mu0": 6.65228521040453,
+     "size_source": "population"
+    },
+    "travel": {
+     "a0": 5.665217391304348,
+     "b0": 7.334782608695653,
+     "n_eligible_months": 920,
+     "n_occurrences": 396,
+     "rate": 0.43043478260869567,
+     "size_alpha0": 3.0,
+     "size_beta0": 0.9418622631634843,
+     "size_kappa0": 2.0,
+     "size_mu0": 6.566244600681587,
+     "size_source": "group"
+    },
+    "unexpected_expense": {
+     "a0": 1.2956521739130435,
+     "b0": 11.704347826086956,
+     "n_eligible_months": 5520,
+     "n_occurrences": 366,
+     "rate": 0.06630434782608696,
+     "size_alpha0": 3.0,
+     "size_beta0": 0.9677489081948077,
+     "size_kappa0": 2.0,
+     "size_mu0": 6.638491630276841,
+     "size_source": "group"
+    }
+   },
+   "size": 230,
+   "streams": {
+    "groceries": {
+     "alpha0": 3.0,
+     "beta0": 19903.28744112319,
+     "kappa0": 5.0,
+     "mu0": 338.21541666666667,
+     "n_peers": 230,
+     "source_group": "employed|36-50"
+    },
+    "health_insurance": {
+     "alpha0": 3.0,
+     "beta0": 18053.94494039855,
+     "kappa0": 5.0,
+     "mu0": 376.97416666666675,
+     "n_peers": 230,
+     "source_group": "employed|36-50"
+    },
+    "income_main": {
+     "alpha0": 3.0,
+     "beta0": 223220.79084836956,
+     "kappa0": 0.021389957210247716,
+     "mu0": 7855.923124999999,
+     "n_peers": 230,
+     "source_group": "employed|36-50"
+    },
+    "leisure": {
+     "alpha0": 3.0,
+     "beta0": 10656.269883876812,
+     "kappa0": 5.0,
+     "mu0": 87.15479166666665,
+     "n_peers": 230,
+     "source_group": "employed|36-50"
+    },
+    "pharmacy": {
+     "alpha0": 3.0,
+     "beta0": 1972.037968115942,
+     "kappa0": 5.0,
+     "mu0": 35.09833333333333,
+     "n_peers": 230,
+     "source_group": "employed|36-50"
+    },
+    "rent": {
+     "alpha0": 3.0,
+     "beta0": 1013.6274193840568,
+     "kappa0": 0.0012878636815256241,
+     "mu0": 1995.2812500000002,
+     "n_peers": 230,
+     "source_group": "employed|36-50"
+    },
+    "restaurants": {
+     "alpha0": 3.0,
+     "beta0": 12789.643508514493,
+     "kappa0": 5.0,
+     "mu0": 109.86291666666668,
+     "n_peers": 230,
+     "source_group": "employed|36-50"
+    },
+    "retail": {
+     "alpha0": 3.0,
+     "beta0": 19725.178535507246,
+     "kappa0": 5.0,
+     "mu0": 119.16354166666666,
+     "n_peers": 230,
+     "source_group": "employed|36-50"
+    },
+    "telecom": {
+     "alpha0": 3.0,
+     "beta0": 700.8369230072464,
+     "kappa0": 5.0,
+     "mu0": 62.682916666666664,
+     "n_peers": 230,
+     "source_group": "employed|36-50"
+    },
+    "transport": {
+     "alpha0": 3.0,
+     "beta0": 5074.154438949276,
+     "kappa0": 5.0,
+     "mu0": 132.62958333333333,
+     "n_peers": 230,
+     "source_group": "employed|36-50"
+    },
+    "utilities": {
+     "alpha0": 3.0,
+     "beta0": 4424.349269384058,
+     "kappa0": 5.0,
+     "mu0": 137.46375,
+     "n_peers": 230,
+     "source_group": "employed|36-50"
+    }
+   }
+  },
+  "employed|51-65": {
+   "age_band": "51-65",
+   "employment_status": "employed",
+   "events": {
+    "bonus": {
+     "a0": 7.199029126213592,
+     "b0": 5.800970873786408,
+     "n_eligible_months": 412,
+     "n_occurrences": 230,
+     "rate": 0.558252427184466,
+     "size_alpha0": 3.0,
+     "size_beta0": 0.5124365849102567,
+     "size_kappa0": 2.0,
+     "size_mu0": 8.278035309264174,
+     "size_source": "group"
+    },
+    "study_costs": {
+     "a0": 0.5,
+     "b0": 12.5,
+     "n_eligible_months": 824,
+     "n_occurrences": 0,
+     "rate": 0.0,
+     "size_alpha0": 3.0,
+     "size_beta0": 0.5243489967913793,
+     "size_kappa0": 2.0,
+     "size_mu0": 6.65228521040453,
+     "size_source": "population"
+    },
+    "travel": {
+     "a0": 5.538834951456311,
+     "b0": 7.46116504854369,
+     "n_eligible_months": 824,
+     "n_occurrences": 346,
+     "rate": 0.4199029126213592,
+     "size_alpha0": 3.0,
+     "size_beta0": 0.9345818767241456,
+     "size_kappa0": 2.0,
+     "size_mu0": 6.5720994359278855,
+     "size_source": "group"
+    },
+    "unexpected_expense": {
+     "a0": 1.29126213592233,
+     "b0": 11.708737864077671,
+     "n_eligible_months": 4944,
+     "n_occurrences": 326,
+     "rate": 0.06593851132686084,
+     "size_alpha0": 3.0,
+     "size_beta0": 0.7749401737860648,
+     "size_kappa0": 2.0,
+     "size_mu0": 6.725659132280618,
+     "size_source": "group"
+    }
+   },
+   "size": 206,
+   "streams": {
+    "groceries": {
+     "alpha0": 3.0,
+     "beta0": 19779.08395905797,
+     "kappa0": 5.0,
+     "mu0": 329.2635416666667,
+     "n_peers": 206,
+     "source_group": "employed|51-65"
+    },
+    "health_insurance": {
+     "alpha0": 3.0,
+     "beta0": 18634.579173550723,
+     "kappa0": 5.0,
+     "mu0": 372.63395833333334,
+     "n_peers": 206,
+     "source_group": "employed|51-65"
+    },
+    "income_main": {
+     "alpha0": 3.0,
+     "beta0": 234062.26876213768,
+     "kappa0": 0.023030020733550368,
+     "mu0": 7700.327083333334,
+     "n_peers": 206,
+     "source_group": "employed|51-65"
+    },
+    "leisure": {
+     "alpha0": 3.0,
+     "beta0": 10398.707237318842,
+     "kappa0": 5.0,
+     "mu0": 85.70416666666667,
+     "n_peers": 206,
+     "source_group": "employed|51-65"
+    },
+    "pharmacy": {
+     "alpha0": 3.0,
+     "beta0": 1913.5470621376812,
+     "kappa0": 5.0,
+     "mu0": 33.69895833333333,
+     "n_peers": 206,
+     "source_group": "employed|51-65"
+    },
+    "rent": {
+     "alpha0": 3.0,
+     "beta0": 928.0112846014483,
+     "kappa0": 0.001,
+     "mu0": 1903.5679166666669,
+     "n_peers": 206,
+     "source_group": "employed|51-65"
+    },
+    "restaurants": {
+     "alpha0": 3.0,
+     "beta0": 12469.85089981884,
+     "kappa0": 5.0,
+     "mu0": 107.87875000000003,
+     "n_peers": 206,
+     "source_group": "employed|51-65"
+    },
+    "retail": {
+     "alpha0": 3.0,
+     "beta0": 18521.11648677536,
+     "kappa0": 5.0,
+     "mu0": 121.56125,
+     "n_peers": 206,
+     "source_group": "employed|51-65"
+    },
+    "telecom": {
+     "alpha0": 3.0,
+     "beta0": 700.4595992753623,
+     "kappa0": 5.0,
+     "mu0": 61.60875,
+     "n_peers": 206,
+     "source_group": "employed|51-65"
+    },
+    "transport": {
+     "alpha0": 3.0,
+     "beta0": 5123.227371557971,
+     "kappa0": 5.0,
+     "mu0": 133.675625,
+     "n_peers": 206,
+     "source_group": "employed|51-65"
+    },
+    "utilities": {
+     "alpha0": 3.0,
+     "beta0": 4206.9177932971015,
+     "kappa0": 5.0,
+     "mu0": 136.46770833333335,
+     "n_peers": 206,
+     "source_group": "employed|51-65"
+    }
+   }
+  },
+  "part_time|*": {
+   "age_band": "*",
+   "employment_status": "part_time",
+   "events": {
+    "bonus": {
+     "a0": 0.5,
+     "b0": 12.5,
+     "n_eligible_months": 240,
+     "n_occurrences": 0,
+     "rate": 0.0,
+     "size_alpha0": 3.0,
+     "size_beta0": 0.5735203220818331,
+     "size_kappa0": 2.0,
+     "size_mu0": 8.281102118546363,
+     "size_source": "population"
+    },
+    "study_costs": {
+     "a0": 0.5,
+     "b0": 12.5,
+     "n_eligible_months": 480,
+     "n_occurrences": 0,
+     "rate": 0.0,
+     "size_alpha0": 3.0,
+     "size_beta0": 0.5243489967913793,
+     "size_kappa0": 2.0,
+     "size_mu0": 6.65228521040453,
+     "size_source": "population"
+    },
+    "travel": {
+     "a0": 5.975,
+     "b0": 7.0249999999999995,
+     "n_eligible_months": 480,
+     "n_occurrences": 219,
+     "rate": 0.45625,
+     "size_alpha0": 3.0,
+     "size_beta0": 0.7682790027385141,
+     "size_kappa0": 2.0,
+     "size_mu0": 6.656183577079267,
+     "size_source": "group"
+    },
+    "unexpected_expense": {
+     "a0": 1.35,
+     "b0": 11.65,
+     "n_eligible_months": 2880,
+     "n_occurrences": 204,
+     "rate": 0.07083333333333333,
+     "size_alpha0": 3.0,
+     "size_beta0": 0.9265394945210854,
+     "size_kappa0": 2.0,
+     "size_mu0": 6.6691544143934465,
+     "size_source": "group"
+    }
+   },
+   "size": 120,
+   "streams": {
+    "groceries": {
+     "alpha0": 3.0,
+     "beta0": 19947.106921014492,
+     "kappa0": 5.0,
+     "mu0": 341.47770833333334,
+     "n_peers": 120,
+     "source_group": "part_time|*"
+    },
+    "health_insurance": {
+     "alpha0": 3.0,
+     "beta0": 18273.63553822464,
+     "kappa0": 5.0,
+     "mu0": 376.66374999999994,
+     "n_peers": 120,
+     "source_group": "part_time|*"
+    },
+    "income_main": {
+     "alpha0": 3.0,
+     "beta0": 71406.10923115938,
+     "kappa0": 0.03953251843082112,
+     "mu0": 4315.996666666666,
+     "n_peers": 120,
+     "source_group": "part_time|*"
+    },
+    "leisure": {
+     "alpha0": 3.0,
+     "beta0": 10476.903754710143,
+     "kappa0": 5.0,
+     "mu0": 88.39187499999998,
+     "n_peers": 120,
+     "source_group": "part_time|*"
+    },
+    "pharmacy": {
+     "alpha0": 3.0,
+     "beta0": 1904.4537730072464,
+     "kappa0": 5.0,
+     "mu0": 34.89520833333333,
+     "n_peers": 120,
+     "source_group": "part_time|*"
+    },
+    "rent": {
+     "alpha0": 3.0,
+     "beta0": 1058.2536923913049,
+     "kappa0": 0.001345778585239552,
+     "mu0": 2029.1166666666668,
+     "n_peers": 120,
+     "source_group": "part_time|*"
+    },
+    "restaurants": {
+     "alpha0": 3.0,
+     "beta0": 12302.860042753622,
+     "kappa0": 5.0,
+     "mu0": 109.82458333333334,
+     "n_peers": 120,
+     "source_group": "part_time|*"
+    },
+    "retail": {
+     "alpha0": 3.0,
+     "beta0": 19424.32553387681,
+     "kappa0": 5.0,
+     "mu0": 121.69874999999999,
+     "n_peers": 120,
+     "source_group": "part_time|*"
+    },
+    "telecom": {
+     "alpha0": 3.0,
+     "beta0": 696.6188485507246,
+     "kappa0": 5.0,
+     "mu0": 62.848749999999995,
+     "n_peers": 120,
+     "source_group": "part_time|*"
+    },
+    "transport": {
+     "alpha0": 3.0,
+     "beta0": 5157.572993478261,
+     "kappa0": 5.0,
+     "mu0": 133.69479166666667,
+     "n_peers": 120,
+     "source_group": "part_time|*"
+    },
+    "utilities": {
+     "alpha0": 3.0,
+     "beta0": 4314.560069202898,
+     "kappa0": 5.0,
+     "mu0": 137.190625,
+     "n_peers": 120,
+     "source_group": "part_time|*"
+    }
+   }
+  },
+  "part_time|36-50": {
+   "age_band": "36-50",
+   "employment_status": "part_time",
+   "events": {
+    "bonus": {
+     "a0": 0.5,
+     "b0": 12.5,
+     "n_eligible_months": 84,
+     "n_occurrences": 0,
+     "rate": 0.0,
+     "size_alpha0": 3.0,
+     "size_beta0": 0.5735203220818331,
+     "size_kappa0": 2.0,
+     "size_mu0": 8.281102118546363,
+     "size_source": "population"
+    },
+    "study_costs": {
+     "a0": 0.5,
+     "b0": 12.5,
+     "n_eligible_months": 168,
+     "n_occurrences": 0,
+     "rate": 0.0,
+     "size_alpha0": 3.0,
+     "size_beta0": 0.5243489967913793,
+     "size_kappa0": 2.0,
+     "size_mu0": 6.65228521040453,
+     "size_source": "population"
+    },
+    "travel": {
+     "a0": 5.642857142857142,
+     "b0": 7.357142857142857,
+     "n_eligible_months": 168,
+     "n_occurrences": 72,
+     "rate": 0.42857142857142855,
+     "size_alpha0": 3.0,
+     "size_beta0": 0.778909064566805,
+     "size_kappa0": 2.0,
+     "size_mu0": 6.659176321243892,
+     "size_source": "group"
+    },
+    "unexpected_expense": {
+     "a0": 1.2380952380952381,
+     "b0": 11.761904761904763,
+     "n_eligible_months": 1008,
+     "n_occurrences": 62,
+     "rate": 0.061507936507936505,
+     "size_alpha0": 3.0,
+     "size_beta0": 0.6700662905052358,
+     "size_kappa0": 2.0,
+     "size_mu0": 6.7670507623015075,
+     "size_source": "group"
+    }
+   },
+   "size": 42,
+   "streams": {
+    "groceries": {
+     "alpha0": 3.0,
+     "beta0": 19183.474657789855,
+     "kappa0": 5.0,
+     "mu0": 326.4870833333333,
+     "n_peers": 42,
+     "source_group": "part_time|36-50"
+    },
+    "health_insurance": {
+     "alpha0": 3.0,
+     "beta0": 18329.664586050723,
+     "kappa0": 5.0,
+     "mu0": 377.72541666666666,
+     "n_peers": 42,
+     "source_group": "part_time|36-50"
+    },
+    "income_main": {
+     "alpha0": 3.0,
+     "beta0": 77926.63102373184,
+     "kappa0": 0.04646147997313284,
+     "mu0": 4498.842291666666,
+     "n_peers": 42,
+     "source_group": "part_time|36-50"
+    },
+    "leisure": {
+     "alpha0": 3.0,
+     "beta0": 10374.812917028987,
+     "kappa0": 5.0,
+     "mu0": 89.18625,
+     "n_peers": 42,
+     "source_group": "part_time|36-50"
+    },
+    "pharmacy": {
+     "alpha0": 3.0,
+     "beta0": 1870.4057007246379,
+     "kappa0": 5.0,
+     "mu0": 33.68083333333334,
+     "n_peers": 42,
+     "source_group": "part_time|36-50"
+    },
+    "rent": {
+     "alpha0": 3.0,
+     "beta0": 832.9201807971007,
+     "kappa0": 0.001,
+     "mu0": 1820.8122916666666,
+     "n_peers": 42,
+     "source_group": "part_time|36-50"
+    },
+    "restaurants": {
+     "alpha0": 3.0,
+     "beta0": 11366.601138768117,
+     "kappa0": 5.0,
+     "mu0": 103.9125,
+     "n_peers": 42,
+     "source_group": "part_time|36-50"
+    },
+    "retail": {
+     "alpha0": 3.0,
+     "beta0": 17908.064128985512,
+     "kappa0": 5.0,
+     "mu0": 121.45750000000001,
+     "n_peers": 42,
+     "source_group": "part_time|36-50"
+    },
+    "telecom": {
+     "alpha0": 3.0,
+     "beta0": 679.9668548913044,
+     "kappa0": 5.0,
+     "mu0": 62.916875,
+     "n_peers": 42,
+     "source_group": "part_time|36-50"
+    },
+    "transport": {
+     "alpha0": 3.0,
+     "beta0": 5334.944260507246,
+     "kappa0": 5.0,
+     "mu0": 132.49458333333334,
+     "n_peers": 42,
+     "source_group": "part_time|36-50"
+    },
+    "utilities": {
+     "alpha0": 3.0,
+     "beta0": 4191.542126811594,
+     "kappa0": 5.0,
+     "mu0": 130.98416666666668,
+     "n_peers": 42,
+     "source_group": "part_time|36-50"
+    }
+   }
+  },
+  "part_time|51-65": {
+   "age_band": "51-65",
+   "employment_status": "part_time",
+   "events": {
+    "bonus": {
+     "a0": 0.5,
+     "b0": 12.5,
+     "n_eligible_months": 68,
+     "n_occurrences": 0,
+     "rate": 0.0,
+     "size_alpha0": 3.0,
+     "size_beta0": 0.5735203220818331,
+     "size_kappa0": 2.0,
+     "size_mu0": 8.281102118546363,
+     "size_source": "population"
+    },
+    "study_costs": {
+     "a0": 0.5,
+     "b0": 12.5,
+     "n_eligible_months": 136,
+     "n_occurrences": 0,
+     "rate": 0.0,
+     "size_alpha0": 3.0,
+     "size_beta0": 0.5243489967913793,
+     "size_kappa0": 2.0,
+     "size_mu0": 6.65228521040453,
+     "size_source": "population"
+    },
+    "travel": {
+     "a0": 6.323529411764706,
+     "b0": 6.6764705882352935,
+     "n_eligible_months": 136,
+     "n_occurrences": 66,
+     "rate": 0.4852941176470588,
+     "size_alpha0": 3.0,
+     "size_beta0": 0.4166448515114213,
+     "size_kappa0": 2.0,
+     "size_mu0": 6.853872266811221,
+     "size_source": "group"
+    },
+    "unexpected_expense": {
+     "a0": 1.3676470588235294,
+     "b0": 11.632352941176471,
+     "n_eligible_months": 816,
+     "n_occurrences": 59,
+     "rate": 0.07230392156862746,
+     "size_alpha0": 3.0,
+     "size_beta0": 0.9511419295479244,
+     "size_kappa0": 2.0,
+     "size_mu0": 6.648266070347607,
+     "size_source": "group"
+    }
+   },
+   "size": 34,
+   "streams": {
+    "groceries": {
+     "alpha0": 3.0,
+     "beta0": 20839.90584021739,
+     "kappa0": 5.0,
+     "mu0": 349.594375,
+     "n_peers": 34,
+     "source_group": "part_time|51-65"
+    },
+    "health_insurance": {
+     "alpha0": 3.0,
+     "beta0": 17954.808138949273,
+     "kappa0": 5.0,
+     "mu0": 375.7897916666667,
+     "n_peers": 34,
+     "source_group": "part_time|51-65"
+    },
+    "income_main": {
+     "alpha0": 3.0,
+     "beta0": 61184.55299909423,
+     "kappa0": 0.031199271467269533,
+     "mu0": 4067.4056250000003,
+     "n_peers": 34,
+     "source_group": "part_time|51-65"
+    },
+    "leisure": {
+     "alpha0": 3.0,
+     "beta0": 10653.511644927536,
+     "kappa0": 5.0,
+     "mu0": 87.04375000000002,
+     "n_peers": 34,
+     "source_group": "part_time|51-65"
+    },
+    "pharmacy": {
+     "alpha0": 3.0,
+     "beta0": 1930.8801304347826,
+     "kappa0": 5.0,
+     "mu0": 36.985,
+     "n_peers": 34,
+     "source_group": "part_time|51-65"
+    },
+    "rent": {
+     "alpha0": 3.0,
+     "beta0": 1198.7792344202894,
+     "kappa0": 0.001328686931927301,
+     "mu0": 2186.3883333333333,
+     "n_peers": 34,
+     "source_group": "part_time|51-65"
+    },
+    "restaurants": {
+     "alpha0": 3.0,
+     "beta0": 12326.70286503623,
+     "kappa0": 5.0,
+     "mu0": 107.75479166666668,
+     "n_peers": 34,
+     "source_group": "part_time|51-65"
+    },
+    "retail": {
+     "alpha0": 3.0,
+     "beta0": 20189.535267934785,
+     "kappa0": 5.0,
+     "mu0": 121.19375,
+     "n_peers": 34,
+     "source_group": "part_time|51-65"
+    },
+    "telecom": {
+     "alpha0": 3.0,
+     "beta0": 677.0804166666666,
+     "kappa0": 5.0,
+     "mu0": 62.4475,
+     "n_peers": 34,
+     "source_group": "part_time|51-65"
+    },
+    "transport": {
+     "alpha0": 3.0,
+     "beta0": 4934.101972101449,
+     "kappa0": 5.0,
+     "mu0": 135.31729166666665,
+     "n_peers": 34,
+     "source_group": "part_time|51-65"
+    },
+    "utilities": {
+     "alpha0": 3.0,
+     "beta0": 4251.467941123188,
+     "kappa0": 5.0,
+     "mu0": 138.43416666666667,
+     "n_peers": 34,
+     "source_group": "part_time|51-65"
+    }
+   }
+  },
+  "retired|*": {
+   "age_band": "*",
+   "employment_status": "retired",
+   "events": {
+    "bonus": {
+     "a0": 0.5,
+     "b0": 12.5,
+     "n_eligible_months": 432,
+     "n_occurrences": 0,
+     "rate": 0.0,
+     "size_alpha0": 3.0,
+     "size_beta0": 0.5735203220818331,
+     "size_kappa0": 2.0,
+     "size_mu0": 8.281102118546363,
+     "size_source": "population"
+    },
+    "study_costs": {
+     "a0": 0.5,
+     "b0": 12.5,
+     "n_eligible_months": 864,
+     "n_occurrences": 0,
+     "rate": 0.0,
+     "size_alpha0": 3.0,
+     "size_beta0": 0.5243489967913793,
+     "size_kappa0": 2.0,
+     "size_mu0": 6.65228521040453,
+     "size_source": "population"
+    },
+    "travel": {
+     "a0": 5.416666666666666,
+     "b0": 7.583333333333334,
+     "n_eligible_months": 864,
+     "n_occurrences": 354,
+     "rate": 0.4097222222222222,
+     "size_alpha0": 3.0,
+     "size_beta0": 0.8689252343455434,
+     "size_kappa0": 2.0,
+     "size_mu0": 6.608209053987803,
+     "size_source": "group"
+    },
+    "unexpected_expense": {
+     "a0": 1.3981481481481481,
+     "b0": 11.601851851851851,
+     "n_eligible_months": 5184,
+     "n_occurrences": 388,
+     "rate": 0.07484567901234568,
+     "size_alpha0": 3.0,
+     "size_beta0": 0.9059917426093373,
+     "size_kappa0": 2.0,
+     "size_mu0": 6.6876744248208295,
+     "size_source": "group"
+    }
+   },
+   "size": 216,
+   "streams": {
+    "groceries": {
+     "alpha0": 3.0,
+     "beta0": 20658.3774692029,
+     "kappa0": 5.0,
+     "mu0": 341.94562500000006,
+     "n_peers": 216,
+     "source_group": "retired|*"
+    },
+    "health_insurance": {
+     "alpha0": 3.0,
+     "beta0": 17958.17726775362,
+     "kappa0": 5.0,
+     "mu0": 372.7858333333333,
+     "n_peers": 216,
+     "source_group": "retired|*"
+    },
+    "income_main": {
+     "alpha0": 3.0,
+     "beta0": 193776.09240851447,
+     "kappa0": 0.18704900846690622,
+     "mu0": 3797.858125,
+     "n_peers": 216,
+     "source_group": "retired|*"
+    },
+    "leisure": {
+     "alpha0": 3.0,
+     "beta0": 10931.330391123189,
+     "kappa0": 5.0,
+     "mu0": 88.34979166666668,
+     "n_peers": 216,
+     "source_group": "retired|*"
+    },
+    "pharmacy": {
+     "alpha0": 3.0,
+     "beta0": 2116.5970295289853,
+     "kappa0": 5.0,
+     "mu0": 36.04666666666667,
+     "n_peers": 216,
+     "source_group": "retired|*"
+    },
+    "rent": {
+     "alpha0": 3.0,
+     "beta0": 930.7433126811587,
+     "kappa0": 0.001020788345568798,
+     "mu0": 1903.228125,
+     "n_peers": 216,
+     "source_group": "retired|*"
+    },
+    "restaurants": {
+     "alpha0": 3.0,
+     "beta0": 12820.16948985507,
+     "kappa0": 5.0,
+     "mu0": 112.65520833333332,
+     "n_peers": 216,
+     "source_group": "retired|*"
+    },
+    "retail": {
+     "alpha0": 3.0,
+     "beta0": 19973.03469202899,
+     "kappa0": 5.0,
+     "mu0": 125.28604166666668,
+     "n_peers": 216,
+     "source_group": "retired|*"
+    },
+    "telecom": {
+     "alpha0": 3.0,
+     "beta0": 703.7854599637681,
+     "kappa0": 5.0,
+     "mu0": 61.65979166666666,
+     "n_peers": 216,
+     "source_group": "retired|*"
+    },
+    "transport": {
+     "alpha0": 3.0,
+     "beta0": 5083.599189673912,
+     "kappa0": 5.0,
+     "mu0": 132.12270833333332,
+     "n_peers": 216,
+     "source_group": "retired|*"
+    },
+    "utilities": {
+     "alpha0": 3.0,
+     "beta0": 4385.723938224638,
+     "kappa0": 5.0,
+     "mu0": 138.468125,
+     "n_peers": 216,
+     "source_group": "retired|*"
+    }
+   }
+  },
+  "retired|66+": {
+   "age_band": "66+",
+   "employment_status": "retired",
+   "events": {
+    "bonus": {
+     "a0": 0.5,
+     "b0": 12.5,
+     "n_eligible_months": 432,
+     "n_occurrences": 0,
+     "rate": 0.0,
+     "size_alpha0": 3.0,
+     "size_beta0": 0.5735203220818331,
+     "size_kappa0": 2.0,
+     "size_mu0": 8.281102118546363,
+     "size_source": "population"
+    },
+    "study_costs": {
+     "a0": 0.5,
+     "b0": 12.5,
+     "n_eligible_months": 864,
+     "n_occurrences": 0,
+     "rate": 0.0,
+     "size_alpha0": 3.0,
+     "size_beta0": 0.5243489967913793,
+     "size_kappa0": 2.0,
+     "size_mu0": 6.65228521040453,
+     "size_source": "population"
+    },
+    "travel": {
+     "a0": 5.416666666666666,
+     "b0": 7.583333333333334,
+     "n_eligible_months": 864,
+     "n_occurrences": 354,
+     "rate": 0.4097222222222222,
+     "size_alpha0": 3.0,
+     "size_beta0": 0.8689252343455434,
+     "size_kappa0": 2.0,
+     "size_mu0": 6.608209053987803,
+     "size_source": "group"
+    },
+    "unexpected_expense": {
+     "a0": 1.3981481481481481,
+     "b0": 11.601851851851851,
+     "n_eligible_months": 5184,
+     "n_occurrences": 388,
+     "rate": 0.07484567901234568,
+     "size_alpha0": 3.0,
+     "size_beta0": 0.9059917426093373,
+     "size_kappa0": 2.0,
+     "size_mu0": 6.6876744248208295,
+     "size_source": "group"
+    }
+   },
+   "size": 216,
+   "streams": {
+    "groceries": {
+     "alpha0": 3.0,
+     "beta0": 20658.3774692029,
+     "kappa0": 5.0,
+     "mu0": 341.94562500000006,
+     "n_peers": 216,
+     "source_group": "retired|66+"
+    },
+    "health_insurance": {
+     "alpha0": 3.0,
+     "beta0": 17958.17726775362,
+     "kappa0": 5.0,
+     "mu0": 372.7858333333333,
+     "n_peers": 216,
+     "source_group": "retired|66+"
+    },
+    "income_main": {
+     "alpha0": 3.0,
+     "beta0": 193776.09240851447,
+     "kappa0": 0.18704900846690622,
+     "mu0": 3797.858125,
+     "n_peers": 216,
+     "source_group": "retired|66+"
+    },
+    "leisure": {
+     "alpha0": 3.0,
+     "beta0": 10931.330391123189,
+     "kappa0": 5.0,
+     "mu0": 88.34979166666668,
+     "n_peers": 216,
+     "source_group": "retired|66+"
+    },
+    "pharmacy": {
+     "alpha0": 3.0,
+     "beta0": 2116.5970295289853,
+     "kappa0": 5.0,
+     "mu0": 36.04666666666667,
+     "n_peers": 216,
+     "source_group": "retired|66+"
+    },
+    "rent": {
+     "alpha0": 3.0,
+     "beta0": 930.7433126811587,
+     "kappa0": 0.001020788345568798,
+     "mu0": 1903.228125,
+     "n_peers": 216,
+     "source_group": "retired|66+"
+    },
+    "restaurants": {
+     "alpha0": 3.0,
+     "beta0": 12820.16948985507,
+     "kappa0": 5.0,
+     "mu0": 112.65520833333332,
+     "n_peers": 216,
+     "source_group": "retired|66+"
+    },
+    "retail": {
+     "alpha0": 3.0,
+     "beta0": 19973.03469202899,
+     "kappa0": 5.0,
+     "mu0": 125.28604166666668,
+     "n_peers": 216,
+     "source_group": "retired|66+"
+    },
+    "telecom": {
+     "alpha0": 3.0,
+     "beta0": 703.7854599637681,
+     "kappa0": 5.0,
+     "mu0": 61.65979166666666,
+     "n_peers": 216,
+     "source_group": "retired|66+"
+    },
+    "transport": {
+     "alpha0": 3.0,
+     "beta0": 5083.599189673912,
+     "kappa0": 5.0,
+     "mu0": 132.12270833333332,
+     "n_peers": 216,
+     "source_group": "retired|66+"
+    },
+    "utilities": {
+     "alpha0": 3.0,
+     "beta0": 4385.723938224638,
+     "kappa0": 5.0,
+     "mu0": 138.468125,
+     "n_peers": 216,
+     "source_group": "retired|66+"
+    }
+   }
+  },
+  "self_employed|*": {
+   "age_band": "*",
+   "employment_status": "self_employed",
+   "events": {
+    "bonus": {
+     "a0": 7.122641509433963,
+     "b0": 5.877358490566037,
+     "n_eligible_months": 212,
+     "n_occurrences": 117,
+     "rate": 0.5518867924528302,
+     "size_alpha0": 3.0,
+     "size_beta0": 0.723555121795988,
+     "size_kappa0": 2.0,
+     "size_mu0": 8.244579613609986,
+     "size_source": "group"
+    },
+    "study_costs": {
+     "a0": 0.5,
+     "b0": 12.5,
+     "n_eligible_months": 424,
+     "n_occurrences": 0,
+     "rate": 0.0,
+     "size_alpha0": 3.0,
+     "size_beta0": 0.5243489967913793,
+     "size_kappa0": 2.0,
+     "size_mu0": 6.65228521040453,
+     "size_source": "population"
+    },
+    "travel": {
+     "a0": 5.509433962264151,
+     "b0": 7.4905660377358485,
+     "n_eligible_months": 424,
+     "n_occurrences": 177,
+     "rate": 0.41745283018867924,
+     "size_alpha0": 3.0,
+     "size_beta0": 1.0028921757768512,
+     "size_kappa0": 2.0,
+     "size_mu0": 6.526082485432353,
+     "size_source": "group"
+    },
+    "unexpected_expense": {
+     "a0": 1.2735849056603774,
+     "b0": 11.726415094339622,
+     "n_eligible_months": 2544,
+     "n_occurrences": 164,
+     "rate": 0.06446540880503145,
+     "size_alpha0": 3.0,
+     "size_beta0": 1.0391667879263513,
+     "size_kappa0": 2.0,
+     "size_mu0": 6.636980136081624,
+     "size_source": "group"
+    }
+   },
+   "size": 106,
+   "streams": {
+    "groceries": {
+     "alpha0": 3.0,
+     "beta0": 20355.713992391306,
+     "kappa0": 5.0,
+     "mu0": 326.21124999999995,
+     "n_peers": 106,
+     "source_group": "self_employed|*"
+    },
+    "health_insurance": {
+     "alpha0": 3.0,
+     "beta0": 18692.533239855074,
+     "kappa0": 5.0,
+     "mu0": 374.494375,
+     "n_peers": 106,
+     "source_group": "self_employed|*"
+    },
+    "income_main": {
+     "alpha0": 3.0,
+     "beta0": 4276840.332694928,
+     "kappa0": 0.29668373697542566,
+     "mu0": 7074.475625,
+     "n_peers": 106,
+     "source_group": "self_employed|*"
+    },
+    "leisure": {
+     "alpha0": 3.0,
+     "beta0": 10110.971473007245,
+     "kappa0": 5.0,
+     "mu0": 86.76270833333334,
+     "n_peers": 106,
+     "source_group": "self_employed|*"
+    },
+    "pharmacy": {
+     "alpha0": 3.0,
+     "beta0": 1815.3042519927535,
+     "kappa0": 5.0,
+     "mu0": 33.87875,
+     "n_peers": 106,
+     "source_group": "self_employed|*"
+    },
+    "rent": {
+     "alpha0": 3.0,
+     "beta0": 880.562195471016,
+     "kappa0": 0.0011279580212652587,
+     "mu0": 1921.274375,
+     "n_peers": 106,
+     "source_group": "self_employed|*"
+    },
+    "restaurants": {
+     "alpha0": 3.0,
+     "beta0": 11796.701627355073,
+     "kappa0": 5.0,
+     "mu0": 105.18708333333333,
+     "n_peers": 106,
+     "source_group": "self_employed|*"
+    },
+    "retail": {
+     "alpha0": 3.0,
+     "beta0": 18895.869807971016,
+     "kappa0": 5.0,
+     "mu0": 119.69145833333334,
+     "n_peers": 106,
+     "source_group": "self_employed|*"
+    },
+    "telecom": {
+     "alpha0": 3.0,
+     "beta0": 670.7287442028986,
+     "kappa0": 5.0,
+     "mu0": 63.483125,
+     "n_peers": 106,
+     "source_group": "self_employed|*"
+    },
+    "transport": {
+     "alpha0": 3.0,
+     "beta0": 5064.849168115941,
+     "kappa0": 5.0,
+     "mu0": 132.94937500000003,
+     "n_peers": 106,
+     "source_group": "self_employed|*"
+    },
+    "utilities": {
+     "alpha0": 3.0,
+     "beta0": 3994.4913338768115,
+     "kappa0": 5.0,
+     "mu0": 133.3225,
+     "n_peers": 106,
+     "source_group": "self_employed|*"
+    }
+   }
+  },
+  "self_employed|36-50": {
+   "age_band": "36-50",
+   "employment_status": "self_employed",
+   "events": {
+    "bonus": {
+     "a0": 7.625,
+     "b0": 5.375,
+     "n_eligible_months": 64,
+     "n_occurrences": 38,
+     "rate": 0.59375,
+     "size_alpha0": 3.0,
+     "size_beta0": 0.7853961316274963,
+     "size_kappa0": 2.0,
+     "size_mu0": 8.200438153581041,
+     "size_source": "group"
+    },
+    "study_costs": {
+     "a0": 0.5,
+     "b0": 12.5,
+     "n_eligible_months": 128,
+     "n_occurrences": 0,
+     "rate": 0.0,
+     "size_alpha0": 3.0,
+     "size_beta0": 0.5243489967913793,
+     "size_kappa0": 2.0,
+     "size_mu0": 6.65228521040453,
+     "size_source": "population"
+    },
+    "travel": {
+     "a0": 6.125,
+     "b0": 6.875,
+     "n_eligible_months": 128,
+     "n_occurrences": 60,
+     "rate": 0.46875,
+     "size_alpha0": 3.0,
+     "size_beta0": 0.9078902438113956,
+     "size_kappa0": 2.0,
+     "size_mu0": 6.609774511526671,
+     "size_source": "group"
+    },
+    "unexpected_expense": {
+     "a0": 1.328125,
+     "b0": 11.671875,
+     "n_eligible_months": 768,
+     "n_occurrences": 53,
+     "rate": 0.06901041666666667,
+     "size_alpha0": 3.0,
+     "size_beta0": 1.0760756661920916,
+     "size_kappa0": 2.0,
+     "size_mu0": 6.702758117352166,
+     "size_source": "group"
+    }
+   },
+   "size": 32,
+   "streams": {
+    "groceries": {
+     "alpha0": 3.0,
+     "beta0": 17602.85964692029,
+     "kappa0": 5.0,
+     "mu0": 326.350625,
+     "n_peers": 32,
+     "source_group": "self_employed|36-50"
+    },
+    "health_insurance": {
+     "alpha0": 3.0,
+     "beta0": 18692.533239855074,
+     "kappa0": 5.0,
+     "mu0": 379.34125000000006,
+     "n_peers": 32,
+     "source_group": "self_employed|36-50"
+    },
+    "income_main": {
+     "alpha0": 3.0,
+     "beta0": 4739606.91842011,
+     "kappa0": 0.3716314068850965,
+     "mu0": 7220.539375,
+     "n_peers": 32,
+     "source_group": "self_employed|36-50"
+    },
+    "leisure": {
+     "alpha0": 3.0,
+     "beta0": 10099.180533152175,
+     "kappa0": 5.0,
+     "mu0": 87.62416666666667,
+     "n_peers": 32,
+     "source_group": "self_employed|36-50"
+    },
+    "pharmacy": {
+     "alpha0": 3.0,
+     "beta0": 2121.0115773550724,
+     "kappa0": 5.0,
+     "mu0": 35.009375000000006,
+     "n_peers": 32,
+     "source_group": "self_employed|36-50"
+    },
+    "rent": {
+     "alpha0": 3.0,
+     "beta0": 758.3278862318837,
+     "kappa0": 0.001089154466613969,
+     "mu0": 1812.161875,
+     "n_peers": 32,
+     "source_group": "self_employed|36-50"
+    },
+    "restaurants": {
+     "alpha0": 3.0,
+     "beta0": 10712.182046014492,
+     "kappa0": 5.0,
+     "mu0": 108.64958333333334,
+     "n_peers": 32,
+     "source_group": "self_employed|36-50"
+    },
+    "retail": {
+     "alpha0": 3.0,
+     "beta0": 19376.4238884058,
+     "kappa0": 5.0,
+     "mu0": 111.29145833333331,
+     "n_peers": 32,
+     "source_group": "self_employed|36-50"
+    },
+    "telecom": {
+     "alpha0": 3.0,
+     "beta0": 638.9739068840579,
+     "kappa0": 5.0,
+     "mu0": 63.80770833333334,
+     "n_peers": 32,
+     "source_group": "self_employed|36-50"
+    },
+    "transport": {
+     "alpha0": 3.0,
+     "beta0": 5269.036244746378,
+     "kappa0": 5.0,
+     "mu0": 135.19333333333333,
+     "n_peers": 32,
+     "source_group": "self_employed|36-50"
+    },
+    "utilities": {
+     "alpha0": 3.0,
+     "beta0": 3994.4913338768115,
+     "kappa0": 5.0,
+     "mu0": 134.10479166666667,
+     "n_peers": 32,
+     "source_group": "self_employed|36-50"
+    }
+   }
+  },
+  "student|*": {
+   "age_band": "*",
+   "employment_status": "student",
+   "events": {
+    "bonus": {
+     "a0": 0.5,
+     "b0": 12.5,
+     "n_eligible_months": 78,
+     "n_occurrences": 0,
+     "rate": 0.0,
+     "size_alpha0": 3.0,
+     "size_beta0": 0.5735203220818331,
+     "size_kappa0": 2.0,
+     "size_mu0": 8.281102118546363,
+     "size_source": "population"
+    },
+    "study_costs": {
+     "a0": 12.5,
+     "b0": 0.5,
+     "n_eligible_months": 156,
+     "n_occurrences": 156,
+     "rate": 1.0,
+     "size_alpha0": 3.0,
+     "size_beta0": 0.5243489967913793,
+     "size_kappa0": 2.0,
+     "size_mu0": 6.65228521040453,
+     "size_source": "group"
+    },
+    "travel": {
+     "a0": 6.423076923076923,
+     "b0": 6.576923076923077,
+     "n_eligible_months": 156,
+     "n_occurrences": 77,
+     "rate": 0.4935897435897436,
+     "size_alpha0": 3.0,
+     "size_beta0": 0.9501650325388933,
+     "size_kappa0": 2.0,
+     "size_mu0": 6.610335316203827,
+     "size_source": "group"
+    },
+    "unexpected_expense": {
+     "a0": 1.3974358974358974,
+     "b0": 11.602564102564102,
+     "n_eligible_months": 936,
+     "n_occurrences": 70,
+     "rate": 0.07478632478632478,
+     "size_alpha0": 3.0,
+     "size_beta0": 0.6342586803067475,
+     "size_kappa0": 2.0,
+     "size_mu0": 6.704087189900465,
+     "size_source": "group"
+    }
+   },
+   "size": 39,
+   "streams": {
+    "groceries": {
+     "alpha0": 3.0,
+     "beta0": 14370.266724637679,
+     "kappa0": 5.0,
+     "mu0": 276.70625,
+     "n_peers": 39,
+     "source_group": "student|*"
+    },
+    "health_insurance": {
+     "alpha0": 3.0,
+     "beta0": 18254.24351304348,
+     "kappa0": 5.0,
+     "mu0": 379.2008333333333,
+     "n_peers": 39,
+     "source_group": "student|*"
+    },
+    "income_main": {
+     "alpha0": 3.0,
+     "beta0": 21125.3819115942,
+     "kappa0": 0.05088208728081097,
+     "mu0": 1175.8329166666665,
+     "n_peers": 39,
+     "source_group": "student|*"
+    },
+    "leisure": {
+     "alpha0": 3.0,
+     "beta0": 6908.7752605072465,
+     "kappa0": 5.0,
+     "mu0": 72.39874999999999,
+     "n_peers": 39,
+     "source_group": "student|*"
+    },
+    "pharmacy": {
+     "alpha0": 3.0,
+     "beta0": 1455.0033028985508,
+     "kappa0": 5.0,
+     "mu0": 28.805000000000003,
+     "n_peers": 39,
+     "source_group": "student|*"
+    },
+    "rent": {
+     "alpha0": 3.0,
+     "beta0": 1050.1908115942053,
+     "kappa0": 0.0014652996580453736,
+     "mu0": 1936.9558333333334,
+     "n_peers": 39,
+     "source_group": "student|*"
+    },
+    "restaurants": {
+     "alpha0": 3.0,
+     "beta0": 8387.946814130435,
+     "kappa0": 5.0,
+     "mu0": 87.13833333333332,
+     "n_peers": 39,
+     "source_group": "student|*"
+    },
+    "retail": {
+     "alpha0": 3.0,
+     "beta0": 12596.6291,
+     "kappa0": 5.0,
+     "mu0": 104.06041666666665,
+     "n_peers": 39,
+     "source_group": "student|*"
+    },
+    "telecom": {
+     "alpha0": 3.0,
+     "beta0": 677.1557532608697,
+     "kappa0": 5.0,
+     "mu0": 61.666666666666664,
+     "n_peers": 39,
+     "source_group": "student|*"
+    },
+    "transport": {
+     "alpha0": 3.0,
+     "beta0": 4941.812364855073,
+     "kappa0": 5.0,
+     "mu0": 129.625,
+     "n_peers": 39,
+     "source_group": "student|*"
+    },
+    "utilities": {
+     "alpha0": 3.0,
+     "beta0": 4945.2535039855065,
+     "kappa0": 5.0,
+     "mu0": 141.26416666666668,
+     "n_peers": 39,
+     "source_group": "student|*"
+    }
+   }
+  },
+  "unemployed|*": {
+   "age_band": "*",
+   "employment_status": "unemployed",
+   "events": {
+    "bonus": {
+     "a0": 0.5,
+     "b0": 12.5,
+     "n_eligible_months": 74,
+     "n_occurrences": 0,
+     "rate": 0.0,
+     "size_alpha0": 3.0,
+     "size_beta0": 0.5735203220818331,
+     "size_kappa0": 2.0,
+     "size_mu0": 8.281102118546363,
+     "size_source": "population"
+    },
+    "study_costs": {
+     "a0": 0.5,
+     "b0": 12.5,
+     "n_eligible_months": 148,
+     "n_occurrences": 0,
+     "rate": 0.0,
+     "size_alpha0": 3.0,
+     "size_beta0": 0.5243489967913793,
+     "size_kappa0": 2.0,
+     "size_mu0": 6.65228521040453,
+     "size_source": "population"
+    },
+    "travel": {
+     "a0": 5.608108108108108,
+     "b0": 7.391891891891892,
+     "n_eligible_months": 148,
+     "n_occurrences": 63,
+     "rate": 0.42567567567567566,
+     "size_alpha0": 3.0,
+     "size_beta0": 0.9832802862983951,
+     "size_kappa0": 2.0,
+     "size_mu0": 6.533432062164117,
+     "size_source": "group"
+    },
+    "unexpected_expense": {
+     "a0": 1.3378378378378377,
+     "b0": 11.662162162162163,
+     "n_eligible_months": 888,
+     "n_occurrences": 62,
+     "rate": 0.06981981981981981,
+     "size_alpha0": 3.0,
+     "size_beta0": 0.9416742951030738,
+     "size_kappa0": 2.0,
+     "size_mu0": 6.79511794360739,
+     "size_source": "group"
+    }
+   },
+   "size": 37,
+   "streams": {
+    "groceries": {
+     "alpha0": 3.0,
+     "beta0": 21074.21741413043,
+     "kappa0": 5.0,
+     "mu0": 342.49125000000004,
+     "n_peers": 37,
+     "source_group": "unemployed|*"
+    },
+    "health_insurance": {
+     "alpha0": 3.0,
+     "beta0": 18236.80238224638,
+     "kappa0": 5.0,
+     "mu0": 377.7691666666667,
+     "n_peers": 37,
+     "source_group": "unemployed|*"
+    },
+    "income_main": {
+     "alpha0": 3.0,
+     "beta0": 3684.691250724637,
+     "kappa0": 0.013071339266741562,
+     "mu0": 511.1387500000001,
+     "n_peers": 37,
+     "source_group": "unemployed|*"
+    },
+    "leisure": {
+     "alpha0": 3.0,
+     "beta0": 10176.157965217391,
+     "kappa0": 5.0,
+     "mu0": 83.39833333333333,
+     "n_peers": 37,
+     "source_group": "unemployed|*"
+    },
+    "pharmacy": {
+     "alpha0": 3.0,
+     "beta0": 1914.4315072463771,
+     "kappa0": 5.0,
+     "mu0": 33.98833333333334,
+     "n_peers": 37,
+     "source_group": "unemployed|*"
+    },
+    "rent": {
+     "alpha0": 3.0,
+     "beta0": 806.5872952898559,
+     "kappa0": 0.0013144669910756812,
+     "mu0": 1814.8554166666665,
+     "n_peers": 37,
+     "source_group": "unemployed|*"
+    },
+    "restaurants": {
+     "alpha0": 3.0,
+     "beta0": 11865.607755072462,
+     "kappa0": 5.0,
+     "mu0": 107.38083333333334,
+     "n_peers": 37,
+     "source_group": "unemployed|*"
+    },
+    "retail": {
+     "alpha0": 3.0,
+     "beta0": 18765.075973550724,
+     "kappa0": 5.0,
+     "mu0": 113.38291666666667,
+     "n_peers": 37,
+     "source_group": "unemployed|*"
+    },
+    "telecom": {
+     "alpha0": 3.0,
+     "beta0": 705.525590942029,
+     "kappa0": 5.0,
+     "mu0": 62.677083333333336,
+     "n_peers": 37,
+     "source_group": "unemployed|*"
+    },
+    "transport": {
+     "alpha0": 3.0,
+     "beta0": 4804.347414130435,
+     "kappa0": 5.0,
+     "mu0": 135.9154166666667,
+     "n_peers": 37,
+     "source_group": "unemployed|*"
+    },
+    "utilities": {
+     "alpha0": 3.0,
+     "beta0": 4395.272255072464,
+     "kappa0": 5.0,
+     "mu0": 137.13083333333336,
+     "n_peers": 37,
+     "source_group": "unemployed|*"
+    }
+   }
+  }
+ },
+ "meta": {
+  "categories": [
+   "income_main",
+   "bonus",
+   "rent",
+   "health_insurance",
+   "transport",
+   "telecom",
+   "utilities",
+   "groceries",
+   "pharmacy",
+   "restaurants",
+   "retail",
+   "leisure",
+   "travel",
+   "unexpected_expense",
+   "study_costs"
+  ],
+  "event_prior_strength": 12,
+  "excluded": [],
+  "format_version": 1,
+  "history_end_month": null,
+  "n_profiles": 1200,
+  "prior_alpha0": 3
+ },
+ "seasonality": {
+  "bonus": {
+   "eligible_months": [
+    12
+   ],
+   "n_occurrences": 892,
+   "share_by_month": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  },
+  "study_costs": {
+   "eligible_months": [
+    2,
+    9
+   ],
+   "n_occurrences": 156,
+   "share_by_month": [
+    0.0,
+    0.5,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.5,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "travel": {
+   "eligible_months": [
+    2,
+    8
+   ],
+   "n_occurrences": 2050,
+   "share_by_month": [
+    0.0,
+    0.5117073170731707,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.48829268292682926,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "unexpected_expense": {
+   "eligible_months": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "n_occurrences": 1999,
+   "share_by_month": [
+    0.08454227113556778,
+    0.08054027013506754,
+    0.08454227113556778,
+    0.0815407703851926,
+    0.07953976988494248,
+    0.08354177088544272,
+    0.08754377188594298,
+    0.09554777388694347,
+    0.07403701850925462,
+    0.08404202101050526,
+    0.08104052026013006,
+    0.08354177088544272
+   ]
+  }
+ }
+}

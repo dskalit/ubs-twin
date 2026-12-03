@@ -1,0 +1,16 @@
+city_id,name,aliases,canton,great_region,premium_region,country,source_id,notes
+zurich,Zurich,Zürich;Zurich;Zuerich,ZH,CH04,1,CH,bag_premium_regions_sr832_106,premium_region from SR 832.106 annex (version 2021-01-01): region 1. Canton/great region of the city: its canton per NUTS 2021.
+geneva,Geneva,Genève;Geneve;Geneva;Genf,GE,CH01,0,CH,bag_premium_regions_sr832_106,premium_region from SR 832.106 annex (version 2021-01-01): 0 = canton has a single premium region. Canton/great region of the city: its canton per NUTS 2021.
+basel,Basel,Basel;Bâle;Bale,BS,CH03,0,CH,bag_premium_regions_sr832_106,premium_region from SR 832.106 annex (version 2021-01-01): 0 = canton has a single premium region. Canton/great region of the city: its canton per NUTS 2021.
+lausanne,Lausanne,Lausanne,VD,CH01,1,CH,bag_premium_regions_sr832_106,premium_region from SR 832.106 annex (version 2021-01-01): region 1. Canton/great region of the city: its canton per NUTS 2021.
+bern,Bern,Bern;Berne,BE,CH02,1,CH,bag_premium_regions_sr832_106,premium_region from SR 832.106 annex (version 2021-01-01): region 1. Canton/great region of the city: its canton per NUTS 2021.
+winterthur,Winterthur,Winterthur,ZH,CH04,2,CH,bag_premium_regions_sr832_106,premium_region from SR 832.106 annex (version 2021-01-01): region 2. Canton/great region of the city: its canton per NUTS 2021.
+lucerne,Lucerne,Luzern;Lucerne,LU,CH06,1,CH,bag_premium_regions_sr832_106,premium_region from SR 832.106 annex (version 2021-01-01): region 1. Canton/great region of the city: its canton per NUTS 2021.
+st_gallen,St. Gallen,St Gallen;St. Gallen;St.Gallen;Sankt Gallen;Saint-Gall,SG,CH05,1,CH,bag_premium_regions_sr832_106,premium_region from SR 832.106 annex (version 2021-01-01): region 1. Canton/great region of the city: its canton per NUTS 2021.
+lugano,Lugano,Lugano,TI,CH07,1,CH,bag_premium_regions_sr832_106,premium_region from SR 832.106 annex (version 2021-01-01): region 1. Canton/great region of the city: its canton per NUTS 2021.
+biel_bienne,Biel/Bienne,Biel;Bienne;Biel/Bienne;Biel-Bienne,BE,CH02,1,CH,bag_premium_regions_sr832_106,premium_region from SR 832.106 annex (version 2021-01-01): region 1. Canton/great region of the city: its canton per NUTS 2021.
+fribourg,Fribourg,Fribourg;Freiburg,FR,CH02,1,CH,bag_premium_regions_sr832_106,premium_region from SR 832.106 annex (version 2021-01-01): region 1. Canton/great region of the city: its canton per NUTS 2021.
+neuchatel,Neuchâtel,Neuchâtel;Neuchatel;Neuenburg,NE,CH02,0,CH,bag_premium_regions_sr832_106,premium_region from SR 832.106 annex (version 2021-01-01): 0 = canton has a single premium region. Canton/great region of the city: its canton per NUTS 2021.
+zug,Zug,Zug;Zoug,ZG,CH06,0,CH,bag_premium_regions_sr832_106,premium_region from SR 832.106 annex (version 2021-01-01): 0 = canton has a single premium region. Canton/great region of the city: its canton per NUTS 2021.
+chur,Chur,Chur;Coire;Coira,GR,CH05,1,CH,bag_premium_regions_sr832_106,premium_region from SR 832.106 annex (version 2021-01-01): region 1. Canton/great region of the city: its canton per NUTS 2021.
+sion,Sion,Sion;Sitten,VS,CH01,1,CH,bag_premium_regions_sr832_106,premium_region from SR 832.106 annex (version 2021-01-01): region 1. Canton/great region of the city: its canton per NUTS 2021.
