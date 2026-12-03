@@ -19,8 +19,8 @@ from fintwin.reference.catalog import ReferenceMissing
 STANDARD_COLUMNS = ["metric", "stat", "value", "unit", "period", "source_id", "quality", "notes"]
 STATS = ("value", "mean", "median", "p10", "p25", "p75", "p90", "sd", "rate")
 UNITS = (
-    "CHF/month", "CHF/year", "CHF/semester", "CHF", "fraction", "fraction/year", "fraction/month",
-    "months", "semesters", "index", "count",
+    "CHF/month", "CHF/year", "CHF/semester", "CHF/hour", "CHF", "years", "fraction", "fraction/year",
+    "fraction/month", "months", "semesters", "index", "count",
 )
 QUALITIES = ("official", "official_derived", "estimate", "placeholder")
 #: Order used to report the weakest quality among several values.

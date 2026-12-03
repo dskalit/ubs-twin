@@ -8,6 +8,7 @@ Errors give a non-zero exit code. The coverage report is informational and never
 from __future__ import annotations
 
 import argparse
+import csv
 import datetime as dt
 import math
 import re
@@ -64,6 +65,10 @@ def _read(path: Path, errors: _Errors, expected: list[str], name: str) -> pd.Dat
     if not path.exists():
         errors.add(name, "file is missing")
         return None
+    ragged = _ragged_lines(path)
+    if ragged:
+        errors.add(name, f"line(s) {ragged[:5]} do not have exactly as many fields as the header")
+        return None
     try:
         df = read_csv_strings(path)
     except Exception as exc:  # malformed CSV
@@ -73,6 +78,14 @@ def _read(path: Path, errors: _Errors, expected: list[str], name: str) -> pd.Dat
         errors.add(name, f"columns are {list(df.columns)}, expected {expected} (names and order)")
         return None
     return df
+
+
+def _ragged_lines(path: Path) -> list[int]:
+    """Line numbers (1-based, header = 1) whose field count differs from the header's."""
+    with path.open(newline="", encoding="utf-8") as fh:
+        reader = csv.reader(fh)
+        width = len(next(reader, []))
+        return [reader.line_num for row in reader if len(row) != width and row]
 
 
 def _line(index: int) -> int:

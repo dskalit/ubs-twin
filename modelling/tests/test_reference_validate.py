@@ -103,6 +103,26 @@ def test_sources_wrong_columns(root):
     assert_one_error(root, "sources.csv", "columns are")
 
 
+@pytest.mark.parametrize("filename", ["sources.csv", "tables/rents.csv", "catalog.csv"])
+@pytest.mark.parametrize("delta", [-1, 1])
+def test_rows_must_have_exactly_the_header_field_count(root, filename, delta):
+    path = root / filename
+    rows = read(path)
+    rows[2] = rows[2][:-1] if delta < 0 else [*rows[2], "extra"]
+    write(path, rows)
+    assert_one_error(root, filename, "exactly as many fields as the header")
+
+
+def test_new_units_chf_hour_and_years_are_accepted(root):
+    def f(h, rows):
+        rows[0][col(h, "unit")] = "CHF/hour"
+    edit(root / "checks.csv", f)
+    def g(h, rows):
+        rows.append(["rents", "typical_age", "years", "0", "100"])
+    edit(root / "checks.csv", g)
+    assert [e for e in V.validate(root) if "not a known unit" in e] == []
+
+
 # ---- catalog.csv ----------------------------------------------------------------------------
 
 def test_catalog_unknown_status(root):
