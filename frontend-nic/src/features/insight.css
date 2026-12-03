@@ -5,8 +5,23 @@
 .in-tr{height:6px;background:#e6e6e6;margin:5px 0 4px}
 .in-tr i{display:block;height:100%;background:#111}
 .in-bar small{display:block;font-size:12px;color:var(--soft);line-height:1.3}
-.sheet .outc .in-wide{grid-column:1/-1}
-.sheet .outc .in-say{color:var(--ink)}
-.in-list{margin:6px 0}
-.in-list .para{margin:6px 0;font-size:13px}
-.sheet .in-sal{color:var(--ink)}
+.sheet .outc .in-wide,.view .outc .in-wide,.view .outc .rd-w{grid-column:1/-1}
+.in-pick{display:flex;gap:8px;margin:12px 0 -4px}
+.in-pick button{flex:1;background:#fff;border:1px solid #cfcfcf;border-radius:2px;padding:7px 10px;font-size:12px;font-weight:600;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.in-pick button.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.in-off{margin-top:10px;border-top:1px solid var(--line);padding-top:10px;font-size:13px}
+.in-off label{font-weight:600}
+.in-row{display:flex;gap:8px;margin-top:6px}
+.in-row input{flex:1;min-width:0;border:1px solid #cfcfcf;border-radius:2px;padding:9px 10px;font:inherit;font-size:14px;background:#fff;color:var(--ink)}
+.in-row .btn{flex:none}
+.in-rg{margin:10px 0}
+.in-rt{position:relative;height:10px;margin:6px 0 3px}
+.in-rt i{position:absolute;top:0;height:100%}
+.in-rt u{position:absolute;top:0;width:2px;height:100%;background:#fff;text-decoration:none}
+.in-re{display:flex;justify-content:space-between;font-size:12px;color:var(--soft)}
+.in-off h4{font-size:13px;font-weight:600;margin:12px 0 4px}
+.rd-w{color:var(--soft)}
+.view h4{font-size:13px;font-weight:600;margin:16px 0 6px}
+.view table.sb td:first-child{width:38%}
+.rd-fb{margin-top:2px}
+.in-for{margin:12px 0 -6px}

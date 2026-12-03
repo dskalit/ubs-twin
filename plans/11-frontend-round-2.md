@@ -1,0 +1,140 @@
+# 11 — Frontend round 2: merge, then views, impact chart, yearly slots, ETF, compact text
+
+Status: **in implementation (2026-12-04, Nicola's go)**. Builds on plan 08 (`frontend-nic/`). §2 steps 2–3
+(engine 0.1.1 to `main`) are not done yet; §4 started anyway on Nicola's request, R7 uses the API as it is.
+Backend gaps stay in plan 09. Nothing here changes `contracts/`.
+
+## 1. Where things stand
+
+| Branch | What it holds | Status |
+|---|---|---|
+| `feat/frontend-nic` | **the combined frontend**: `frontend-nic/` = Daria's demo2 as ES modules + features person, catalogue, insight, explain, readings (c01daf6, b9078ce) + Daria's cleanup (calmer sheets, goal clashes and readings shown once, About folded; e54ab2f, d9a0190), merged by PR #1 (4535df7, 2026-12-04) | pushed, builds |
+| `frontend-nic-cleanup` (Daria) | merged into `feat/frontend-nic` by PR #1 | can be deleted |
+| `frontend-life-path` (Daria) | c436b30: **engine 0.1.1**, a known salary offer keeps the job's pay progression (`events/start_job.py`, `engine/trace.py`, tests, golden, plans 00, 03, 07-demo2-data-use, README); demo2 shows the twin's explanations | pushed, not on `main`; does not contain the current `main` |
+| `main` | backend up to result 1.3.0 / request 1.1.0 (97fadcb) | |
+
+## 2. Merge first (before any code of this plan)
+
+1. ~~Combined frontend~~ **done**: PR #1 merged `frontend-nic-cleanup` into `feat/frontend-nic` (4535df7). Work
+   continues on `feat/frontend-nic`.
+2. **Engine 0.1.1 to `main`** through a pull request from `frontend-life-path` (backend files only, see §1), with the
+   backend tests passing (`modelling/tests`, golden file). Expected conflict: `plans/README.md` and
+   `plans/00-overview.md` (both edited on `main` too). The demo2 changes in the same commit are not needed in
+   `frontend-nic/`; their one new idea (salary offer: show the range before → after) moves into R7.
+3. Merge `main` into the combined frontend branch, restart the API (engine 0.1.1, cached results are recomputed
+   because the engine version is in the cache key), run the screenshot check of §6.
+4. Only then start §4. Open: who does 2 and 3 (agree in chat).
+
+## 3. Changes
+
+### R1 — One "+ add" per year; the month is chosen in the form
+- The road shows one dashed "+ add" box per year 2027–2036 (today: 9 boxes at fixed fractional years, `SLOTS` in
+  `app.js`), on alternating sides, skipped only where it would overlap.
+- Tapping it opens the add sheet for that year; the form's "Starts" select (already in Daria's form) is pre-set to
+  the first month of that year (for 2027: January 2027 = offset 0) and can be changed to any month.
+- Several choices in one year are fine: boxes already move down to avoid overlaps. Life events, workload changes
+  and career breaks stack; one choice per other category stays (that is a scenario rule, not a layout limit).
+- Done when: a master's in Sep 2027 and a side job in Mar 2027 both sit in 2027 at their months; every year has a
+  "+ add" unless the road is full there.
+
+### R2 — ETF savings plan shows what the twin actually invests
+Diagnosis (API, 2026-12-03): the twin only moves money into investments from cash above the emergency buffer
+(`invest_monthly`, guide 04). For P00911 cash stays at the CHF −25,600 credit limit for all ten years, so nothing is
+invested; Daria's chart still draws "paid in" rising to CHF 35,700, which looks like a bug. For P00002 (cash about
+CHF 47,000) CHF 300 a month grows to about CHF 48,800 against CHF 35,700 paid in, as expected.
+- The chart shows "moved into investments" from the twin (investments with the plan minus without it) instead of
+  an assumed CHF amount × months, and the value with its 90 % band.
+- When the twin invests nothing or much less than planned, one sentence says why ("Your cash stays below your
+  buffer, so the twin doesn't invest. It starts once you have more than CHF … in cash.").
+- The investment style (Safe, Balanced, Growth) and the source of its returns are named in one line.
+- **Return assumption (open question 1):** recommended to keep the twin's sourced long-run Swiss returns with their
+  spread. A flat 5 % a year would be an unsourced number (CLAUDE.md: never invent reference values) and would hide
+  the range; if wanted, it is a backend change (config value listed in `assumptions` with quality `placeholder`),
+  planned in plan 09, not in the frontend.
+
+### R3 — Compact explanations
+Rules for every sheet and view (Daria's cleanup applied everywhere):
+- A block inside a choice, goal or compare card: at most one sentence and one link.
+- A detail view: one answer per question, each number once, the twin's long sentences only where nothing else says
+  it; at most about 150 words before the first fold; everything else folded under an `.opt`.
+- Done when: the choice card of the demo choices is under 120 words without folds; "What drives this range" under
+  250 words (was 534 and 795 before Daria's cleanup); measured with `innerText` in the screenshot run.
+
+### R4 — Sources visible where the numbers are
+Diagnosis: almost every budget line already carries a source (master's at UZH for P00911: tuition 2 sources, rent 1,
+health insurance 2, groceries 1, …; only the funding gap has none, it is a model setting). They are three taps deep.
+- Each line in the budget shows its main source in one short line (provider and year, e.g. "FSO rents 2022–24") and
+  the origin ("from your transactions", "official statistics", "your input", "model setting").
+- Tap the line for the formula and all inputs (as today); "About this source" as today.
+- Choice costs (tuition, rent after a move, mortgage, salary) show the source in the choice card's one-line summary
+  where it fits.
+
+### R5 — Money and Range as separate views
+- A bottom tab bar **Path · Money · Range** (Daria's design doc §3.2 has a tab bar: Path, Money, Bills, Twin; Bills
+  waits for the backend, Twin stays behind the name in the top bar).
+- **Money** view (from `explain`): the monthly budget with inline sources (R4), year chips, line → formula and
+  inputs, assumptions; for the selected scenario.
+- **Range** view (from `insight` and `readings`): net worth by the end, what drives the spread, what would make it
+  clearer (with the salary-offer input, R7), what could go wrong, goal readings and goal clashes.
+- Both views have the same scenario selector at the top: "Your path now", "With <choice>" for each choice on the
+  path or saved, and "Compare two".
+- The choice card keeps Daria's plain sentence, the impact chart (R6), the goal clash line if any, and two links
+  "Money" and "Range" that open the view with that choice selected. The long blocks leave the card.
+
+### R6 — Impact chart in the choice card
+- A small chart (Daria's `chart()`, 330 × 150) of net worth: the current path as a grey dashed line ("Now"), the
+  path with the choice in ink, the 90 % band of the choice light, a marker at the choice's start month, and the
+  break-even month if the twin gives one (`summary.break_even`).
+- Under it one line: "By Dec 2036: typically CHF X higher/lower than now" (her `plain()` numbers), no new request
+  (the card already runs with and without the choice).
+- Readout on hover/drag as in her compare chart.
+
+### R7 — Salary offer: range before → after
+From Daria's demo2 (c436b30): in the Range view, a salary-offer input on a job choice reruns the twin and shows the
+net-worth range before and after the offer is known (value of information made concrete). Needs engine 0.1.1 (§2).
+
+## 4. Work split (why not one agent per change)
+
+R3, R4, R5 and R7 touch the same two features (`explain`, `insight` + `readings`); one agent per change would edit
+the same files at the same time. Split by file instead:
+
+| Step | Who | What | Files |
+|---|---|---|---|
+| 0 | Daria, Nicola | §2 merge | git |
+| 1 | lead (Claude, reviewed by Nicola) | tab bar and view shell (`hooks.view`: register a view with a title, an icon and `render(el, scenario)`), scenario selector, R1, R2, R6 | `app.js`, `style.css`, `index.html`, README |
+| 2a | agent A | Money view: R5 (Money), R3, R4 | `features/explain.*` |
+| 2b | agent B | Range view: R5 (Range), R3, R7, goal readings moved from the card | `features/insight.*`, `features/readings.*` |
+| 3 | lead | review every screen with screenshots against Daria's, word counts, commit | — |
+
+Step 1 comes first so that 2a and 2b plug into a fixed shell and never edit shared files.
+
+## 5. Not in this plan
+
+Bills tab (needs recurring-payment detection, plan 09 G8), time passing (G3), uncertain outcome branches (G2),
+a flat 5 % return (open question 1), React.
+
+## 6. Testing
+
+- `npm run build` passes; no console errors in the screenshot runs (`shoot.mjs`, headless Chrome).
+- Screens checked at 390 px: start, path, add sheet with the yearly "+", form with month, choice card with impact
+  chart, Money view, Range view, compare, About; for P00911 (no cash) and P00002 (cash).
+- ETF: P00911 says why nothing is invested; P00002 shows the invested value above "moved into investments".
+- Word counts of R3 met.
+
+## 7. Open questions
+
+1. ETF return: keep the twin's sourced returns (recommended) or add a flat 5 % to the backend as a labelled assumption?
+2. ~~Which branch stays~~ resolved: `feat/frontend-nic` (PR #1).
+3. Tab names: "Money" and "Range", or "Money" and "Why"?
+4. Should the impact chart (R6) also show cash, or net worth only?
+
+Defaults used for the build (change if decided otherwise): 1 sourced returns, no flat 5 %; 3 "Money" and "Range";
+4 net worth only.
+
+## Decision log
+
+| Date | Decision | Why |
+|---|---|---|
+| 2026-12-04 | Started §4 before §2 steps 2–3; shell (tab bar, `hooks.views`, `scenarios()`, scenario chips, card links) built by the lead; Money, Range and path work (R1, R2, R6) done in parallel by three agents on separate files | Nicola asked to implement now with agents; the file split of §4 keeps them apart |
+| 2026-12-04 | Open questions 1, 3, 4 built with the defaults above | No answer yet; all three are easy to change later |
+| 2026-12-04 | Built: R1 (add sheet says the year, form preset to January), R2 (moved = cumulative `balance_flow` line item; worth = investments with minus without at the same quantile, an approximation as the twin gives no paired quantiles; needed amount = buffer + monthly amount, the engine rule), R6 (no extra "By Dec 2036" line, since `plain()` and the chart readout already say it; hidden when the choice doesn't move net worth), R4 sources labelled "official figures" (a fee page is not statistics), R7 offer passed as the job's known salary, compare picks one choice at a time for drivers | What the build found; R1 to R7 otherwise as written |

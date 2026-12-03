@@ -9,3 +9,5 @@
 table.sb td.rd-l{text-align:left}
 table.sb.rd-t td:not(:first-child),table.sb.rd-t th:not(:first-child){width:98px}
 table.sb.rd-t .dl{white-space:normal}
+.rd-link{color:var(--ink);text-decoration:underline}
+.plain.rd-conf .rd-link{white-space:nowrap}

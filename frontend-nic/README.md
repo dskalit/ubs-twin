@@ -2,7 +2,7 @@
 
 Base: Daria's demo (`frontend/demo2/index.html`, branch `origin/frontend-life-path`), split into ES modules and
 served by Vite. Her look, markup and code are kept as they are; new capabilities are added as feature modules.
-Plan: [plans/08-frontend-nic.md](../plans/08-frontend-nic.md). Backend gaps: [plans/09-backend-gaps.md](../plans/09-backend-gaps.md).
+Plans: [plans/08-frontend-nic.md](../plans/08-frontend-nic.md), round 2 [plans/11-frontend-round-2.md](../plans/11-frontend-round-2.md). Backend gaps: [plans/09-backend-gaps.md](../plans/09-backend-gaps.md).
 
 ## Run
 
@@ -15,14 +15,14 @@ Plan: [plans/08-frontend-nic.md](../plans/08-frontend-nic.md). Backend gaps: [pl
 
 | File | What | Owner |
 |---|---|---|
-| `index.html`, `src/style.css` | Daria's markup and styles, unchanged | lead (do not edit in features) |
-| `src/app.js` | Daria's script as a module, plus `hooks`, `runDetailed`, `restart` | lead |
+| `index.html`, `src/style.css` | Daria's markup and styles, plus the tab bar and view frame | lead (do not edit in features) |
+| `src/app.js` | Daria's script as a module, plus `hooks`, `runDetailed`, `restart`, the views shell (`scenarios`, `openView`), yearly "+ add" boxes, impact chart, ETF card | lead |
 | `src/presets.js` | choice categories and presets (`CATS`, `TPL`, `FIELDS`) | catalogue |
 | `src/features/person.js` | person picker, upload, "Your twin" sheet, questionnaire answers | person |
 | `src/features/catalogue.js` | every choice type of the twin (buy a home, workload, career break, …) | catalogue |
-| `src/features/insight.js` | "Why this range": drivers, value of information, shocks, the twin's sentences | insight |
-| `src/features/explain.js` | "Where the money goes": monthly budget, formulas, sources, assumptions | explain |
-| `src/features/readings.js` | goal readings, conflicts between a choice and your goals, break-even, choice vs choice | readings |
+| `src/features/insight.js` | Range view: net worth by 2036, drivers, value of information, salary offer before → after, shocks | insight |
+| `src/features/explain.js` | Money view: monthly budget by year with a source on each line, formulas, assumptions; "Costs from" line in the choice card | explain |
+| `src/features/readings.js` | goals in the Range view, goal clash line in the choice card, "!" badge on road boxes, choice vs choice | readings |
 
 ## How a feature plugs in
 
@@ -39,6 +39,7 @@ Plan: [plans/08-frontend-nic.md](../plans/08-frontend-nic.md). Backend gaps: [pl
 | `hooks.about[]` | `(el)` | "About these numbers" |
 | `hooks.box[]` | `(button, item)` | each box beside the road (`item.kind`: past, habit, choice, goal, cmp; `item.id`) |
 | `hooks.beforeStart` | `async ()` | before the twin boots |
+| `hooks.views.<name>` | `{title, lead, render(el, scn)}` | a tab (`money`, `range`); `scn` = `{id, name, kind, lists, labels, c?}` from `scenarios()`; `render` is not awaited, so check `el.isConnected` after each await |
 
 `runDetailed(list)` asks the twin for full answers (expected path with line items, uncertainty breakdown,
 value of information; with two or more lists also a comparison with the first one, or with `{compareTo: i}`)

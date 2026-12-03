@@ -159,6 +159,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .fig svg{display:block;width:100%}
 .legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--soft);margin:6px 2px}
 .legend i{display:inline-block;width:16px;height:0;border-top:2px solid;vertical-align:middle;margin-right:4px}
+.legend i.bd{height:8px;border:0;background:rgba(17,17,17,.09)}
 .readout{font-size:12px;color:var(--soft);min-height:18px;margin:2px 2px 0}
 .readout b{color:var(--ink)}
 .tog{display:flex;align-items:center;gap:6px;font-size:13px;margin:8px 2px 0}
@@ -192,4 +193,21 @@ table.sb td b{font-weight:600}
 .grow{flex:1;min-height:14px}
 .toast{position:absolute;left:16px;right:16px;bottom:84px;background:#111;color:#fff;border-radius:2px;padding:10px 12px;font-size:13px;line-height:1.35;z-index:30;opacity:0;transform:translateY(8px);transition:.3s var(--ease);pointer-events:none}
 .toast.on{opacity:1;transform:none}
+/* views: Path · Money · Range (plan 11 R5). The tab bar sits under the scene; a view covers the scene. */
+.tabs{flex:none;display:flex;border-top:1px solid var(--line);background:#fff;padding-bottom:6px}
+.tabs button{flex:1;border:0;background:none;display:grid;justify-items:center;gap:1px;padding:7px 0 4px;font-size:12px;font-weight:600;color:var(--soft)}
+.tabs button svg{width:24px;height:24px}
+.tabs button[aria-current="page"]{color:var(--ink);box-shadow:inset 0 2px 0 var(--ink)}
+.view{position:absolute;inset:0;background:#fff;z-index:5;overflow-y:auto;padding:22px 20px 26px}
+.view h2{font-weight:300;font-size:27px;line-height:1.08;margin:2px 0 8px}
+.view h2 em{font-style:normal;color:var(--red)}
+.view .lead{font-size:14px;color:var(--soft);margin:-2px 0 10px}
+.vchips{display:flex;gap:8px;overflow-x:auto;margin:4px -20px 12px;padding:0 20px 4px;scrollbar-width:none}
+.vchips button{flex:none;max-width:170px;background:#fff;border:1px solid #cfcfcf;border-radius:2px;padding:7px 10px;font-size:12px;font-weight:600;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vchips button small{display:block;font-weight:400;color:var(--soft);font-size:10px}
+.vchips button.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.vlinks{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.vlinks button{background:#fff;border:1px solid var(--ink);border-radius:2px;padding:8px 10px;text-align:left;font-size:13px;font-weight:600}
+.vlinks button small{display:block;font-weight:400;font-size:11px;color:var(--soft)}
+.vlinks button:hover{background:var(--panel)}
 @media (prefers-reduced-motion:reduce){.sheet,.scrim,.toast,.hud{transition:none}.drawing .ink,.drawing .ink *,.drawing.ink,.drawing.ink *,.cc,.fadein,.gb.pop,.fly.go,.rays path{animation:none}}

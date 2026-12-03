@@ -29,6 +29,7 @@ const IC={
  award:`<path d="M14 22l-3 12 5-3 3 4 1-11zM26 22l3 12-5-3-3 4-1-11z" fill="#e6e6e6"/><circle cx="20" cy="15" r="9" fill="#fff"/><circle cx="20" cy="15" r="4" fill="#E60000"/>`,
  flat:`<rect x="9" y="7" width="22" height="27" fill="#fff"/><path d="M13 12h4M23 12h4M13 18h4M23 18h4M13 24h4"/><rect x="22" y="23" width="5" height="11" fill="#E60000"/><path d="M5 34h30"/>`,
  move:`<path d="M5 13h19v15H5z" fill="#fff"/><path d="M24 18h6l5 5v5H24z" fill="#e6e6e6"/><circle cx="11" cy="29" r="3" fill="#111"/><circle cx="29" cy="29" r="3" fill="#111"/><path d="M9 18h11" stroke="#E60000" stroke-width="2"/>`,
+ range:`<path d="M6 31h28M6 9v22"/><path d="M8 27C16 25 22 19 34 10L34 22C24 24 16 27 8 27z" fill="#e6e6e6"/><path d="M8 27C17 25 24 21 34 16" stroke="#E60000" stroke-width="2"/>`,
  pause:`<circle cx="20" cy="20" r="13" fill="#fff"/><path d="M16 14v12M24 14v12" stroke="#E60000" stroke-width="2.4"/>`,
 };
 function icon(name,cls=''){return `<svg viewBox="0 0 40 40" class="${cls}" fill="none" stroke="#111" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[name]||IC.plus}</svg>`}
@@ -65,6 +66,7 @@ export const hooks={
  compare:[],         // (el, {now, a, b, ca, cb}) inside the compare sheet
  about:[],           // (el) inside "About these numbers"
  box:[],             // (button, item) after a box beside the road is drawn (item.kind: past, habit, choice, goal, cmp)
+ views:{},           // name → {title, lead?, render(el, scenario)}: the Money and Range tabs (plan 11 R5)
  beforeStart:null,   // async () before the twin boots (e.g. pick a person)
 };
 const P={name:'Aline',scarf:0,age:21,city:'Zurich',nw0:0,liq0:0,inv0:0,rent:0,income:0,spend:0,
@@ -233,8 +235,8 @@ const DECO=[
 {let h='',n=0;for(let y=TOPY+90;y<yOf(2037);y+=150){const side=n%2?1:-1,c=px(y),x=side<0?Math.max(40,c-118):Math.min(W-40,c+118);
   h+=`<g class="ink" stroke="#111" stroke-width="1.3" fill="none" stroke-linejoin="round" stroke-linecap="round">${DECO[n%DECO.length](x,y)}</g>`;n++}
  $('deco').innerHTML=h}
-// empty slots beside the road: dashed "+ add" boxes
-const SLOTS=[[2027.35,1],[2027.9,-1],[2028.55,1],[2029.3,-1],[2030.4,1],[2031.6,-1],[2033.2,1],[2034.8,-1],[2035.9,1]];
+// empty slots beside the road: one dashed "+ add" box per year (drawn in renderWorld)
+const SLOT_DY=[.38,.2,.56,.74,.1];   // where in the year the box may sit, in order of preference
 
 /* ================= derived numbers for the whole screen ================= */
 let V={};   // view model
@@ -298,11 +300,13 @@ function renderWorld(){const w=$('world'),bx=$('boxes');w.innerHTML='';bx.innerH
   el('path',{d:`M${cx} ${cy}C${(cx+ex)/2} ${cy} ${(cx+ex)/2} ${yy} ${ex} ${yy}`,fill:'none',stroke:col,'stroke-width':1},w);
   el('circle',{cx:ex,cy:yy,r:2.6,fill:'#fff',stroke:col,'stroke-width':1},w);
   if(justPlaced&&justPlaced===it.id){const sv=b.querySelector('.ti svg');sv.classList.add('ink');drawIn(sv,.2,1.1);b.classList.add('pop')}});
- // empty slots: tap one to add something at that date
- SLOTS.forEach(([y,side])=>{const yy=yOf(y),x=px(yy),l=Math.max(6,Math.min(W-90,side<0?x-HW-20-74:x+HW+20)),r={l,r:l+74,t:yy-14,b:yy+14};
-  if(hit(r))return;occ.push(r);const m=Math.max(0,Math.round((y-2027)*12));
-  const s=document.createElement('button');s.className='slot';s.style.left=l+'px';s.style.top=(yy-14)+'px';s.textContent='+ add';
-  s.setAttribute('aria-label','Add something in '+lab(m));s.onclick=()=>openAdd(m);bx.appendChild(s)});
+ // empty slots: one "+ add" per year, on alternating sides, at the first free place in that year; the month is chosen in the form
+ for(let y=2027;y<=2036;y++){const side=y%2?1:-1,m=(y-2027)*12;let put=null;
+  for(const dy of SLOT_DY){const yy=yOf(y+dy),x=px(yy),l=Math.max(6,Math.min(W-90,side<0?x-HW-20-74:x+HW+20)),r={l,r:l+74,t:yy-14,b:yy+14};
+   if(!hit(r)){put={yy,l,r};break}}
+  if(!put)continue;occ.push(put.r);
+  const s=document.createElement('button');s.className='slot';s.style.left=put.l+'px';s.style.top=(put.yy-14)+'px';s.textContent='+ add';
+  s.setAttribute('aria-label','Add something in '+y);s.onclick=()=>openAdd(m);bx.appendChild(s)}
  // goal markers, drawn on top of the road
  gl.forEach(({g,yy,x})=>{const v=V.g[g.id]||{},rx=12,ry=4.5;
   const grp=el('g',{class:'ms',tabindex:0,role:'button','aria-label':g.name+' goal'},w);
@@ -336,7 +340,8 @@ let upSeq=0;
 async function update(){const my=++upSeq;busy(true);try{await compute()}finally{busy(false)}
  if(my!==upSeq)return;   // a newer update is on its way
  drawYears();renderHUD();renderWorld();renderCompare();
- $('nm').textContent=P.name;$('who').textContent=`${P.age} · ${P.city}`;$('discT').textContent=META.disclaimer;draw()}
+ $('nm').textContent=P.name;$('who').textContent=`${P.age} · ${P.city}`;$('discT').textContent=META.disclaimer;draw();
+ if(curView!=='path')renderView()}
 
 /* ================= the fox walks as you scroll ================= */
 let cur=TODAY;
@@ -394,7 +399,7 @@ function summ(c){const f=c.f,b=[],plus=['side','sch','save'].includes(c.tpl);
 // 1 · Add event or goal
 let presetStart=null;
 function openAdd(m){presetStart=typeof m==='number'?m:null;if(hintOn){hintOn=false;$('hint').classList.add('off');$('rays').classList.add('off')}
- openSheet(`<h2>Add an event or goal to your life path</h2>${presetStart!=null?`<p class="lead">Starting ${lab(presetStart)}</p>`:''}
+ openSheet(`<h2>Add an event or goal to your life path</h2>${presetStart!=null?`<p class="lead">In ${2027+Math.floor(presetStart/12)}. You pick the month next.</p>`:''}
  <div class="grid">${CATS.map(c=>`<button class="tile" data-c="${c.id}">${icon(c.ic)}<b>${c.name}</b></button>`).join('')}</div>
  <p class="note">Events are things you might do (a master’s, a flatshare). Goals are money you want: you either keep it (an emergency fund) or spend it (a laptop).</p>`,
  ()=>sheet.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>openCat(b.dataset.c)))}
@@ -449,21 +454,36 @@ function openChoice(id){const c=C(id),on=committed[slot(c)]===id,t=TPL[c.tpl];
  const fork=t.fork&&c.f.dur>0,inv=c.tpl==='etf';
  openSheet(`<h2>${c.title}</h2><p class="lead">${summ(c)} · from ${lab(c.start)}</p>
  <div class="plain" id="pl">${WAIT}</div>
- ${t.note?`<p class="note">${t.note}</p>`:''}
+ <div id="imp"></div>
+ ${t.note&&!inv?`<p class="note">${t.note}</p>`:''}
  ${inv?invHTML(c):''}
  ${fork?forkHTML(c):''}
  ${hooks.choice.map((_,i)=>`<div data-hk="c${i}"></div>`).join('')}
+ <div class="vlinks"><button data-ov="money">Money<small>where the money goes</small></button><button data-ov="range">Range<small>what drives the range</small></button></div>
  <div class="btns" style="margin-top:14px">${on?`<button class="btn" id="oOff">Take off my path</button>`:`<button class="btn pri" id="oOn">Put on my path</button>`}<button class="btn" id="oEd">Edit</button></div>`,()=>{
  if($('oOn'))$('oOn').onclick=()=>commit(id);
  if($('oOff'))$('oOff').onclick=()=>{delete committed[slot(c)];closeSheet();update();toast(`${c.title} is off your path.`)};
  $('oEd').onclick=()=>openForm(c.cat,c.tpl,id);
+ sheet.querySelectorAll('[data-ov]').forEach(b=>b.onclick=()=>{closeSheet();openView(b.dataset.ov,c.id)});
  hooks.choice.forEach((h,i)=>h(sheet.querySelector(`[data-hk="c${i}"]`),c,{without:baseEvs(slot(c)),with:evsWith(c)}));
  const list=[baseEvs(slot(c)),evsWith(c)];if(fork)MKT.forEach((k,i)=>list.push([...baseEvs(slot(c)),...evOf(c,i)]));
- forSheet(list,r=>{$('pl').innerHTML=plain(c,r[0],r[1]);if(fork)paintFork(c,r.slice(2));if(inv)drawInv(c,r[1])})})}
+ forSheet(list,r=>{$('pl').innerHTML=plain(c,r[0],r[1]);if(fork)paintFork(c,r.slice(2))});
+ // the full answer for the same two lists (shared with the Money and Range views): impact chart, and what the ETF plan really invests
+ {const my=sheetSeq;busy(true);runDetailed([baseEvs(slot(c)),evsWith(c)]).then(d=>{if(my!==sheetSeq)return;drawImpact(c,d,on);if(inv)drawInv(c,d)},
+   e=>{if(my===sheetSeq){$('imp').innerHTML='';if(inv&&$('itx'))$('itx').textContent='The twin couldn’t give the full answer for this plan.'}}).finally(()=>busy(false))}})}
+// impact on net worth: the path now (grey, dashed), the path with this choice (ink, 90% band), where it starts and where it breaks even
+function drawImpact(c,d,on){const box=$('imp');if(!box)return;
+ const[a,b]=d.branches.map(x=>x&&mapBranch(x,d.res));if(!a||!b||a.blank||b.blank||b.nw.q50.every((v,m)=>Math.abs(v-a.nw.q50[m])<50)){box.innerHTML='';return}   // nothing to show when the choice doesn't move net worth
+ const flat=q=>({q10:q.q50,q25:q.q50,q50:q.q50,q75:q.q50,q90:q.q50}),now=on?'Without it':'Now';
+ const be=((d.branches[1].summary||{}).break_even||{}).month,bm=be&&be>ym(c.start)?mOf(be):null;
+ box.innerHTML=`<div class="legend"><span><i style="border-color:#9b9b9b;border-top-style:dashed"></i>${now}</span><span><i style="border-color:#111"></i>With ${c.title}</span><span><i class="bd"></i>90% of futures</span></div>
+  <div class="fig"><svg id="imc" viewBox="0 0 330 150"></svg></div><div class="readout" id="imr"></div>`;
+ const marks=[{m:c.start,label:'Starts',s:1,col:'#111'}];if(bm!=null)marks.push({m:bm,label:'Break-even',col:'#E60000',pos:'bottom',s:1});
+ chart($('imc'),[{q:flat(a.nw),col:'#9b9b9b',dash:'4 3',name:now,thin:true},{q:b.nw,col:'#111',name:'With it'}],[],{band:true,ro:$('imr'),roStart:N-1,last:N-1,marks})}
 // in plain words: net worth with vs without, the biggest goal change, and anything new the twin warns about
 function plain(c,wo,w){if(!wo||!w)return'Your twin can’t be reached, and there’s no saved answer for this choice yet.';
  const m=Math.min(N-1,c.start+(c.f.dur||12)),d=w.nw.q50[m]-wo.nw.q50[m],e=w.nw.q50[N-1]-wo.nw.q50[N-1];
- let s=`With <b>${c.title}</b> your net worth is typically <b>${fmt(Math.abs(d))} ${d>=0?'higher':'lower'}</b> by ${lab(m)} than without it, and ${fmt(Math.abs(e))} ${e>=0?'higher':'lower'} by ${lab(N-1)}.`;
+ let s=Math.abs(d)<50&&Math.abs(e)<50?`With <b>${c.title}</b> your net worth typically stays the same as without it.`:`With <b>${c.title}</b> your net worth is typically <b>${fmt(Math.abs(d))} ${d>=0?'higher':'lower'}</b> by ${lab(m)} than without it, and ${fmt(Math.abs(e))} ${e>=0?'higher':'lower'} by ${lab(N-1)}.`;
  let best=null;activeGoals().forEach(g=>{const a=gp(wo,g),b=gp(w,g);if(a==null||b==null)return;if(!best||Math.abs(b-a)>Math.abs(best.b-best.a))best={g,a,b}});
  if(best&&Math.round((best.b-best.a)*100))s+=` ${best.g.name}: ${pc(best.a)} → ${pc(best.b)}.`;
  if(TPL[c.tpl].fork&&c.f.dur)s+=` After the sublet there’s a ${pc(MKT[2].p)} chance your next room costs ${fmt(MKT[2].rent)}.`;
@@ -480,14 +500,33 @@ function plain(c,wo,w){if(!wo||!w)return'Your twin can’t be reached, and there
 const SAY={REFERENCE_FALLBACK:'Some figures aren’t available for your city or canton, so the twin uses Swiss averages.',
  CREDIT_LIMIT_REACHED:'Your cash reaches your CHF 10,000 credit limit. The twin counts any extra spending as a funding gap (like family support or a study loan).'};
 const say=w=>SAY[w.code]||w.message;
-function invHTML(c){return `<h4>Your ${fmt(c.f.amt)} a month: invested vs kept as cash</h4>
- <div class="legend"><span><i style="border-color:#9b9b9b;border-top-style:dashed"></i>Paid in</span><span><i style="border-color:#E60000"></i>Invested (90% of futures shaded)</span></div>
- <div class="fig"><svg id="ich" viewBox="0 0 330 170"></svg></div><p class="para" id="itx">${WAIT}</p>
- <p class="note">Returns use the twin’s stated assumptions (see “About these numbers”). Not investment advice.</p>`}
-function drawInv(c,w){if(!w||!$('ich'))return;const L=N-1,b0=V.base.inv.q50,sub=a=>a.map((v,m)=>v-b0[m]);
- const inv={q10:sub(w.inv.q10),q50:sub(w.inv.q50),q90:sub(w.inv.q90)},paid=Array.from({length:N},(_,m)=>m>=c.start?(m-c.start+1)*c.f.amt:0);
- chart($('ich'),[{q:{q10:paid,q50:paid,q90:paid},col:'#9b9b9b',dash:'4 3',name:'Paid in',thin:true},{q:inv,col:'#E60000',name:'Invested'}],[],{band:true,last:L});
- $('itx').innerHTML=`By ${lab(L)} you’ve put in <b>${fmt(paid[L])}</b>. Invested, it’s typically worth <b>${fmt(inv.q50[L])}</b>. In a bad case (1 in 20): ${fmt(inv.q10[L])}.`}
+function invHTML(c){return `<h4>What the twin invests</h4>
+ <div id="ichw"><div class="legend"><span><i style="border-color:#9b9b9b;border-top-style:dashed"></i>Moved into investments</span><span><i style="border-color:#E60000"></i>Worth (90% of futures shaded)</span></div>
+ <div class="fig"><svg id="ich" viewBox="0 0 330 170"></svg></div><div class="readout" id="iro"></div></div><p class="para" id="itx">${WAIT}</p>
+ <p class="note" id="isrc"></p>`}
+// money the twin moved from cash into investments, month by month, cumulative: the expected path's "Saving moved to investments" line item
+const movedOf=br=>{const it=((br&&br.expected_path||{}).line_items||[]).find(l=>l.class==='balance_flow'&&/moved to investments/i.test(l.label)),out=[];let t=0;
+ for(let m=0;m<N;m++){t+=it&&it.values[m]||0;out.push(t)}return{cum:out,it}};
+const srcInfo=new Map();
+const srcOf=id=>{if(!srcInfo.has(id))srcInfo.set(id,api('/sources/'+id).catch(()=>null));return srcInfo.get(id)};
+async function drawInv(c,d){if(!$('ich'))return;
+ const[a,b]=d.branches.map(x=>x&&mapBranch(x,d.res));if(!a||!b||b.blank){$('itx').textContent='No answer from the twin.';return}
+ const L=N-1,sub=k=>b.inv[k].map((v,m)=>v-a.inv[k][m]),inv={q10:sub('q10'),q50:sub('q50'),q90:sub('q90')}   // the plan's part: investments with it minus without it, at the same level of the 1,000 futures;
+ const mw=movedOf(d.branches[0]).cum,mb=movedOf(d.branches[1]),moved=mb.cum.map((v,m)=>v-mw[m]),M=moved[L],planned=c.f.amt*(N-c.start);
+ if(M<1)$('ichw').remove();else chart($('ich'),[{q:{q10:moved,q50:moved,q90:moved},col:'#9b9b9b',dash:'4 3',name:'Moved in',thin:true},{q:inv,col:'#E60000',name:'Worth'}],[],{band:true,last:L,ro:$('iro'),roStart:L});
+ // the twin moves cash into investments only when cash is above the emergency buffer plus the monthly amount (engine rule, shown in the line item)
+ const bin=mb.it&&mb.it.segments.flatMap(s=>s.inputs).find(i=>/emergency buffer/i.test(i.name)),buf=bin?bin.value:PROF&&PROF.preferences&&PROF.preferences.emergency_buffer_chf,
+  need=buf!=null?` once you have more than <b>${fmt(buf+c.f.amt)}</b> in cash (${buf?`emergency buffer ${fmt(buf)} plus `:''}the ${fmt(c.f.amt)} a month)`:' once your cash is above your emergency buffer plus the monthly amount',
+  low=buf?'below your buffer':'too low';
+ let t=M<1?`By ${lab(L)} the twin has moved <b>nothing</b> into investments.`
+  :`By ${lab(L)} the twin has moved <b>${fmt(M)}</b> into investments${M<planned*.95?` of the ${fmt(planned)} you planned`:''}. With returns they’re typically worth <b>${fmt(inv.q50[L])}</b>; in a bad case (1 in 10) ${fmt(inv.q10[L])}.`;
+ if(M<planned*.9)t+=M<1?` Your cash stays ${low}, so the twin doesn’t invest. It starts${need}.`
+  :` Your cash is ${low} in some months, so the twin invests less than planned. It moves money${need}.`;
+ $('itx').innerHTML=t;
+ // style and where its returns come from, as the twin states them
+ const risk=c.f.style||'medium',as=d.res.assumptions||[],mean=as.find(x=>x.name==='portfolio return, '+risk+' risk (mean)'),sd=as.find(x=>x.name==='portfolio return, '+risk+' risk (sd)'),
+  sty=((FIELDS.style[2]||[]).find(o=>o.value===risk)||{}).label||risk,src=mean&&mean.source_id,info=src&&await srcOf(src);
+ if($('isrc'))$('isrc').innerHTML=`${sty} style${mean?`: ${(mean.value*100).toFixed(1)}% a year on average${sd?`, ± ${(sd.value*100).toFixed(1)}%`:''}`:''}${info?`, from ${info.provider}: ${String(info.dataset_title).replace(/,\s*Table.*$/,'')}`:src?`, source ${src}`:''}. Past returns are no promise. Not investment advice.`}
 function forkHTML(c){const end=c.start+c.f.dur;
  return `<h4>What happens after ${lab(end)}?</h4>
  <p class="para">The sublet ends after ${c.f.dur} months. Then your next room could cost:</p>
@@ -625,6 +664,32 @@ function openAbout(){const cf=META.confidence||(PROF&&PROF.confidence),h=PROF&&P
  ()=>{hooks.about.forEach((h,i)=>h(sheet.querySelector(`[data-hk="a${i}"]`)));
   const b=sheet.querySelector('#abSrc');if(b)b.onclick=()=>{const d=sheet.querySelector('#abSrcB');d.hidden=!d.hidden;b.querySelector('span').textContent=d.hidden?'Show':'Hide'}})}
 
+/* ================= views: Path · Money · Range (plan 11 R5) ================= */
+// A feature registers hooks.views[name]={title, lead?, render(el, scn)}. The shell draws the frame, the scenario chips
+// and the disclaimer, and calls render again whenever the path or the chosen scenario changes.
+// scn = {id, name, kind:'now'|'choice'|'compare', lists, labels, c?, on?}: lists are event lists for runDetailed
+// (the first one is the comparison), labels name them for the user, in the same order.
+let curView='path',curScn='now';
+function scenarios(){const now=baseEvs(),L=[{id:'now',name:'Your path now',kind:'now',lists:[now],labels:['Your path now']}];
+ choices.forEach(c=>{const on=committed[slot(c)]===c.id;
+  L.push({id:c.id,name:c.title,kind:'choice',c,on,lists:[baseEvs(slot(c)),evsWith(c)],labels:on?['Without it',`With ${c.title}`]:['Your path now',`With ${c.title}`]})});
+ if(compare&&V.c){const[a,b]=V.c;L.push({id:'cmp',name:'Compare two',kind:'compare',ca:a.c,cb:b.c,lists:[now,evsWith(a.c),evsWith(b.c)],labels:['Your path now',a.c.title,b.c.title]})}
+ return L}
+function openView(name,scnId){if(scnId)curScn=scnId;curView=name;renderView()}
+function renderView(){const v=$('view');
+ $('tabs').querySelectorAll('button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===curView?'page':'false'));
+ if(curView==='path'){v.hidden=true;return}
+ const L=scenarios();if(!L.some(s=>s.id===curScn))curScn='now';const scn=L.find(s=>s.id===curScn),def=hooks.views[curView];
+ v.hidden=false;v.scrollTop=0;
+ v.innerHTML=`<h2>${def?def.title:curView}</h2>${def&&def.lead?`<p class="lead">${def.lead}</p>`:''}
+ <div class="vchips" aria-label="Which path">${L.map(s=>`<button data-s="${s.id}" class="${s.id===curScn?'on':''}" title="${s.name}">${s.name}<small>${s.kind==='now'?'as it is today':s.kind==='compare'?'side by side':s.on?'on your path':'not on your path'}</small></button>`).join('')}</div>
+ <div id="vbody">${def?'':'<p class="para">This view isn’t ready yet.</p>'}</div><p class="note">${META.disclaimer}</p>`;
+ v.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{curScn=b.dataset.s;renderView()});
+ if(def)def.render($('vbody'),scn)}
+{const TI={path:'flag',money:'invest',range:'range'};
+ $('tabs').querySelectorAll('button').forEach(b=>{b.insertAdjacentHTML('afterbegin',icon(TI[b.dataset.v]));b.onclick=()=>{closeSheet();openView(b.dataset.v)}});
+ $('tabs').querySelector('[data-v="path"]').setAttribute('aria-current','page')}
+
 // one chart for everything: lines, optional range bands, goal targets as flags
 function chart(svg,series,gs,opt={}){const W=330,H=+svg.getAttribute('viewBox').split(' ')[3],pl=42,pr=10,pt=12,pb=22;
  const gm=g=>g.kind==='spend'&&g.placed!=null?g.placed-1:g.due,gv=g=>g.target;
@@ -639,6 +704,11 @@ function chart(svg,series,gs,opt={}){const W=330,H=+svg.getAttribute('viewBox').
   h+=`<path d="${d}Z" fill="${s.col==='#E60000'?'rgba(230,0,0,.10)':'rgba(17,17,17,.09)'}" stroke="none"/>`});
  series.forEach(s=>{let d='';for(let m=0;m<=last;m++)d+=(m?'L':'M')+X(m).toFixed(1)+' '+Y(s.q.q50[m]).toFixed(1);
   h+=`<path ${s.dash?'':'class="ink" pathLength="1"'} d="${d}" fill="none" stroke="${s.col}" stroke-width="${s.thin?1.2:2}" ${s.dash?`stroke-dasharray="${s.dash}"`:''} stroke-linejoin="round"/>`});
+ // optional vertical markers: {m: month, label, col?, s?: series index for a dot on its line, pos?: 'bottom'}
+ (opt.marks||[]).forEach(k=>{const m=Math.max(0,Math.min(last,k.m)),x=X(m),col=k.col||'#111',right=x>W-pr-84,y=k.pos==='bottom'?H-pb-6:pt+9;
+  h+=`<line x1="${x}" x2="${x}" y1="${pt}" y2="${H-pb}" stroke="${col}" stroke-width="1" stroke-dasharray="${k.dash||'2 3'}"/>`;
+  if(k.s!=null&&series[k.s])h+=`<circle cx="${x}" cy="${Y(series[k.s].q.q50[m])}" r="3.2" fill="#fff" stroke="${col}" stroke-width="1.5"/>`;
+  h+=`<text x="${x+(right?-4:4)}" y="${y}" font-size="10" font-weight="600" text-anchor="${right?'end':'start'}" fill="${col}" style="paint-order:stroke;stroke:#fff;stroke-width:3px">${k.label}</text>`});
  gs.forEach(g=>{const m=gm(g),x=X(Math.min(m,last)),y=Y(gv(g));
   h+=`<g stroke="#E60000" stroke-width="1.4" fill="none"><path d="M${x} ${y}v-18"/><path d="M${x} ${y-18}h11l-3 3.5 3 3.5h-11z" fill="#E60000"/><circle cx="${x}" cy="${y}" r="3" fill="#fff"/></g>
   <text x="${x-4}" y="${y-8}" font-size="10" font-weight="600" text-anchor="end" fill="#111" style="paint-order:stroke;stroke:#fff;stroke-width:3px">${g.name}</text>`});
@@ -646,10 +716,11 @@ function chart(svg,series,gs,opt={}){const W=330,H=+svg.getAttribute('viewBox').
  svg.innerHTML=h;
  if(!reduce){svg.querySelectorAll('path.ink').forEach((p,i)=>{p.style.setProperty('--delay',(.1+i*.15)+'s');p.style.setProperty('--dur','1.1s')});svg.classList.remove('drawing');void svg.getBoundingClientRect();svg.classList.add('drawing')}
  if(opt.ro){const hov=svg.querySelector('#hov'),cl=svg.querySelector('#cur');
-  hov.onpointermove=e=>{const r=svg.getBoundingClientRect(),xx=(e.clientX-r.left)*W/r.width,m=Math.max(0,Math.min(last,Math.round((xx-pl)/iw*last)));
-   cl.setAttribute('x1',X(m));cl.setAttribute('x2',X(m));cl.setAttribute('visibility','visible');
+  const show=m=>{cl.setAttribute('x1',X(m));cl.setAttribute('x2',X(m));cl.setAttribute('visibility','visible');
    opt.ro.innerHTML=`<b>${lab(m)}</b> · `+series.map(s=>`<span style="color:${s.col}">${s.name} ${fmt(s.q.q50[m])}</span>`).join(' · ')};
-  hov.onpointerleave=()=>cl.setAttribute('visibility','hidden')}}
+  hov.onpointermove=e=>{const r=svg.getBoundingClientRect(),xx=(e.clientX-r.left)*W/r.width;show(Math.max(0,Math.min(last,Math.round((xx-pl)/iw*last))))};
+  hov.onpointerleave=()=>{cl.setAttribute('visibility','hidden');if(opt.roEnd)opt.ro.innerHTML=opt.roEnd};
+  if(opt.roStart!=null){show(opt.roStart);cl.setAttribute('visibility','hidden');opt.roEnd=opt.ro.innerHTML}}}
 
 /* ================= survey: three short steps; the money part comes from the bank data ================= */
 const SCARF=['#111111','#9b9b9b','#ffffff'],SCN=['Black','Grey','White'];
@@ -700,10 +771,11 @@ async function restart(pid){S.PID=pid;cache.clear();dcache.clear();builtSig=null
  const em=G('em');if(em)em._seen=false;
  await boot();survey(0);await update()}
 // debug hook for testing
-window.__lp={P,S,goals,choices,committed:()=>committed,V:()=>V,update,runMany,runDetailed,baseEvs,cache,META,openChoice,openGoal,openAbout,openAdd,openCompare,commit,restart};
+window.__lp={P,S,goals,choices,committed:()=>committed,V:()=>V,update,runMany,runDetailed,baseEvs,cache,META,openChoice,openGoal,openAbout,openAdd,openCompare,commit,restart,openView,scenarios};
 
 export {P,PROF,OPTS,online,META,goals,choices,committed,V,TODAY,N,
  C,G,slot,activeGoals,optLabel,api,ensureProfile,runMany,runDetailed,gp,evOf,baseEvs,evsWith,
  IC,icon,inkify,drawIn,lab,yOfM,decOf,mOf,ym,fmt,pc,kf,
  openSheet,closeSheet,toast,forSheet,WAIT,summ,say,SAY,chart,update,follow,commit,
- openAdd,openCat,openForm,openChoice,openGoal,openGoalForm,openAbout,openCompare,survey,busy,start,restart};
+ openAdd,openCat,openForm,openChoice,openGoal,openGoalForm,openAbout,openCompare,survey,busy,start,restart,
+ openView,renderView,scenarios};
