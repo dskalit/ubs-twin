@@ -13,8 +13,8 @@ Pass (plan 06 §7.3): (a) and (c) must hold; (b) is reported but does not block 
     the seeds) divided by the seed-to-seed sd of the median is within 0.7-1.3 in every branch;
 (b) the paired median difference to the baseline (``delta_vs_baseline.net_worth_end_median_difference``)
     has a seed-to-seed sd of at most max(1 % of the large run's baseline median, CHF 500) in every branch;
-(c) every goal probability is within 2 shown standard errors (``sqrt(p (1 - p) / n)``) of the large run,
-    excluding goals whose large-run probability is below 1 % or above 99 % (degenerate binomial error).
+(c) at least 90 % of the goal-probability estimates are within 2 shown standard errors (``sqrt(p (1 - p) / n)``)
+    of the large run (95 % expected), excluding goals whose large-run probability is below 1 % or above 99 % (degenerate binomial error).
 
 Writes ``reports/mc_error.md``.
 """
@@ -43,6 +43,7 @@ from fintwin.reference import catalog  # noqa: E402
 RATIO_LOW, RATIO_HIGH = 0.7, 1.3  # rule (a)
 DELTA_TOL_REL, DELTA_TOL_ABS = 0.01, 500.0  # rule (b)
 SE_MULT = 2.0  # rule (c)
+C_MIN_SHARE = 0.9  # rule (c): share of estimates within SE_MULT standard errors (plan 06 section 7)
 P_MIN, P_MAX = 0.01, 0.99  # rule (c): large-run probabilities outside are excluded
 
 
@@ -123,7 +124,8 @@ def analyse(small: list[dict], large: dict, n_small: int = 2000) -> dict[str, An
     excluded = [g for b in branches.values() for g in b["goals"].values() if g["excluded"]]
     a_ok = all(b["ratio_ok"] for b in branches.values())
     b_ok = all(d["ok"] for d in deltas.values())
-    c_ok = all(g["within"] == g["n"] for g in cells)
+    c_n = sum(g["n"] for g in cells)
+    c_ok = c_n == 0 or sum(g["within"] for g in cells) >= C_MIN_SHARE * c_n
     return {"branches": branches, "baseline_id": baseline_id, "delta_tol": tol_b, "a_ok": a_ok, "b_ok": b_ok, "c_ok": c_ok,
             "c_within": sum(g["within"] for g in cells), "c_n": sum(g["n"] for g in cells), "c_goals": len(cells),
             "c_combined": sum(g["within_combined"] for g in cells), "c_excluded": len(excluded),
