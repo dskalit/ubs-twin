@@ -179,4 +179,5 @@ until real rows exist.
 | 2026-12-03 | Health deductible: config default (300 adults, 0 children) shown as assumption; questionnaire question deferred | Avoid a contract change for the frontend now |
 | 2026-12-03 | Builder and reviewer agents run on Sonnet | Owner's usage budget |
 | 2026-12-03 | Units `CHF/hour`, `years` added; 80 % ALV rate also for low earners (`alv_low_income_threshold_monthly`) (02 §3, §5.10; 03 §7.5) | Minimum wages are hourly; AVIG Art. 22 para. 2 matters for young graduates |
+| 2026-12-03 | ALV benefit length by contribution months (260 vs 400 allowances); NBU capped at its ceiling (02 §5.10, 03 §7.2, §7.5) | AVIG Art. 27; review of tax/rules branch |
 | 2026-12-03 | `income_tax` uses ESTV 2018 (latest published file) until a newer export exists | Later years only in the interactive ESTV tool |

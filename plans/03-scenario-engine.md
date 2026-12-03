@@ -214,7 +214,7 @@ plan 02 §6.1; interpolation for graduates per §4.2). Then, using `social_contr
 social  = G · rate_ahv_iv_eo + min(G, alv_ceiling) · rate_alv
         + bvg_employee_rate(age) · max(min(G, bvg_upper_limit) − coordination_deduction,
                                        bvg_min_coordinated_salary)          if G ≥ bvg_entry_threshold
-        + G · rate_nbu
+        + min(G, nbu_ceiling) · rate_nbu
 tax     = G · effective_tax_rate(G, canton, household)          (interpolated, plan 02 §5.4)
 net_monthly = (G − social − tax) / 12
 ```
@@ -260,8 +260,10 @@ Each month in employment mode `employed`:
    canton, age band). Duration ~ Geometric with mean `D` = `mean_unemployment_duration`.
    Eligible for benefits if `sum(months_insured) ≥ alv_min_contribution_months`.
 2. If unemployed: income = `replacement × last_gross_monthly × (1 − effective_tax_rate)` while eligible
-   and `benefit_months_used < max_benefit_months` (age < 25 → `alv_max_benefit_months_under_25`, else
-   standard), else 0. Replacement = `with_dependants` rate if the household has children or
+   and `benefit_months_used < max_benefit_months`, else 0. `max_benefit_months`: age < 25 →
+   `alv_max_benefit_months_under_25`; else `sum(months_insured) ≥ alv_contribution_months_standard` →
+   `alv_max_benefit_months_standard`, otherwise `alv_max_benefit_months_short` (AVIG Art. 27; the 520-day
+   rule for age 55+ is not modelled, stated). Replacement = `with_dependants` rate if the household has children or
    `last_gross_monthly ≤ alv_low_income_threshold_monthly` (AVIG Art. 22 para. 2), else standard.
 3. After unemployment, the person returns to the same job salary position (simplification, stated).
 

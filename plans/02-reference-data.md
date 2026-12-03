@@ -205,7 +205,8 @@ Priority P1 = needed for milestone M3/M4; P2 = needed for phase-2 templates; P3 
   - Unemployment insurance: `alv_replacement_rate_standard`, `alv_replacement_rate_reduced_conditions`
     (text in notes), `alv_replacement_rate_with_dependants`, `alv_low_income_threshold_monthly` (insured
     monthly earnings up to which the 80 % rate applies, AVIG Art. 22 para. 2), `alv_min_contribution_months`,
-    `alv_framework_period_months`, `alv_max_benefit_months_under_25`, `alv_max_benefit_months_standard`,
+    `alv_framework_period_months`, `alv_max_benefit_months_under_25`, `alv_max_benefit_months_short`
+    (260 allowances), `alv_contribution_months_standard` (18), `alv_max_benefit_months_standard`,
     `alv_waiting_days`.
   - Finance: `overdraft_interest_annual` (consumer-credit ceiling), `pillar3a_max_employed`.
   - Housing: `new_lease_premium` (`estimate`), `rent_ancillary_share` (`estimate`),
