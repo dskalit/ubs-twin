@@ -5,8 +5,8 @@
     "value": ["http://localhost:3000", "http://localhost:5173"]
   },
   "enabled_phase": {
-    "_why": "Plan 05 §2: GET /catalog/events omits templates with a higher phase. Phase 1 = the MVP templates the engine implements today; raise it when phase 2 templates land (plan 00 §6, M7).",
-    "value": 1
+    "_why": "Plan 05 §2: GET /catalog/events omits templates with a higher phase. Phase 1 = the MVP templates, phase 2 = change_workload, career_break, invest_monthly and buy_home (implemented, plan 00 §6, M7); raise it when phase 3 templates land.",
+    "value": 2
   },
   "cache_dir": {
     "_why": "Plan 05 §2: JSON files under modelling/.cache/ (git-ignored); a relative path is relative to modelling/. FINTWIN_CACHE_DIR overrides it (tests, deployments).",

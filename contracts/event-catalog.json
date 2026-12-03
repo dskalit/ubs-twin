@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.0.0",
+  "schema_version": "1.1.0",
   "description": "Event templates a user can place in a decision tree. Behaviour: plans/03-scenario-engine.md §4. Every event in a request has id, template, start_month_offset and params (this list). phase 1 = MVP, 2 and 3 = later; the API omits templates of phases not yet enabled.",
   "param_types": {
     "string": "free text",
@@ -90,9 +90,9 @@
       "phase": 2,
       "description": "Work more or fewer hours in your current job.",
       "params": [
-        {"id": "workload_pct", "type": "integer", "label": "New workload", "required": true, "min": 10, "max": 100, "unit": "%"}
+        {"id": "workload_pct", "type": "integer", "label": "New workload", "required": true, "min": 10, "max": 100, "unit": "%", "help": "Share of a full-time job, e.g. 80 for four days a week. Applies to the job you have at that time."}
       ],
-      "effects": ["Salary scales with workload"]
+      "effects": ["Gross salary scales with the new workload compared with your current one", "Tax and social contributions are recalculated on the new salary"]
     },
     {
       "id": "career_break",
@@ -100,9 +100,9 @@
       "phase": 2,
       "description": "Stop working for some months (travel, family, sabbatical) and return to the same job.",
       "params": [
-        {"id": "duration_months", "type": "integer", "label": "Duration", "required": true, "min": 1, "max": 36, "unit": "months"}
+        {"id": "duration_months", "type": "integer", "label": "Duration", "required": true, "min": 1, "max": 36, "unit": "months", "help": "You keep your spending habits but earn nothing during the break."}
       ],
-      "effects": ["No salary during the break", "No unemployment insurance during the break"]
+      "effects": ["No salary during the break", "No unemployment insurance during the break (no job loss either)", "The job resumes afterwards at the same salary level"]
     },
     {
       "id": "invest_monthly",
@@ -110,10 +110,10 @@
       "phase": 2,
       "description": "Move a fixed amount from cash to investments every month.",
       "params": [
-        {"id": "amount_chf", "type": "currency", "label": "Monthly amount", "required": true, "min": 1},
-        {"id": "risk_tolerance", "type": "choice", "label": "Investment style", "required": false, "default": "medium", "options": [{"value": "low", "label": "Safe"}, {"value": "medium", "label": "Balanced"}, {"value": "high", "label": "Growth"}]}
+        {"id": "amount_chf", "type": "currency", "label": "Monthly amount", "required": true, "min": 1, "help": "Moved from cash to investments each month, as long as your cash stays above your emergency buffer."},
+        {"id": "risk_tolerance", "type": "choice", "label": "Investment style", "required": false, "default": "medium", "help": "Safe, balanced and growth portfolios have different average returns and ups and downs, based on long-run Swiss data. Past returns are no promise.", "options": [{"value": "low", "label": "Safe"}, {"value": "medium", "label": "Balanced"}, {"value": "high", "label": "Growth"}]}
       ],
-      "effects": ["Replaces your current saving habit"]
+      "effects": ["Replaces your current saving habit", "Your investments follow the chosen style's returns from the start month"]
     },
     {
       "id": "buy_home",
@@ -121,14 +121,14 @@
       "phase": 2,
       "description": "Buy a flat or house with a mortgage. Checks Swiss affordability and equity rules.",
       "params": [
-        {"id": "price_chf", "type": "currency", "label": "Price", "required": true, "min": 50000},
-        {"id": "city_id", "type": "choice", "label": "Location", "required": true, "options_source": "catalog:cities"},
+        {"id": "price_chf", "type": "currency", "label": "Price", "required": true, "min": 50000, "help": "Purchase price in CHF at the time of buying. Notary and land-register costs are not included."},
+        {"id": "city_id", "type": "choice", "label": "Location", "required": true, "options_source": "catalog:cities", "help": "You move there when you buy."},
         {"id": "property_type", "type": "choice", "label": "Type", "required": true, "options": [{"value": "apartment", "label": "Flat"}, {"value": "house", "label": "House"}]},
         {"id": "rooms", "type": "choice", "label": "Rooms", "required": true, "options": [{"value": "2", "label": "2 to 2.5"}, {"value": "3", "label": "3 to 3.5"}, {"value": "4", "label": "4 to 4.5"}, {"value": "5_plus", "label": "5 or more"}]},
-        {"id": "down_payment_chf", "type": "currency", "label": "Own funds", "required": true, "min": 0},
-        {"id": "mortgage_product", "type": "choice", "label": "Mortgage", "required": false, "default": "fixed_10y", "options": [{"value": "saron", "label": "SARON (variable)"}, {"value": "fixed_5y", "label": "Fixed 5 years"}, {"value": "fixed_10y", "label": "Fixed 10 years"}]}
+        {"id": "down_payment_chf", "type": "currency", "label": "Own funds", "required": true, "min": 0, "help": "The cash you put in. Banks usually want at least 20 % of the price, and at least 10 % must be your own cash, not pension-fund money."},
+        {"id": "mortgage_product", "type": "choice", "label": "Mortgage", "required": false, "default": "fixed_10y", "help": "The interest rate is the average rate for this product at the time of the purchase and is kept constant.", "options": [{"value": "saron", "label": "SARON (variable)"}, {"value": "fixed_5y", "label": "Fixed 5 years"}, {"value": "fixed_10y", "label": "Fixed 10 years"}]}
       ],
-      "effects": ["Affordability and equity check", "Rent replaced by mortgage interest, amortisation and maintenance", "Home value counted in net worth"]
+      "effects": ["Affordability and equity check: if you do not pass, the branch is shown but marked as not feasible", "Rent stops; mortgage interest, amortisation and maintenance start", "The down payment moves from cash into the home", "Home value (follows prices) counts in net worth, the mortgage counts as debt"]
     },
     {
       "id": "have_child",
