@@ -26,7 +26,7 @@ KIND_TABLE = {"cantons": "cantons", "cities": "geo", "fields_of_study": "fields_
 
 
 def default_contracts_dir() -> Path:
-    return Path(__file__).resolve().parents[4] / "contracts"
+    return catalog.repo_root() / "contracts"
 
 
 def _load(path: Path) -> Any:

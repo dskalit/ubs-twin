@@ -1,0 +1,18 @@
+{
+  "_comment": "Defaults of the profile builder that are not priors (plans/01-profile.md §6, §7). Each block has a '_why' key explaining the choice; consumers ignore keys starting with '_'.",
+  "health_deductible_chf": {
+    "_why": "The questionnaire has no deductible question yet (decision log 2026-12-03). Used when the user gave none; always listed as an assumption. 300 is the lowest adult deductible in the statutory scale; children have a deductible of 0 by default.",
+    "adult": 300,
+    "young_adult": 300,
+    "child": 0
+  },
+  "goal_type_map": {
+    "_why": "Maps the goal_name of Data/synthetic-goals.csv to the contract enum goal.type (contracts/profile.schema.json); names without an entry become 'other' (plan 01 §7).",
+    "Emergency savings": "emergency_fund",
+    "Housing deposit": "home_deposit",
+    "Education flexibility": "education",
+    "Retirement reserve": "retirement",
+    "Career transition": "other",
+    "Long-term financial resilience": "other"
+  }
+}

@@ -421,3 +421,46 @@ def test_ref_values_are_immutable_and_hashable():
         a.value = 1.0  # type: ignore[misc]
     a.keys_dict()["rooms"] = "x"  # a copy: the value is unchanged
     assert a.keys_dict()["rooms"] == "2"
+
+
+# ---- speed (plan 02 §7: 1,000 lookups < 0.5 s) ------------------------------------------------
+
+@pytest.mark.slow
+def test_thousand_lookups_on_real_data_take_less_than_half_a_second(monkeypatch):
+    import time
+
+    from fintwin.reference import catalog
+
+    monkeypatch.delenv(catalog.ENV_REFERENCE_DIR, raising=False)
+    catalog.clear_caches()
+    cities = catalog.catalogue_ids("geo")
+    rooms = ["room_in_shared_flat", "1", "2", "3", "4", "5_plus"]
+    fields = catalog.catalogue_ids("fields_of_study")
+    degrees = ["bachelor_uas", "bachelor_uni", "master_uas", "master_uni"]
+    jobs = []
+    for i in range(1000):  # a mix of the lookups the engine does; distinct keys, so memoisation can't help
+        kind = i % 4
+        if kind == 0:
+            jobs.append(lambda i=i: lookup("rents", RENT, ["median", "mean"], {"rooms": rooms[i % 6]},
+                                           city(cities[i % len(cities)]), period=str(2023 + i % 2)))
+        elif kind == 1:
+            jobs.append(lambda i=i: distribution("salaries_graduates", "gross_annual_salary_fte",
+                                                 {"degree_level": degrees[i % 4], "field_id": fields[i % len(fields)],
+                                                  "years_after": str(1 + 4 * (i % 2))}))
+        elif kind == 2:
+            jobs.append(lambda i=i: interpolate("income_tax", "effective_tax_rate", "gross_income_chf_year",
+                                                20000 + 100 * i, {"household": "single"},
+                                                GeoKey("canton", "ZH" if i % 2 else "VD")))
+        else:
+            jobs.append(lambda i=i: value_at(lookup("rents", RENT, ["median", "mean"], {"rooms": "2"},
+                                                    city(cities[i % len(cities)])), f"2027-{1 + i % 12:02d}", "cpi"))
+    start = time.perf_counter()
+    for job in jobs:
+        job()
+    cold = time.perf_counter() - start
+    start = time.perf_counter()
+    for job in jobs:
+        job()
+    warm = time.perf_counter() - start
+    print(f"1000 mixed lookups: cold {cold:.3f} s (incl. loading tables), warm {warm:.3f} s")
+    assert cold < 0.5 and warm < 0.5

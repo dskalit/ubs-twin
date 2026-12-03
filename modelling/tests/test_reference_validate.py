@@ -377,6 +377,8 @@ def test_coverage_report_on_fixtures(reference_dir):
     assert "| bern | country | country | country | region |" in text
     assert "| rents | 1 | 1 |" in text                                   # one placeholder, one estimate
     assert "| business_economics | MISSING | wildcard | exact |" in text
+    # health: deductible per age group from profile_defaults.json, premium regions found in the data
+    assert "| ZH | MISSING | MISSING | wildcard |" in text
     assert V.coverage_report(reference_dir) == text                     # deterministic
 
 
