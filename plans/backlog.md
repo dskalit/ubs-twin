@@ -15,6 +15,7 @@ Ordered roughly by value for the product. Source = where the issue was found.
 | 6 | Trace shows the carried-over factor from the profile's mean factor; paths use their own draw (Jensen gap < 0.3 %) | Negligible | Label as "typical" or compute the mean over draws | rent review |
 | 7 | Job-loss hazard is an upper bound (all new SECO registrations) | Overstates risk | Use registrations from employment only, by age/canton | plan 04 §7.2 |
 | 8 | Monte Carlo: branch medians vary 1.6–2.0 % at 2,000 paths | Shown with a standard error (plan 04 §2) | Optional "precise" mode with 10–20k paths for a final report | M7 mc_error |
+| 8b | Paired median differences to the baseline vary CHF 1,000–3,000 across seeds (common random numbers help little when income differs structurally) | MC validation rule (b) fails | Show an MC standard error for `delta_vs_baseline` too (paired bootstrap or order statistics of differences); more paths for comparisons | mc-se agent |
 
 ## Reference data
 

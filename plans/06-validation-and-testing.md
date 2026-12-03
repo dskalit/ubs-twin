@@ -89,7 +89,8 @@ Checks that the Bayesian intervals are honest.
 
 ## 7. Monte Carlo error (`validation/mc_error.py`)
 
-1. Run the example request with `n_paths = 2000` for seeds 0–9 and once with `n_paths = 20000`.
+1. Run the example request with `n_paths = 2000` for seeds 0–39 (40 seeds: with 10 the seed-to-seed sd
+   itself is uncertain by ~24 %, too much for the 0.7–1.3 band) and once with `n_paths = 20000`.
 2. Report, per branch: spread across seeds of `net_worth_end.p50` and each goal probability, and their
    difference to the 20,000-path run.
 3. **Pass**: (a) the shown `net_worth_end_mc_se` of the median matches the seed-to-seed sd of the median
@@ -98,6 +99,7 @@ Checks that the Bayesian intervals are honest.
    max(1 % of the large run's baseline median, CHF 500) (sd); (c) probabilities within 2 standard errors
    (probabilities below 1 % or above 99 % in the large run are excluded, their binomial standard error is
    degenerate). The report states the standard errors shown to users. Default `n_paths` stays 2000.
+   Rule (b) is reported but does not block the MVP (owner decision 2026-12-03; backlog).
 
 ## 8. Reference-data checks
 
