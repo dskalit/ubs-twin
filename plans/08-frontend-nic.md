@@ -1,4 +1,4 @@
-# 08 — Frontend (frontend-nic): React app on the Life Path design
+# 08 — Frontend (frontend-nic): Daria's Life Path, extended with every backend capability
 
 Status: **draft, approved by the owner's request to build it (2026-12-03)**. Owner: modelling owner (Nicola).
 Design source: Daria's `frontend/FRONTEND_DESIGN.md` and `frontend/demo2/index.html` (branch `origin/frontend-life-path`,
@@ -6,9 +6,9 @@ commit b6dd9cb). Those files stay read-only for this work; `frontend-nic/` is th
 
 ## 1. Scope
 
-1. A React + TypeScript + Vite app in `frontend-nic/`, built on Daria's look and interaction design:
-   Source Sans 3, the one red accent, thin black line-art icons (her inline SVG set, copied unchanged),
-   white surfaces, 2 px corners, phone-first layout (390 × 844 centred in a frame on desktop).
+1. `frontend-nic/` starts from Daria's demo code (`frontend/demo2`), split into ES modules and served by Vite,
+   with her markup, styles and behaviour unchanged (checked by screenshot comparison). New capabilities are
+   feature modules that plug into hooks in her code (see `frontend-nic/README.md`).
 2. Every feature the backend already returns, shown in the UI. Nothing the backend does not return is
    invented in the UI. Features the backend lacks are listed in `plans/09-backend-gaps.md`.
 3. The twin never recommends. No "best" label on routes (open question 3 below).
@@ -16,7 +16,7 @@ commit b6dd9cb). Those files stay read-only for this work; `frontend-nic/` is th
 Out of scope for this plan: accounts/login, the Bills screen (needs recurring-payment detection), Topsy
 the mascot (UBS property; a generic fox placeholder stays until the organisers answer), backend changes.
 
-## 2. Architecture
+## 2. Architecture (superseded by `frontend-nic/README.md` after the 2026-12-03 rework; kept for history)
 
 | Layer | Where | Owner |
 |---|---|---|
@@ -80,3 +80,4 @@ link to plan 09.
 | Date | Decision | Why |
 |---|---|---|
 | 2026-12-03 | Build the React app in `frontend-nic/` at the repo root; Daria's files stay as they are | Owner asked for a separate folder; her branch is the design reference |
+| 2026-12-03 | React rewrite dropped. `frontend-nic/` = Daria's demo code as ES modules (Vite, no framework) plus feature modules on hooks: person, catalogue, insight, explain | Owner: the rewrite did not keep her look and quality; improve from her code instead |

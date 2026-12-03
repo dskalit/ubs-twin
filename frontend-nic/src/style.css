@@ -1,0 +1,195 @@
+/* Daria's styles from frontend/demo2, unchanged. Feature styles go in src/features/*.css. */
+/* Art direction follows the UBS editorial line art: thin even black outlines, white fills,
+   flat light greys, one red accent, faceless calm scenes, lots of white space.
+   Motion: lines draw themselves in, then fills settle; gentle ease-out, no bounce. */
+:root{--ink:#111;--paper:#fff;--grey:#e6e6e6;--panel:#f4f4f4;--mid:#9b9b9b;--soft:#6b6b6b;--line:#e0e0e0;--red:#E60000;--ease:cubic-bezier(.2,.7,.2,1)}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;background:#f4f4f4;font-family:"Source Sans 3","Segoe UI",system-ui,sans-serif;color:var(--ink)}
+button{font:inherit;color:inherit;cursor:pointer}
+.phone{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:390px;height:844px;background:var(--paper);border:1.5px solid var(--ink);border-radius:40px;overflow:hidden;overflow:clip;display:flex;flex-direction:column}
+.scene{position:relative;flex:1;overflow:clip}
+#head{position:absolute;left:0;top:112px;width:390px;height:66px}
+.map{position:absolute;left:0;right:0;top:178px;bottom:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin}
+.map>svg{display:block}
+.todayl{font-size:12px;font-weight:600}
+.top{position:absolute;inset:0 0 auto 0;height:112px;padding:16px 22px 0;background:#fff;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}
+.top b{display:block;font-weight:600;font-size:17px}
+.top span{font-size:13px;color:var(--soft)}
+.top .r{text-align:right}
+/* goal badges: one calm row of rings. Inside: the chance (keep) or the price (spend).
+   The arc fills as money builds up at the fox's date. */
+.hud{position:absolute;left:22px;right:22px;top:60px;display:flex;gap:18px;align-items:center;transition:opacity .3s var(--ease),transform .3s var(--ease)}
+.hud.off{opacity:0;transform:translateY(-6px);pointer-events:none}
+.gb{position:relative;flex:none;width:44px;height:44px;border:0;background:none;padding:0;border-radius:50%}
+.gb:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
+.gb .rg{position:absolute;inset:0;width:44px;height:44px;transform:rotate(-90deg);overflow:visible}
+.gb .tr{fill:#fff;stroke:var(--line);stroke-width:3}
+.gb .ar{fill:none;stroke:var(--ink);stroke-width:3;transition:stroke-dasharray .45s var(--ease)}
+.gb.spend .ar{stroke:var(--red)}
+.gb.locked .tr{stroke:var(--mid);stroke-width:1.2;stroke-dasharray:2 3}
+.gb .v{position:absolute;inset:0;display:grid;place-items:center;font-size:12px;font-weight:600;letter-spacing:-.2px}
+.gb.spend .v{color:var(--red)}
+.gb.locked .v{color:var(--mid)}
+.gb .ic{position:absolute;right:-7px;bottom:-6px;width:21px;height:21px;border-radius:50%;background:#fff;border:1px solid var(--ink);display:grid;place-items:center}
+.gb .ic svg{width:17px;height:17px}
+.gb.placed .ic{border-color:var(--red)}
+.gb.pop{animation:pop .6s var(--ease)}
+@keyframes pop{30%{transform:scale(1.15)}}
+.hl{margin-left:auto;display:flex;flex-direction:column;gap:3px;font-size:11px;color:var(--soft);pointer-events:none}
+.hl i{display:inline-block;width:14px;height:0;border-top:3px solid var(--ink);vertical-align:middle;margin-right:5px}
+.hl i.r{border-color:var(--red)}
+/* money leaving: the header number counts down and the amount floats off */
+.fly{position:absolute;right:18px;top:58px;background:#fff;padding:1px 4px;color:var(--red);font-weight:600;font-size:13px;opacity:0;pointer-events:none;white-space:nowrap;z-index:3}
+.fly.go{animation:fly 1.8s var(--ease)}
+@keyframes fly{0%{opacity:0;transform:translateY(-6px)}12%{opacity:1;transform:none}70%{opacity:1}100%{opacity:0;transform:translateY(10px)}}
+#cash{transition:color .3s}#cash.down{color:var(--red)}
+/* the twin: a small pill while it answers; a persistent disclaimer line (display rules) */
+.busy{position:absolute;left:50%;top:186px;transform:translate(-50%,-4px);background:#111;color:#fff;font-size:12px;font-weight:600;padding:4px 11px;border-radius:12px;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:6;white-space:nowrap}
+.busy.on{opacity:1;transform:translate(-50%,0)}.busy.off{background:var(--red)}
+.disc{position:absolute;left:14px;right:84px;bottom:4px;border:0;background:rgba(255,255,255,.92);font-size:10px;line-height:1.25;color:var(--soft);text-align:left;padding:2px 4px;z-index:4}
+.disc u{color:var(--ink)}
+.wait{color:var(--soft);font-style:italic}
+.wn{display:block;margin-top:6px;font-size:12px;color:var(--soft)}.wn2{font-size:13px;color:var(--soft)}
+/* compare cards */
+.cmp{position:absolute;left:12px;right:12px;top:60px;display:none;gap:10px;justify-content:space-between;z-index:2}
+.cmp.on{display:flex}
+.cc{width:calc(50% - 5px);background:#fff;border:1px solid var(--ink);border-radius:2px;padding:6px 8px;text-align:left;animation:slide .45s var(--ease) both}
+.cc:last-child{animation-delay:.08s}
+.cc i{display:block;height:3px;width:28px;margin-bottom:4px}
+.cc b{display:block;font-size:13px;font-weight:600;line-height:1.15}.cc small{display:block;font-size:11px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cc em{display:block;font-style:normal;font-size:11px;font-weight:600;margin-top:3px;text-decoration:underline;text-underline-offset:2px}
+@keyframes slide{from{opacity:0;transform:translateY(-8px)}}
+/* + button and the first-run hint */
+.fab{position:absolute;right:20px;bottom:18px;width:54px;height:54px;border-radius:50%;background:#fff;border:1.4px solid var(--ink);display:grid;place-items:center}
+.fab svg{width:22px;height:22px}
+.fab:hover{background:var(--panel)}
+.hint{position:absolute;right:16px;bottom:78px;font-size:13px;text-align:right;line-height:1.15;pointer-events:none;transition:opacity .4s}
+.hint.off{opacity:0}
+.rays{position:absolute;right:8px;bottom:6px;width:78px;height:78px;pointer-events:none}
+.rays path{stroke:var(--ink);stroke-width:1.3;stroke-linecap:round;animation:ray 1.6s ease-in-out infinite}
+.rays.off{display:none}
+@keyframes ray{50%{opacity:.15}}
+/* compare bar and "back to today", floating over the road */
+.cbar{position:absolute;left:12px;right:12px;bottom:14px;background:#fff;border:1px solid var(--ink);border-radius:2px;padding:10px 12px;display:none;flex-direction:column;gap:8px;z-index:5;animation:slide .4s var(--ease) both}
+.cbar.on{display:flex}
+.cbar p{font-size:13px;color:var(--soft);line-height:1.3}.cbar p b{color:var(--ink);font-weight:600}
+.cbar .btn{min-height:38px;padding:6px 10px}
+.backt{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);background:#fff;border:1px solid var(--ink);border-radius:20px;padding:7px 14px;font-weight:600;font-size:13px;opacity:0;pointer-events:none;transition:opacity .25s}
+.backt.on{opacity:1;pointer-events:auto}
+.scene.cmpmode #mtn,.scene.cmpmode #sky{opacity:0;transition:opacity .3s}
+.scene.cmpmode .fab,.scene.cmpmode .backt,.scene.cmpmode .hint,.scene.cmpmode .rays{display:none}
+/* info boxes beside the road (as in the first demo) */
+.boxes{position:absolute;left:0;top:0;width:390px;height:0;pointer-events:none}
+.bx{position:absolute;width:150px;min-height:48px;display:flex;align-items:center;gap:7px;background:#fff;border:1px solid var(--ink);border-radius:2px;padding:5px 6px;text-align:left;pointer-events:auto}
+.bx .ti{flex:none;width:36px;height:36px;background:var(--panel);display:grid;place-items:center}
+.bx .ti svg{width:30px;height:30px}
+.bx b{display:block;font-size:12px;font-weight:600;line-height:1.15}
+.bx small{display:block;font-size:11px;color:var(--soft);line-height:1.2}
+.bx:hover{background:var(--panel)}
+.bx.past{background:var(--panel);border-color:var(--mid)}.bx.past .ti{background:#fff}
+.bx.c1{box-shadow:inset 0 0 0 1px var(--ink)}
+.bx.c2{border-color:var(--red);box-shadow:inset 0 0 0 1px var(--red)}
+.bx.goal{border-color:var(--red)}.bx.goal small{color:var(--red)}
+.bx.habit{border-color:var(--mid)}
+.bx .lk{position:absolute;top:-9px;right:-8px;width:20px;height:20px;border-radius:50%;border:1px solid var(--ink);background:#fff;display:grid;place-items:center}
+.bx .lk svg{width:15px;height:15px}
+.bx .tag{position:absolute;top:-8px;left:6px;font-size:10px;font-weight:600;background:#fff;padding:0 4px;line-height:14px}
+.bx.pop{animation:fade .7s var(--ease) both}
+.slot{position:absolute;width:74px;height:28px;border:1px dashed var(--mid);border-radius:2px;background:rgba(255,255,255,.92);color:var(--soft);font-size:12px;font-weight:600;pointer-events:auto}
+.flab{position:absolute;width:118px;background:#fff;border:1px solid var(--ink);border-radius:2px;padding:3px 8px;font-size:11px;line-height:1.3;pointer-events:none;z-index:3}
+.flab b{display:block;font-weight:600}.flab span{color:var(--soft)}
+.slot:hover{border-color:var(--ink);color:var(--ink)}
+.btn{border:1px solid var(--ink);background:#fff;border-radius:2px;padding:9px 14px;font-weight:600;font-size:14px;min-height:42px}
+.btn:hover{background:var(--panel)}
+.btn.pri{background:var(--red);border-color:var(--red);color:#fff}.btn.pri:hover{background:#bd0000}
+.btn:disabled{opacity:.4;cursor:default}
+.btns{display:flex;gap:8px}.btns .btn{flex:1}
+/* svg marks */
+.ms{cursor:pointer;outline:none}
+.ms:focus-visible .hit{stroke:var(--red);stroke-width:1.5;stroke-dasharray:3 3}
+.lbl{font-size:11px;font-weight:600;paint-order:stroke;stroke:#fff;stroke-width:3.5px;stroke-linejoin:round}
+.lbl.s{font-weight:400;fill:var(--soft)}
+#foxbob{transform-box:fill-box}
+@media (prefers-reduced-motion:no-preference){
+  #foxbob{animation:bob 2.6s ease-in-out infinite}
+  #clouds{animation:drift 40s ease-in-out infinite alternate}
+}
+@keyframes bob{50%{transform:translateY(-1.4px)}}
+@keyframes drift{to{transform:translateX(14px)}}
+/* line-drawing reveal, UBS motion style: strokes first, fills after */
+.ink, .ink *{stroke-dasharray:1;stroke-dashoffset:0}
+.drawing .ink, .drawing.ink, .drawing .ink *, .drawing.ink *{animation:inkdraw var(--dur,1s) var(--ease) var(--delay,0s) both}
+@keyframes inkdraw{0%{stroke-dashoffset:1;fill-opacity:0}70%{stroke-dashoffset:0;fill-opacity:0}100%{stroke-dashoffset:0;fill-opacity:1}}
+.fadein{animation:fade .6s var(--ease) both}
+@keyframes fade{from{opacity:0}}
+/* bottom sheet: the mountains stay visible above it */
+.scrim{position:absolute;inset:0;background:rgba(255,255,255,.55);opacity:0;pointer-events:none;transition:opacity .3s;z-index:8}
+.scrim.on{opacity:1;pointer-events:auto}
+.sheet{position:absolute;left:0;right:0;bottom:0;top:178px;background:#fff;border-top:1.4px solid var(--ink);border-radius:26px 26px 0 0;transform:translateY(103%);transition:transform .38s var(--ease);z-index:9;overflow-y:auto;padding:18px 20px 26px}
+.sheet.on{transform:none}
+.sheet .x{position:absolute;right:16px;top:14px;width:36px;height:36px;border:1px solid var(--ink);background:#fff;border-radius:50%;font-size:18px;line-height:1}
+.sheet h2{font-weight:300;font-size:27px;line-height:1.08;margin:2px 44px 10px 0}
+.sheet h2 em{font-style:normal;color:var(--red)}
+.sheet .lead{font-size:14px;color:var(--soft);margin:-4px 0 12px}
+.sheet h4{font-size:13px;font-weight:600;margin:16px 0 6px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.tile{position:relative;aspect-ratio:1/.9;background:#fff;border:1.2px solid var(--ink);border-radius:2px;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;padding:8px;text-align:left;transition:opacity .25s,background .2s}
+.tile svg{width:42px;height:42px;align-self:center;margin-top:4px}
+.tile b{font-size:13px;font-weight:600;line-height:1.1}
+.tile small{display:block;font-size:11px;color:var(--soft);font-weight:400}
+.tile:hover{background:var(--panel)}
+.tile.mine{background:var(--panel)}
+.tile .on{position:absolute;top:5px;left:5px;font-size:10px;font-weight:600;background:var(--ink);color:#fff;padding:0 4px}
+.wide{width:100%;margin-top:12px}
+.tile .tk{position:absolute;top:4px;right:4px;display:flex;align-items:center;gap:3px;font-size:10px;font-weight:600;background:#fff;padding:1px 4px 1px 2px;border:1px solid var(--line);cursor:pointer}
+.tile .tk input{margin:0;width:14px;height:14px;accent-color:#111;cursor:pointer}
+.tile.ticked{box-shadow:inset 0 0 0 1px var(--ink);background:#fff}
+.tile.ticked.t2{border-color:var(--red);box-shadow:inset 0 0 0 1px var(--red)}
+.cmpbar{position:sticky;bottom:-26px;margin:12px -20px -26px;padding:10px 20px 18px;background:#fff;border-top:1px solid var(--line)}
+.cmpbar p{font-size:13px;color:var(--soft);text-align:center;padding:9px 0}
+.f{display:grid;gap:4px;margin:10px 0;font-size:13px;font-weight:600}
+.f em{font-style:normal;font-weight:400;color:var(--soft)}
+.f input,.f select{width:100%;font:400 16px "Source Sans 3",sans-serif;border:1px solid #8c8c8c;border-radius:2px;padding:7px 9px;background:#fff;color:var(--ink)}
+.f input:focus,.f select:focus{outline:2px solid var(--ink);outline-offset:-1px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.big{font-weight:300;font-size:46px;line-height:1}
+.note{font-size:12px;color:var(--soft);margin-top:10px;line-height:1.35}
+.para{font-size:14px;line-height:1.45;margin:8px 0}
+.fig{border:1px solid var(--line);padding:6px 4px 2px;margin-top:6px;position:relative}
+.fig svg{display:block;width:100%}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--soft);margin:6px 2px}
+.legend i{display:inline-block;width:16px;height:0;border-top:2px solid;vertical-align:middle;margin-right:4px}
+.readout{font-size:12px;color:var(--soft);min-height:18px;margin:2px 2px 0}
+.readout b{color:var(--ink)}
+.tog{display:flex;align-items:center;gap:6px;font-size:13px;margin:8px 2px 0}
+table.sb{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}
+table.sb th{font-size:11px;font-weight:600;color:var(--soft);text-align:right;padding:4px 2px}
+table.sb th:first-child,table.sb td:first-child{text-align:left}
+table.sb td{border-top:1px solid var(--line);padding:7px 2px;text-align:right}
+table.sb td b{font-weight:600}
+.dl{font-size:11px;color:var(--soft);display:block}
+.outc{display:grid;grid-template-columns:1fr auto;gap:2px 10px;border-top:1px solid var(--line);padding:8px 0;font-size:13px}
+.outc b{font-weight:600}.outc span{color:var(--soft)}
+/* plain-language sentence, options lists */
+.plain{background:var(--panel);border-left:3px solid var(--red);padding:10px 12px;font-size:14px;line-height:1.45;margin:6px 0 10px}
+.plain b{font-weight:600}
+.opt{display:grid;grid-template-columns:1fr auto;gap:2px 10px;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:2px;padding:9px 10px;margin-top:8px;font-size:14px}
+.opt b{font-weight:600}.opt span{color:var(--soft)}.opt small{grid-column:1/-1;color:var(--soft);font-size:12px}
+.opt.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.opt:hover{background:var(--panel)}
+/* survey */
+.survey{position:absolute;inset:0;background:#fff;z-index:20;padding:30px 24px 24px;overflow-y:auto;display:flex;flex-direction:column}
+.survey h2{font-weight:300;font-size:34px;line-height:1.05;margin:8px 0 6px}
+.survey>p{color:var(--soft);font-size:14px;margin-bottom:4px}
+.steps{display:flex;gap:6px;margin-bottom:6px}.steps i{flex:1;height:3px;background:var(--line)}.steps i.on{background:var(--red)}
+.chips{display:flex;gap:8px}.chips button{flex:1;background:#fff;border:1px solid #cfcfcf;border-radius:2px;padding:8px 4px;font-size:12px;font-weight:600}
+.chips button.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.chips button small{display:block;font-weight:400;color:var(--soft);font-size:11px;margin-top:2px}
+.gbox{border:1px solid var(--line);padding:8px 10px;margin-top:8px}
+.gbox label.t{display:flex;gap:8px;align-items:center;font-weight:600;font-size:14px}
+.gbox label.t svg{width:26px;height:26px}
+.gbox .two .f{margin:6px 0 0}
+.grow{flex:1;min-height:14px}
+.toast{position:absolute;left:16px;right:16px;bottom:84px;background:#111;color:#fff;border-radius:2px;padding:10px 12px;font-size:13px;line-height:1.35;z-index:30;opacity:0;transform:translateY(8px);transition:.3s var(--ease);pointer-events:none}
+.toast.on{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.sheet,.scrim,.toast,.hud{transition:none}.drawing .ink,.drawing .ink *,.drawing.ink,.drawing.ink *,.cc,.fadein,.gb.pop,.fly.go,.rays path{animation:none}}

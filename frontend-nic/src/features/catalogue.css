@@ -1,0 +1,3 @@
+/* A tile with a longer name ("Health insurance goes up") grew wider because of its fixed aspect ratio and pushed the third
+   column out of the sheet. Same size for every tile (98px at the phone width), but the width no longer follows the height. */
+.grid .tile{aspect-ratio:auto;min-height:98px}

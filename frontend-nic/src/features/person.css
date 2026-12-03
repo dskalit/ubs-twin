@@ -1,0 +1,18 @@
+/* Person: picker, own data, "Your twin". Daria's classes first; only what she doesn't have is here. */
+/* the name and age block of the top bar opens "Your twin" (the bar itself ignores the pointer) */
+.top>div:first-child{pointer-events:auto;cursor:pointer;margin:-4px -10px;padding:4px 10px}
+.top>div:first-child b{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-color:var(--mid)}
+.top>div:first-child:hover b{text-decoration-color:var(--ink)}
+.top>div:first-child:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
+/* status filter: many short chips on more than one line */
+.chips.pe-wrap{flex-wrap:wrap}
+.chips.pe-wrap button{flex:1 0 auto;padding:8px 10px}
+.opt:disabled{opacity:.5;cursor:default}
+.opt:disabled:hover{background:#fff}
+/* a list answer (debts, planned changes): one box per item */
+.pe-item{margin-top:8px}
+.pe-item .two{align-items:end}
+.pe-item .btn{min-height:34px;padding:4px 10px;margin-top:8px;font-size:13px}
+.pe-add{margin-top:8px;min-height:38px}
+.pe-err{margin-top:12px}
+.f select:disabled,.f input:disabled{background:var(--panel);color:var(--soft);border-color:var(--line)}

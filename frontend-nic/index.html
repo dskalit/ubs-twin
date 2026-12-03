@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Life Path · goals and choices</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@300;400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+<div class="phone" id="phone">
+  <div class="scene">
+    <svg id="head" viewBox="0 0 390 66" aria-hidden="true">
+      <g id="sky" fill="none" stroke="#111" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
+        <circle class="ink" cx="322" cy="22" r="13" fill="#fff"/>
+        <g id="clouds"><path class="ink" d="M36 26q3-9 12-7q4-7 12-3q9-1 9 8q6 1 6 5H34q-3-3 2-3z" fill="#fff"/><path class="ink" d="M92 16q3-3 5 0q2-3 5 0M104 10q2-2 4 0q2-2 4 0" stroke-width="1"/></g>
+      </g>
+      <g id="mtn" fill="none" stroke="#111" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M-10 66L46 26l18 12 34-30 58 58z" fill="#fff" stroke="none"/>
+        <path d="M98 8l58 58h-34l-14-36z" fill="#d8d8d8" stroke="none" class="fadein"/>
+        <path class="ink" d="M-10 66L46 26l18 12 34-30 58 58M90 15l4 4 4-3 4 4 3-3"/>
+        <path d="M140 66l84-56 26 20 18-12 132 48z" fill="#fff" stroke="none"/>
+        <path d="M224 10l26 20-6 36h-30l6-30z" fill="#d8d8d8" stroke="none" class="fadein"/>
+        <path class="ink" d="M140 66l84-56 26 20 18-12 132 48M216 16l4 4 4-3 4 4 3-3"/>
+        <path class="ink" d="M0 65.5H390"/>
+      </g>
+    </svg>
+    <div class="map" id="map"><svg id="svg" width="390" aria-label="Your life path, past above and future below">
+      <g id="deco"></g>
+      <g id="ground"></g>
+      <g id="dyn"></g>
+      <g id="years"></g>
+      <g id="world"></g>
+      <g id="fox"><g id="foxbob">
+        <g fill="none" stroke="#111" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round">
+          <path d="M30 41c10 2 16-6 12-15-1 6-6 9-12 8z" fill="#E60000"/><path d="M42 26c0 3-2 5.5-4.5 6.5 3 0 5-2.5 4.5-6.5z" fill="#fff"/>
+          <path d="M16 46c-1-10 2-17 8-17s9 7 8 17z" fill="#E60000"/><path d="M20.5 46c0-7 1.5-12 3.5-12s3.5 5 3.5 12z" fill="#fff"/>
+          <path d="M11 14l4-8 5 6q4-1.5 8 0l5-6 4 8q0 8-13 14Q11 22 11 14z" fill="#E60000"/>
+          <path d="M15 8.5l2 4-1.6.6zM33 8.5l-2 4 1.6.6z" fill="#111"/>
+          <path d="M12 16q4 4.5 12 5 8-.5 12-5-2 6.5-12 11.5Q14 22.5 12 16z" fill="#fff"/>
+          <circle cx="24" cy="26.3" r="1.2" fill="#111"/><circle cx="19.6" cy="16" r=".9" fill="#111" stroke="none"/><circle cx="28.4" cy="16" r=".9" fill="#111" stroke="none"/>
+          <path id="scarf" d="M17 29q7 3.5 14 0l.5 2.5q-7.5 3.5-15 0z" fill="#111"/><path id="scarf2" d="M27 32.5l2 5.5 2.5-1-2-5" fill="#111"/>
+        </g>
+      </g></g>
+    </svg><div class="boxes" id="boxes"></div><div class="flab" id="foxlab" hidden></div></div>
+    <div class="top">
+      <div><b id="nm">Aline</b><span id="who">21 · Zurich</span></div>
+      <div class="r"><b id="cash">CHF –</b><span id="cashL">net worth today</span></div>
+    </div>
+    <div class="hud" id="hud" aria-label="Your goals"></div>
+    <div class="fly" id="fly" aria-hidden="true"></div>
+    <div class="busy" id="busy" role="status"></div>
+    <button class="disc" id="disc"><span id="discT">Simulations under stated assumptions, not forecasts or financial advice.</span> <u>About these numbers</u></button>
+    <div class="cmp" id="cmp"></div>
+    <div class="hint" id="hint">Click here<br>to add a choice</div>
+    <svg class="rays" id="rays" viewBox="0 0 78 78" aria-hidden="true"><path d="M6 30l-6-3M8 18l-5-5M18 8l-4-6M70 52l6 3M66 64l5 4"/></svg>
+    <button class="backt" id="back">Back to today</button>
+    <div class="cbar" id="cbar">
+      <p id="cbarTxt"></p>
+      <div class="btns"><button class="btn" id="cExit">Stop comparing</button><button class="btn pri" id="cChart">Open the chart</button></div>
+    </div>
+    <button class="fab" id="fab" aria-label="Add an event or goal to your life path"><svg viewBox="0 0 22 22" fill="none" stroke="#111" stroke-width="1.5" stroke-linecap="round"><path d="M11 3v16M3 11h16"/></svg></button>
+  </div>
+  <div class="scrim" id="scrim"></div>
+  <div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
+  <div class="toast" id="toast" role="status"></div>
+  <div class="survey" id="survey"></div>
+</div>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>

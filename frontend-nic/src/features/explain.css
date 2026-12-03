@@ -1,0 +1,26 @@
+/* "Where the money goes": the monthly budget, formulas and sources. Classes start with ex-. */
+.chips.ex-years{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.ex-bar{display:block;height:4px;background:var(--grey);margin-top:5px}
+.ex-bar i{display:block;height:100%;background:var(--ink)}
+.ex-bar.r i{background:var(--red)}
+table.sb.ex-bud td:not(:first-child),table.sb.ex-bud th:not(:first-child){width:76px;white-space:nowrap}
+table.sb tr.ex-row{cursor:pointer}
+table.sb tr.ex-row:hover td,table.sb tr.ex-row:focus-visible td{background:var(--panel)}
+table.sb tr.ex-row:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
+table.sb tr.ex-row td:first-child b::after{content:" ›";color:var(--mid);font-weight:400}
+table.sb tr.ex-g td{background:var(--panel);border-top:0;padding:7px 6px;font-size:12px;font-weight:600}
+table.sb tr.ex-g td:first-child{padding-left:6px}
+table.sb tr.ex-g + tr.ex-row td{border-top:0}
+table.sb td.ex-o{color:var(--soft)}
+table.sb.ex-in td:last-child{max-width:118px;overflow-wrap:anywhere}
+.ex-q.placeholder{color:var(--red);font-weight:600}
+.ex-q.estimate{color:var(--ink);font-weight:600}
+.ex-sn{display:block;font-size:11px;color:var(--soft);margin-top:3px;line-height:1.3}
+.ex-lnk{border:0;background:none;padding:0;font-size:11px;font-weight:600;color:var(--ink);text-decoration:underline;text-underline-offset:2px}
+.ex-src{border-top:1px solid var(--line);padding:9px 0}
+.ex-src .para{margin:0 0 2px}
+.ex-src a{color:var(--ink)}
+.ex-det{margin-top:6px}
+.ex-det .note{margin-top:3px}
+.ex-hash{font-size:11px;overflow-wrap:anywhere}
+.ex-blk .opt{margin-top:8px}
