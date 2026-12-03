@@ -62,7 +62,9 @@ HTTP 400 malformed JSON, 404 unknown id, 422 validation (`INVALID_REQUEST`, `INV
 request id; message never leaks stack traces).
 
 Storage: JSON files under `modelling/.cache/` (`profiles/`, `results/<request_hash>.json`). No database.
-Same request → served from cache (results are deterministic).
+Same request → served from cache (results are deterministic). Cache key = SHA-256 of the canonical
+request JSON + the profile content hash + the package version + a hash of `reference-data/` tables and
+`modelling/config/` (a rebuilt profile keeps its id, so the id alone is not enough).
 
 ## 3. CLI (`fintwin.api.cli`)
 

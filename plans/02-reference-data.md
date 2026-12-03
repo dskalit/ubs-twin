@@ -55,7 +55,8 @@ One row per source, columns:
 - `retrieved`: `YYYY-MM-DD`.
 - Citation shown to users (template from `resources/data-usage-and-licenses.md`):
   `Provider — Dataset title/code — Geography — Reference period — Retrieved YYYY-MM-DD — URL — License`.
-- A row `placeholder` exists with provider `Project team` and notes "value not yet sourced".
+- A row `placeholder` exists with provider `Project team` and notes "value not yet sourced". It is exempt
+  from the `url`, `retrieved` and `license` checks (§9).
 
 ### 3.2 `catalog.csv`
 
@@ -136,16 +137,19 @@ Priority P1 = needed for milestone M3/M4; P2 = needed for phase-2 templates; P3 
   FSO salary calculator (Salarium) for cross-checks.
 
 ### 5.3 `social_contributions.csv` — P1
-- Keys: `contribution` (`ahv_iv_eo`, `alv`, `alv_solidarity`, `bvg_savings`, `nbu`), `age_band`
-  (`all` or BVG age bands `25-34`, `35-44`, `45-54`, `55-65`).
+- Keys: `contribution` (`ahv_iv_eo`, `alv`, `bvg_savings`, `nbu`), `age_band`
+  (`all` or BVG age bands `18-24` (rate 0), `25-34`, `35-44`, `45-54`, `55-65`). The ALV solidarity
+  contribution was abolished on 2023-01-01 and is not modelled.
 - Metrics: `employee_rate` (fraction of gross), `ceiling_chf_year`, `entry_threshold_chf_year`,
-  `coordination_deduction_chf_year` (CHF/year).
+  `coordination_deduction_chf_year`, `bvg_upper_limit_chf_year` (maximum insured salary),
+  `bvg_min_coordinated_salary_chf_year` (CHF/year).
 - Candidate sources: AHV/IV information sheets, SECO (unemployment insurance), BSV (BVG minimums).
   BVG: legal minimum age credits; employee share = half (record as `official_derived` with the
   assumption in `notes`). NBU: typical rate, `estimate`.
 
 ### 5.4 `income_tax.csv` — P1
-- Keys: `geo_level`/`geo_code` (`city` = cantonal capital, fallback canton), `household`
+- Keys: `geo_level`/`geo_code` = `canton`/canton code (the source's figures are for the cantonal capital;
+  name the capital in `notes`; fallback `country`), `household`
   (`single`, `married_no_children`, `married_2_children`), `gross_income_chf_year` (grid, e.g. 20,000 …
   200,000).
 - Metric: `effective_tax_rate` (fraction of gross income; federal + cantonal + communal (+ church if the
@@ -157,7 +161,8 @@ Priority P1 = needed for milestone M3/M4; P2 = needed for phase-2 templates; P3 
 ### 5.5 `rents.csv` — P1
 - Keys: `geo_level`/`geo_code` (city if available, canton, CH), `rooms` (`room_in_shared_flat`, `1`, `2`,
   `3`, `4`, `5_plus`).
-- Metrics: `net_rent_monthly` (CHF/month; `mean` or `median`), `asking_rent_monthly` (new leases; optional).
+- Metrics: `net_rent_monthly` (CHF/month; `stat` exactly as published, `mean` or `median`,
+  never relabelled; lookups prefer `median`, then `mean`, §6), `asking_rent_monthly` (new leases; optional).
 - Candidate sources: FSO structural survey — average rent by number of rooms and canton; cantonal/city
   statistical offices for cities; student housing foundations for `room_in_shared_flat` (`estimate`).
 - Notes: existing-lease averages are lower than rents for a new lease. Until `asking_rent_monthly` exists,
@@ -168,6 +173,9 @@ Priority P1 = needed for milestone M3/M4; P2 = needed for phase-2 templates; P3 
   `adult_26_plus`), `deductible_chf` (`0`, `300`, `2500`), `insurance_model` (`standard` or `all`).
 - Metric: `premium_monthly` (CHF/month; `mean`).
 - Candidate sources: FOPH/BAG premium statistics (average premiums by canton and age group), priminfo.
+- Default deductible when the user gave none: `modelling/config/profile_defaults.json` (adults and young
+  adults 300, children 0), listed as an assumption. Premiums are looked up again when a household member
+  changes age group (e.g. turns 26).
 
 ### 5.7 `tuition.csv` — P1
 - Keys: `institution_id`, `level` (`bachelor`, `master`, `phd`), `student_origin` (`resident`, `foreign`).
@@ -229,8 +237,11 @@ Priority P1 = needed for milestone M3/M4; P2 = needed for phase-2 templates; P3 
 
 Lookup order for geography: `city → canton → region → country (CH)`. For other keys: exact value, then
 `all`. For `period`: the latest period ≤ the requested one (default: latest available).
-Every resolved value carries `fallback_level` (`exact`, `canton`, `region`, `country`, `wildcard`), shown in
-traces and counted in warnings (`REFERENCE_FALLBACK`). If nothing resolves: `ReferenceMissing` is raised and
+Every resolved value carries `fallback_level` (`exact`, `city`, `canton`, `region`, `country`, `wildcard`:
+the contract enum), shown in traces and counted in warnings (`REFERENCE_FALLBACK`). Tables without
+geography resolve as `exact` (or `wildcard` when a key fell back to `all`). `stat` may be an ordered
+preference list, e.g. `["median", "mean"]`: geography first, i.e. at each fallback level the statistics
+are tried in order; `RefValue.stat` records the one used. If nothing resolves: `ReferenceMissing` is raised and
 the caller decides (plan 01 §6, plan 03 §7).
 
 ### 6.1 Distributions from quantiles
@@ -241,6 +252,15 @@ Salaries are uncertain for a user who has no offer yet. The loader turns quantil
 - `σ = (ln p75 − ln p25) / 1.349`; if only `p10`/`p90`: `σ = (ln p90 − ln p10) / 2.563`
 - if only a median exists: `σ = default_log_sd` from `modelling/config/reference_defaults.json`
   (default 0.20), and the trace shows "spread not sourced".
+
+### 6.2 Uprating to the simulation date
+
+Values describe their `period`. `value_at(ref, target_month, index)` scales a value to `target_month` with
+the `macro.csv` yearly history: `cpi` for prices, rents, premiums and tuition; `wage` for salaries; `None`
+for rates and rules. Beyond the last history year the long-run mean growth is used. Missing macro rows →
+value unscaled + warning `REFERENCE_MISSING`. The factor is stored in `RefValue.uprating_factor` so
+traces can show it. Profiles uprate to `as_of_month` (plan 01 §6), the engine to `start_month` (plan 03
+§7.3); from there the path's own indices apply.
 
 ## 7. Code: `modelling/src/fintwin/reference/`
 
@@ -260,13 +280,15 @@ API (all functions pure, data cached on first load):
 class RefValue:
     value: float; unit: str; table: str; metric: str; stat: str; period: str
     source_id: str; quality: str; fallback_level: str; resolved_keys: dict[str, str]
+    uprating_factor: float = 1.0
 
-def lookup(table: str, metric: str, stat: str, keys: dict[str, str],
+def lookup(table: str, metric: str, stat: str | Sequence[str], keys: dict[str, str],
            geo: GeoKey | None = None, period: str | None = None) -> RefValue
 def distribution(table: str, metric: str, keys: dict[str, str], geo: GeoKey | None = None
                  ) -> LogNormalRef          # μ, σ, the RefValues used, quality
 def interpolate(table: str, metric: str, x_key: str, x: float, keys: dict[str, str],
                 geo: GeoKey | None = None) -> RefValue   # e.g. income_tax over gross income
+def value_at(ref: RefValue, target_month: str, index: str | None) -> RefValue   # §6.2
 def citation(source_id: str) -> str
 def resolve_city(name: str) -> GeoKey      # matches aliases, case/diacritics-insensitive
 ```
@@ -290,7 +312,8 @@ def resolve_city(name: str) -> GeoKey      # matches aliases, case/diacritics-in
 Errors (non-zero exit):
 - missing standard columns, wrong order, unknown enum value, non-finite `value`;
 - duplicate `(keys…, metric, stat, period)`;
-- `source_id` not in `sources.csv`; `sources.csv` row missing `url`, `retrieved` or `license`;
+- `source_id` not in `sources.csv`; `sources.csv` row missing `url`, `retrieved` or `license`
+  (except the `placeholder` row);
 - keys not matching `catalog.csv` `key_columns`; unknown ids (city, canton, field, occupation, institution);
 - plausibility ranges violated (`reference-data/checks.csv`: `table, metric, unit, min, max`; created with
   the first table).
