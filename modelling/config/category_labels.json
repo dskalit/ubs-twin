@@ -1,0 +1,20 @@
+{
+  "_why": "Display label of every model category in the profile (contract field category.label). Kept as data, not in Python (plan 00 §4). Unknown ledger categories (other_expense, other_income) are labelled here too.",
+  "income_main": "Income (salary or support)",
+  "bonus": "Annual bonus",
+  "rent": "Rent",
+  "health_insurance": "Health insurance",
+  "transport": "Transport",
+  "telecom": "Mobile and internet",
+  "utilities": "Utilities",
+  "groceries": "Groceries",
+  "pharmacy": "Pharmacy",
+  "restaurants": "Restaurants",
+  "retail": "Shopping",
+  "leisure": "Leisure",
+  "travel": "Travel",
+  "unexpected_expense": "Unexpected expenses",
+  "study_costs": "Study costs",
+  "other_expense": "Other expenses",
+  "other_income": "Other income"
+}
