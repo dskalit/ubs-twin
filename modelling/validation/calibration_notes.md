@@ -31,5 +31,5 @@ than needed (the same direction as the prototype's 96 % coverage), but still ins
 **Suggested next steps for the owner (not done here).** (a) Decide whether the backtest should include the
 dataset's wage growth (e.g. a ledger mode that keeps the wage-growth rate of the data, 1.26 %), since the aim of the
 test is to check the priors and the noise, not the macro assumption. (b) Inspect event sizes and occurrence
-priors for `unexpected_expense` and `bonus` (plan 01 §4.3, §5): they are 13 % and 29 % too high even though
+priors for `unexpected_expense` and `bonus` (plan 01 §4.3, §5): they are 29 % and 13 % too high even though
 the streams are almost exact. (c) Log the decision in `plans/00-overview.md` (plan 06 §6 asks for it).
