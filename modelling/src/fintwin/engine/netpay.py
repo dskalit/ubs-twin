@@ -175,9 +175,8 @@ def build_netpay(refs: Refs, canton: str, household: str, age: int, month: str, 
         if limit is not None and ref.period.isdigit() and int(ref.period) < year:
             up = refs.uprate(ref, start_month, "wage")  # table year -> start_month, then the path's index
             indexed.append((limit, up.uprating_factor))
-            inputs.append(TraceInput(f"{label}: grows with your wage index after {ref.period}",
-                                     up.uprating_factor, "ratio", "reference", ref.source_id, ref.fallback_level,
-                                     ref.quality))
+            inputs.append(ref_input(f"{label}: grows with your wage index after {ref.period}", ref,
+                                    value=up.uprating_factor, unit="ratio"))
         return ref.value
 
     band = bvg_band(age)

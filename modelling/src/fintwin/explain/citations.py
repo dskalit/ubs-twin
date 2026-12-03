@@ -13,7 +13,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from fintwin.engine.timeline import Timeline
-from fintwin.engine.trace import TraceInput, TraceSegment
+from fintwin.engine.trace import TraceInput, TraceSegment, clip_note
 from fintwin.explain.trace import r6, with_index_inputs
 from fintwin.reference.catalog import PLACEHOLDER_SOURCE_ID, ReferenceMissing
 from fintwin.reference.citation import citation, get_source
@@ -107,14 +107,17 @@ def collect_assumptions(used: list[UsedInput], timelines: Iterable[Timeline]) ->
     are merged and their ``used_in`` lists joined; the list is sorted by (name, value, unit)."""
     timelines = list(timelines)
     merged: dict[tuple, set[str]] = {}
+    notes: dict[tuple, str | None] = {}
     worst: dict[tuple, str] = {}
     order = {"placeholder": 0, "estimate": 1, "config": 2}
 
     def add(name: str, value: float | str, unit: str, quality: str, origin: str, source_id: str | None,
-            used_in: Iterable[str]) -> None:
+            used_in: Iterable[str], source_note: str | None = None) -> None:
         origin = origin if origin in ("reference", "rule", "config") else "config"
         key = (name, value if isinstance(value, str) else r6(value), unit, origin, source_id)
         merged.setdefault(key, set()).update(used_in)
+        if source_note and not notes.get(key):
+            notes[key] = source_note
         if key not in worst or order[quality] < order[worst[key]]:
             worst[key] = quality  # the same input listed with several qualities: show the least reliable
 
@@ -122,15 +125,15 @@ def collect_assumptions(used: list[UsedInput], timelines: Iterable[Timeline]) ->
         i = u.input
         if i.name.startswith(HAZARD_PREFIX):
             add(i.name + HAZARD_NOTE, i.value, i.unit, "placeholder" if i.quality == "placeholder" else "estimate",
-                i.origin, i.source_id, [u.used_in])
+                i.origin, i.source_id, [u.used_in], i.source_note)
         elif i.quality in ("estimate", "placeholder") or i.origin == "config":
             add(i.name, i.value, i.unit, i.quality if i.quality in ("estimate", "placeholder") else "config",
-                i.origin, i.source_id, [u.used_in])
+                i.origin, i.source_id, [u.used_in], i.source_note)
     for name, value, unit, quality, origin, source_id, used_in in _deductible_rows(timelines):
         add(name, value, unit, quality, origin, source_id, [used_in])
     for tl in timelines:
         for a in tl.assumptions:
-            add(a.name, a.value, a.unit, a.quality, a.origin, a.source_id, a.used_in)
+            add(a.name, a.value, a.unit, a.quality, a.origin, a.source_id, a.used_in, clip_note(a.source_note))
     rows = [{"name": k[0], "value": k[1], "unit": k[2], "quality": worst[k], "origin": k[3], "source_id": k[4],
-             "used_in": sorted(v)} for k, v in merged.items()]
+             "source_note": notes.get(k), "used_in": sorted(v)} for k, v in merged.items()]
     return sorted(rows, key=lambda r: (r["name"], str(r["value"]), r["unit"], r["quality"], r["origin"]))

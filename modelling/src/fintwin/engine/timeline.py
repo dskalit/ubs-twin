@@ -240,9 +240,8 @@ class TimelineBuilder:
             self._region_factor[region] = None
             return 1.0, ()
         factor = float(np.median(ratios))
-        inputs = (TraceInput(f"wage level in region {region} vs. Switzerland (median over {len(ratios)} "
-                             "occupations)", factor, "ratio", "reference", first_ref.source_id, "region",
-                             first_ref.quality),)
+        inputs = (ref_input(f"wage level in region {region} vs. Switzerland (median over {len(ratios)} "
+                            "occupations)", first_ref, value=factor, unit="ratio", fallback_level="region"),)
         self._region_factor[region] = (factor, inputs)
         return factor, inputs
 

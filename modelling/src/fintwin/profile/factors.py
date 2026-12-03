@@ -69,7 +69,8 @@ def _health_reference(context: Context, as_of_month: str) -> tuple[RefValue, lis
         source_id="+".join(sorted({r.source_id for r in refs})), quality=worst_quality([r.quality for r in refs]),
         fallback_level=max((r.fallback_level for r in refs), key=FALLBACK_ORDER.index),
         resolved_keys=tuple(sorted(resolved.items())),
-        warnings=tuple(sorted({w for r in refs for w in r.warnings})))
+        warnings=tuple(sorted({w for r in refs for w in r.warnings})),
+        note=" | ".join(dict.fromkeys(r.note for r in refs if r.note)))
     note = Warning_(code="ASSUMPTION", category="health_insurance", message=(
         f"no deductible question yet: assumed CHF {defaults['adult']} for adults and young adults and CHF "
         f"{defaults['child']} for children; other adults in the household assumed to be 26 or older"))

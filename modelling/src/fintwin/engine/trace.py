@@ -5,7 +5,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from fintwin.reference.lookup import RefValue
+from fintwin.reference.lookup import LogNormalRef, RefValue
 
 #: Fixed formula texts (plan 04 §7.1: no free text generation). {…} placeholders are filled by callers.
 FORMULAS = {
@@ -55,6 +55,7 @@ class TraceInput:
     source_id: str | None = None
     fallback_level: str | None = None
     quality: str | None = None
+    source_note: str | None = None  # where to find the number in the official publication (reference rows' notes)
 
 
 @dataclass(frozen=True)
@@ -83,13 +84,48 @@ class TraceLayer:
     inputs: tuple[TraceInput, ...]
 
 
-def ref_input(name: str, ref: RefValue, value: float | None = None, unit: str | None = None) -> TraceInput:
-    """Trace input from a reference value (origin ``rule`` for the rules table)."""
+NOTE_MAX_CHARS = 400
+
+
+def clip_note(note: str | None) -> str | None:
+    """A reference row's ``notes`` as ``source_note``: None if empty, cut to 400 characters with "…"."""
+    note = (note or "").strip()
+    if not note:
+        return None
+    return note if len(note) <= NOTE_MAX_CHARS else note[:NOTE_MAX_CHARS - 1].rstrip() + "…"
+
+
+def ref_input(name: str, ref: RefValue, value: float | None = None, unit: str | None = None, *,
+              fallback_level: str | None = None, quality: str | None = None) -> TraceInput:
+    """Trace input from a reference value (origin ``rule`` for the rules table). Use this helper for every
+    input that comes from a reference row: it carries ``source_id`` and ``source_note`` (the row's notes).
+    ``fallback_level`` / ``quality`` override those of ``ref`` (for values derived from several lookups)."""
     return TraceInput(
         name=name, value=float(ref.value if value is None else value), unit=unit or ref.unit,
         origin="rule" if ref.table == "rules" else "reference", source_id=ref.source_id,
-        fallback_level=ref.fallback_level, quality=ref.quality,
+        fallback_level=fallback_level or ref.fallback_level, quality=quality or ref.quality,
+        source_note=clip_note(ref.note),
     )
+
+
+#: statistics of a published distribution, in the order they are listed in a trace
+PUBLISHED_STATS = (("p10", "10th percentile"), ("p25", "25th percentile"), ("median", "median"),
+                   ("p75", "75th percentile"), ("p90", "90th percentile"))
+
+
+def published_inputs(what: str, dist: LogNormalRef) -> list[TraceInput]:
+    """The figures as published in the table behind ``dist`` (not uprated), one input each: median and the
+    quartiles (or deciles) that exist in the table, with ``source_id`` and ``source_note``. If the table has no
+    quartiles or deciles for the row, only the median is listed and an extra text input says so. Trace only: the
+    simulation uses ``dist``, not these inputs. ``what`` e.g. "graduate salary, 1 year after graduation"."""
+    by_stat = {r.stat: r for r in dist.refs}
+    out = [ref_input(f"published {label} ({what})", by_stat[stat])
+           for stat, label in PUBLISHED_STATS if stat in by_stat]
+    if len(by_stat) == 1:  # median only
+        med = by_stat["median"]
+        out.append(TraceInput(f"published quartiles ({what})", "not in the table", "", "reference", med.source_id,
+                              med.fallback_level, med.quality, clip_note(med.note)))
+    return out
 
 
 def profile_input(name: str, value: float | str, unit: str) -> TraceInput:
