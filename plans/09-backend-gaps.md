@@ -10,6 +10,22 @@ Reading key. **Has** = the backend does it. **Partly** = a workaround exists or 
 in the code. Contract impact: none / minor (new optional fields, new endpoints) / major (renamed or removed fields).
 Effort: S = under half a day, M = 1 to 3 days, L = more than 3 days.
 
+## 0. Status after the final round (2026-12-03, merged on main)
+
+| ID | Status |
+|---|---|
+| G1 aspects and routes | **Done (guide):** `contracts/guide/04` "Aspects and routes" |
+| G4 goal readings and conflicts | **Done:** `goals[].liquid_at_target`, `median_gap_chf`, `month_median_reaches_target`, `text.conflict_lines[]` (result 1.3.0) |
+| G5 route vs route | **Done:** `options.compare_to`, `summary.delta_vs_reference`, `text.comparison_reference`, `summary.cash_low`, `summary.break_even` (request 1.1.0, result 1.3.0) |
+| G6 compact series | **Done:** `options.balances` |
+| G9 questionnaire only | **Works (tested), guide updated:** header-only CSV + `as_of_date`; income and rent answers not used yet |
+| G2, G3, G7, G8, G10–G17 | Open (unchanged below) |
+
+Pitch story check (P00001, home deposit CHF 60,000 by 2033-12, emergency savings CHF 12,800 by 2029-12,
+`compare_to` = job now): the PhD (paid, plan 07 §A) does **not** clash with the home goal (99 % vs 92 %); the
+conflict is the Master's vs. emergency savings (1 % vs 95 %); the PhD lowers it to 57 %. §4 item 1 below predates
+the PhD salary.
+
 ## 1. Summary
 
 - The core path (profile, catalogue, scenario tree, fan chart data, goal probabilities, explanations) is there and

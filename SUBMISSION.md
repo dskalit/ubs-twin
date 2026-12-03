@@ -139,7 +139,14 @@ For each branch the result contains:
 - a split by shocks (job loss or not);
 - the drivers of the difference to the baseline;
 - an uncertainty breakdown (how much of the spread comes from which source);
-- the value of information (which answer would narrow the result most).
+- the value of information (which answer would narrow the result most);
+- per goal: the range of liquid assets at the target date, the gap of the median to the target and the first month
+  the median reaches it;
+- a comparison with any other branch (`compare_to`, paired paths), not only with "nothing changes", and the month
+  from which a branch stays ahead (break-even) and the month of lowest cash;
+- **conflict sentences** when a goal's chance is clearly lower than on the comparison branch (at least 15 points
+  and more than 2 Monte Carlo standard errors), e.g. "'Emergency savings' by 2029-12: chance 1 % on this path vs
+  95 % on 'Job now' (94 points lower)".
 
 The **expected path** has a trace for every line item. Each number shows the inputs it came from, with their
 origin: profile, reference, user, rule or config.
