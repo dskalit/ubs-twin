@@ -21,7 +21,7 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
-from fintwin.engine.config import load_engine_config
+from fintwin.engine.config import carryover_factor, load_engine_config
 from fintwin.engine.employment import CURRENT, EmploymentRuntime, GroupMonth
 from fintwin.engine.items import Item
 from fintwin.engine.months import month_index
@@ -102,7 +102,7 @@ class Simulator:
             if item.ref_default_factor or not item.ref_asof:
                 factor = 1.0
             else:
-                factor = np.clip(par.mu / item.ref_asof, *self.factor_clip)
+                factor = carryover_factor(par.mu / item.ref_asof, item.category, self.factor_clip)
             rel = np.where(par.mu > 1e-9, par.sigma / np.maximum(par.mu, 1e-9), 0.0)
             return np.maximum(0.0, ref * factor * (1.0 + e * rel))
         return np.maximum(0.0, par.mu + par.sigma * e)

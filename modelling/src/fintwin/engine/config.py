@@ -40,3 +40,16 @@ def load_engine_config() -> EngineConfig:
     values["planned_change_sd"] = {k: priors["planned_change_sd"][k] for k in ("high", "medium", "low")}
     why["size_cap_z"] = priors["size_cap_z"].get("_why", "")
     return EngineConfig(values, why)
+
+
+def carryover_factor(factor: Any, category: str, factor_clip: tuple[float, float]) -> Any:
+    """Personal factor used after a context change (plan 03 §7.3): ``clip(clip(factor, factor_clip) ** a, lo, hi)``
+    for categories in ``context_factor_carryover`` (rent), else ``clip(factor, factor_clip)``. Works on numpy
+    arrays and scalars."""
+    import numpy as np
+
+    out = np.clip(factor, *factor_clip)
+    spec = load_engine_config()["context_factor_carryover"].get(category)
+    if spec is None:
+        return out
+    return np.clip(out ** float(spec["exponent"]), *spec["clip"])
