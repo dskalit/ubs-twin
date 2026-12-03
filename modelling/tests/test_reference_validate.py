@@ -403,13 +403,14 @@ def test_validator_survives_missing_files(tmp_path):
 
 # ---- the real reference-data folder (plan 06 §8) ---------------------------------------------
 
-def test_real_reference_data_is_valid_and_report_is_regenerated(monkeypatch):
+def test_real_reference_data_is_valid_and_report_is_regenerated(monkeypatch, tmp_path):
     monkeypatch.delenv("FINTWIN_REFERENCE_DIR", raising=False)
     root = REPO_ROOT / "reference-data"
     errors = V.validate(root)
     assert errors == [], "\n".join(errors)
-    assert V.main(["--dir", str(root)]) == 0
-    assert (root / "coverage-report.md").exists()
+    out = tmp_path / "coverage-report.md"   # tests never touch tracked files
+    assert V.main(["--dir", str(root), "--coverage-out", str(out)]) == 0
+    assert out.read_text(encoding="utf-8").startswith("# Reference data coverage report")
 
 
 def test_real_catalogue_tables_have_the_ids_of_plan_02_section_4(monkeypatch):
