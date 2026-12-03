@@ -252,6 +252,15 @@ amount; after the change use `factor = 1` and warning `FACTOR_DEFAULTED`. Rent a
 canton → CH) until an `asking_rent_monthly`
 row exists.
 
+**Partial carry-over of the rent level.** How far above or below typical rent someone lives today says
+only partly how they will live after a move or a new flat. After a context change, rent uses
+`factor_new = clip(factor_p ^ a, lo, hi)` instead of `factor_p`, with `a` = `context_factor_carryover.rent.exponent`
+(0.5) and `[lo, hi]` = `context_factor_carryover.rent.clip` ([0.5, 2]) from `engine.json` (placeholders,
+listed as assumptions, `origin = config`). `factor_p` is first clipped by `factor_clip` as before. Before the
+first context change nothing changes (the person's own amount). Other context items keep `a = 1` and no extra
+clip unless configured. The trace input is labelled "your rent level, partly carried over" and lists the
+exponent as a separate `config` input; the formula template says so.
+
 ### 7.4 Habit costs and lifestyle
 
 Habit items are carried into every branch. Multipliers at month `t`:
@@ -388,7 +397,8 @@ Further model constants (tax ladder household mapping, status modes, band lists)
 when each has a `_why`. `default_n_paths` 2000, `analysis_n_paths` 1000, `max_n_paths` 20000, `max_branches` 16, `max_events_per_branch` 12,
 `default_income_elasticity` 0.4 (placeholder, shown as such), `credit_limit_chf` 10000 (placeholder: a
 typical account overdraft plus credit card limit; warning `CREDIT_LIMIT_REACHED` when > 5 % of paths reach it), `salary_monthly_cv` 0,
-`factor_clip` [0.25, 4], `lifestyle_ratio_clip` [0.25, 4]. Each entry has a `"_why"` text.
+`factor_clip` [0.25, 4], `context_factor_carryover` (per category; `rent`: exponent 0.5, clip [0.5, 2],
+placeholder, §7.3), `lifestyle_ratio_clip` [0.25, 4]. Each entry has a `"_why"` text.
 
 ## 12. Module layout
 
