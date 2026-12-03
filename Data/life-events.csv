@@ -1,0 +1,601 @@
+event_id,profile_id,event_date,event_type,description,status,cash_effect_chf,linked_scenario_id
+E-P00001-202509,P00001,2025-09-01,education_decision,Proposed synthetic education decision scenario,proposed_not_executed,,S001
+E-P00001-202606,P00001,2026-06-01,relocation,Proposed synthetic relocation scenario,proposed_not_executed,,
+E-P00001-202609,P00001,2026-09-01,career_change,Proposed synthetic career change scenario,proposed_not_executed,,
+E-P00002-202509,P00002,2025-09-01,career_change,Proposed synthetic career change scenario,proposed_not_executed,,
+E-P00002-202606,P00002,2026-06-01,housing_change,Proposed synthetic housing change scenario,proposed_not_executed,,
+E-P00002-202609,P00002,2026-09-01,career_change,Proposed synthetic career change scenario,proposed_not_executed,,
+E-P00003-202509,P00003,2025-09-01,relocation,Proposed synthetic relocation scenario,proposed_not_executed,,
+E-P00003-202606,P00003,2026-06-01,education_decision,Proposed synthetic education decision scenario,proposed_not_executed,,S001
+E-P00003-202609,P00003,2026-09-01,unexpected_expense,Proposed synthetic unexpected expense scenario,proposed_not_executed,,
+E-P00004-202509,P00004,2025-09-01,education_decision,Proposed synthetic education decision scenario,proposed_not_executed,,S001
+E-P00004-202606,P00004,2026-06-01,career_change,Proposed synthetic career change scenario,proposed_not_executed,,
+E-P00004-202609,P00004,2026-09-01,relocation,Proposed synthetic relocation scenario,proposed_not_executed,,
+E-P00005-202509,P00005,2025-09-01,education_decision,Proposed synthetic education decision scenario,proposed_not_executed,,S001
+E-P00005-202606,P00005,2026-06-01,education_decision,Proposed synthetic education decision scenario,proposed_not_executed,,S001
+E-P00005-202609,P00005,2026-09-01,relocation,Proposed synthetic relocation scenario,proposed_not_executed,,
+E-P00006-202509,P00006,2025-09-01,unexpected_expense,Proposed synthetic unexpected expense scenario,proposed_not_executed,,
+E-P00006-202606,P00006,2026-06-01,housing_change,Proposed synthetic housing change scenario,proposed_not_executed,,
+E-P00006-202609,P00006,2026-09-01,relocation,Proposed synthetic relocation scenario,proposed_not_executed,,
+E-P00007-202509,P00007,2025-09-01,housing_change,Proposed synthetic housing change scenario,proposed_not_executed,,
+E-P00007-202606,P00007,2026-06-01,career_change,Proposed synthetic career change scenario,proposed_not_executed,,
+E-P00007-202609,P00007,2026-09-01,unexpected_expense,Proposed synthetic unexpected expense scenario,proposed_not_executed,,
+E-P00008-202509,P00008,2025-09-01,relocation,Proposed synthetic relocation scenario,proposed_not_executed,,
+E-P00008-202606,P00008,2026-06-01,relocation,Proposed synthetic relocation scenario,proposed_not_executed,,
+E-P00008-202609,P00008,2026-09-01,housing_change,Proposed synthetic housing change scenario,proposed_not_executed,,
+E-P00009-202509,P00009,2025-09-01,education_decision,Proposed synthetic education decision scenario,proposed_not_executed,,S001
+E-P00009-202606,P00009,2026-06-01,career_change,Proposed synthetic career change scenario,proposed_not_executed,,
+E-P00009-202609,P00009,2026-09-01,unexpected_expense,Proposed synthetic unexpected expense scenario,proposed_not_executed,,
+E-P00010-202509,P00010,2025-09-01,career_change,Proposed synthetic career change scenario,proposed_not_executed,,
+E-P00010-202606,P00010,2026-06-01,career_change,Proposed synthetic career change scenario,proposed_not_executed,,
+E-P00010-202609,P00010,2026-09-01,relocation,Proposed synthetic relocation scenario,proposed_not_executed,,
+E-P00011-202509,P00011,2025-09-01,unexpected_expense,Proposed synthetic unexpected expense scenario,proposed_not_executed,,
+E-P00011-202606,P00011,2026-06-01,relocation,Proposed synthetic relocation scenario,proposed_not_executed,,
+E-P00011-202609,P00011,2026-09-01,career_change,Proposed synthetic career change scenario,proposed_not_executed,,
+E-P00012-202509,P00012,2025-09-01,relocation,Proposed synthetic relocation scenario,proposed_not_executed,,
+E-P00012-202606,P00012,2026-06-01,unexpected_expense,Proposed synthetic unexpected expense scenario,proposed_not_executed,,
+E-P00012-202609,P00012,2026-09-01,education_decision,Proposed synthetic education decision scenario,proposed_not_executed,,S001
+E-P00013-202509,P00013,2025-09-01,career_change,Proposed synthetic career change scenario,proposed_not_executed,,
+E-P00013-202606,P00013,2026-06-01,education_decision,Proposed synthetic education decision scenario,proposed_not_executed,,S001
+E-P00013-202609,P00013,2026-09-01,education_decision,Proposed synthetic education decision scenario,proposed_not_executed,,S001
+E-P00014-202509,P00014,2025-09-01,career_change,Proposed synthetic career change scenario,proposed_not_executed,,
+E-P00014-202606,P00014,2026-06-01,housing_change,Proposed synthetic housing change scenario,proposed_not_executed,,
+E-P00014-202609,P00014,2026-09-01,education_decision,Proposed synthetic education decision scenario,proposed_not_executed,,S001
+E-P00015-202509,P00015,2025-09-01,housing_change,Proposed synthetic housing change scenario,proposed_not_executed,,
+E-P00015-202606,P00015,2026-06-01,unexpected_expense,Proposed synthetic unexpected expense scenario,proposed_not_executed,,
+E-P00015-202609,P00015,2026-09-01,education_decision,Proposed synthetic education decision scenario,proposed_not_executed,,S001
+E-P00016-202509,P00016,2025-09-01,education_decision,Proposed synthetic education decision scenario,proposed_not_executed,,S001
+E-P00016-202606,P00016,2026-06-01,unexpected_expense,Proposed synthetic unexpected expense scenario,proposed_not_executed,,
+E-P00016-202609,P00016,2026-09-01,career_change,Proposed synthetic career change scenario,proposed_not_executed,,
+E-P00017-202509,P00017,2025-09-01,career_change,Proposed synthetic career change scenario,proposed_not_executed,,
+E-P00017-202606,P00017,2026-06-01,housing_change,Proposed synthetic housing change scenario,proposed_not_executed,,
+E-P00017-202609,P00017,2026-09-01,unexpected_expense,Proposed synthetic unexpected expense scenario,proposed_not_executed,,
+E-P00018-202509,P00018,2025-09-01,housing_change,Proposed synthetic housing change scenario,proposed_not_executed,,
+E-P00018-202606,P00018,2026-06-01,education_decision,Proposed synthetic education decision scenario,proposed_not_executed,,S001
+E-P00018-202609,P00018,2026-09-01,education_decision,Proposed synthetic education decision scenario,proposed_not_executed,,S001
+E-P00019-202509,P00019,2025-09-01,education_decision,Proposed synthetic education decision scenario,proposed_not_executed,,S001
+E-P00019-202606,P00019,2026-06-01,career_change,Proposed synthetic career change scenario,proposed_not_executed,,
+E-P00019-202609,P00019,2026-09-01,career_change,Proposed synthetic career change scenario,proposed_not_executed,,
+E-P00020-202509,P00020,2025-09-01,career_change,Proposed synthetic career change scenario,proposed_not_executed,,
+E-P00020-202606,P00020,2026-06-01,career_change,Proposed synthetic career change scenario,proposed_not_executed,,
+E-P00020-202609,P00020,2026-09-01,unexpected_expense,Proposed synthetic unexpected expense scenario,proposed_not_executed,,
+E-P00021-202509,P00021,2025-09-01,unexpected_expense,Proposed synthetic unexpected expense scenario,proposed_not_executed,,
+E-P00021-202606,P00021,2026-06-01,career_change,Proposed synthetic career change scenario,proposed_not_executed,,
+E-P00021-202609,P00021,2026-09-01,relocation,Proposed synthetic relocation scenario,proposed_not_executed,,
+E-P00022-202509,P00022,2025-09-01,unexpected_expense,Proposed synthetic unexpected expense scenario,proposed_not_executed,,
+E-P00022-202606,P00022,2026-06-01,housing_change,Proposed synthetic housing change scenario,proposed_not_executed,,
+E-P00022-202609,P00022,2026-09-01,housing_change,Proposed synthetic housing change scenario,proposed_not_executed,,
+E-P00023-202509,P00023,2025-09-01,relocation,Proposed synthetic relocation scenario,proposed_not_executed,,
+E-P00023-202606,P00023,2026-06-01,housing_change,Proposed synthetic housing change scenario,proposed_not_executed,,
+E-P00023-202609,P00023,2026-09-01,unexpected_expense,Proposed synthetic unexpected expense scenario,proposed_not_executed,,
+E-P00024-202509,P00024,2025-09-01,housing_change,Proposed synthetic housing change scenario,proposed_not_executed,,
+E-P00024-202606,P00024,2026-06-01,unexpected_expense,Proposed synthetic unexpected expense scenario,proposed_not_executed,,
+E-P00024-202609,P00024,2026-09-01,housing_change,Proposed synthetic housing change scenario,proposed_not_executed,,
+E-P00025-202509,P00025,2025-09-01,unexpected_expense,Proposed synthetic unexpected expense scenario,proposed_not_executed,,
+E-P00025-202606,P00025,2026-06-01,education_decision,Proposed synthetic education decision scenario,proposed_not_executed,,S001
+E-P00025-202609,P00025,2026-09-01,relocation,Proposed synthetic relocation scenario,proposed_not_executed,,
+E-P00026-202509,P00026,2025-09-01,education_decision,Proposed synthetic education decision scenario,proposed_not_executed,,S001
+E-P00026-202606,P00026,2026-06-01,education_decision,Proposed synthetic education decision scenario,proposed_not_executed,,S001
+E-P00026-202609,P00026,2026-09-01,housing_change,Proposed synthetic housing change scenario,proposed_not_executed,,
+E-P00027-202509,P00027,2025-09-01,housing_change,Proposed synthetic housing change scenario,proposed_not_executed,,
+E-P00027-202606,P00027,2026-06-01,housing_change,Proposed synthetic housing change scenario,proposed_not_executed,,
+E-P00027-202609,P00027,2026-09-01,career_change,Proposed synthetic career change scenario,proposed_not_executed,,
+E-P00028-202509,P00028,2025-09-01,career_change,Proposed synthetic career change scenario,proposed_not_executed,,
+E-P00028-202606,P00028,2026-06-01,education_decision,Proposed synthetic education decision scenario,proposed_not_executed,,S001
+E-P00028-202609,P00028,2026-09-01,relocation,Proposed synthetic relocation scenario,proposed_not_executed,,
+E-P00029-202509,P00029,2025-09-01,education_decision,Proposed synthetic education decision scenario,proposed_not_executed,,S001
+E-P00029-202606,P00029,2026-06-01,unexpected_expense,Proposed synthetic unexpected expense scenario,proposed_not_executed,,
+E-P00029-202609,P00029,2026-09-01,education_decision,Proposed synthetic education decision scenario,proposed_not_executed,,S001
+E-P00030-202509,P00030,2025-09-01,housing_change,Proposed synthetic housing change scenario,proposed_not_executed,,
+E-P00030-202606,P00030,2026-06-01,career_change,Proposed synthetic career change scenario,proposed_not_executed,,
+E-P00030-202609,P00030,2026-09-01,relocation,Proposed synthetic relocation scenario,proposed_not_executed,,
+E-P00031-202509,P00031,2025-09-01,relocation,Proposed synthetic relocation scenario,proposed_not_executed,,
+E-P00031-202606,P00031,2026-06-01,unexpected_expense,Proposed synthetic unexpected expense scenario,proposed_not_executed,,
+E-P00031-202609,P00031,2026-09-01,unexpected_expense,Proposed synthetic unexpected expense scenario,proposed_not_executed,,
+E-P00032-202509,P00032,2025-09-01,education_decision,Proposed synthetic education decision scenario,proposed_not_executed,,S001
+E-P00032-202606,P00032,2026-06-01,relocation,Proposed synthetic relocation scenario,proposed_not_executed,,
+E-P00032-202609,P00032,2026-09-01,career_change,Proposed synthetic career change scenario,proposed_not_executed,,
+E-P00033-202509,P00033,2025-09-01,education_decision,Proposed synthetic education decision scenario,proposed_not_executed,,S001
+E-P00033-202606,P00033,2026-06-01,career_change,Proposed synthetic career change scenario,proposed_not_executed,,
+E-P00033-202609,P00033,2026-09-01,unexpected_expense,Proposed synthetic unexpected expense scenario,proposed_not_executed,,
+E-P00034-202509,P00034,2025-09-01,career_change,Proposed synthetic career change scenario,proposed_not_executed,,
+E-P00034-202606,P00034,2026-06-01,housing_change,Proposed synthetic housing change scenario,proposed_not_executed,,
+E-P00034-202609,P00034,2026-09-01,career_change,Proposed synthetic career change scenario,proposed_not_executed,,
+E-P00035-202509,P00035,2025-09-01,unexpected_expense,Proposed synthetic unexpected expense scenario,proposed_not_executed,,
+E-P00035-202606,P00035,2026-06-01,relocation,Proposed synthetic relocation scenario,proposed_not_executed,,
+E-P00035-202609,P00035,2026-09-01,education_decision,Proposed synthetic education decision scenario,proposed_not_executed,,S001
+E-P00036-202509,P00036,2025-09-01,career_change,Proposed synthetic career change scenario,proposed_not_executed,,
+E-P00036-202606,P00036,2026-06-01,unexpected_expense,Proposed synthetic unexpected expense scenario,proposed_not_executed,,
+E-P00036-202609,P00036,2026-09-01,housing_change,Proposed synthetic housing change scenario,proposed_not_executed,,
+E-P00037-202509,P00037,2025-09-01,career_change,Proposed synthetic career change scenario,proposed_not_executed,,
+E-P00037-202606,P00037,2026-06-01,relocation,Proposed synthetic relocation scenario,proposed_not_executed,,
+E-P00037-202609,P00037,2026-09-01,housing_change,Proposed synthetic housing change scenario,proposed_not_executed,,
+E-P00038-202509,P00038,2025-09-01,relocation,Proposed synthetic relocation scenario,proposed_not_executed,,
+E-P00038-202606,P00038,2026-06-01,unexpected_expense,Proposed synthetic unexpected expense scenario,proposed_not_executed,,
+E-P00038-202609,P00038,2026-09-01,education_decision,Proposed synthetic education decision scenario,proposed_not_executed,,S001
+E-P00039-202509,P00039,2025-09-01,relocation,Proposed synthetic relocation scenario,proposed_not_executed,,
+E-P00039-202606,P00039,2026-06-01,relocation,Proposed synthetic relocation scenario,proposed_not_executed,,
+E-P00039-202609,P00039,2026-09-01,career_change,Proposed synthetic career change scenario,proposed_not_executed,,
+E-P00040-202509,P00040,2025-09-01,unexpected_expense,Proposed synthetic unexpected expense scenario,proposed_not_executed,,
+E-P00040-202606,P00040,2026-06-01,housing_change,Proposed synthetic housing change scenario,proposed_not_executed,,
+E-P00040-202609,P00040,2026-09-01,housing_change,Proposed synthetic housing change scenario,proposed_not_executed,,
+E-P00041-202509,P00041,2025-09-01,education_decision,Proposed synthetic education decision scenario,proposed_not_executed,,S001
+E-P00041-202606,P00041,2026-06-01,relocation,Proposed synthetic relocation scenario,proposed_not_executed,,
+E-P00041-202609,P00041,2026-09-01,housing_change,Proposed synthetic housing change scenario,proposed_not_executed,,
+E-P00042-202509,P00042,2025-09-01,education_decision,Proposed synthetic education decision scenario,proposed_not_executed,,S001
+E-P00042-202606,P00042,2026-06-01,career_change,Proposed synthetic career change scenario,proposed_not_executed,,
+E-P00042-202609,P00042,2026-09-01,unexpected_expense,Proposed synthetic unexpected expense scenario,proposed_not_executed,,
+E-P00043-202509,P00043,2025-09-01,housing_change,Proposed synthetic housing change scenario,proposed_not_executed,,
+E-P00043-202606,P00043,2026-06-01,career_change,Proposed synthetic career change scenario,proposed_not_executed,,
+E-P00043-202609,P00043,2026-09-01,unexpected_expense,Proposed synthetic unexpected expense scenario,proposed_not_executed,,
+E-P00044-202509,P00044,2025-09-01,career_change,Proposed synthetic career change scenario,proposed_not_executed,,
+E-P00044-202606,P00044,2026-06-01,relocation,Proposed synthetic relocation scenario,proposed_not_executed,,
+E-P00044-202609,P00044,2026-09-01,education_decision,Proposed synthetic education decision scenario,proposed_not_executed,,S001
+E-P00045-202509,P00045,2025-09-01,housing_change,Proposed synthetic housing change scenario,proposed_not_executed,,
+E-P00045-202606,P00045,2026-06-01,career_change,Proposed synthetic career change scenario,proposed_not_executed,,
+E-P00045-202609,P00045,2026-09-01,career_change,Proposed synthetic career change scenario,proposed_not_executed,,
+E-P00046-202509,P00046,2025-09-01,unexpected_expense,Proposed synthetic unexpected expense scenario,proposed_not_executed,,
+E-P00046-202606,P00046,2026-06-01,education_decision,Proposed synthetic education decision scenario,proposed_not_executed,,S001
+E-P00046-202609,P00046,2026-09-01,education_decision,Proposed synthetic education decision scenario,proposed_not_executed,,S001
+E-P00047-202509,P00047,2025-09-01,career_change,Proposed synthetic career change scenario,proposed_not_executed,,
+E-P00047-202606,P00047,2026-06-01,career_change,Proposed synthetic career change scenario,proposed_not_executed,,
+E-P00047-202609,P00047,2026-09-01,career_change,Proposed synthetic career change scenario,proposed_not_executed,,
+E-P00048-202509,P00048,2025-09-01,career_change,Proposed synthetic career change scenario,proposed_not_executed,,
+E-P00048-202606,P00048,2026-06-01,career_change,Proposed synthetic career change scenario,proposed_not_executed,,
+E-P00048-202609,P00048,2026-09-01,education_decision,Proposed synthetic education decision scenario,proposed_not_executed,,S001
+E-P00049-202509,P00049,2025-09-01,housing_change,Proposed synthetic housing change scenario,proposed_not_executed,,
+E-P00049-202606,P00049,2026-06-01,unexpected_expense,Proposed synthetic unexpected expense scenario,proposed_not_executed,,
+E-P00049-202609,P00049,2026-09-01,unexpected_expense,Proposed synthetic unexpected expense scenario,proposed_not_executed,,
+E-P00050-202509,P00050,2025-09-01,housing_change,Proposed synthetic housing change scenario,proposed_not_executed,,
+E-P00050-202606,P00050,2026-06-01,housing_change,Proposed synthetic housing change scenario,proposed_not_executed,,
+E-P00050-202609,P00050,2026-09-01,housing_change,Proposed synthetic housing change scenario,proposed_not_executed,,
+E-P00051-202509,P00051,2025-09-01,housing_change,Proposed synthetic housing change scenario,proposed_not_executed,,
+E-P00051-202606,P00051,2026-06-01,education_decision,Proposed synthetic education decision scenario,proposed_not_executed,,S001
+E-P00051-202609,P00051,2026-09-01,education_decision,Proposed synthetic education decision scenario,proposed_not_executed,,S001
+E-P00052-202509,P00052,2025-09-01,housing_change,Proposed synthetic housing change scenario,proposed_not_executed,,
+E-P00052-202606,P00052,2026-06-01,career_change,Proposed synthetic career change scenario,proposed_not_executed,,
+E-P00052-202609,P00052,2026-09-01,relocation,Proposed synthetic relocation scenario,proposed_not_executed,,
+E-P00053-202509,P00053,2025-09-01,housing_change,Proposed synthetic housing change scenario,proposed_not_executed,,
+E-P00053-202606,P00053,2026-06-01,relocation,Proposed synthetic relocation scenario,proposed_not_executed,,
+E-P00053-202609,P00053,2026-09-01,housing_change,Proposed synthetic housing change scenario,proposed_not_executed,,
+E-P00054-202509,P00054,2025-09-01,education_decision,Proposed synthetic education decision scenario,proposed_not_executed,,S001
+E-P00054-202606,P00054,2026-06-01,housing_change,Proposed synthetic housing change scenario,proposed_not_executed,,
+E-P00054-202609,P00054,2026-09-01,relocation,Proposed synthetic relocation scenario,proposed_not_executed,,
+E-P00055-202509,P00055,2025-09-01,housing_change,Proposed synthetic housing change scenario,proposed_not_executed,,
+E-P00055-202606,P00055,2026-06-01,education_decision,Proposed synthetic education decision scenario,proposed_not_executed,,S001
+E-P00055-202609,P00055,2026-09-01,education_decision,Proposed synthetic education decision scenario,proposed_not_executed,,S001
+E-P00056-202509,P00056,2025-09-01,unexpected_expense,Proposed synthetic unexpected expense scenario,proposed_not_executed,,
+E-P00056-202606,P00056,2026-06-01,unexpected_expense,Proposed synthetic unexpected expense scenario,proposed_not_executed,,
+E-P00056-202609,P00056,2026-09-01,unexpected_expense,Proposed synthetic unexpected expense scenario,proposed_not_executed,,
+E-P00057-202509,P00057,2025-09-01,unexpected_expense,Proposed synthetic unexpected expense scenario,proposed_not_executed,,
+E-P00057-202606,P00057,2026-06-01,unexpected_expense,Proposed synthetic unexpected expense scenario,proposed_not_executed,,
+E-P00057-202609,P00057,2026-09-01,unexpected_expense,Proposed synthetic unexpected expense scenario,proposed_not_executed,,
+E-P00058-202509,P00058,2025-09-01,unexpected_expense,Proposed synthetic unexpected expense scenario,proposed_not_executed,,
+E-P00058-202606,P00058,2026-06-01,unexpected_expense,Proposed synthetic unexpected expense scenario,proposed_not_executed,,
+E-P00058-202609,P00058,2026-09-01,education_decision,Proposed synthetic education decision scenario,proposed_not_executed,,S001
+E-P00059-202509,P00059,2025-09-01,unexpected_expense,Proposed synthetic unexpected expense scenario,proposed_not_executed,,
+E-P00059-202606,P00059,2026-06-01,career_change,Proposed synthetic career change scenario,proposed_not_executed,,
+E-P00059-202609,P00059,2026-09-01,relocation,Proposed synthetic relocation scenario,proposed_not_executed,,
+E-P00060-202509,P00060,2025-09-01,unexpected_expense,Proposed synthetic unexpected expense scenario,proposed_not_executed,,
+E-P00060-202606,P00060,2026-06-01,relocation,Proposed synthetic relocation scenario,proposed_not_executed,,
+E-P00060-202609,P00060,2026-09-01,unexpected_expense,Proposed synthetic unexpected expense scenario,proposed_not_executed,,
+E-P00061-202509,P00061,2025-09-01,career_change,Proposed synthetic career change scenario,proposed_not_executed,,
+E-P00061-202606,P00061,2026-06-01,unexpected_expense,Proposed synthetic unexpected expense scenario,proposed_not_executed,,
+E-P00061-202609,P00061,2026-09-01,housing_change,Proposed synthetic housing change scenario,proposed_not_executed,,
+E-P00062-202509,P00062,2025-09-01,housing_change,Proposed synthetic housing change scenario,proposed_not_executed,,
+E-P00062-202606,P00062,2026-06-01,career_change,Proposed synthetic career change scenario,proposed_not_executed,,
+E-P00062-202609,P00062,2026-09-01,unexpected_expense,Proposed synthetic unexpected expense scenario,proposed_not_executed,,
+E-P00063-202509,P00063,2025-09-01,education_decision,Proposed synthetic education decision scenario,proposed_not_executed,,S001
+E-P00063-202606,P00063,2026-06-01,housing_change,Proposed synthetic housing change scenario,proposed_not_executed,,
+E-P00063-202609,P00063,2026-09-01,housing_change,Proposed synthetic housing change scenario,proposed_not_executed,,
+E-P00064-202509,P00064,2025-09-01,housing_change,Proposed synthetic housing change scenario,proposed_not_executed,,
+E-P00064-202606,P00064,2026-06-01,housing_change,Proposed synthetic housing change scenario,proposed_not_executed,,
+E-P00064-202609,P00064,2026-09-01,career_change,Proposed synthetic career change scenario,proposed_not_executed,,
+E-P00065-202509,P00065,2025-09-01,education_decision,Proposed synthetic education decision scenario,proposed_not_executed,,S001
+E-P00065-202606,P00065,2026-06-01,education_decision,Proposed synthetic education decision scenario,proposed_not_executed,,S001
+E-P00065-202609,P00065,2026-09-01,career_change,Proposed synthetic career change scenario,proposed_not_executed,,
+E-P00066-202509,P00066,2025-09-01,education_decision,Proposed synthetic education decision scenario,proposed_not_executed,,S001
+E-P00066-202606,P00066,2026-06-01,unexpected_expense,Proposed synthetic unexpected expense scenario,proposed_not_executed,,
+E-P00066-202609,P00066,2026-09-01,career_change,Proposed synthetic career change scenario,proposed_not_executed,,
+E-P00067-202509,P00067,2025-09-01,career_change,Proposed synthetic career change scenario,proposed_not_executed,,
+E-P00067-202606,P00067,2026-06-01,unexpected_expense,Proposed synthetic unexpected expense scenario,proposed_not_executed,,
+E-P00067-202609,P00067,2026-09-01,education_decision,Proposed synthetic education decision scenario,proposed_not_executed,,S001
+E-P00068-202509,P00068,2025-09-01,education_decision,Proposed synthetic education decision scenario,proposed_not_executed,,S001
+E-P00068-202606,P00068,2026-06-01,career_change,Proposed synthetic career change scenario,proposed_not_executed,,
+E-P00068-202609,P00068,2026-09-01,housing_change,Proposed synthetic housing change scenario,proposed_not_executed,,
+E-P00069-202509,P00069,2025-09-01,career_change,Proposed synthetic career change scenario,proposed_not_executed,,
+E-P00069-202606,P00069,2026-06-01,relocation,Proposed synthetic relocation scenario,proposed_not_executed,,
+E-P00069-202609,P00069,2026-09-01,career_change,Proposed synthetic career change scenario,proposed_not_executed,,
+E-P00070-202509,P00070,2025-09-01,education_decision,Proposed synthetic education decision scenario,proposed_not_executed,,S001
+E-P00070-202606,P00070,2026-06-01,career_change,Proposed synthetic career change scenario,proposed_not_executed,,
+E-P00070-202609,P00070,2026-09-01,unexpected_expense,Proposed synthetic unexpected expense scenario,proposed_not_executed,,
+E-P00071-202509,P00071,2025-09-01,unexpected_expense,Proposed synthetic unexpected expense scenario,proposed_not_executed,,
+E-P00071-202606,P00071,2026-06-01,housing_change,Proposed synthetic housing change scenario,proposed_not_executed,,
+E-P00071-202609,P00071,2026-09-01,education_decision,Proposed synthetic education decision scenario,proposed_not_executed,,S001
+E-P00072-202509,P00072,2025-09-01,relocation,Proposed synthetic relocation scenario,proposed_not_executed,,
+E-P00072-202606,P00072,2026-06-01,housing_change,Proposed synthetic housing change scenario,proposed_not_executed,,
+E-P00072-202609,P00072,2026-09-01,relocation,Proposed synthetic relocation scenario,proposed_not_executed,,
+E-P00073-202509,P00073,2025-09-01,housing_change,Proposed synthetic housing change scenario,proposed_not_executed,,
+E-P00073-202606,P00073,2026-06-01,education_decision,Proposed synthetic education decision scenario,proposed_not_executed,,S001
+E-P00073-202609,P00073,2026-09-01,unexpected_expense,Proposed synthetic unexpected expense scenario,proposed_not_executed,,
+E-P00074-202509,P00074,2025-09-01,relocation,Proposed synthetic relocation scenario,proposed_not_executed,,
+E-P00074-202606,P00074,2026-06-01,relocation,Proposed synthetic relocation scenario,proposed_not_executed,,
+E-P00074-202609,P00074,2026-09-01,unexpected_expense,Proposed synthetic unexpected expense scenario,proposed_not_executed,,
+E-P00075-202509,P00075,2025-09-01,relocation,Proposed synthetic relocation scenario,proposed_not_executed,,
+E-P00075-202606,P00075,2026-06-01,housing_change,Proposed synthetic housing change scenario,proposed_not_executed,,
+E-P00075-202609,P00075,2026-09-01,career_change,Proposed synthetic career change scenario,proposed_not_executed,,
+E-P00076-202509,P00076,2025-09-01,relocation,Proposed synthetic relocation scenario,proposed_not_executed,,
+E-P00076-202606,P00076,2026-06-01,relocation,Proposed synthetic relocation scenario,proposed_not_executed,,
+E-P00076-202609,P00076,2026-09-01,housing_change,Proposed synthetic housing change scenario,proposed_not_executed,,
+E-P00077-202509,P00077,2025-09-01,education_decision,Proposed synthetic education decision scenario,proposed_not_executed,,S001
+E-P00077-202606,P00077,2026-06-01,education_decision,Proposed synthetic education decision scenario,proposed_not_executed,,S001
+E-P00077-202609,P00077,2026-09-01,career_change,Proposed synthetic career change scenario,proposed_not_executed,,
+E-P00078-202509,P00078,2025-09-01,career_change,Proposed synthetic career change scenario,proposed_not_executed,,
+E-P00078-202606,P00078,2026-06-01,unexpected_expense,Proposed synthetic unexpected expense scenario,proposed_not_executed,,
+E-P00078-202609,P00078,2026-09-01,unexpected_expense,Proposed synthetic unexpected expense scenario,proposed_not_executed,,
+E-P00079-202509,P00079,2025-09-01,career_change,Proposed synthetic career change scenario,proposed_not_executed,,
+E-P00079-202606,P00079,2026-06-01,housing_change,Proposed synthetic housing change scenario,proposed_not_executed,,
+E-P00079-202609,P00079,2026-09-01,career_change,Proposed synthetic career change scenario,proposed_not_executed,,
+E-P00080-202509,P00080,2025-09-01,housing_change,Proposed synthetic housing change scenario,proposed_not_executed,,
+E-P00080-202606,P00080,2026-06-01,unexpected_expense,Proposed synthetic unexpected expense scenario,proposed_not_executed,,
+E-P00080-202609,P00080,2026-09-01,relocation,Proposed synthetic relocation scenario,proposed_not_executed,,
+E-P00081-202509,P00081,2025-09-01,housing_change,Proposed synthetic housing change scenario,proposed_not_executed,,
+E-P00081-202606,P00081,2026-06-01,unexpected_expense,Proposed synthetic unexpected expense scenario,proposed_not_executed,,
+E-P00081-202609,P00081,2026-09-01,unexpected_expense,Proposed synthetic unexpected expense scenario,proposed_not_executed,,
+E-P00082-202509,P00082,2025-09-01,unexpected_expense,Proposed synthetic unexpected expense scenario,proposed_not_executed,,
+E-P00082-202606,P00082,2026-06-01,relocation,Proposed synthetic relocation scenario,proposed_not_executed,,
+E-P00082-202609,P00082,2026-09-01,education_decision,Proposed synthetic education decision scenario,proposed_not_executed,,S001
+E-P00083-202509,P00083,2025-09-01,career_change,Proposed synthetic career change scenario,proposed_not_executed,,
+E-P00083-202606,P00083,2026-06-01,relocation,Proposed synthetic relocation scenario,proposed_not_executed,,
+E-P00083-202609,P00083,2026-09-01,housing_change,Proposed synthetic housing change scenario,proposed_not_executed,,
+E-P00084-202509,P00084,2025-09-01,housing_change,Proposed synthetic housing change scenario,proposed_not_executed,,
+E-P00084-202606,P00084,2026-06-01,housing_change,Proposed synthetic housing change scenario,proposed_not_executed,,
+E-P00084-202609,P00084,2026-09-01,career_change,Proposed synthetic career change scenario,proposed_not_executed,,
+E-P00085-202509,P00085,2025-09-01,housing_change,Proposed synthetic housing change scenario,proposed_not_executed,,
+E-P00085-202606,P00085,2026-06-01,housing_change,Proposed synthetic housing change scenario,proposed_not_executed,,
+E-P00085-202609,P00085,2026-09-01,education_decision,Proposed synthetic education decision scenario,proposed_not_executed,,S001
+E-P00086-202509,P00086,2025-09-01,relocation,Proposed synthetic relocation scenario,proposed_not_executed,,
+E-P00086-202606,P00086,2026-06-01,relocation,Proposed synthetic relocation scenario,proposed_not_executed,,
+E-P00086-202609,P00086,2026-09-01,education_decision,Proposed synthetic education decision scenario,proposed_not_executed,,S001
+E-P00087-202509,P00087,2025-09-01,education_decision,Proposed synthetic education decision scenario,proposed_not_executed,,S001
+E-P00087-202606,P00087,2026-06-01,relocation,Proposed synthetic relocation scenario,proposed_not_executed,,
+E-P00087-202609,P00087,2026-09-01,education_decision,Proposed synthetic education decision scenario,proposed_not_executed,,S001
+E-P00088-202509,P00088,2025-09-01,relocation,Proposed synthetic relocation scenario,proposed_not_executed,,
+E-P00088-202606,P00088,2026-06-01,relocation,Proposed synthetic relocation scenario,proposed_not_executed,,
+E-P00088-202609,P00088,2026-09-01,career_change,Proposed synthetic career change scenario,proposed_not_executed,,
+E-P00089-202509,P00089,2025-09-01,housing_change,Proposed synthetic housing change scenario,proposed_not_executed,,
+E-P00089-202606,P00089,2026-06-01,unexpected_expense,Proposed synthetic unexpected expense scenario,proposed_not_executed,,
+E-P00089-202609,P00089,2026-09-01,career_change,Proposed synthetic career change scenario,proposed_not_executed,,
+E-P00090-202509,P00090,2025-09-01,education_decision,Proposed synthetic education decision scenario,proposed_not_executed,,S001
+E-P00090-202606,P00090,2026-06-01,unexpected_expense,Proposed synthetic unexpected expense scenario,proposed_not_executed,,
+E-P00090-202609,P00090,2026-09-01,housing_change,Proposed synthetic housing change scenario,proposed_not_executed,,
+E-P00091-202509,P00091,2025-09-01,unexpected_expense,Proposed synthetic unexpected expense scenario,proposed_not_executed,,
+E-P00091-202606,P00091,2026-06-01,unexpected_expense,Proposed synthetic unexpected expense scenario,proposed_not_executed,,
+E-P00091-202609,P00091,2026-09-01,career_change,Proposed synthetic career change scenario,proposed_not_executed,,
+E-P00092-202509,P00092,2025-09-01,unexpected_expense,Proposed synthetic unexpected expense scenario,proposed_not_executed,,
+E-P00092-202606,P00092,2026-06-01,housing_change,Proposed synthetic housing change scenario,proposed_not_executed,,
+E-P00092-202609,P00092,2026-09-01,housing_change,Proposed synthetic housing change scenario,proposed_not_executed,,
+E-P00093-202509,P00093,2025-09-01,housing_change,Proposed synthetic housing change scenario,proposed_not_executed,,
+E-P00093-202606,P00093,2026-06-01,relocation,Proposed synthetic relocation scenario,proposed_not_executed,,
+E-P00093-202609,P00093,2026-09-01,education_decision,Proposed synthetic education decision scenario,proposed_not_executed,,S001
+E-P00094-202509,P00094,2025-09-01,housing_change,Proposed synthetic housing change scenario,proposed_not_executed,,
+E-P00094-202606,P00094,2026-06-01,housing_change,Proposed synthetic housing change scenario,proposed_not_executed,,
+E-P00094-202609,P00094,2026-09-01,relocation,Proposed synthetic relocation scenario,proposed_not_executed,,
+E-P00095-202509,P00095,2025-09-01,unexpected_expense,Proposed synthetic unexpected expense scenario,proposed_not_executed,,
+E-P00095-202606,P00095,2026-06-01,education_decision,Proposed synthetic education decision scenario,proposed_not_executed,,S001
+E-P00095-202609,P00095,2026-09-01,housing_change,Proposed synthetic housing change scenario,proposed_not_executed,,
+E-P00096-202509,P00096,2025-09-01,career_change,Proposed synthetic career change scenario,proposed_not_executed,,
+E-P00096-202606,P00096,2026-06-01,career_change,Proposed synthetic career change scenario,proposed_not_executed,,
+E-P00096-202609,P00096,2026-09-01,education_decision,Proposed synthetic education decision scenario,proposed_not_executed,,S001
+E-P00097-202509,P00097,2025-09-01,housing_change,Proposed synthetic housing change scenario,proposed_not_executed,,
+E-P00097-202606,P00097,2026-06-01,unexpected_expense,Proposed synthetic unexpected expense scenario,proposed_not_executed,,
+E-P00097-202609,P00097,2026-09-01,education_decision,Proposed synthetic education decision scenario,proposed_not_executed,,S001
+E-P00098-202509,P00098,2025-09-01,career_change,Proposed synthetic career change scenario,proposed_not_executed,,
+E-P00098-202606,P00098,2026-06-01,housing_change,Proposed synthetic housing change scenario,proposed_not_executed,,
+E-P00098-202609,P00098,2026-09-01,career_change,Proposed synthetic career change scenario,proposed_not_executed,,
+E-P00099-202509,P00099,2025-09-01,relocation,Proposed synthetic relocation scenario,proposed_not_executed,,
+E-P00099-202606,P00099,2026-06-01,career_change,Proposed synthetic career change scenario,proposed_not_executed,,
+E-P00099-202609,P00099,2026-09-01,education_decision,Proposed synthetic education decision scenario,proposed_not_executed,,S001
+E-P00100-202509,P00100,2025-09-01,housing_change,Proposed synthetic housing change scenario,proposed_not_executed,,
+E-P00100-202606,P00100,2026-06-01,relocation,Proposed synthetic relocation scenario,proposed_not_executed,,
+E-P00100-202609,P00100,2026-09-01,education_decision,Proposed synthetic education decision scenario,proposed_not_executed,,S001
+E-P00101-202509,P00101,2025-09-01,housing_change,Proposed synthetic housing change scenario,proposed_not_executed,,
+E-P00101-202606,P00101,2026-06-01,career_change,Proposed synthetic career change scenario,proposed_not_executed,,
+E-P00101-202609,P00101,2026-09-01,unexpected_expense,Proposed synthetic unexpected expense scenario,proposed_not_executed,,
+E-P00102-202509,P00102,2025-09-01,career_change,Proposed synthetic career change scenario,proposed_not_executed,,
+E-P00102-202606,P00102,2026-06-01,career_change,Proposed synthetic career change scenario,proposed_not_executed,,
+E-P00102-202609,P00102,2026-09-01,education_decision,Proposed synthetic education decision scenario,proposed_not_executed,,S001
+E-P00103-202509,P00103,2025-09-01,career_change,Proposed synthetic career change scenario,proposed_not_executed,,
+E-P00103-202606,P00103,2026-06-01,unexpected_expense,Proposed synthetic unexpected expense scenario,proposed_not_executed,,
+E-P00103-202609,P00103,2026-09-01,career_change,Proposed synthetic career change scenario,proposed_not_executed,,
+E-P00104-202509,P00104,2025-09-01,education_decision,Proposed synthetic education decision scenario,proposed_not_executed,,S001
+E-P00104-202606,P00104,2026-06-01,housing_change,Proposed synthetic housing change scenario,proposed_not_executed,,
+E-P00104-202609,P00104,2026-09-01,housing_change,Proposed synthetic housing change scenario,proposed_not_executed,,
+E-P00105-202509,P00105,2025-09-01,unexpected_expense,Proposed synthetic unexpected expense scenario,proposed_not_executed,,
+E-P00105-202606,P00105,2026-06-01,career_change,Proposed synthetic career change scenario,proposed_not_executed,,
+E-P00105-202609,P00105,2026-09-01,relocation,Proposed synthetic relocation scenario,proposed_not_executed,,
+E-P00106-202509,P00106,2025-09-01,career_change,Proposed synthetic career change scenario,proposed_not_executed,,
+E-P00106-202606,P00106,2026-06-01,career_change,Proposed synthetic career change scenario,proposed_not_executed,,
+E-P00106-202609,P00106,2026-09-01,career_change,Proposed synthetic career change scenario,proposed_not_executed,,
+E-P00107-202509,P00107,2025-09-01,housing_change,Proposed synthetic housing change scenario,proposed_not_executed,,
+E-P00107-202606,P00107,2026-06-01,unexpected_expense,Proposed synthetic unexpected expense scenario,proposed_not_executed,,
+E-P00107-202609,P00107,2026-09-01,housing_change,Proposed synthetic housing change scenario,proposed_not_executed,,
+E-P00108-202509,P00108,2025-09-01,relocation,Proposed synthetic relocation scenario,proposed_not_executed,,
+E-P00108-202606,P00108,2026-06-01,unexpected_expense,Proposed synthetic unexpected expense scenario,proposed_not_executed,,
+E-P00108-202609,P00108,2026-09-01,career_change,Proposed synthetic career change scenario,proposed_not_executed,,
+E-P00109-202509,P00109,2025-09-01,relocation,Proposed synthetic relocation scenario,proposed_not_executed,,
+E-P00109-202606,P00109,2026-06-01,housing_change,Proposed synthetic housing change scenario,proposed_not_executed,,
+E-P00109-202609,P00109,2026-09-01,unexpected_expense,Proposed synthetic unexpected expense scenario,proposed_not_executed,,
+E-P00110-202509,P00110,2025-09-01,career_change,Proposed synthetic career change scenario,proposed_not_executed,,
+E-P00110-202606,P00110,2026-06-01,unexpected_expense,Proposed synthetic unexpected expense scenario,proposed_not_executed,,
+E-P00110-202609,P00110,2026-09-01,education_decision,Proposed synthetic education decision scenario,proposed_not_executed,,S001
+E-P00111-202509,P00111,2025-09-01,relocation,Proposed synthetic relocation scenario,proposed_not_executed,,
+E-P00111-202606,P00111,2026-06-01,education_decision,Proposed synthetic education decision scenario,proposed_not_executed,,S001
+E-P00111-202609,P00111,2026-09-01,education_decision,Proposed synthetic education decision scenario,proposed_not_executed,,S001
+E-P00112-202509,P00112,2025-09-01,housing_change,Proposed synthetic housing change scenario,proposed_not_executed,,
+E-P00112-202606,P00112,2026-06-01,education_decision,Proposed synthetic education decision scenario,proposed_not_executed,,S001
+E-P00112-202609,P00112,2026-09-01,education_decision,Proposed synthetic education decision scenario,proposed_not_executed,,S001
+E-P00113-202509,P00113,2025-09-01,housing_change,Proposed synthetic housing change scenario,proposed_not_executed,,
+E-P00113-202606,P00113,2026-06-01,housing_change,Proposed synthetic housing change scenario,proposed_not_executed,,
+E-P00113-202609,P00113,2026-09-01,unexpected_expense,Proposed synthetic unexpected expense scenario,proposed_not_executed,,
+E-P00114-202509,P00114,2025-09-01,education_decision,Proposed synthetic education decision scenario,proposed_not_executed,,S001
+E-P00114-202606,P00114,2026-06-01,education_decision,Proposed synthetic education decision scenario,proposed_not_executed,,S001
+E-P00114-202609,P00114,2026-09-01,housing_change,Proposed synthetic housing change scenario,proposed_not_executed,,
+E-P00115-202509,P00115,2025-09-01,housing_change,Proposed synthetic housing change scenario,proposed_not_executed,,
+E-P00115-202606,P00115,2026-06-01,housing_change,Proposed synthetic housing change scenario,proposed_not_executed,,
+E-P00115-202609,P00115,2026-09-01,education_decision,Proposed synthetic education decision scenario,proposed_not_executed,,S001
+E-P00116-202509,P00116,2025-09-01,career_change,Proposed synthetic career change scenario,proposed_not_executed,,
+E-P00116-202606,P00116,2026-06-01,housing_change,Proposed synthetic housing change scenario,proposed_not_executed,,
+E-P00116-202609,P00116,2026-09-01,education_decision,Proposed synthetic education decision scenario,proposed_not_executed,,S001
+E-P00117-202509,P00117,2025-09-01,relocation,Proposed synthetic relocation scenario,proposed_not_executed,,
+E-P00117-202606,P00117,2026-06-01,career_change,Proposed synthetic career change scenario,proposed_not_executed,,
+E-P00117-202609,P00117,2026-09-01,unexpected_expense,Proposed synthetic unexpected expense scenario,proposed_not_executed,,
+E-P00118-202509,P00118,2025-09-01,career_change,Proposed synthetic career change scenario,proposed_not_executed,,
+E-P00118-202606,P00118,2026-06-01,relocation,Proposed synthetic relocation scenario,proposed_not_executed,,
+E-P00118-202609,P00118,2026-09-01,education_decision,Proposed synthetic education decision scenario,proposed_not_executed,,S001
+E-P00119-202509,P00119,2025-09-01,career_change,Proposed synthetic career change scenario,proposed_not_executed,,
+E-P00119-202606,P00119,2026-06-01,housing_change,Proposed synthetic housing change scenario,proposed_not_executed,,
+E-P00119-202609,P00119,2026-09-01,education_decision,Proposed synthetic education decision scenario,proposed_not_executed,,S001
+E-P00120-202509,P00120,2025-09-01,education_decision,Proposed synthetic education decision scenario,proposed_not_executed,,S001
+E-P00120-202606,P00120,2026-06-01,unexpected_expense,Proposed synthetic unexpected expense scenario,proposed_not_executed,,
+E-P00120-202609,P00120,2026-09-01,career_change,Proposed synthetic career change scenario,proposed_not_executed,,
+E-P00121-202509,P00121,2025-09-01,housing_change,Proposed synthetic housing change scenario,proposed_not_executed,,
+E-P00121-202606,P00121,2026-06-01,education_decision,Proposed synthetic education decision scenario,proposed_not_executed,,S001
+E-P00121-202609,P00121,2026-09-01,relocation,Proposed synthetic relocation scenario,proposed_not_executed,,
+E-P00122-202509,P00122,2025-09-01,housing_change,Proposed synthetic housing change scenario,proposed_not_executed,,
+E-P00122-202606,P00122,2026-06-01,housing_change,Proposed synthetic housing change scenario,proposed_not_executed,,
+E-P00122-202609,P00122,2026-09-01,unexpected_expense,Proposed synthetic unexpected expense scenario,proposed_not_executed,,
+E-P00123-202509,P00123,2025-09-01,career_change,Proposed synthetic career change scenario,proposed_not_executed,,
+E-P00123-202606,P00123,2026-06-01,relocation,Proposed synthetic relocation scenario,proposed_not_executed,,
+E-P00123-202609,P00123,2026-09-01,relocation,Proposed synthetic relocation scenario,proposed_not_executed,,
+E-P00124-202509,P00124,2025-09-01,housing_change,Proposed synthetic housing change scenario,proposed_not_executed,,
+E-P00124-202606,P00124,2026-06-01,relocation,Proposed synthetic relocation scenario,proposed_not_executed,,
+E-P00124-202609,P00124,2026-09-01,education_decision,Proposed synthetic education decision scenario,proposed_not_executed,,S001
+E-P00125-202509,P00125,2025-09-01,housing_change,Proposed synthetic housing change scenario,proposed_not_executed,,
+E-P00125-202606,P00125,2026-06-01,relocation,Proposed synthetic relocation scenario,proposed_not_executed,,
+E-P00125-202609,P00125,2026-09-01,housing_change,Proposed synthetic housing change scenario,proposed_not_executed,,
+E-P00126-202509,P00126,2025-09-01,education_decision,Proposed synthetic education decision scenario,proposed_not_executed,,S001
+E-P00126-202606,P00126,2026-06-01,housing_change,Proposed synthetic housing change scenario,proposed_not_executed,,
+E-P00126-202609,P00126,2026-09-01,relocation,Proposed synthetic relocation scenario,proposed_not_executed,,
+E-P00127-202509,P00127,2025-09-01,unexpected_expense,Proposed synthetic unexpected expense scenario,proposed_not_executed,,
+E-P00127-202606,P00127,2026-06-01,career_change,Proposed synthetic career change scenario,proposed_not_executed,,
+E-P00127-202609,P00127,2026-09-01,career_change,Proposed synthetic career change scenario,proposed_not_executed,,
+E-P00128-202509,P00128,2025-09-01,housing_change,Proposed synthetic housing change scenario,proposed_not_executed,,
+E-P00128-202606,P00128,2026-06-01,career_change,Proposed synthetic career change scenario,proposed_not_executed,,
+E-P00128-202609,P00128,2026-09-01,education_decision,Proposed synthetic education decision scenario,proposed_not_executed,,S001
+E-P00129-202509,P00129,2025-09-01,housing_change,Proposed synthetic housing change scenario,proposed_not_executed,,
+E-P00129-202606,P00129,2026-06-01,housing_change,Proposed synthetic housing change scenario,proposed_not_executed,,
+E-P00129-202609,P00129,2026-09-01,education_decision,Proposed synthetic education decision scenario,proposed_not_executed,,S001
+E-P00130-202509,P00130,2025-09-01,career_change,Proposed synthetic career change scenario,proposed_not_executed,,
+E-P00130-202606,P00130,2026-06-01,relocation,Proposed synthetic relocation scenario,proposed_not_executed,,
+E-P00130-202609,P00130,2026-09-01,education_decision,Proposed synthetic education decision scenario,proposed_not_executed,,S001
+E-P00131-202509,P00131,2025-09-01,relocation,Proposed synthetic relocation scenario,proposed_not_executed,,
+E-P00131-202606,P00131,2026-06-01,unexpected_expense,Proposed synthetic unexpected expense scenario,proposed_not_executed,,
+E-P00131-202609,P00131,2026-09-01,housing_change,Proposed synthetic housing change scenario,proposed_not_executed,,
+E-P00132-202509,P00132,2025-09-01,housing_change,Proposed synthetic housing change scenario,proposed_not_executed,,
+E-P00132-202606,P00132,2026-06-01,career_change,Proposed synthetic career change scenario,proposed_not_executed,,
+E-P00132-202609,P00132,2026-09-01,relocation,Proposed synthetic relocation scenario,proposed_not_executed,,
+E-P00133-202509,P00133,2025-09-01,housing_change,Proposed synthetic housing change scenario,proposed_not_executed,,
+E-P00133-202606,P00133,2026-06-01,unexpected_expense,Proposed synthetic unexpected expense scenario,proposed_not_executed,,
+E-P00133-202609,P00133,2026-09-01,housing_change,Proposed synthetic housing change scenario,proposed_not_executed,,
+E-P00134-202509,P00134,2025-09-01,education_decision,Proposed synthetic education decision scenario,proposed_not_executed,,S001
+E-P00134-202606,P00134,2026-06-01,housing_change,Proposed synthetic housing change scenario,proposed_not_executed,,
+E-P00134-202609,P00134,2026-09-01,career_change,Proposed synthetic career change scenario,proposed_not_executed,,
+E-P00135-202509,P00135,2025-09-01,unexpected_expense,Proposed synthetic unexpected expense scenario,proposed_not_executed,,
+E-P00135-202606,P00135,2026-06-01,unexpected_expense,Proposed synthetic unexpected expense scenario,proposed_not_executed,,
+E-P00135-202609,P00135,2026-09-01,unexpected_expense,Proposed synthetic unexpected expense scenario,proposed_not_executed,,
+E-P00136-202509,P00136,2025-09-01,housing_change,Proposed synthetic housing change scenario,proposed_not_executed,,
+E-P00136-202606,P00136,2026-06-01,unexpected_expense,Proposed synthetic unexpected expense scenario,proposed_not_executed,,
+E-P00136-202609,P00136,2026-09-01,education_decision,Proposed synthetic education decision scenario,proposed_not_executed,,S001
+E-P00137-202509,P00137,2025-09-01,unexpected_expense,Proposed synthetic unexpected expense scenario,proposed_not_executed,,
+E-P00137-202606,P00137,2026-06-01,unexpected_expense,Proposed synthetic unexpected expense scenario,proposed_not_executed,,
+E-P00137-202609,P00137,2026-09-01,unexpected_expense,Proposed synthetic unexpected expense scenario,proposed_not_executed,,
+E-P00138-202509,P00138,2025-09-01,unexpected_expense,Proposed synthetic unexpected expense scenario,proposed_not_executed,,
+E-P00138-202606,P00138,2026-06-01,education_decision,Proposed synthetic education decision scenario,proposed_not_executed,,S001
+E-P00138-202609,P00138,2026-09-01,career_change,Proposed synthetic career change scenario,proposed_not_executed,,
+E-P00139-202509,P00139,2025-09-01,unexpected_expense,Proposed synthetic unexpected expense scenario,proposed_not_executed,,
+E-P00139-202606,P00139,2026-06-01,relocation,Proposed synthetic relocation scenario,proposed_not_executed,,
+E-P00139-202609,P00139,2026-09-01,unexpected_expense,Proposed synthetic unexpected expense scenario,proposed_not_executed,,
+E-P00140-202509,P00140,2025-09-01,education_decision,Proposed synthetic education decision scenario,proposed_not_executed,,S001
+E-P00140-202606,P00140,2026-06-01,unexpected_expense,Proposed synthetic unexpected expense scenario,proposed_not_executed,,
+E-P00140-202609,P00140,2026-09-01,housing_change,Proposed synthetic housing change scenario,proposed_not_executed,,
+E-P00141-202509,P00141,2025-09-01,education_decision,Proposed synthetic education decision scenario,proposed_not_executed,,S001
+E-P00141-202606,P00141,2026-06-01,unexpected_expense,Proposed synthetic unexpected expense scenario,proposed_not_executed,,
+E-P00141-202609,P00141,2026-09-01,relocation,Proposed synthetic relocation scenario,proposed_not_executed,,
+E-P00142-202509,P00142,2025-09-01,career_change,Proposed synthetic career change scenario,proposed_not_executed,,
+E-P00142-202606,P00142,2026-06-01,housing_change,Proposed synthetic housing change scenario,proposed_not_executed,,
+E-P00142-202609,P00142,2026-09-01,unexpected_expense,Proposed synthetic unexpected expense scenario,proposed_not_executed,,
+E-P00143-202509,P00143,2025-09-01,career_change,Proposed synthetic career change scenario,proposed_not_executed,,
+E-P00143-202606,P00143,2026-06-01,career_change,Proposed synthetic career change scenario,proposed_not_executed,,
+E-P00143-202609,P00143,2026-09-01,career_change,Proposed synthetic career change scenario,proposed_not_executed,,
+E-P00144-202509,P00144,2025-09-01,housing_change,Proposed synthetic housing change scenario,proposed_not_executed,,
+E-P00144-202606,P00144,2026-06-01,relocation,Proposed synthetic relocation scenario,proposed_not_executed,,
+E-P00144-202609,P00144,2026-09-01,career_change,Proposed synthetic career change scenario,proposed_not_executed,,
+E-P00145-202509,P00145,2025-09-01,unexpected_expense,Proposed synthetic unexpected expense scenario,proposed_not_executed,,
+E-P00145-202606,P00145,2026-06-01,housing_change,Proposed synthetic housing change scenario,proposed_not_executed,,
+E-P00145-202609,P00145,2026-09-01,education_decision,Proposed synthetic education decision scenario,proposed_not_executed,,S001
+E-P00146-202509,P00146,2025-09-01,education_decision,Proposed synthetic education decision scenario,proposed_not_executed,,S001
+E-P00146-202606,P00146,2026-06-01,career_change,Proposed synthetic career change scenario,proposed_not_executed,,
+E-P00146-202609,P00146,2026-09-01,education_decision,Proposed synthetic education decision scenario,proposed_not_executed,,S001
+E-P00147-202509,P00147,2025-09-01,housing_change,Proposed synthetic housing change scenario,proposed_not_executed,,
+E-P00147-202606,P00147,2026-06-01,unexpected_expense,Proposed synthetic unexpected expense scenario,proposed_not_executed,,
+E-P00147-202609,P00147,2026-09-01,unexpected_expense,Proposed synthetic unexpected expense scenario,proposed_not_executed,,
+E-P00148-202509,P00148,2025-09-01,education_decision,Proposed synthetic education decision scenario,proposed_not_executed,,S001
+E-P00148-202606,P00148,2026-06-01,housing_change,Proposed synthetic housing change scenario,proposed_not_executed,,
+E-P00148-202609,P00148,2026-09-01,career_change,Proposed synthetic career change scenario,proposed_not_executed,,
+E-P00149-202509,P00149,2025-09-01,education_decision,Proposed synthetic education decision scenario,proposed_not_executed,,S001
+E-P00149-202606,P00149,2026-06-01,relocation,Proposed synthetic relocation scenario,proposed_not_executed,,
+E-P00149-202609,P00149,2026-09-01,education_decision,Proposed synthetic education decision scenario,proposed_not_executed,,S001
+E-P00150-202509,P00150,2025-09-01,education_decision,Proposed synthetic education decision scenario,proposed_not_executed,,S001
+E-P00150-202606,P00150,2026-06-01,housing_change,Proposed synthetic housing change scenario,proposed_not_executed,,
+E-P00150-202609,P00150,2026-09-01,career_change,Proposed synthetic career change scenario,proposed_not_executed,,
+E-P00151-202509,P00151,2025-09-01,unexpected_expense,Proposed synthetic unexpected expense scenario,proposed_not_executed,,
+E-P00151-202606,P00151,2026-06-01,career_change,Proposed synthetic career change scenario,proposed_not_executed,,
+E-P00151-202609,P00151,2026-09-01,education_decision,Proposed synthetic education decision scenario,proposed_not_executed,,S001
+E-P00152-202509,P00152,2025-09-01,education_decision,Proposed synthetic education decision scenario,proposed_not_executed,,S001
+E-P00152-202606,P00152,2026-06-01,housing_change,Proposed synthetic housing change scenario,proposed_not_executed,,
+E-P00152-202609,P00152,2026-09-01,housing_change,Proposed synthetic housing change scenario,proposed_not_executed,,
+E-P00153-202509,P00153,2025-09-01,housing_change,Proposed synthetic housing change scenario,proposed_not_executed,,
+E-P00153-202606,P00153,2026-06-01,relocation,Proposed synthetic relocation scenario,proposed_not_executed,,
+E-P00153-202609,P00153,2026-09-01,housing_change,Proposed synthetic housing change scenario,proposed_not_executed,,
+E-P00154-202509,P00154,2025-09-01,unexpected_expense,Proposed synthetic unexpected expense scenario,proposed_not_executed,,
+E-P00154-202606,P00154,2026-06-01,relocation,Proposed synthetic relocation scenario,proposed_not_executed,,
+E-P00154-202609,P00154,2026-09-01,unexpected_expense,Proposed synthetic unexpected expense scenario,proposed_not_executed,,
+E-P00155-202509,P00155,2025-09-01,housing_change,Proposed synthetic housing change scenario,proposed_not_executed,,
+E-P00155-202606,P00155,2026-06-01,unexpected_expense,Proposed synthetic unexpected expense scenario,proposed_not_executed,,
+E-P00155-202609,P00155,2026-09-01,career_change,Proposed synthetic career change scenario,proposed_not_executed,,
+E-P00156-202509,P00156,2025-09-01,unexpected_expense,Proposed synthetic unexpected expense scenario,proposed_not_executed,,
+E-P00156-202606,P00156,2026-06-01,career_change,Proposed synthetic career change scenario,proposed_not_executed,,
+E-P00156-202609,P00156,2026-09-01,education_decision,Proposed synthetic education decision scenario,proposed_not_executed,,S001
+E-P00157-202509,P00157,2025-09-01,relocation,Proposed synthetic relocation scenario,proposed_not_executed,,
+E-P00157-202606,P00157,2026-06-01,education_decision,Proposed synthetic education decision scenario,proposed_not_executed,,S001
+E-P00157-202609,P00157,2026-09-01,relocation,Proposed synthetic relocation scenario,proposed_not_executed,,
+E-P00158-202509,P00158,2025-09-01,unexpected_expense,Proposed synthetic unexpected expense scenario,proposed_not_executed,,
+E-P00158-202606,P00158,2026-06-01,education_decision,Proposed synthetic education decision scenario,proposed_not_executed,,S001
+E-P00158-202609,P00158,2026-09-01,unexpected_expense,Proposed synthetic unexpected expense scenario,proposed_not_executed,,
+E-P00159-202509,P00159,2025-09-01,housing_change,Proposed synthetic housing change scenario,proposed_not_executed,,
+E-P00159-202606,P00159,2026-06-01,housing_change,Proposed synthetic housing change scenario,proposed_not_executed,,
+E-P00159-202609,P00159,2026-09-01,relocation,Proposed synthetic relocation scenario,proposed_not_executed,,
+E-P00160-202509,P00160,2025-09-01,education_decision,Proposed synthetic education decision scenario,proposed_not_executed,,S001
+E-P00160-202606,P00160,2026-06-01,unexpected_expense,Proposed synthetic unexpected expense scenario,proposed_not_executed,,
+E-P00160-202609,P00160,2026-09-01,unexpected_expense,Proposed synthetic unexpected expense scenario,proposed_not_executed,,
+E-P00161-202509,P00161,2025-09-01,unexpected_expense,Proposed synthetic unexpected expense scenario,proposed_not_executed,,
+E-P00161-202606,P00161,2026-06-01,housing_change,Proposed synthetic housing change scenario,proposed_not_executed,,
+E-P00161-202609,P00161,2026-09-01,unexpected_expense,Proposed synthetic unexpected expense scenario,proposed_not_executed,,
+E-P00162-202509,P00162,2025-09-01,career_change,Proposed synthetic career change scenario,proposed_not_executed,,
+E-P00162-202606,P00162,2026-06-01,career_change,Proposed synthetic career change scenario,proposed_not_executed,,
+E-P00162-202609,P00162,2026-09-01,unexpected_expense,Proposed synthetic unexpected expense scenario,proposed_not_executed,,
+E-P00163-202509,P00163,2025-09-01,housing_change,Proposed synthetic housing change scenario,proposed_not_executed,,
+E-P00163-202606,P00163,2026-06-01,education_decision,Proposed synthetic education decision scenario,proposed_not_executed,,S001
+E-P00163-202609,P00163,2026-09-01,housing_change,Proposed synthetic housing change scenario,proposed_not_executed,,
+E-P00164-202509,P00164,2025-09-01,education_decision,Proposed synthetic education decision scenario,proposed_not_executed,,S001
+E-P00164-202606,P00164,2026-06-01,unexpected_expense,Proposed synthetic unexpected expense scenario,proposed_not_executed,,
+E-P00164-202609,P00164,2026-09-01,housing_change,Proposed synthetic housing change scenario,proposed_not_executed,,
+E-P00165-202509,P00165,2025-09-01,relocation,Proposed synthetic relocation scenario,proposed_not_executed,,
+E-P00165-202606,P00165,2026-06-01,education_decision,Proposed synthetic education decision scenario,proposed_not_executed,,S001
+E-P00165-202609,P00165,2026-09-01,education_decision,Proposed synthetic education decision scenario,proposed_not_executed,,S001
+E-P00166-202509,P00166,2025-09-01,education_decision,Proposed synthetic education decision scenario,proposed_not_executed,,S001
+E-P00166-202606,P00166,2026-06-01,career_change,Proposed synthetic career change scenario,proposed_not_executed,,
+E-P00166-202609,P00166,2026-09-01,housing_change,Proposed synthetic housing change scenario,proposed_not_executed,,
+E-P00167-202509,P00167,2025-09-01,career_change,Proposed synthetic career change scenario,proposed_not_executed,,
+E-P00167-202606,P00167,2026-06-01,career_change,Proposed synthetic career change scenario,proposed_not_executed,,
+E-P00167-202609,P00167,2026-09-01,relocation,Proposed synthetic relocation scenario,proposed_not_executed,,
+E-P00168-202509,P00168,2025-09-01,housing_change,Proposed synthetic housing change scenario,proposed_not_executed,,
+E-P00168-202606,P00168,2026-06-01,relocation,Proposed synthetic relocation scenario,proposed_not_executed,,
+E-P00168-202609,P00168,2026-09-01,relocation,Proposed synthetic relocation scenario,proposed_not_executed,,
+E-P00169-202509,P00169,2025-09-01,relocation,Proposed synthetic relocation scenario,proposed_not_executed,,
+E-P00169-202606,P00169,2026-06-01,education_decision,Proposed synthetic education decision scenario,proposed_not_executed,,S001
+E-P00169-202609,P00169,2026-09-01,relocation,Proposed synthetic relocation scenario,proposed_not_executed,,
+E-P00170-202509,P00170,2025-09-01,relocation,Proposed synthetic relocation scenario,proposed_not_executed,,
+E-P00170-202606,P00170,2026-06-01,education_decision,Proposed synthetic education decision scenario,proposed_not_executed,,S001
+E-P00170-202609,P00170,2026-09-01,unexpected_expense,Proposed synthetic unexpected expense scenario,proposed_not_executed,,
+E-P00171-202509,P00171,2025-09-01,career_change,Proposed synthetic career change scenario,proposed_not_executed,,
+E-P00171-202606,P00171,2026-06-01,unexpected_expense,Proposed synthetic unexpected expense scenario,proposed_not_executed,,
+E-P00171-202609,P00171,2026-09-01,career_change,Proposed synthetic career change scenario,proposed_not_executed,,
+E-P00172-202509,P00172,2025-09-01,relocation,Proposed synthetic relocation scenario,proposed_not_executed,,
+E-P00172-202606,P00172,2026-06-01,education_decision,Proposed synthetic education decision scenario,proposed_not_executed,,S001
+E-P00172-202609,P00172,2026-09-01,relocation,Proposed synthetic relocation scenario,proposed_not_executed,,
+E-P00173-202509,P00173,2025-09-01,housing_change,Proposed synthetic housing change scenario,proposed_not_executed,,
+E-P00173-202606,P00173,2026-06-01,relocation,Proposed synthetic relocation scenario,proposed_not_executed,,
+E-P00173-202609,P00173,2026-09-01,education_decision,Proposed synthetic education decision scenario,proposed_not_executed,,S001
+E-P00174-202509,P00174,2025-09-01,unexpected_expense,Proposed synthetic unexpected expense scenario,proposed_not_executed,,
+E-P00174-202606,P00174,2026-06-01,career_change,Proposed synthetic career change scenario,proposed_not_executed,,
+E-P00174-202609,P00174,2026-09-01,career_change,Proposed synthetic career change scenario,proposed_not_executed,,
+E-P00175-202509,P00175,2025-09-01,housing_change,Proposed synthetic housing change scenario,proposed_not_executed,,
+E-P00175-202606,P00175,2026-06-01,relocation,Proposed synthetic relocation scenario,proposed_not_executed,,
+E-P00175-202609,P00175,2026-09-01,career_change,Proposed synthetic career change scenario,proposed_not_executed,,
+E-P00176-202509,P00176,2025-09-01,housing_change,Proposed synthetic housing change scenario,proposed_not_executed,,
+E-P00176-202606,P00176,2026-06-01,career_change,Proposed synthetic career change scenario,proposed_not_executed,,
+E-P00176-202609,P00176,2026-09-01,unexpected_expense,Proposed synthetic unexpected expense scenario,proposed_not_executed,,
+E-P00177-202509,P00177,2025-09-01,education_decision,Proposed synthetic education decision scenario,proposed_not_executed,,S001
+E-P00177-202606,P00177,2026-06-01,housing_change,Proposed synthetic housing change scenario,proposed_not_executed,,
+E-P00177-202609,P00177,2026-09-01,housing_change,Proposed synthetic housing change scenario,proposed_not_executed,,
+E-P00178-202509,P00178,2025-09-01,education_decision,Proposed synthetic education decision scenario,proposed_not_executed,,S001
+E-P00178-202606,P00178,2026-06-01,relocation,Proposed synthetic relocation scenario,proposed_not_executed,,
+E-P00178-202609,P00178,2026-09-01,unexpected_expense,Proposed synthetic unexpected expense scenario,proposed_not_executed,,
+E-P00179-202509,P00179,2025-09-01,education_decision,Proposed synthetic education decision scenario,proposed_not_executed,,S001
+E-P00179-202606,P00179,2026-06-01,unexpected_expense,Proposed synthetic unexpected expense scenario,proposed_not_executed,,
+E-P00179-202609,P00179,2026-09-01,education_decision,Proposed synthetic education decision scenario,proposed_not_executed,,S001
+E-P00180-202509,P00180,2025-09-01,education_decision,Proposed synthetic education decision scenario,proposed_not_executed,,S001
+E-P00180-202606,P00180,2026-06-01,career_change,Proposed synthetic career change scenario,proposed_not_executed,,
+E-P00180-202609,P00180,2026-09-01,career_change,Proposed synthetic career change scenario,proposed_not_executed,,
+E-P00181-202509,P00181,2025-09-01,education_decision,Proposed synthetic education decision scenario,proposed_not_executed,,S001
+E-P00181-202606,P00181,2026-06-01,unexpected_expense,Proposed synthetic unexpected expense scenario,proposed_not_executed,,
+E-P00181-202609,P00181,2026-09-01,unexpected_expense,Proposed synthetic unexpected expense scenario,proposed_not_executed,,
+E-P00182-202509,P00182,2025-09-01,career_change,Proposed synthetic career change scenario,proposed_not_executed,,
+E-P00182-202606,P00182,2026-06-01,education_decision,Proposed synthetic education decision scenario,proposed_not_executed,,S001
+E-P00182-202609,P00182,2026-09-01,career_change,Proposed synthetic career change scenario,proposed_not_executed,,
+E-P00183-202509,P00183,2025-09-01,unexpected_expense,Proposed synthetic unexpected expense scenario,proposed_not_executed,,
+E-P00183-202606,P00183,2026-06-01,unexpected_expense,Proposed synthetic unexpected expense scenario,proposed_not_executed,,
+E-P00183-202609,P00183,2026-09-01,education_decision,Proposed synthetic education decision scenario,proposed_not_executed,,S001
+E-P00184-202509,P00184,2025-09-01,unexpected_expense,Proposed synthetic unexpected expense scenario,proposed_not_executed,,
+E-P00184-202606,P00184,2026-06-01,unexpected_expense,Proposed synthetic unexpected expense scenario,proposed_not_executed,,
+E-P00184-202609,P00184,2026-09-01,unexpected_expense,Proposed synthetic unexpected expense scenario,proposed_not_executed,,
+E-P00185-202509,P00185,2025-09-01,relocation,Proposed synthetic relocation scenario,proposed_not_executed,,
+E-P00185-202606,P00185,2026-06-01,housing_change,Proposed synthetic housing change scenario,proposed_not_executed,,
+E-P00185-202609,P00185,2026-09-01,relocation,Proposed synthetic relocation scenario,proposed_not_executed,,
+E-P00186-202509,P00186,2025-09-01,relocation,Proposed synthetic relocation scenario,proposed_not_executed,,
+E-P00186-202606,P00186,2026-06-01,education_decision,Proposed synthetic education decision scenario,proposed_not_executed,,S001
+E-P00186-202609,P00186,2026-09-01,relocation,Proposed synthetic relocation scenario,proposed_not_executed,,
+E-P00187-202509,P00187,2025-09-01,housing_change,Proposed synthetic housing change scenario,proposed_not_executed,,
+E-P00187-202606,P00187,2026-06-01,unexpected_expense,Proposed synthetic unexpected expense scenario,proposed_not_executed,,
+E-P00187-202609,P00187,2026-09-01,unexpected_expense,Proposed synthetic unexpected expense scenario,proposed_not_executed,,
+E-P00188-202509,P00188,2025-09-01,unexpected_expense,Proposed synthetic unexpected expense scenario,proposed_not_executed,,
+E-P00188-202606,P00188,2026-06-01,relocation,Proposed synthetic relocation scenario,proposed_not_executed,,
+E-P00188-202609,P00188,2026-09-01,education_decision,Proposed synthetic education decision scenario,proposed_not_executed,,S001
+E-P00189-202509,P00189,2025-09-01,career_change,Proposed synthetic career change scenario,proposed_not_executed,,
+E-P00189-202606,P00189,2026-06-01,career_change,Proposed synthetic career change scenario,proposed_not_executed,,
+E-P00189-202609,P00189,2026-09-01,relocation,Proposed synthetic relocation scenario,proposed_not_executed,,
+E-P00190-202509,P00190,2025-09-01,education_decision,Proposed synthetic education decision scenario,proposed_not_executed,,S001
+E-P00190-202606,P00190,2026-06-01,education_decision,Proposed synthetic education decision scenario,proposed_not_executed,,S001
+E-P00190-202609,P00190,2026-09-01,unexpected_expense,Proposed synthetic unexpected expense scenario,proposed_not_executed,,
+E-P00191-202509,P00191,2025-09-01,relocation,Proposed synthetic relocation scenario,proposed_not_executed,,
+E-P00191-202606,P00191,2026-06-01,education_decision,Proposed synthetic education decision scenario,proposed_not_executed,,S001
+E-P00191-202609,P00191,2026-09-01,career_change,Proposed synthetic career change scenario,proposed_not_executed,,
+E-P00192-202509,P00192,2025-09-01,education_decision,Proposed synthetic education decision scenario,proposed_not_executed,,S001
+E-P00192-202606,P00192,2026-06-01,education_decision,Proposed synthetic education decision scenario,proposed_not_executed,,S001
+E-P00192-202609,P00192,2026-09-01,relocation,Proposed synthetic relocation scenario,proposed_not_executed,,
+E-P00193-202509,P00193,2025-09-01,housing_change,Proposed synthetic housing change scenario,proposed_not_executed,,
+E-P00193-202606,P00193,2026-06-01,unexpected_expense,Proposed synthetic unexpected expense scenario,proposed_not_executed,,
+E-P00193-202609,P00193,2026-09-01,housing_change,Proposed synthetic housing change scenario,proposed_not_executed,,
+E-P00194-202509,P00194,2025-09-01,housing_change,Proposed synthetic housing change scenario,proposed_not_executed,,
+E-P00194-202606,P00194,2026-06-01,career_change,Proposed synthetic career change scenario,proposed_not_executed,,
+E-P00194-202609,P00194,2026-09-01,housing_change,Proposed synthetic housing change scenario,proposed_not_executed,,
+E-P00195-202509,P00195,2025-09-01,housing_change,Proposed synthetic housing change scenario,proposed_not_executed,,
+E-P00195-202606,P00195,2026-06-01,unexpected_expense,Proposed synthetic unexpected expense scenario,proposed_not_executed,,
+E-P00195-202609,P00195,2026-09-01,education_decision,Proposed synthetic education decision scenario,proposed_not_executed,,S001
+E-P00196-202509,P00196,2025-09-01,career_change,Proposed synthetic career change scenario,proposed_not_executed,,
+E-P00196-202606,P00196,2026-06-01,unexpected_expense,Proposed synthetic unexpected expense scenario,proposed_not_executed,,
+E-P00196-202609,P00196,2026-09-01,education_decision,Proposed synthetic education decision scenario,proposed_not_executed,,S001
+E-P00197-202509,P00197,2025-09-01,unexpected_expense,Proposed synthetic unexpected expense scenario,proposed_not_executed,,
+E-P00197-202606,P00197,2026-06-01,career_change,Proposed synthetic career change scenario,proposed_not_executed,,
+E-P00197-202609,P00197,2026-09-01,education_decision,Proposed synthetic education decision scenario,proposed_not_executed,,S001
+E-P00198-202509,P00198,2025-09-01,housing_change,Proposed synthetic housing change scenario,proposed_not_executed,,
+E-P00198-202606,P00198,2026-06-01,unexpected_expense,Proposed synthetic unexpected expense scenario,proposed_not_executed,,
+E-P00198-202609,P00198,2026-09-01,housing_change,Proposed synthetic housing change scenario,proposed_not_executed,,
+E-P00199-202509,P00199,2025-09-01,relocation,Proposed synthetic relocation scenario,proposed_not_executed,,
+E-P00199-202606,P00199,2026-06-01,education_decision,Proposed synthetic education decision scenario,proposed_not_executed,,S001
+E-P00199-202609,P00199,2026-09-01,education_decision,Proposed synthetic education decision scenario,proposed_not_executed,,S001
+E-P00200-202509,P00200,2025-09-01,career_change,Proposed synthetic career change scenario,proposed_not_executed,,
+E-P00200-202606,P00200,2026-06-01,unexpected_expense,Proposed synthetic unexpected expense scenario,proposed_not_executed,,
+E-P00200-202609,P00200,2026-09-01,career_change,Proposed synthetic career change scenario,proposed_not_executed,,
