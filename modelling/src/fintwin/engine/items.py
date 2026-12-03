@@ -179,7 +179,8 @@ class Item:
             if sig is not None:
                 base, extras = sig
                 formula = self.layers[base].formula + "".join(self.layers[i].formula for i in extras)
-                inputs = self.layers[base].inputs + tuple(x for i in extras for x in self.layers[i].inputs)
+                inputs = tuple(dict.fromkeys(self.layers[base].inputs
+                                             + tuple(x for i in extras for x in self.layers[i].inputs)))
                 segments.append(TraceSegment(self.item_id, self.label, self.class_, self.direction, t, end,
                                              formula, inputs))
             t = end

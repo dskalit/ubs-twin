@@ -67,7 +67,8 @@ class StartStudiesTemplate:
             mods.append(Modifier("set_context", None, e, None, {"changes": {"employment_mode": "not_working"},
                                                                   "only_if": {"employment_mode": "student"}},
                                  event_id=event.id))
-            if not any(ev.template == "start_job" and ev.start_t >= e for ev in ctx.branch_events):
+            if not any(ev.template == "start_job" and ev.start_t >= event.start_t
+                       for ev in ctx.branch_events):
                 ctx.warn("NO_JOB_AFTER_STUDIES", f"event '{event.id}': no job starts after the studies end in "
                                                  f"{ctx.months[e]}; only your current income continues")
         ctx.resolve_event(event, e)

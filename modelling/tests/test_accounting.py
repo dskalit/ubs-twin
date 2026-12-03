@@ -160,3 +160,10 @@ def test_deficit_start_below_the_limit_keeps_its_floor_at_the_starting_cash():
     run = run_request(make_request(profile, node("root"), n_paths=200, horizon=24), profile).baseline.run
     assert run.unfunded[:, 0].max() > 0  # month 0 already spends more than comes in; the floor is -16,000
     assert run.cash[:, 0].min() >= -16_000.0 - 16_000.0 * 0.3 / 12
+
+
+def test_run_output_warnings_include_run_time_warnings():
+    profile = employed_profile(income=600.0, cash=0.0, flexibility=0)
+    out = run_request(make_request(profile, node("root"), n_paths=200, horizon=36), profile)
+    assert ("CREDIT_LIMIT_REACHED", "baseline") in {(c, b) for c, _, b in out.warnings}
+    assert out.warnings == sorted(set(out.warnings), key=out.warnings.index)  # no duplicates

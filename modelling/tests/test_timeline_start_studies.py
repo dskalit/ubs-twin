@@ -120,3 +120,14 @@ def test_studies_beyond_the_horizon_have_no_end_effects(student):
                                field_id="law", duration_semesters=14)])
     tl = compile_tree(student, tree, horizon=60)[0]
     assert tl.contexts[59].employment_mode == "student" and "NO_JOB_AFTER_STUDIES" not in codes(tl)
+
+
+def test_job_during_the_studies_also_removes_the_warning_but_one_before_does_not():
+    during = node("root", [event("st", "start_studies", 8, institution_id="unil", level="master",
+                                 field_id="business_economics"),
+                           event("j", "start_job", 14, occupation_id="cook")])
+    assert "NO_JOB_AFTER_STUDIES" not in codes(compile_tree(student_profile(), during, horizon=84)[0])
+    before = node("root", [event("j", "start_job", 2, occupation_id="cook"),
+                           event("st", "start_studies", 8, institution_id="unil", level="master",
+                                 field_id="business_economics")])
+    assert "NO_JOB_AFTER_STUDIES" in codes(compile_tree(student_profile(), before, horizon=84)[0])

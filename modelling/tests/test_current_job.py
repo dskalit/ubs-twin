@@ -87,3 +87,12 @@ def test_frozen_shocks_use_the_expected_unemployment_formula():
     mc = outcome.run.tallies["months_unemployed"].mean()
     assert frozen.tallies["months_unemployed"][0] == pytest.approx(mc, rel=0.05)
     assert np.allclose(frozen.tallies["months_unemployed"], frozen.tallies["months_unemployed"][0])
+
+
+def test_hazard_warnings_do_not_mention_the_age_band_and_trace_inputs_are_unique():
+    outcome = baseline_run(employed_profile(), n=200, horizon=60)
+    tl = outcome.timeline
+    assert not any("age_band" in m for _, m in tl.warnings)
+    for item in tl.items.values():
+        for seg in item.trace_segments():
+            assert len(seg.inputs) == len(set(seg.inputs)), (item.item_id, seg.formula)

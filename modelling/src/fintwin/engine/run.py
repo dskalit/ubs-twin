@@ -109,5 +109,5 @@ def run_request(request: ScenarioRequest | Mapping[str, Any], profile: Profile, 
         run = simulate_branch(profile, timeline, request)
         expected = expected_path(profile, timeline, request) if request.options.include_expected_path else None
         outcomes.append(BranchOutcome(branch, timeline, run, expected))
-        warnings += [(c, m, branch.branch_id) for c, m in timeline.warnings]
+        warnings += [(c, m, branch.branch_id) for c, m in sorted(set(run.warnings))]  # compile + run time
     return RunOutput(request, profile.profile_id, outcomes, warnings)

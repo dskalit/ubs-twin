@@ -74,8 +74,10 @@ def _hazard(b: TimelineBuilder, contexts: list[Context], active: np.ndarray
     lo, hi = cfg["relative_risk_clip"]
     bands = cfg["labour_age_bands"]
     ch = GeoKey("country", "CH")
-    swiss = b.refs.lookup("labour_market", "unemployment_rate", ("rate", "value"), {"age_band": "all"}, geo=ch)
-    dur = b.refs.lookup("labour_market", "mean_unemployment_duration", ("mean", "value"), {"age_band": "all"}, geo=ch)
+    swiss = b.refs.lookup("labour_market", "unemployment_rate", ("rate", "value"), {"age_band": "all"}, geo=ch,
+                         drop=("age_band",))
+    dur = b.refs.lookup("labour_market", "mean_unemployment_duration", ("mean", "value"), {"age_band": "all"}, geo=ch,
+                         drop=("age_band",))
     cache: dict[tuple[str, str], tuple[float, list[TraceInput]]] = {}
     out = np.zeros(b.T)
     seen: list[TraceInput] = []
@@ -88,7 +90,7 @@ def _hazard(b: TimelineBuilder, contexts: list[Context], active: np.ndarray
             seen.extend(cache[key][1])
         out[t] = cache[key][0]
     mean_d = dur.value if dur is not None else 4.0
-    inputs = tuple(seen) + ((ref_input("mean unemployment duration", dur),) if dur is not None else ())
+    inputs = tuple(dict.fromkeys(seen)) + ((ref_input("mean unemployment duration", dur),) if dur is not None else ())
     return out, mean_d, inputs
 
 
@@ -96,16 +98,16 @@ def _hazard_for(b: TimelineBuilder, key: tuple[str, str], swiss, clip: tuple[flo
                 ) -> tuple[float, list[TraceInput]]:
     canton, band = key
     haz = b.refs.lookup("labour_market", "monthly_job_loss_hazard", ("rate", "value"), {"age_band": band},
-                        geo=GeoKey("canton", canton))
+                        geo=GeoKey("canton", canton), drop=("age_band",))
     if haz is None:
         return 0.0, []
     inputs = [ref_input(f"monthly job-loss hazard (age band {band})", haz)]
     rr_c = rr_a = 1.0
     if swiss is not None and swiss.value > 0:
         u_c = b.refs.lookup("labour_market", "unemployment_rate", ("rate", "value"), {"age_band": "all"},
-                            geo=GeoKey("canton", canton))
+                            geo=GeoKey("canton", canton), drop=("age_band",))
         u_a = b.refs.lookup("labour_market", "unemployment_rate", ("rate", "value"), {"age_band": band},
-                            geo=GeoKey("country", "CH"))
+                            geo=GeoKey("country", "CH"), drop=("age_band",))
         if u_c is not None:
             rr_c = float(np.clip(u_c.value / swiss.value, *clip))
             inputs.append(ref_input(f"unemployment in {canton} relative to Switzerland", u_c, value=rr_c,
