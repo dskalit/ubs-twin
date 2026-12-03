@@ -102,23 +102,23 @@ Summary: MISSING 78
 
 | id | bachelor_uas | bachelor_uni | master_uni |
 |---|---|---|---|
-| business_economics | MISSING | MISSING | MISSING |
-| law | MISSING | MISSING | MISSING |
-| medicine_pharmacy | MISSING | MISSING | MISSING |
-| health_nursing | MISSING | MISSING | MISSING |
-| engineering | MISSING | MISSING | MISSING |
-| computer_science | MISSING | MISSING | MISSING |
-| natural_sciences | MISSING | MISSING | MISSING |
-| mathematics_statistics | MISSING | MISSING | MISSING |
-| architecture_construction | MISSING | MISSING | MISSING |
-| humanities | MISSING | MISSING | MISSING |
-| social_sciences | MISSING | MISSING | MISSING |
-| education_teaching | MISSING | MISSING | MISSING |
-| arts_design_music | MISSING | MISSING | MISSING |
-| agriculture_environment | MISSING | MISSING | MISSING |
-| interdisciplinary_other | MISSING | MISSING | MISSING |
+| business_economics | exact | exact | exact |
+| law | wildcard | exact | exact |
+| medicine_pharmacy | wildcard | exact | exact |
+| health_nursing | exact | exact | exact |
+| engineering | exact | exact | exact |
+| computer_science | exact | exact | exact |
+| natural_sciences | exact | exact | exact |
+| mathematics_statistics | wildcard | exact | exact |
+| architecture_construction | exact | exact | exact |
+| humanities | wildcard | exact | exact |
+| social_sciences | wildcard | exact | exact |
+| education_teaching | exact | exact | exact |
+| arts_design_music | wildcard | exact | exact |
+| agriculture_environment | exact | exact | exact |
+| interdisciplinary_other | wildcard | exact | exact |
 
-Summary: MISSING 45
+Summary: exact 38, wildcard 7
 
 ## Occupation salaries for CH
 
@@ -126,42 +126,44 @@ Summary: MISSING 45
 
 | id | CH |
 |---|---|
-| software_developer | MISSING |
-| data_analyst | MISSING |
-| mechanical_engineer | MISSING |
-| civil_engineer | MISSING |
-| electrician | MISSING |
-| polymechanic | MISSING |
-| carpenter | MISSING |
-| commercial_employee | MISSING |
-| accountant | MISSING |
-| bank_relationship_manager | MISSING |
-| marketing_specialist | MISSING |
-| project_manager | MISSING |
-| administrative_assistant | MISSING |
-| customer_service_agent | MISSING |
-| retail_sales_assistant | MISSING |
-| cook | MISSING |
-| hospitality_staff | MISSING |
-| logistics_worker | MISSING |
-| nurse | MISSING |
-| physician_resident | MISSING |
-| pharmacy_assistant | MISSING |
-| social_worker | MISSING |
-| childcare_worker | MISSING |
-| primary_teacher | MISSING |
-| secondary_teacher | MISSING |
-| police_officer | MISSING |
-| laboratory_technician | MISSING |
-| architect | MISSING |
-| graphic_designer | MISSING |
-| lawyer_junior | MISSING |
+| software_developer | country |
+| data_analyst | country |
+| mechanical_engineer | country |
+| civil_engineer | country |
+| electrician | country |
+| polymechanic | country |
+| carpenter | country |
+| commercial_employee | country |
+| accountant | country |
+| bank_relationship_manager | country |
+| marketing_specialist | country |
+| project_manager | country |
+| administrative_assistant | country |
+| customer_service_agent | country |
+| retail_sales_assistant | country |
+| cook | country |
+| hospitality_staff | country |
+| logistics_worker | country |
+| nurse | country |
+| physician_resident | country |
+| pharmacy_assistant | country |
+| social_worker | country |
+| childcare_worker | country |
+| primary_teacher | country |
+| secondary_teacher | country |
+| police_officer | country |
+| laboratory_technician | country |
+| architect | country |
+| graphic_designer | country |
+| lawyer_junior | country |
 
-Summary: MISSING 30
+Summary: country 30
 
 ## Placeholder and estimate rows per table
 
 | table | placeholder | estimate |
 |---|---|---|
-| _no value tables yet_ | 0 | 0 |
+| labour_market | 0 | 0 |
+| salaries_graduates | 0 | 0 |
+| salaries_occupations | 0 | 0 |
 
