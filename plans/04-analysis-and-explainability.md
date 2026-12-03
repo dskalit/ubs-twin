@@ -30,8 +30,9 @@ All quantiles use `numpy.percentile(..., method="linear")` over paths. `q` = req
 
 Probabilities and the end net-worth quantiles are reported with their Monte Carlo standard error; the
 frontend shows a probability with at most whole-percent precision and never claims more precision than
-± 2 standard errors. Paired comparisons (`delta_vs_baseline`) use common random numbers and are much more
-precise than the branch medians themselves.
+± 2 standard errors. Paired comparisons (`delta_vs_baseline`) use common random numbers; for branches whose
+income differs structurally from the baseline this gains little (MC validation: sd of the median difference
+CHF 1,000–3,000 at 2,000 paths), so differences are shown with the same rounding as the headline.
 
 ## 3. Shock splits and drivers (`analysis/splits.py`)
 
