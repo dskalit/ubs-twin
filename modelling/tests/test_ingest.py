@@ -50,6 +50,13 @@ def test_unparseable_and_zero_rows_are_dropped_with_one_warning():
     assert codes(result) == ["ROWS_DROPPED_INVALID"] and "4 row" in result.warnings[0].message
 
 
+def test_upload_without_any_valid_row_is_rejected():
+    frame = raw([row(date="soon"), row(date="never"), row(amount=0)])
+    with pytest.raises(ProfileInputError, match=r"no valid transactions \(3 rows dropped"):
+        clean_transactions(frame, "2025-03-31")
+    assert clean_transactions(raw([]).reindex(columns=["date", "amount_chf", "category"]), None).frame.empty
+
+
 def test_duplicate_transaction_id_keeps_first():
     frame = raw([row(transaction_id="A", amount=-1), row(transaction_id="A", amount=-2), row(transaction_id="B")])
     result = clean_transactions(frame, "2025-03-31")

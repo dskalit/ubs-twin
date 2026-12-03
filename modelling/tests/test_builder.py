@@ -107,8 +107,7 @@ def test_no_transactions_is_prior_only_and_needs_a_date():
     answers = {"about.age": 30, "about.canton": "ZH", "about.employment_status": "employed", "money.cash_today_chf": 0}
     with pytest.raises(ProfileInputError, match="as_of_date"):
         build_profile(ProfileInputs.from_upload([], answers))
-    p = build_profile(ProfileInputs.from_upload(
-        [{"date": "2025-01-01", "amount_chf": 0, "category": "x"}], answers, as_of_date="2026-03-15"))
+    p = build_profile(ProfileInputs.from_upload([], answers, as_of_date="2026-03-15"))
     assert p.as_of_month == "2026-03" and p.history.months_used == 0 and p.history.first_month is None
     assert all(c.months_observed == 0 for c in p.categories if c.model == "stream")
     assert 0 < p.confidence.overall <= 1

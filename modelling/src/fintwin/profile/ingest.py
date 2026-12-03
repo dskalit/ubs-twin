@@ -81,6 +81,9 @@ def clean_transactions(raw: pd.DataFrame, as_of_date: str | None = None,
         valid_or_bad = ~(date.notna() & (date > limit))
         raw, date, amount, valid = raw[valid_or_bad], date[valid_or_bad], amount[valid_or_bad], valid[valid_or_bad]
     n_invalid = int((~valid).sum())
+    if len(raw) > 0 and not valid.any():
+        raise ProfileInputError(f"no valid transactions ({n_invalid} rows dropped: unparseable date or amount, "
+                                "or amount 0)")
     if n_invalid:
         warnings.append(Warning_(code="ROWS_DROPPED_INVALID", message=(
             f"{n_invalid} row(s) dropped: unparseable date or amount, or amount 0")))

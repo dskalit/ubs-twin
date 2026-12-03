@@ -175,7 +175,8 @@ class CategoryPosterior:
         mean rate, size observations in proportion to the expected occurrences). An approximation."""
         if self.model == "stream":
             return CategoryPosterior(self.category, self.sign, "stream", stream=self.stream.with_pseudo_observations(months))
-        assert self.occurrence is not None and self.size is not None
+        if self.occurrence is None or self.size is None:
+            raise ValueError(f"event category {self.category!r} needs an occurrence and a size posterior")
         eligible = months * len(self.eligible_months) / 12.0
         return CategoryPosterior(
             self.category, self.sign, "event", occurrence=self.occurrence.with_pseudo_months(eligible),
