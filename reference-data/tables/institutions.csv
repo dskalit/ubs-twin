@@ -1,0 +1,20 @@
+institution_id,name,type,city_id,url,source_id,notes
+eth_zurich,ETH Zurich,federal_institute,zurich,https://ethz.ch,institutions_official_websites_2026,
+epfl,EPFL (École polytechnique fédérale de Lausanne),federal_institute,lausanne,https://www.epfl.ch,institutions_official_websites_2026,Multi-site; see website.
+uzh,University of Zurich,university,zurich,https://www.uzh.ch,institutions_official_websites_2026,
+unige,University of Geneva,university,geneva,https://www.unige.ch,institutions_official_websites_2026,Homepage answers HTTP 403 to automated clients; the domain is the official one.
+unil,University of Lausanne,university,lausanne,https://www.unil.ch,institutions_official_websites_2026,
+unibe,University of Bern,university,bern,https://www.unibe.ch,institutions_official_websites_2026,
+unibas,University of Basel,university,basel,https://www.unibas.ch,institutions_official_websites_2026,
+unifr,University of Fribourg,university,fribourg,https://www.unifr.ch,institutions_official_websites_2026,
+unine,University of Neuchâtel,university,neuchatel,https://www.unine.ch,institutions_official_websites_2026,
+unilu,University of Lucerne,university,lucerne,https://www.unilu.ch,institutions_official_websites_2026,
+unisg,University of St. Gallen (HSG),university,st_gallen,https://www.unisg.ch,institutions_official_websites_2026,
+usi,Università della Svizzera italiana,university,lugano,https://www.usi.ch,institutions_official_websites_2026,Multi-site; see website.
+zhaw,ZHAW Zurich University of Applied Sciences,uas,winterthur,https://www.zhaw.ch,institutions_official_websites_2026,"Main city set to Winterthur (ZHAW headquarters); multi-site, see website. Main-city choice to be confirmed by owner."
+hes_so,HES-SO University of Applied Sciences and Arts Western Switzerland,uas,,https://www.hes-so.ch,institutions_official_websites_2026,"Administrative seat is Delémont (JU), which is not in the 15-city catalogue; schools are spread over several cantons. city_id is left empty on purpose: the owner must choose a main city."
+fhnw,FHNW University of Applied Sciences and Arts Northwestern Switzerland,uas,basel,https://www.fhnw.ch,institutions_official_websites_2026,"Main city set to Basel; multi-site, see website. Main-city choice to be confirmed by owner."
+bfh,Bern University of Applied Sciences,uas,bern,https://www.bfh.ch,institutions_official_websites_2026,Multi-site; see website.
+hslu,Lucerne University of Applied Sciences and Arts,uas,lucerne,https://www.hslu.ch,institutions_official_websites_2026,Multi-site; see website.
+supsi,SUPSI University of Applied Sciences and Arts of Southern Switzerland,uas,lugano,https://www.supsi.ch,institutions_official_websites_2026,"Main city set to Lugano; multi-site, see website. Main-city choice to be confirmed by owner."
+ost,OST Eastern Switzerland University of Applied Sciences,uas,st_gallen,https://www.ost.ch,institutions_official_websites_2026,Multi-site; see website.

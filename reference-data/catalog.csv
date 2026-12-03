@@ -1,9 +1,9 @@
 table_id,file,priority,key_columns,metrics,status,notes
-cantons,tables/cantons.csv,P1,canton,catalogue,planned,all 26 cantons with great region
-geo,tables/geo.csv,P1,city_id,catalogue,planned,15 cities with aliases (plan 02 §4.1)
-fields_of_study,tables/fields_of_study.csv,P1,field_id,catalogue,planned,15 fields mapped to FSO fields
-occupations,tables/occupations.csv,P1,occupation_id,catalogue,planned,30 occupations with ISCO-08
-institutions,tables/institutions.csv,P1,institution_id,catalogue,planned,19 universities and UAS
+cantons,tables/cantons.csv,P1,canton,catalogue,done,all 26 cantons with great region
+geo,tables/geo.csv,P1,city_id,catalogue,done,15 cities with aliases (plan 02 §4.1)
+fields_of_study,tables/fields_of_study.csv,P1,field_id,catalogue,done,15 fields mapped to FSO fields
+occupations,tables/occupations.csv,P1,occupation_id,catalogue,done,30 occupations with ISCO-08
+institutions,tables/institutions.csv,P1,institution_id,catalogue,done,19 universities and UAS
 salaries_graduates,tables/salaries_graduates.csv,P1,degree_level;field_id;years_after,gross_annual_salary_fte;unemployment_rate_ilo;share_employed_in_field,planned,FSO graduate survey
 salaries_occupations,tables/salaries_occupations.csv,P1,occupation_id;geo_level;geo_code;age_band,gross_monthly_salary_fte;apprentice_monthly_wage,planned,FSO earnings structure survey
 social_contributions,tables/social_contributions.csv,P1,contribution;age_band,employee_rate;ceiling_chf_year;entry_threshold_chf_year;coordination_deduction_chf_year,planned,AHV/IV/EO ALV BVG NBU
