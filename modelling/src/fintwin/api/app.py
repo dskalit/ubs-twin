@@ -11,7 +11,7 @@ import uuid
 from collections.abc import Awaitable, Callable
 from pathlib import Path
 
-from fastapi import Depends, FastAPI, Request, Response
+from fastapi import Depends, FastAPI, File, Form, Request, Response, UploadFile
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
@@ -19,7 +19,6 @@ from starlette.concurrency import run_in_threadpool
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from fintwin.api.errors import ApiError, from_exception
-from fintwin.api.multipart import parse_multipart
 from fintwin.api.service import ScenarioRunner, Service, get_scenario_runner, parse_json_bytes
 from fintwin.api.settings import load_settings
 
@@ -34,6 +33,14 @@ async def _body(request: Request, limit: int) -> bytes:
     data = await request.body()
     if len(data) > limit:
         raise ApiError("INVALID_REQUEST", f"the request body is larger than {limit} bytes", status=413)
+    return data
+
+
+async def _read_upload(upload: UploadFile, limit: int, field: str) -> bytes:
+    data = await upload.read(limit + 1)
+    if len(data) > limit:
+        raise ApiError("INVALID_REQUEST", f"the field '{field}' is larger than {limit} bytes",
+                       {"field": field}, status=413)
     return data
 
 
@@ -106,16 +113,14 @@ def create_app(cache_dir: str | Path | None = None) -> FastAPI:
         return await run_in_threadpool(service.build_dataset, profile_id, answers)
 
     @app.post("/profiles/upload")
-    async def upload_profile(request: Request) -> dict:
-        raw = await _body(request, settings.max_upload_bytes)
-        parts = parse_multipart(request.headers.get("content-type", ""), raw)
-        for field in ("transactions", "answers"):
-            if field not in parts:
-                raise ApiError("INVALID_REQUEST", f"the multipart field '{field}' is missing", {"field": field})
-        answers = parse_json_bytes(parts["answers"].data, "the field 'answers'")
-        as_of = parts["as_of_date"].data.decode("utf-8").strip() if "as_of_date" in parts else None
-        return await run_in_threadpool(service.build_upload, parts["transactions"].data,
-                                       parts["transactions"].filename, answers, as_of or None)
+    async def upload_profile(transactions: UploadFile = File(...), answers: UploadFile | str = Form(...),
+                             as_of_date: str | None = Form(None)) -> dict:
+        ledger = await _read_upload(transactions, settings.max_upload_bytes, "transactions")
+        answers_raw = (await _read_upload(answers, settings.max_upload_bytes, "answers")
+                       if not isinstance(answers, str) else answers.encode("utf-8"))
+        parsed = parse_json_bytes(answers_raw, "the field 'answers'")
+        return await run_in_threadpool(service.build_upload, ledger, transactions.filename, parsed,
+                                       (as_of_date or "").strip() or None)
 
     @app.get("/profiles/{profile_id}")
     async def get_profile(profile_id: str) -> dict:
