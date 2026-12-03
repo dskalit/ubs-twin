@@ -32,7 +32,7 @@ followed by these **standard columns**, in this order:
 | Column | Type | Meaning |
 |---|---|---|
 | `metric` | string | what is measured, e.g. `gross_annual_salary_fte` |
-| `stat` | enum | `value`, `mean`, `median`, `p10`, `p25`, `p75`, `p90`, `sd`, `rate` |
+| `stat` | enum | `value`, `mean`, `median`, `p10`, `p25`, `p75`, `p90`, `sd`, `rate` ; convention: rates and shares use `rate` (some tables), single facts `value`; callers of single-valued metrics pass the preference `["value", "rate"]` |
 | `value` | number | finite number |
 | `unit` | enum | `CHF/month`, `CHF/year`, `CHF/semester`, `CHF/hour`, `CHF`, `years`, `fraction`, `fraction/year`, `fraction/month`, `months`, `semesters`, `index`, `count` |
 | `period` | string | reference period of the value: `YYYY`, `YYYY-MM` or `long_run` |
