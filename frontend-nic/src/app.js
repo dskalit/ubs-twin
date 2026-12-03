@@ -616,12 +616,14 @@ function openAbout(){const cf=META.confidence||(PROF&&PROF.confidence),h=PROF&&P
  const src=Object.values(META.sources),seen=new Set();
  openSheet(`<h2>About these numbers</h2><p class="plain">${META.disclaimer}</p>
  ${cf?`<h4>How well your twin knows you</h4><p class="para"><b>${pc(cf.overall)}</b> confidence${h?`, from ${h.transactions_used} transactions over ${h.months_used} months`:''}.${cf.net_flow_mean_chf!=null?` A usual month leaves you ${fmt(cf.net_flow_mean_chf)} (90% between ${fmt(cf.net_flow_ci90_chf[0])} and ${fmt(cf.net_flow_ci90_chf[1])}).`:''}${cf.projected_overall_after_6_more_months?` With 6 more months of data: ${pc(cf.projected_overall_after_6_more_months)}.`:''}</p>`:''}
- ${ws.length?`<h4>What the twin flags</h4>${ws.filter(w=>{const k=say(w);if(seen.has(k))return false;seen.add(k);return true}).map(w=>`<p class="para wn2">${say(w)}${SAY[w.code]?`<small class="wn">${w.message}</small>`:''}</p>`).join('')}`:''}
- ${META.assumptions.length?`<h4>Assumptions</h4><table class="sb">${META.assumptions.slice(0,14).map(a=>`<tr><td><b>${a.name}</b><span class="dl">${a.quality||''}${a.source_id&&META.sources[a.source_id]&&META.sources[a.source_id].url?` · <a href="${META.sources[a.source_id].url}" target="_blank" rel="noopener">source</a>`:''}</span></td><td>${typeof a.value==='number'?(String(a.unit).startsWith('fraction')?(Math.round(a.value*1000)/10)+'%'+String(a.unit).slice(8).replace('/',' a '):a.value.toLocaleString('de-CH')+(a.unit&&a.unit!=='ratio'?' '+a.unit:'')):a.value}</td></tr>`).join('')}</table>`:''}
- ${src.length?`<h4>Sources</h4>${src.map(s=>`<p class="note">${s.url?`<a href="${s.url}" target="_blank" rel="noopener">`:''}${s.citation.split(' — ').slice(0,2).join(' — ')}${s.url?'</a>':''}${s.quality?` · ${s.quality}`:''}</p>`).join('')}`:''}
+ ${ws.length?`<h4>What the twin flags</h4>${ws.filter(w=>{const k=say(w);if(seen.has(k))return false;seen.add(k);return true}).map(w=>`<p class="para wn2">${say(w)}</p>`).join('')}`:''}
  ${hooks.about.map((_,i)=>`<div data-hk="a${i}"></div>`).join('')}
+ ${src.length?`<h4>Sources</h4><button class="opt" id="abSrc"><b>All ${src.length} sources</b><span>Show</span><small>The official publications behind the reference figures</small></button>
+ <div id="abSrcB" hidden>${src.map(s=>`<p class="note">${s.url?`<a href="${s.url}" target="_blank" rel="noopener">`:''}${s.citation.split(' — ').slice(0,2).join(' — ')}${s.url?'</a>':''}${s.quality?` · ${s.quality}`:''}</p>`).join('')}</div>`:''}
  <p class="note">Profile ${S.PID}${S.PID.startsWith('U-')?' from your upload':' from the challenge data set'}. ${online===false?'The twin is offline: these are saved results.':''}</p>`,
- ()=>hooks.about.forEach((h,i)=>h(sheet.querySelector(`[data-hk="a${i}"]`))))}
+ // the assumptions come from the explain feature (grouped and folded); the sources fold too, so the sheet starts short
+ ()=>{hooks.about.forEach((h,i)=>h(sheet.querySelector(`[data-hk="a${i}"]`)));
+  const b=sheet.querySelector('#abSrc');if(b)b.onclick=()=>{const d=sheet.querySelector('#abSrcB');d.hidden=!d.hidden;b.querySelector('span').textContent=d.hidden?'Show':'Hide'}})}
 
 // one chart for everything: lines, optional range bands, goal targets as flags
 function chart(svg,series,gs,opt={}){const W=330,H=+svg.getAttribute('viewBox').split(' ')[3],pl=42,pr=10,pt=12,pb=22;
