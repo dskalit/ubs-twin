@@ -14,6 +14,10 @@ beat raw aggregate statistics on this dataset. The cause was traced in two steps
 2. **Averaging over every event still dilutes it.** Pooling over salary events alone
    ties the aggregates.
 
+Training on 2.2× more people, our 719 plus 846 generated with pragmatiq, did **not** help
+our users (see "Training on more people" below). Data quantity is not the bottleneck;
+pooling is.
+
 Following the plan's fallback, the export feeds the simulation from the interpretable
 layer until the learned estimate wins on held-out profiles. It applies that rule
 automatically.
@@ -23,13 +27,15 @@ automatically.
 ```bash
 cd persona-encoder
 pip install -r requirements.txt      # numpy, pandas, scikit-learn, torch
-python -m pytest tests               # 20 fast tests, no data or training needed
+python -m pytest tests               # 21 fast tests, no data or training needed
 python run_pipeline.py               # inspect -> pretrain -> evaluate -> export, about 11 min on an M1 CPU
 python run_pipeline.py export --profile P00004   # another profile, once the encoder is trained
+python run_pipeline.py --data combined   # starter kit + pragmatiq, about 31 min; build ../unified-data first
 ```
 
-Steps can run on their own (`inspect`, `pretrain`, `evaluate`, `export`). Each writes to
-`outputs/`. The device defaults to CUDA if present, else CPU. Apple's MPS ran this model
+Steps can run on their own (`inspect`, `pretrain`, `evaluate`, `export`, and `compare`
+with `--data combined`). Each writes to `outputs/`, or `outputs/combined/` for the combined
+run. The device defaults to CUDA if present, else CPU. Apple's MPS ran this model
 about twice as slow as the M1 CPU, so `auto` skips it (force it with `--device mps`). To
 reproduce the plan-literal tokenizer (v1), set `relative_amount = False` in
 `ModelConfig` (`persona_encoder/config.py`).
@@ -145,6 +151,61 @@ The population prior is worth 6.5 months of a person's own data: people differ o
 modestly in variable spending (14% of the variance is between people), so a short
 history is mostly noise.
 
+## Training on more people: starter kit + pragmatiq
+
+`python run_pipeline.py --data combined` trains the same v2 encoder on 1,565 people instead
+of 719:
+- Our training people.
+- 846 people from pragmatiq's generator, converted to our format in
+  [`../unified-data`](../unified-data/README.md).
+
+Our people keep exactly their v2 split, so both encoders are scored on the same 241 test
+people. They also get the same validation masks and the same probes. Re-scoring v2 on
+those masks reproduces its recorded losses exactly. Differences are paired bootstrap
+intervals. Full tables are in `outputs/combined/comparison_with_starter_only.md`.
+
+**It did not help our users.**
+
+| Same 241 starter-kit test people | Starter kit only (v2) | + pragmatiq | Paired difference |
+|---|---|---|---|
+| Probe PR-AUC, 12 months, mean pooling, gbt | 0.554 | 0.334 | −0.219 [−0.488, +0.082] |
+| Probe PR-AUC, 12 months, mean pooling, logreg | 0.659 | 0.559 | −0.100 [−0.318, +0.117] |
+| Probe PR-AUC, 3 months, salary pooling, logreg | 0.855 | 0.847 | −0.008 [−0.100, +0.072] |
+| Masked-event category CE (lower is better) | **1.347** | 1.494 | |
+| Masked-event amount CE | 1.551 | **1.536** | |
+| Masked-event relative-amount CE | 1.899 | **1.855** | |
+| Same person found from the other half-year, top-1 (chance 0.004) | 0.033 | 0.058 | |
+| Participation ratio (of 64 dimensions) | 2.9 | 4.4 | |
+
+- **Probe:** none of the 12 probe differences (3 histories × 2 poolings × 2 probes) is clear
+  in either direction, and 11 of 12 point estimates are lower.
+- **Alexia's learned row loses its held-out skill.** Against the population rate, its Brier
+  interval now includes zero. So the combined export shows "Unlikely (3%), no held-out skill"
+  at the population rate's 0.91, as the gate intends. `outputs/encoder.pt` (v2) stays the
+  encoder the twin uses.
+- **Better:** predicting amounts and relative amounts, telling people apart (14 people
+  instead of 8 found from the other half-year), and using more dimensions.
+- **Worse:** predicting categories on our data. pragmatiq's mix (about 30 events a month,
+  mostly card payments in retail, transport and leisure) shifts what the model expects.
+
+**Why.**
+1. The diagnosis had already shown that the irregular-income signal survives tokenizing and
+   encoding: salary-only pooling ties the aggregates with 719 people. What loses it is the
+   mean over every event, and more people do not change that.
+2. pragmatiq's irregular income is mostly missed-payment shocks rather than steady variation.
+   On its own 283 test people (33% positive), every method is weak: aggregates reach PR-AUC
+   0.45–0.61. The embedding ties them at 3 and 6 months and is lower at 12 months:
+   −0.156 [−0.242, −0.066]. It does beat aggregates at finding the same person again:
+   top-1 0.134 vs 0.095.
+
+Both runs stopped at the 40-epoch cap with validation loss still falling (combined: 5.555 →
+5.435 over the last 10 epochs), so neither is fully converged. The combined run took 2.2× more
+steps per epoch.
+
+**Decision:** keep v2 for the twin. Revisit the combined data after the pooling change
+below. Pooling per category keeps salary apart from card spending, so the extra people might
+then add to the signal rather than dilute it; this is untested.
+
 ## Next step: pooling
 
 The diagnosis points at one change: pool encoder states per category (concatenate a mean
@@ -219,6 +280,8 @@ the pooling change above as its next step.
   reported in full.
 - The relative amount compares each event only with events in the same window, all
   dated before the as-of date, so it uses no future information.
+- The combined-data comparison was set up before training: same split, masks, probes and
+  settings, one seed. It was not tuned after seeing its results.
 - Employment status is used only to check embedding quality. It is never inferred into
   a profile field. No sensitive characteristic is inferred from transactions.
 - The outputs are inputs to a simulation, not forecasts, not recommendations and not
@@ -228,17 +291,17 @@ the pooling change above as its next step.
 
 | Path | Role |
 |---|---|
-| `run_pipeline.py` | Command-line entry point for all steps |
+| `run_pipeline.py` | Command-line entry point for all steps; `--data starter` (default) or `combined` |
 | `persona_encoder/config.py` | Every tunable number, with its reason; `relative_amount` switches v1/v2 |
-| `persona_encoder/data.py` | Ledger loading, profile split, fast per-person windows |
+| `persona_encoder/data.py` | Ledger loading, profile split (per source, so adding pragmatiq leaves ours unchanged), fast per-person windows |
 | `persona_encoder/tokenizer.py` | Category, amount bucket, log recency, calendar month, relative amount |
 | `persona_encoder/model.py` | Tiny transformer, masking, padding |
 | `persona_encoder/train.py` | Masked-event pretraining and the frequency baseline |
 | `persona_encoder/features.py` | Raw aggregates (baseline) and the interpretable layer |
-| `persona_encoder/evaluate.py` | Probes, bootstrap, embedding checks, diagnosis, cold start, `results.md` |
+| `persona_encoder/evaluate.py` | Probes, bootstrap, embedding checks, diagnosis, cold start, `results.md`; `compare_encoders` for two encoders on the same people |
 | `persona_encoder/export.py` | Profile rows and simulation inputs |
 | `persona_encoder/facts.py` | The dataset measurements behind each adaptation |
-| `outputs/` | `data_facts.json`, `pretraining.json`, `evaluation.json`, `results.md`, `profile_fields_P00001.json`; `v1_plan_tokenizer/` holds the plan-literal run; `encoder.pt` is git-ignored and rebuilt by `pretrain` |
+| `outputs/` | `data_facts.json`, `pretraining.json`, `evaluation.json`, `results.md`, `profile_fields_P00001.json`; `v1_plan_tokenizer/` holds the plan-literal run; `combined/` holds the starter kit + pragmatiq run (`results.md` for our test people, `results_pragmatiq.md`, `comparison_with_starter_only.md`); `*.pt` checkpoints are git-ignored and rebuilt by `pretrain` |
 
 ## Attribution
 
@@ -249,5 +312,7 @@ publishing work derived from them.
 
 The architectural idea draws on the PRAGMA paper (arXiv:2604.08649) and the open-source
 [`dynamiq-ai/pragmatiq`](https://github.com/dynamiq-ai/pragmatiq) library (Apache-2.0).
-None of their code or trained weights is used here. Everything is reimplemented from
-scratch at hackathon scale.
+None of their model code or trained weights is used here: the encoder is reimplemented from
+scratch at hackathon scale. The combined run (`--data combined`) trains on people produced by
+pragmatiq's synthetic-data generator, commit `eb6928c`; see
+[`../unified-data`](../unified-data/README.md).
