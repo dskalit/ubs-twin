@@ -138,7 +138,9 @@ For each stream category and peer group, using peers with ≥ 6 complete months:
 
 - **Eligible calendar months (seasonality)**, computed on the whole population per category: share of all
   occurrences by calendar month; if the 3 largest shares sum to ≥ 0.8, eligible months = months with
-  share ≥ 0.05; otherwise all 12 months. (In `Data/` this yields `bonus → [12]`, `study_costs → [2, 9]`.)
+  share ≥ 0.05; otherwise all 12 months. (In `Data/` this yields `bonus → [12]`, `study_costs → [2, 9]`,
+  `travel → [2, 8]`.) Per person, the eligible months are this population set **plus** the calendar months in
+  which the person had occurrences, so own behaviour is never discarded.
 - **Occurrence**: an eligible month is an occurrence if the category total > 0. Pooled peer rate `r`.
   Prior `Beta(a0, b0)` with `a0 = r · s + 0.5`, `b0 = (1 − r) · s + 0.5`, `s = event_prior_strength`
   (config, default 12 pseudo-months).
@@ -211,7 +213,7 @@ The question set is the contract `contracts/questionnaire.json`; answers follow
 | `about.canton`, `about.city` | `context.canton`, `context.city` | city must exist in `reference-data/tables/geo.csv`; else keep canton only, warning `CITY_UNKNOWN` |
 | `about.household_adults`, `about.household_children` | `context.household` | dataset default from `household_type`: single → 1/0, couple → 2/0, family → 2/2, shared_housing → 1/0 |
 | `about.housing_rooms` | `context.housing_rooms` | default: single → `1`, shared_housing → `room_in_shared_flat`, couple → `2`, family → `4` |
-| `about.employment_status`, `about.workload_pct`, `about.occupation_id` | `context.employment` | dataset default from profile; workload default 100 for employed, 50 part_time, 0 otherwise |
+| `about.employment_status`, `about.workload_pct`, `about.occupation_id` | `context.employment` | dataset default from profile; workload default 100 for employed and self_employed, 50 part_time, 0 otherwise |
 | `about.education_completed`, `about.education_in_progress`, `about.education_field` | `context.education.highest_completed`, `.in_progress` (`none` → null), `.field_id` | dataset default: students → completed `matura`, in progress `bachelor_uni`; others → `unknown`, null |
 | `money.cash_today_chf` | `state.cash_chf` | required in upload mode; dataset mode: closing cash of `as_of_month` |
 | `money.investments_chf` | `state.investments_chf` | dataset default: assets |
