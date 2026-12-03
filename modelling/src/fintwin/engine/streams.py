@@ -30,7 +30,11 @@ stream = named_stream  # engine-internal short name
 class MonthlyStream:
     """A stream consumed one month at a time: ``normal()`` / ``uniform()`` return ``(n_paths,)`` arrays.
 
-    The numbers equal the rows of a ``(T, n_paths)`` array drawn at once from the same generator.
+    Every call draws the next block of ``n_paths`` numbers from the stream's generator. A stream that is used
+    with one distribution (``noise/<cat>``, ``salary/<slot>``, ``macro/*``) therefore equals the rows of a
+    ``(T, n_paths)`` array drawn at once. ``events/<category>`` mixes the two: each month first
+    ``uniform()`` (occurrence) then ``normal()`` (size), so its draws are not two separate ``(T, n_paths)``
+    arrays but are fixed by the same order in every branch (common random numbers still hold).
     """
 
     def __init__(self, seed: int, name: str, n_paths: int) -> None:

@@ -12,7 +12,7 @@ from jsonschema import Draft202012Validator
 
 from fintwin.engine.config import load_engine_config
 from fintwin.engine.errors import RequestError
-from fintwin.engine.months import add_months
+from fintwin.engine.months import add_months, months_between
 from fintwin.events.base import EventSpec, ValidationContext, event_catalog, validate_params
 from fintwin.profile.models import Profile
 from fintwin.reference import catalog
@@ -110,6 +110,9 @@ def parse_request(doc: dict[str, Any], profile: Profile) -> ScenarioRequest:
         raise RequestError(f"n_paths {n_paths} exceeds the maximum {cfg['max_n_paths']}", "INVALID_REQUEST")
     horizon = int(doc.get("horizon_months", cfg["default_horizon_months"]))
     start_month = doc.get("start_month") or add_months(profile.as_of_month, 1)
+    if months_between(profile.as_of_month, start_month) < 1:
+        raise RequestError(f"start_month {start_month} must be after the profile's as_of_month "
+                           f"{profile.as_of_month}", "START_BEFORE_PROFILE")
     opts = doc.get("options", {})
     options = Options(
         output_resolution=opts.get("output_resolution", "month"),

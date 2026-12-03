@@ -157,3 +157,11 @@ def test_template_defaults_are_filled(profile):
     request = parse(profile, node("root", [event("j", "start_job", 1, occupation_id="cook")]))
     params = request.tree.events[0].params
     assert params["workload_pct"] == 100 and params["relocate"] is False and params["keep_current_income"] is False
+
+
+def test_start_month_must_be_after_as_of_month(profile):
+    for bad in ("2026-12", "2026-01"):
+        with pytest.raises(RequestError) as exc:
+            parse(profile, node("root"), start_month=bad)
+        assert exc.value.code == "START_BEFORE_PROFILE"
+    assert parse(profile, node("root"), start_month="2027-01").start_month == "2027-01"
