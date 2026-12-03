@@ -8378,37 +8378,37 @@
      "p5": [
       -16899.96,
       -16899.96,
-      -10526.15,
-      13984.65,
-      42755.16
+      -10902.66,
+      12502.14,
+      40007.11
      ],
      "p25": [
       -16899.96,
       -16899.96,
-      -6629.31,
-      30384.26,
-      68997.66
+      -7005.9,
+      28815.46,
+      66383.73
      ],
      "p50": [
       -16899.96,
       -16899.96,
-      -3638.31,
-      41843.22,
-      89751.83
+      -4026.61,
+      40320.63,
+      87096.96
      ],
      "p75": [
       -16899.96,
       -16899.96,
-      -806.0,
-      53738.46,
-      111553.95
+      -1167.86,
+      52201.74,
+      108881.49
      ],
      "p95": [
       -16899.96,
       -16899.96,
-      4099.22,
-      73432.54,
-      146943.37
+      3725.54,
+      71824.93,
+      144252.94
      ]
     },
     "investments": {
@@ -8452,132 +8452,132 @@
      "p5": [
       8465.65,
       17501.44,
-      23131.78,
-      23131.78,
-      23137.6
+      23137.07,
+      23137.07,
+      23159.8
      ],
      "p25": [
       9594.2,
       19415.29,
       25741.31,
-      25758.61,
-      25759.94
+      25759.22,
+      25762.9
      ],
      "p50": [
       10485.57,
       20898.97,
-      27711.71,
-      27755.92,
-      27782.9
+      27721.16,
+      27761.13,
+      27784.81
      ],
      "p75": [
       11635.91,
       22612.53,
-      29762.75,
-      29833.43,
-      29839.24
+      29780.1,
+      29837.27,
+      29862.99
      ],
      "p95": [
       13766.31,
       25822.97,
-      33649.78,
-      33729.14,
-      33759.66
+      33686.74,
+      33764.73,
+      33802.64
      ]
     },
     "net_worth": {
      "p5": [
       -30666.27,
       -42718.85,
-      -40594.64,
-      -14829.07,
-      14969.5
+      -40949.33,
+      -16333.86,
+      12174.1
      ],
      "p25": [
       -28530.55,
       -39493.01,
-      -35208.79,
-      1789.94,
-      41267.86
+      -35601.16,
+      219.92,
+      38513.46
      ],
      "p50": [
       -27348.82,
       -37736.86,
-      -31625.39,
-      14212.71,
-      62417.58
+      -32005.03,
+      12668.29,
+      59668.53
      ],
      "p75": [
       -26413.91,
       -36234.14,
-      -27750.52,
-      26016.11,
-      83264.56
+      -28138.2,
+      24554.11,
+      80621.07
      ],
      "p95": [
       -25071.05,
       -34065.17,
-      -22285.1,
-      45743.34,
-      118685.84
+      -22649.67,
+      44275.37,
+      115967.91
      ]
     },
     "liquid": {
      "p5": [
       -16899.96,
       -16899.96,
-      -10526.15,
-      13984.65,
-      42755.16
+      -10902.66,
+      12502.14,
+      40007.11
      ],
      "p25": [
       -16899.96,
       -16899.96,
-      -6629.31,
-      30384.26,
-      68997.66
+      -7005.9,
+      28815.46,
+      66383.73
      ],
      "p50": [
       -16899.96,
       -16899.96,
-      -3638.31,
-      41843.22,
-      89751.83
+      -4026.61,
+      40320.63,
+      87096.96
      ],
      "p75": [
       -16899.96,
       -16899.96,
-      -806.0,
-      53738.46,
-      111553.95
+      -1167.86,
+      52201.74,
+      108881.49
      ],
      "p95": [
       -16899.96,
       -16899.96,
-      4099.22,
-      73432.54,
-      146943.37
+      3725.54,
+      71824.93,
+      144252.94
      ]
     }
    },
    "summary": {
     "net_worth_end": {
-     "p5": 14969.5,
-     "p25": 41267.86,
-     "p50": 62417.58,
-     "p75": 83264.56,
-     "p95": 118685.84
+     "p5": 12174.1,
+     "p25": 38513.46,
+     "p50": 59668.53,
+     "p75": 80621.07,
+     "p95": 115967.91
     },
     "net_worth_end_real": {
-     "p5": 14319.8,
-     "p25": 39714.29,
-     "p50": 60627.66,
-     "p75": 81208.55,
-     "p95": 116351.29
+     "p5": 11695.0,
+     "p25": 37106.83,
+     "p50": 58007.63,
+     "p75": 78609.52,
+     "p95": 113704.68
     },
     "p_cash_negative_ever": 1.0,
     "p_cash_negative_end": 0.0005,
-    "median_months_cash_negative": 36.0,
+    "median_months_cash_negative": 37.0,
     "cash_low_p5": -16899.96,
     "goals": [
      {
@@ -8600,7 +8600,7 @@
      }
     ],
     "delta_vs_baseline": {
-     "net_worth_end_median_difference": 134104.32,
+     "net_worth_end_median_difference": 131317.63,
      "p_better_than_baseline": 0.9995,
      "goal_probability_differences": [
       {
@@ -8615,15 +8615,15 @@
      "shock": "job_loss",
      "label": "Job loss",
      "share_of_paths": 0.1745,
-     "net_worth_end_median_with": 51477.34,
-     "net_worth_end_median_without": 65064.87
+     "net_worth_end_median_with": 48985.66,
+     "net_worth_end_median_without": 62340.79
     },
     {
      "shock": "high_unexpected_expenses",
      "label": "Many unexpected expenses",
      "share_of_paths": 0.25,
-     "net_worth_end_median_with": 55503.7,
-     "net_worth_end_median_without": 64178.98
+     "net_worth_end_median_with": 52823.41,
+     "net_worth_end_median_without": 61486.75
     }
    ],
    "worst_decile_drivers": [
@@ -8682,16 +8682,16 @@
      "cash": [
       -16899.96,
       -16899.96,
-      -3792.14,
-      41705.99,
-      90591.04
+      -4185.93,
+      40144.87,
+      87854.98
      ],
      "net_worth": [
       -27473.18,
       -37864.18,
-      -31577.76,
-      13920.36,
-      62805.42
+      -31971.55,
+      12359.25,
+      60069.36
      ]
     },
     "line_items": [
@@ -8938,9 +8938,9 @@
       "values": [
        273.04,
        274.71,
-       270.51,
-       260.38,
-       261.97
+       302.56,
+       356.92,
+       359.1
       ],
       "segments": [
        {
@@ -8989,7 +8989,7 @@
        {
         "from_month": "2029-09",
         "to_month": "2031-12",
-        "formula": "reference premium for the new context × your personal factor × price index",
+        "formula": "reference premium for the new context × your health insurance level, partly carried over (your factor ^ exponent, limited) × price index",
         "inputs": [
          {
           "name": "premium young_adult_19_25 × 1 (canton ZH, deductible 300)",
@@ -9001,13 +9001,31 @@
           "quality": "official"
          },
          {
-          "name": "your personal factor (own level ÷ reference level)",
-          "value": 0.532605,
+          "name": "your health insurance level, partly carried over (your own level ÷ reference level, dampened)",
+          "value": 0.729798,
           "unit": "ratio",
           "origin": "profile",
           "source_id": null,
           "fallback_level": null,
           "quality": null
+         },
+         {
+          "name": "carry-over exponent of your health insurance level",
+          "value": 0.5,
+          "unit": "ratio",
+          "origin": "config",
+          "source_id": null,
+          "fallback_level": null,
+          "quality": "placeholder"
+         },
+         {
+          "name": "limits of your health insurance level after the change",
+          "value": "0.5 to 2",
+          "unit": "ratio",
+          "origin": "config",
+          "source_id": null,
+          "fallback_level": null,
+          "quality": "placeholder"
          },
          {
           "name": "long-run inflation (mean)",
@@ -11916,8 +11934,8 @@
        0.0,
        0.0,
        0.0,
-       7.27,
-       24.16
+       6.91,
+       23.38
       ],
       "segments": [
        {
@@ -11955,8 +11973,8 @@
       "values": [
        158.85,
        158.85,
-       135.1,
-       0.03,
+       135.87,
+       0.41,
        0.0
       ],
       "segments": [
@@ -12022,25 +12040,25 @@
    },
    "uncertainty_breakdown": {
     "metric": "net_worth_end",
-    "total_sd_chf": 32978.33,
+    "total_sd_chf": 32975.19,
     "sources": [
      {
       "group": "salary",
       "label": "how well-paid your future job will be",
-      "sd_reduction_chf": 18990.17,
-      "share": 0.8435
+      "sd_reduction_chf": 19002.55,
+      "share": 0.8439
      },
      {
       "group": "shocks",
       "label": "unexpected events and month-to-month ups and downs",
-      "sd_reduction_chf": 2335.4,
-      "share": 0.1405
+      "sd_reduction_chf": 2327.18,
+      "share": 0.1401
      },
      {
       "group": "macro",
       "label": "inflation, wages and markets",
-      "sd_reduction_chf": 257.35,
-      "share": 0.016
+      "sd_reduction_chf": 258.98,
+      "share": 0.0161
      },
      {
       "group": "habits",
@@ -12049,7 +12067,7 @@
       "share": 0.0
      }
     ],
-    "interaction_share": 0.016
+    "interaction_share": 0.0163
    },
    "value_of_information": [
     {
@@ -12057,7 +12075,7 @@
      "label": "Knowing the salary of 'Graduate job in Zurich'",
      "description": "If the gross annual salary of 'Graduate job in Zurich' were known in advance, the spread of net worth in 2031-12 would shrink by about CHF 19,000. Low end (25th percentile): CHF 86,400; high end (75th percentile): CHF 108,000 (gross per year, CHF of 2027-01).",
      "metric": "net_worth_end",
-     "sd_reduction_chf": 18990.17,
+     "sd_reduction_chf": 19002.55,
      "goal_probability_ranges": []
     },
     {
@@ -12070,12 +12088,12 @@
     }
    ],
    "text": {
-    "headline": "Median net worth in 2031-12: CHF 62,400 (90 % of simulated futures between CHF 15,000 and CHF 118,700). In >99 % of simulated futures some spending could not be financed within the credit limit (a funding gap, e.g. family support or a study loan, counted as debt): median CHF 27,800 among those futures.",
+    "headline": "Median net worth in 2031-12: CHF 59,700 (90 % of simulated futures between CHF 12,200 and CHF 116,000). In >99 % of simulated futures some spending could not be financed within the credit limit (a funding gap, e.g. family support or a study loan, counted as debt): median CHF 27,800 among those futures.",
     "goal_lines": [
      "Chance of reaching 'Emergency savings' by 2029-12: <1 %.",
      "'Career transition' (2032-12) is after the end of this simulation."
     ],
-    "comparison": "Compared with changing nothing: median difference CHF 134,100; better in >99 % of futures.",
+    "comparison": "Compared with changing nothing: median difference CHF 131,300; better in >99 % of futures.",
     "uncertainty": "Largest source of uncertainty: how well-paid your future job will be (84 %)."
    }
   }
@@ -12258,6 +12276,17 @@
    ]
   },
   {
+   "name": "carry-over exponent of your health insurance level",
+   "value": 0.5,
+   "unit": "ratio",
+   "quality": "placeholder",
+   "origin": "config",
+   "source_id": null,
+   "used_in": [
+    "Health insurance"
+   ]
+  },
+  {
    "name": "carry-over exponent of your rent level",
    "value": 0.5,
    "unit": "ratio",
@@ -12391,6 +12420,17 @@
    "source_id": null,
    "used_in": [
     "Utilities"
+   ]
+  },
+  {
+   "name": "limits of your health insurance level after the change",
+   "value": "0.5 to 2",
+   "unit": "ratio",
+   "quality": "placeholder",
+   "origin": "config",
+   "source_id": null,
+   "used_in": [
+    "Health insurance"
    ]
   },
   {

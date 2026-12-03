@@ -23,10 +23,13 @@ def test_rent_factor_is_dampened_by_the_exponent_and_limited():
     assert out == pytest.approx([0.5, 0.985, 1.51, 2.0], abs=0.005)
 
 
-def test_categories_not_listed_keep_exponent_one():
-    assert carryover_factor(2.28, "health_insurance", CLIP) == pytest.approx(2.28)
-    assert carryover_factor(10.0, "health_insurance", CLIP) == 4.0
-    assert set(load_engine_config()["context_factor_carryover"]) == {"rent"}
+def test_health_insurance_uses_the_same_carryover_and_other_categories_keep_exponent_one():
+    # plan 03 §7.3: health_insurance uses the same rule as rent (decision log 2026-12-03)
+    assert carryover_factor(0.25, "health_insurance", CLIP) == pytest.approx(0.5)
+    assert carryover_factor(0.56, "health_insurance", CLIP) == pytest.approx(0.56 ** 0.5)
+    assert carryover_factor(2.28, "transport", CLIP) == pytest.approx(2.28)
+    assert carryover_factor(10.0, "transport", CLIP) == 4.0
+    assert set(load_engine_config()["context_factor_carryover"]) == {"rent", "health_insurance"}
     assert load_engine_config().why_of("context_factor_carryover")
 
 
