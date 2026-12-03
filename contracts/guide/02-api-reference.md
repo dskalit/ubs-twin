@@ -19,7 +19,7 @@ Base URL locally: `http://localhost:8000`. All bodies are JSON (UTF-8), except t
 | 6 | POST | `/profiles/dataset/{profile_id}` | Build a demo person's profile (optionally with answers) | ~0.1 s |
 | 7 | POST | `/profiles/upload` | Build a profile from the user's own transactions + answers | ~0.1–1 s |
 | 8 | GET | `/profiles/{profile_id}` | Re-read a built profile | < 0.1 s |
-| 9 | POST | `/scenarios/run` | Simulate the decision tree | 1–4 s (10 years), up to ~15 s (30 years); cached repeats ~0.01 s |
+| 9 | POST | `/scenarios/run` | Simulate the decision tree | ~1–4 s (10 years), ~6–15 s (30 years) depending on the machine; cached repeats ~0.01 s |
 | 10 | GET | `/sources/{source_id}` | Full details of a cited source | < 0.1 s |
 
 Steps 6 and 7 **store** the profile on the server under its `profile_id`. Step 9 needs a stored profile:
@@ -35,6 +35,9 @@ call 6 or 7 first, otherwise you get `404 NOT_FOUND` ("build it first").
 
 `contracts_version` is the version of the request-side contracts (questionnaire, answers, request,
 profile). The scenario result carries its own `schema_version` (currently `1.1.0`).
+`reference_data_hash` here is the full SHA-256 (64 hex characters); the scenario result has a **different,
+shorter** `reference_data_hash` (16 hex characters, computed over a different set of files). Don't compare
+the two; show the one from the result in an "about this calculation" footer.
 
 ## 2. `GET /questionnaire`
 
@@ -79,7 +82,9 @@ The demo people (synthetic data shipped with the challenge), for a person picker
 ]
 ```
 
-1,200 entries (~125 KB). `employment_status` ∈ `employed`, `part_time`, `self_employed`, `student`,
+1,200 entries (~125 KB). `city` is a display name ("St Gallen", "Neuchatel") that does not match the
+labels of `GET /catalog/options/cities` exactly; filter by these strings, and use `context.city_id` of a
+built profile when you need the id. `employment_status` ∈ `employed`, `part_time`, `self_employed`, `student`,
 `unemployed`, `retired`. `age` here is the age at the start of the data; the profile has the current age.
 Offer filters by status, age and city, and a few suggested personas (see
 [03](03-profile-and-questionnaire.md#suggested-demo-personas)).
@@ -166,7 +171,8 @@ Response: `ScenarioResult` ([schema](../scenario-result.schema.json),
 
 Response headers: `X-Cache: hit|miss`, and `X-Cache-Key`. Both are exposed to the browser through CORS.
 
-Measured times for the example request (4 branches, 60 months, 2,000 paths, laptop):
+Measured times for the example request (4 branches, 60 months, 2,000 paths; a second machine measured about 3×
+faster, so treat these as upper values):
 
 | Options | Time | Size |
 |---|---|---|

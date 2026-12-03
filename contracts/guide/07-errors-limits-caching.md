@@ -12,7 +12,9 @@ Every non-2xx response has this body ([schema](../error.schema.json)):
 
 - `message` is readable English; you may show it directly.
 - `details` is machine-readable: use `node_id`, `event_id` and `param` to highlight the field in the
-  scenario builder.
+  scenario builder. **`param` is not always present** (e.g. a percentage out of range, or an unknown
+  parameter, where `details.template` is given instead): then highlight the whole choice card of
+  `event_id`, or the node of `node_id`.
 
 | HTTP | `code` | When | What the UI does |
 |---|---|---|---|
@@ -22,7 +24,8 @@ Every non-2xx response has this body ([schema](../error.schema.json)):
 | 422 | `INVALID_REQUEST` | request shape wrong: duplicate ids, offset outside the horizon, `start_month` before the profile, query parameter missing | show `message` |
 | 422 | `INVALID_PARAMS` | a choice field is missing, out of range, not an allowed option, or unknown | highlight `details.param` of `details.event_id` |
 | 422 | `UNKNOWN_TEMPLATE` | choice type not in the catalogue (a type of a phase that is not enabled yet is also rejected with a 422 whose message names the phase) | offer only types from `GET /catalog/events` |
-| 422 | `TOO_MANY_BRANCHES` | more than 16 branches (`details.node_id`) | limit the number of scenarios in the UI |
+| 422 | `TOO_MANY_BRANCHES` | more than 16 branches, **or more than 12 choices in one branch** (`details.node_id`) | limit scenarios and choices in the UI |
+| 405 | `INVALID_REQUEST` | wrong HTTP method on an existing path | bug in the frontend |
 | 422 | `PROFILE_INPUT_ERROR` | invalid answer or upload (missing required answers, wrong option, bad file) | show `message` next to the questionnaire or upload |
 | 500 | `INTERNAL_ERROR` | bug in the backend | show "something went wrong", with `details.request_id` for the bug report |
 
@@ -74,7 +77,8 @@ horizons a text such as "simulating 2,000 futures per scenario…". Don't put a 
 ## CORS
 
 Allowed origins: `http://localhost:3000`, `http://localhost:5173` (`modelling/config/api.json` →
-`cors_origins`). All methods and headers are allowed, and `X-Cache` and `X-Cache-Key` are exposed. Error
+`cors_origins`). Note: `http://127.0.0.1:5173` is a **different origin** and is not allowed unless you add
+it. All methods and headers are allowed, and `X-Cache` and `X-Cache-Key` are exposed. Error
 responses (also 413 and 500) carry the CORS headers too, so the browser shows the error body instead of a
 CORS failure.
 

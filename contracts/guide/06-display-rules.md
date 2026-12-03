@@ -39,6 +39,9 @@ assumes the UI follows them.
 | `NO_ACTIVE_JOB` | workload change or career break without a job to apply it to |
 | `DOWN_PAYMENT_CASH_SHORT` | in more than 5 % of futures, cash for the down payment is not there |
 | `HOME_PRICE_FAR_FROM_REFERENCE` | the home price is far from typical prices per m² there |
+| `PLANNED_CHANGE_IGNORED` | a planned spending change from the questionnaire could not be applied |
+| `RECURRING_TARGET_MISSING` | a "change a regular amount" choice targets a category the person does not have |
+| `SPREAD_NOT_SOURCED` | the spread of a value is a model assumption, not from a source |
 
    Unknown codes: show the `message`; it is always readable.
 

@@ -2,7 +2,8 @@
 
 This guide is for whoever builds the user interface. It explains how the backend works and how to call it:
 which endpoints, in which order, what to send, what comes back, and what to show to the user.
-Every example in it was produced by the real backend (state of `main`, 2026-12-03).
+Every example in it comes from the real backend (state of `main`, 2026-12-03), and the guide was
+checked end to end against a running server. Numbers on your machine may differ in the last digits.
 
 ## What the backend does
 
