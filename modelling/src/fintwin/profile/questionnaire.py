@@ -40,7 +40,7 @@ LIFESTYLE_MULTIPLIER = {"keep_same": 0, "moderate": 1, "follow_income": 1.5}
 HOUSEHOLD_ADULTS_CHILDREN = {"single": (1, 0), "couple": (2, 0), "family": (2, 2), "shared_housing": (1, 0)}
 HOUSING_BY_HOUSEHOLD = {"single": "1", "shared_housing": "room_in_shared_flat", "couple": "2", "family": "4"}
 DEBT_TYPES = ("personal_loan", "student_loan", "car_loan", "credit_card", "mortgage", "other")
-WORKLOAD_DEFAULT = {"employed": 100, "part_time": 50}
+WORKLOAD_DEFAULT = {"employed": 100, "self_employed": 100, "part_time": 50}
 REQUIRED_IN_UPLOAD = ("about.age", "about.canton", "about.employment_status", "money.cash_today_chf")
 
 

@@ -106,17 +106,25 @@ def test_apprentice_uses_student_peers(answers_small, ledger_small):
     assert p.peer_group.fallback_level == "status"
 
 
-def test_event_outside_eligible_months_is_ignored_with_warning():
+def test_person_eligible_months_include_own_occurrence_months():
     rows = [{"date": f"2025-{m:02d}-{d:02d}", "amount_chf": a, "category": c} for m in range(1, 13) for d, a, c in
             ((2, 3000, "salary_or_support"), (28, -900, "housing_rent"))]
-    rows.append({"date": "2025-06-10", "amount_chf": 5000, "category": "annual_bonus"})  # bonus is a December event
+    rows.append({"date": "2025-06-10", "amount_chf": 5000, "category": "annual_bonus"})  # population: December only
     answers = {"about.age": 30, "about.canton": "ZH", "about.employment_status": "employed", "money.cash_today_chf": 0}
     p = build_profile(ProfileInputs.from_upload(rows, answers))
     bonus = next(c for c in p.categories if c.category == "bonus")
     prior = load_peer_priors().groups["employed|26-35"].events["bonus"]
-    assert bonus.months_observed == 1  # December only
-    assert bonus.event.occurrence_posterior.a == pytest.approx(prior.a0)  # the June bonus is not counted
-    assert any(w.code == "EVENT_OUTSIDE_ELIGIBLE_MONTHS" for w in p.warnings)
+    assert bonus.event.eligible_months == [6, 12] and bonus.months_observed == 2
+    assert bonus.event.occurrence_posterior.a == pytest.approx(prior.a0 + 1)  # the June bonus counts
+    assert bonus.event.occurrence_posterior.b == pytest.approx(prior.b0 + 1)  # December without bonus
+    assert not any(w.code == "EVENT_OUTSIDE_ELIGIBLE_MONTHS" for w in p.warnings)
+    assert bonus.event.size_posterior.kappa == pytest.approx(prior.size_kappa0 + 1)
+    other = next(c for c in small_default().categories if c.category == "bonus")
+    assert other.event.eligible_months == [12]
+
+
+def small_default():
+    return build_profile("P00001")
 
 
 def test_schema_violation_fails_loudly_in_strict_mode(monkeypatch):

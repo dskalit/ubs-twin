@@ -78,15 +78,11 @@ def _stream(spec: CategorySpec, group: PeerGroupPriors, values: np.ndarray | Non
 def _event(spec: CategorySpec, group: PeerGroupPriors, priors: PeerPriors, values: np.ndarray,
            calendar: np.ndarray, warnings: list[Warning_]) -> tuple[CategoryPosterior, Category]:
     cat = spec.model_category
-    eligible = priors.eligible_months(cat)
     prior = group.events.get(cat) or default_event_prior()
-    mask = np.isin(calendar, eligible)
     occurred = values > 0
-    outside = int((occurred & ~mask).sum())
-    if outside:
-        warnings.append(Warning_(code="EVENT_OUTSIDE_ELIGIBLE_MONTHS", category=cat, message=(
-            f"{outside} {cat} occurrence(s) fall outside the eligible calendar months "
-            f"{list(eligible)} of the peer population and are ignored")))
+    # plan 01 §4.3: population eligible months plus the calendar months of the person's own occurrences
+    eligible = tuple(sorted(set(priors.eligible_months(cat)) | {int(m) for m in calendar[occurred]}))
+    mask = np.isin(calendar, eligible)
     hits = occurred & mask
     occurrence = BetaBernoulli(prior.a0, prior.b0).update(int(hits.sum()), int(mask.sum()))
     size = prior.size_nig().update(np.log(values[hits]))

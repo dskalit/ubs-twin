@@ -51,7 +51,7 @@ def test_household_and_housing_defaults(household, adults, children, rooms):
         adults, children, rooms)
 
 
-@pytest.mark.parametrize("status,workload", [("employed", 100), ("part_time", 50), ("self_employed", 0),
+@pytest.mark.parametrize("status,workload", [("employed", 100), ("part_time", 50), ("self_employed", 100),
                                               ("retired", 0), ("unemployed", 0), ("student", 0)])
 def test_workload_defaults_by_status(status, workload):
     p = mapped(first_profile(employment_status=status))
