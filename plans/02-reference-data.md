@@ -34,7 +34,7 @@ followed by these **standard columns**, in this order:
 | `metric` | string | what is measured, e.g. `gross_annual_salary_fte` |
 | `stat` | enum | `value`, `mean`, `median`, `p10`, `p25`, `p75`, `p90`, `sd`, `rate` |
 | `value` | number | finite number |
-| `unit` | enum | `CHF/month`, `CHF/year`, `CHF/semester`, `CHF`, `fraction`, `fraction/year`, `fraction/month`, `months`, `semesters`, `index`, `count` |
+| `unit` | enum | `CHF/month`, `CHF/year`, `CHF/semester`, `CHF/hour`, `CHF`, `years`, `fraction`, `fraction/year`, `fraction/month`, `months`, `semesters`, `index`, `count` |
 | `period` | string | reference period of the value: `YYYY`, `YYYY-MM` or `long_run` |
 | `source_id` | string | row in `reference-data/sources.csv` |
 | `quality` | enum | `official` (copied from an official source), `official_derived` (computed from official data by a documented script), `estimate` (non-official or own estimate, documented), `placeholder` |
@@ -203,7 +203,8 @@ Priority P1 = needed for milestone M3/M4; P2 = needed for phase-2 templates; P3 
 - Keys: `rule_id`, `scope` (`CH` or a canton code).
 - One row per parameter; `metric = value`. Initial rule ids:
   - Unemployment insurance: `alv_replacement_rate_standard`, `alv_replacement_rate_reduced_conditions`
-    (text in notes), `alv_replacement_rate_with_dependants`, `alv_min_contribution_months`,
+    (text in notes), `alv_replacement_rate_with_dependants`, `alv_low_income_threshold_monthly` (insured
+    monthly earnings up to which the 80 % rate applies, AVIG Art. 22 para. 2), `alv_min_contribution_months`,
     `alv_framework_period_months`, `alv_max_benefit_months_under_25`, `alv_max_benefit_months_standard`,
     `alv_waiting_days`.
   - Finance: `overdraft_interest_annual` (consumer-credit ceiling), `pillar3a_max_employed`.
