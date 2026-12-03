@@ -76,7 +76,8 @@ def test_goals_match_the_example_exactly(alexia_profile, example):
 
 def test_personal_factors_have_the_example_structure(alexia_profile, example):
     built = {c["category"]: c for c in alexia_profile.to_json_dict()["categories"]}
-    for name in ("rent", "health_insurance"):
+    for name in ("rent", "health_insurance", "transport"):
         theirs = next(c for c in example["categories"] if c["category"] == name)["personal_factor"]
         assert compatible(shape(built[name]["personal_factor"]), shape(theirs)) == []
-    assert built["transport"]["personal_factor"] is None  # transport table is phase 2: REFERENCE_MISSING
+    transport = built["transport"]["personal_factor"]  # transport table has real data (city reference, Lausanne)
+    assert transport["reference"]["table"] == "transport" and transport["reference"]["source_id"] != "placeholder"

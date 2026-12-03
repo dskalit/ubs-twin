@@ -11,6 +11,7 @@ from fintwin.engine.run import run_request
 from fintwin.engine.simulate import simulate_branch
 from fintwin.engine.streams import GROUPS
 from fintwin.engine.timeline import compile_branch
+from fintwin.reference.lookup import lookup
 
 DEBT = {"debt_id": "D1", "type": "car_loan", "principal_chf": 8_000.0, "annual_interest_rate": 0.04,
         "monthly_payment_chf": 300.0}
@@ -115,6 +116,7 @@ def test_lifestyle_factor_value_appears_in_the_trace_and_matches_the_amounts():
     after = [s for s in segs if s.from_t >= 6]
     assert after and all("lifestyle factor" in s.formula for s in after)
     value = next(i.value for s in after for i in s.inputs if i.name == "lifestyle factor applied")
-    assert 1.0 < value <= 4.0 ** 0.4 + 1e-9
+    eps = lookup("spending_elasticities", "income_elasticity", ("value", "mean"), {"model_category": "restaurants"}).value
+    assert 1.0 < value <= 4.0 ** eps + 1e-9  # income ratio is capped at 4; exponent = elasticity x preference
     before = [s for s in segs if s.to_t <= 6]
     assert before and not any("lifestyle factor" in s.formula for s in before)

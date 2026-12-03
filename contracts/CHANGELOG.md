@@ -9,3 +9,7 @@
 ## 1.0.0 — 2026-12-03 (example update)
 
 - `examples/scenario-result.example.json` regenerated from engine output (P00001, example request); no schema change.
+
+## 1.0.0 — 2026-12-03 (example update 2)
+
+- `examples/scenario-result.example.json` regenerated from engine output after the transport and spending-elasticity reference data were added; no schema change.

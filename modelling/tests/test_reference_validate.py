@@ -450,3 +450,12 @@ def test_real_aliases_cover_every_city_spelling_in_the_synthetic_data(monkeypatc
             assert key.level == "city", city
             from fintwin.reference.catalog import geo_chain
             assert GeoKey("canton", canton) in geo_chain(key), (city, canton)
+
+
+def test_ch_stays_a_valid_country_when_countries_catalogue_exists():
+    """Regression: the catalogue spread in ``_valid_ids`` used to overwrite ``country`` and drop CH."""
+    import pandas as pd
+
+    valid = V._valid_ids({"countries": pd.DataFrame({"country": ["DE", "FR"]})})
+    assert valid["country"] == {"DE", "FR", "CH"}
+    assert V._valid_ids({})["country"] is None

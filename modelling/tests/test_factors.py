@@ -7,7 +7,7 @@ import pytest
 from fintwin.profile.factors import age_group, compute_factors
 from fintwin.profile.models import Context, Education, Employment, Household
 from fintwin.profile.posterior import NIG
-from fintwin.reference.catalog import GeoKey
+from fintwin.reference.catalog import GeoKey, ReferenceMissing
 from fintwin.reference.lookup import lookup, value_at
 from fintwin.rng import named_stream
 
@@ -54,7 +54,17 @@ def test_factor_is_clamped_with_warning():
     assert low["rent"].value == 0.25 and any(w.code == "FACTOR_CLAMPED" for w in warnings)
 
 
-def test_missing_reference_gives_null_and_warning():
+def test_missing_reference_gives_null_and_warning(monkeypatch):
+    # transport now has real data: make the reference genuinely unresolvable instead
+    import fintwin.profile.factors as factors
+    real = factors.lookup
+
+    def no_transport(table, *args, **kwargs):
+        if table == "transport":
+            raise ReferenceMissing("no transport reference (test)")
+        return real(table, *args, **kwargs)
+
+    monkeypatch.setattr(factors, "lookup", no_transport)
     result, warnings = run({"transport": tight(80.0)}, {"transport": "transport"})
     assert result["transport"] is None
     assert [(w.code, w.category) for w in warnings] == [("REFERENCE_MISSING", "transport")]

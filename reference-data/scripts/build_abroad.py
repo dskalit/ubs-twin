@@ -7,7 +7,7 @@ Sources (rows in reference-data/sources.csv):
   oecd_taxing_wages_comp_2025  OECD Taxing Wages, single person without children, 100% of the average wage,
                                latest year (2025): GEBT (gross earnings, national currency), NIAT (net income after
                                taxes, national currency), AV_TW (average tax wedge, % of labour costs).
-                               -> metric median_net_earnings_monthly = NIAT / 12 x annual-average FX (CHF/month)
+                               -> metric net_earnings_monthly = NIAT / 12 x annual-average FX (CHF/month)
                                   metric tax_wedge_average = AV_TW / 100 (fraction of total labour costs)
   snb_exchange_rates_2026      SNB cubes devkua (annual average) and devkum (monthly average), CHF per unit
                                (SEK is quoted per 100 units and divided by 100).
@@ -16,9 +16,9 @@ Sources (rows in reference-data/sources.csv):
                                (see HEALTH below); other countries have no row because no separate premium exists
                                (payroll-financed or tax-financed systems: the cost is inside the tax wedge).
 
-IMPORTANT differences from the plan wording, repeated in every row's notes:
-  * `median_net_earnings_monthly` holds the OECD *average* (mean) full-time wage of the average worker, stat `mean`,
-    not a median: no source gives medians for all 9 countries on a comparable basis (Eurostat has no GB/US).
+Notes on the metrics (plan 02 §5.11):
+  * `net_earnings_monthly` holds the OECD average-worker net income, stat `mean` (a mean, not a median: no source
+    gives medians for all 9 countries on a comparable basis; Eurostat has no GB/US).
   * price_level_index is Eurostat's EU27 = 100 index; the engine uses ratios country / CH.
 
 Usage:  .venv/bin/python -I reference-data/scripts/build_abroad.py [--download]
@@ -143,11 +143,11 @@ def main() -> None:
         rate = 1.0 if c == "CH" else fx(cur, per)
         eur = net / 12 * rate
         fx_txt = "no conversion (CHF)" if c == "CH" else f"converted at the SNB annual average {rate:.5f} CHF per {cur}"
-        add(c, "median_net_earnings_monthly", "mean", eur, "CHF/month", per, OECD, "official_derived",
-            f"NOT A MEDIAN: OECD Taxing Wages average-worker net income after taxes (NIAT, single person without "
-            f"children, 100% of the average wage; gross earnings {gross:,.0f} {cur}, net {net:,.0f} {cur} per year) "
+        add(c, "net_earnings_monthly", "mean", eur, "CHF/month", per, OECD, "official_derived",
+            f"OECD Taxing Wages average-worker net income after taxes (NIAT, single person without "
+            f"children, 100% of the average wage; gross earnings {gross:,.0f} {cur}, net {net:,.0f} {cur} per year; a mean, not a median) "
             f"divided by 12 and {fx_txt}; net of income tax and employee social security (incl. payroll health "
-            f"contributions), before private premiums; metric name from plan 02 kept")
+            f"contributions), before private premiums")
         add(c, "tax_wedge_average", "value", wedge / 100, "fraction", per, OECD, "official",
             f"OECD Taxing Wages AV_TW: income tax plus employee and employer social security contributions less cash "
             f"benefits as a share of total labour costs, single person without children at 100% of the average wage; "
