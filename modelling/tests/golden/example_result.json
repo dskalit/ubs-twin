@@ -7974,7 +7974,7 @@
           "source_id": "fso_lse_monthly_wage_2024",
           "fallback_level": "region",
           "quality": "official_derived",
-          "source_note": "FSO LSE 2024 cube px-x-0304010000_205: great region 'Région lémanique' (Lake Geneva region), age total, sex total, occupation group CH-ISCO-19 '25 Spezialisten in der Informations- und Kommunikationstechnologie' (2-digit group 25), statistic 'Zentralwert'; occupation mapped to this group via ISCO-08 2512: ISCO 2512 software developers sit in sub-major 25 (ICT professionals); value is the group's,…"
+          "source_note": "median over 30 occupations of (regional median / Swiss median); first row: FSO LSE 2024 cube px-x-0304010000_205: great region 'Région lémanique' (Lake Geneva region), age total, sex total, occupation group CH-ISCO-19 '25 Spezialisten in der Informations- und Kommunikationstechnologie' (2-digit group 25), statistic 'Zentralwert'; occupation mapped to this group via ISCO-08 2512: ISCO 2512 softwar…"
          },
          {
           "name": "workload",
@@ -8341,7 +8341,7 @@
           "source_id": "fso_lse_monthly_wage_2024",
           "fallback_level": "region",
           "quality": "official_derived",
-          "source_note": "FSO LSE 2024 cube px-x-0304010000_205: great region 'Région lémanique' (Lake Geneva region), age total, sex total, occupation group CH-ISCO-19 '25 Spezialisten in der Informations- und Kommunikationstechnologie' (2-digit group 25), statistic 'Zentralwert'; occupation mapped to this group via ISCO-08 2512: ISCO 2512 software developers sit in sub-major 25 (ICT professionals); value is the group's,…"
+          "source_note": "median over 30 occupations of (regional median / Swiss median); first row: FSO LSE 2024 cube px-x-0304010000_205: great region 'Région lémanique' (Lake Geneva region), age total, sex total, occupation group CH-ISCO-19 '25 Spezialisten in der Informations- und Kommunikationstechnologie' (2-digit group 25), statistic 'Zentralwert'; occupation mapped to this group via ISCO-08 2512: ISCO 2512 softwar…"
          },
          {
           "name": "workload",
@@ -8708,7 +8708,7 @@
           "source_id": "fso_lse_monthly_wage_2024",
           "fallback_level": "region",
           "quality": "official_derived",
-          "source_note": "FSO LSE 2024 cube px-x-0304010000_205: great region 'Région lémanique' (Lake Geneva region), age total, sex total, occupation group CH-ISCO-19 '25 Spezialisten in der Informations- und Kommunikationstechnologie' (2-digit group 25), statistic 'Zentralwert'; occupation mapped to this group via ISCO-08 2512: ISCO 2512 software developers sit in sub-major 25 (ICT professionals); value is the group's,…"
+          "source_note": "median over 30 occupations of (regional median / Swiss median); first row: FSO LSE 2024 cube px-x-0304010000_205: great region 'Région lémanique' (Lake Geneva region), age total, sex total, occupation group CH-ISCO-19 '25 Spezialisten in der Informations- und Kommunikationstechnologie' (2-digit group 25), statistic 'Zentralwert'; occupation mapped to this group via ISCO-08 2512: ISCO 2512 softwar…"
          },
          {
           "name": "workload",
@@ -12269,7 +12269,7 @@
           "source_id": "fso_lse_monthly_wage_2024",
           "fallback_level": "region",
           "quality": "official_derived",
-          "source_note": "FSO LSE 2024 cube px-x-0304010000_205: great region 'Zürich' (Zurich), age total, sex total, occupation group CH-ISCO-19 '25 Spezialisten in der Informations- und Kommunikationstechnologie' (2-digit group 25), statistic 'Zentralwert'; occupation mapped to this group via ISCO-08 2512: ISCO 2512 software developers sit in sub-major 25 (ICT professionals); value is the group's, not the occupation's…"
+          "source_note": "median over 30 occupations of (regional median / Swiss median); first row: FSO LSE 2024 cube px-x-0304010000_205: great region 'Zürich' (Zurich), age total, sex total, occupation group CH-ISCO-19 '25 Spezialisten in der Informations- und Kommunikationstechnologie' (2-digit group 25), statistic 'Zentralwert'; occupation mapped to this group via ISCO-08 2512: ISCO 2512 software developers sit in su…"
          },
          {
           "name": "workload",
@@ -12636,7 +12636,7 @@
           "source_id": "fso_lse_monthly_wage_2024",
           "fallback_level": "region",
           "quality": "official_derived",
-          "source_note": "FSO LSE 2024 cube px-x-0304010000_205: great region 'Zürich' (Zurich), age total, sex total, occupation group CH-ISCO-19 '25 Spezialisten in der Informations- und Kommunikationstechnologie' (2-digit group 25), statistic 'Zentralwert'; occupation mapped to this group via ISCO-08 2512: ISCO 2512 software developers sit in sub-major 25 (ICT professionals); value is the group's, not the occupation's…"
+          "source_note": "median over 30 occupations of (regional median / Swiss median); first row: FSO LSE 2024 cube px-x-0304010000_205: great region 'Zürich' (Zurich), age total, sex total, occupation group CH-ISCO-19 '25 Spezialisten in der Informations- und Kommunikationstechnologie' (2-digit group 25), statistic 'Zentralwert'; occupation mapped to this group via ISCO-08 2512: ISCO 2512 software developers sit in su…"
          },
          {
           "name": "workload",
@@ -13003,7 +13003,7 @@
           "source_id": "fso_lse_monthly_wage_2024",
           "fallback_level": "region",
           "quality": "official_derived",
-          "source_note": "FSO LSE 2024 cube px-x-0304010000_205: great region 'Zürich' (Zurich), age total, sex total, occupation group CH-ISCO-19 '25 Spezialisten in der Informations- und Kommunikationstechnologie' (2-digit group 25), statistic 'Zentralwert'; occupation mapped to this group via ISCO-08 2512: ISCO 2512 software developers sit in sub-major 25 (ICT professionals); value is the group's, not the occupation's…"
+          "source_note": "median over 30 occupations of (regional median / Swiss median); first row: FSO LSE 2024 cube px-x-0304010000_205: great region 'Zürich' (Zurich), age total, sex total, occupation group CH-ISCO-19 '25 Spezialisten in der Informations- und Kommunikationstechnologie' (2-digit group 25), statistic 'Zentralwert'; occupation mapped to this group via ISCO-08 2512: ISCO 2512 software developers sit in su…"
          },
          {
           "name": "workload",
