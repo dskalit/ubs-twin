@@ -35,9 +35,9 @@ with something that can be demoed. Each milestone also has checks, so you know i
 3. Goals with probabilities; "after the simulated period" for `in_horizon: false`. Per goal also the gap
    (`median_gap_chf`) and the range at the target date (`liquid_at_target`); conflict sentences
    (`text.conflict_lines`) on the branch the user looks at ([06](06-display-rules.md)).
-5. With `options.compare_to` = the user's current path: `delta_vs_reference`, `text.comparison_reference`,
+4. With `options.compare_to` = the user's current path: `delta_vs_reference`, `text.comparison_reference`,
    `break_even.month` and `cash_low` as key figures ([05](05-reading-the-result.md)).
-4. "Assumptions to check" (`assumptions[]`), warnings per branch, disclaimer.
+5. "Assumptions to check" (`assumptions[]`), warnings per branch, disclaimer.
 
 **Done when:** all display rules in [06](06-display-rules.md) "Must" 1–4 and 7–9 are met.
 
