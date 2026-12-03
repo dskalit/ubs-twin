@@ -169,11 +169,13 @@ Summary: country 30
 | labour_market | 0 | 0 |
 | macro | 0 | 6 |
 | mortgage_rates | 0 | 0 |
+| property_prices | 0 | 2 |
 | rents | 0 | 0 |
 | rules | 0 | 11 |
 | salaries_graduates | 0 | 0 |
 | salaries_occupations | 0 | 0 |
 | social_contributions | 0 | 1 |
 | spending_elasticities | 0 | 0 |
+| transport | 0 | 21 |
 | tuition | 0 | 19 |
 
