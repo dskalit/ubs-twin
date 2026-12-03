@@ -6,17 +6,17 @@ Sources (all 2025, annual average of monthly values):
 - seco_unemployment_report_2025: SECO report "Arbeitslosigkeit in der Schweiz 2025" (PDF), read from
   the text layer with pypdf (extra dependency of this script only: `.venv/bin/pip install pypdf`):
     * rate by age band 15-24 / 25-49 / 50-64 (PDF p. 18, one decimal as published),
-    * mean duration of unemployment in days, total and by age band (PDF p. 12, table "F. Alter"),
+    * mean elapsed duration of unemployment in days, total (PDF p. 12, table "F. Alter"; notes only),
     * monthly average inflow into unemployment (PDF p. 9-10, "33 100", rounded to 100 as published).
 
 Rows written
 - unemployment_rate: country CH x {all, 15-24, 25-49, 50-64}; 26 cantons and 7 great regions x all.
   Canton x age band is not published by SECO in any table found, so it is left out (fallback: the
   CH row of the age band; plan 02 §6).
-- mean_unemployment_duration (months, stat mean): CH x {all, 15-24, 25-49, 50-64}.
-  This is SECO's published "mittlere Dauer der Arbeitslosigkeit": mean number of days since
-  registration of the persons registered as unemployed (an elapsed duration of the stock, not the
-  length of completed spells). days -> months = days / 30.4375 (365.25 / 12).
+- mean_unemployment_duration (months, stat mean, official_derived): CH x all only.
+  Little's law: mean completed spell = average registered unemployed / mean monthly inflow.
+  SECO's published elapsed duration (188.3 days = 6.2 months, a stock measure) is only quoted in notes.
+  Inflows by age band are not published, so no age-band rows.
 - monthly_job_loss_hazard (fraction/month, official_derived): CH x all only.
   = monthly inflow into unemployment / employed persons, with employed = labour force - registered
   unemployed and labour force = registered unemployed / unemployment rate (all from the files above).
@@ -161,23 +161,25 @@ def build() -> list[dict[str, str]]:
     assert seen == expected, expected ^ seen
 
     # age bands, CH only
-    p_pdf = {"rate": 18, "dur": 12}
+    p_pdf = {"rate": 18}
     for band in AGE_BANDS:
         add("country", "CH", band, "unemployment_rate", "rate", rep["rate"][band], "fraction", REPORT_ID,
             "official", f"SECO report 'Arbeitslosigkeit in der Schweiz 2025', PDF p. {p_pdf['rate']} text: "
             f"rate of the {band} year olds, annual average 2025, published rounded to 0.1 pp "
             f"({rep['rate'][band] * 100:.1f}%); canton x age band not published")
-    for band in ["all"] + AGE_BANDS:
-        days = rep["duration_days"][band]
-        add("country", "CH", band, "mean_unemployment_duration", "mean", days / DAYS_PER_MONTH, "months",
-            REPORT_ID, "official_derived",
-            f"SECO report 'Arbeitslosigkeit in der Schweiz 2025', PDF p. {p_pdf['dur']} table "
-            f"'Mittlere Dauer der Arbeitslosigkeit', {'total' if band == 'all' else 'age ' + band}: "
-            f"{days} days (annual average of monthly values 2025) / 30.4375 days per month; "
-            "elapsed duration since registration of the registered unemployed (stock), not completed spells")
+    n, r = cantons["Total"]
+    inflow = rep["inflow"]
+    elapsed = rep["duration_days"]["all"] / DAYS_PER_MONTH
+    add("country", "CH", "all", "mean_unemployment_duration", "mean", n / inflow, "months", REPORT_ID,
+        "official_derived",
+        f"Little's law (steady state): mean completed spell = stock / monthly inflow = average registered "
+        f"unemployed {n:,.0f} (T 3.3.2.3, 2025) / mean monthly inflow into unemployment {inflow:,} "
+        f"(SECO report 2025, PDF p. 9-10, rounded to 100). For comparison SECO's published mean elapsed "
+        f"duration of the stock is {rep['duration_days']['all']} days = {elapsed:.2f} months (PDF p. 12), "
+        "which is not the length of a completed spell; inflows by age band or canton are not published, "
+        "so no age-band rows")
 
     # job-loss hazard CH
-    n, r = cantons["Total"]
     labour_force = n / (r / 100)
     employed = labour_force - n
     hazard = rep["inflow"] / employed
