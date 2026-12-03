@@ -5,6 +5,7 @@ from __future__ import annotations
 import copy
 
 import numpy as np
+import pytest
 from engine_helpers import employed_profile, event, make_request, node
 
 from fintwin.analysis.assemble import scenario_result
@@ -27,7 +28,7 @@ def goal_profile():
     """Employed profile with a goal in the middle of the outcome range (probabilities away from 0 and 1)."""
     profile = employed_profile(cash=2_000.0)
     goal = copy.deepcopy(profile.goals[0])
-    goal.target_chf, goal.target_month = 20_000.0, "2030-06"
+    goal.target_chf, goal.target_month = 200_000.0, "2030-06"
     profile.goals[:] = [goal]
     return profile
 
@@ -40,7 +41,8 @@ def test_known_salary_item_reduces_sd_and_orders_the_range():
     assert 0 < item["sd_reduction_chf"] <= branch["uncertainty_breakdown"]["total_sd_chf"]
     rng = item["goal_probability_ranges"][0]
     assert rng["low_case_salary_chf"] < rng["high_case_salary_chf"]
-    assert rng["low_case_probability"] <= rng["high_case_probability"]
+    assert rng["low_case_probability"] < rng["high_case_probability"]
+    assert "CHF of 2027-01" in item["description"]
     assert [v["id"] for v in branch["value_of_information"]][-1] == "more_history_6m"
 
 
@@ -65,11 +67,11 @@ def test_identical_runs_are_computed_once():
     out = run_request(job_request(profile), profile)
     runs = AnalysisRuns(profile, out, 250)  # differs from the headline size: every re-run is a simulation
     outcome = out.by_id("root/a")
-    uncertainty_breakdown(outcome, runs.run)  # full + habits + salary + macro + shocks
+    uncertainty_breakdown(outcome, runs)  # full + habits + salary + macro + shocks
     assert runs.simulations == 5
-    value_of_information(profile, outcome, runs.run)  # + z=-0.674, z=+0.674, projected; z=0 equals the salary freeze
+    value_of_information(profile, outcome, runs)  # + z=-0.674, z=+0.674, projected; z=0 equals the salary freeze
     assert runs.simulations == 8
-    value_of_information(profile, outcome, runs.run)
+    value_of_information(profile, outcome, runs)
     assert runs.simulations == 8
 
 
@@ -100,3 +102,38 @@ def test_more_history_shrinks_the_spread():
     sd_full = np.std(runs.run(out.baseline).net_worth[:, -1])
     sd_proj = np.std(runs.run(out.baseline, projected=True).net_worth[:, -1])
     assert sd_proj < sd_full
+
+
+def test_goals_the_salary_does_not_move_are_left_out_of_the_ranges():
+    profile = goal_profile()
+    profile.goals[0].target_chf = 1.0  # reached in every future, whatever the salary
+    res = scenario_result(profile, job_request(profile), analysis_n_paths=300)
+    item = next(v for b in res["branches"] for v in b["value_of_information"] if v["id"] == "known_salary:j")
+    assert item["goal_probability_ranges"] == []
+
+
+def test_salary_chf_values_are_the_simulated_gross_at_the_quartiles_in_start_month_prices():
+    """``low_case_salary_chf`` / ``high_case_salary_chf`` equal the gross the simulation uses at z = -/+0.674,
+    deflated by the wage index to the prices of the request's start month."""
+    from fintwin.engine.config import load_engine_config
+    from fintwin.engine.params import draw_params
+    from fintwin.engine.step import Simulator
+    from fintwin.engine.streams import StreamFactory
+
+    profile = goal_profile()
+    out = run_request(job_request(profile), profile)
+    outcome = out.by_id("root/a")
+    item = value_of_information(profile, outcome, AnalysisRuns(profile, out, 300))[0]
+    assert item["id"] == "known_salary:j" and item["goal_probability_ranges"]
+    rng = item["goal_probability_ranges"][0]
+    salary = first_unknown_salary(outcome)
+    timeline, t = outcome.timeline, salary.salary.start_t
+    for z, key in ((-Z_QUARTILE, "low_case_salary_chf"), (Z_QUARTILE, "high_case_salary_chf")):
+        factory = StreamFactory(out.request.seed, 50)
+        params = draw_params(profile, timeline, factory, frozenset(), {salary.salary.slot: z},
+                             float(load_engine_config()["size_cap_z"]))
+        sim = Simulator(profile, timeline, factory, params, frozenset(), False)
+        gross = sim.salary_gross(salary, t) / sim.W[:, t] * sim.W[:, 0]  # nominal gross deflated to start month
+        assert np.allclose(gross, gross[0])
+        assert rng[key] == pytest.approx(float(gross[0]), abs=0.01)
+    assert rng["low_case_salary_chf"] < rng["high_case_salary_chf"]

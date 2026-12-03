@@ -10,7 +10,10 @@ from __future__ import annotations
 
 from collections.abc import Iterable, Mapping
 
+import numpy as np
+
 from fintwin.analysis.history import projected_profile
+from fintwin.analysis.noise import SdReduction, bootstrap_indices, sd_reduction
 from fintwin.engine.run import BranchOutcome, RunOutput
 from fintwin.engine.simulate import BranchRun, simulate_branch
 from fintwin.engine.timeline import Timeline, compile_branch
@@ -29,6 +32,7 @@ class AnalysisRuns:
         self._projected: Profile | None = None
         self._timelines: dict[str, Timeline] = {}
         self.simulations = 0  # number of simulate_branch calls (for tests)
+        self._idx: np.ndarray | None = None
 
     # -- canonical form -----------------------------------------------------------------------------
     @staticmethod
@@ -46,6 +50,17 @@ class AnalysisRuns:
         elif slots and all(f"salary:{s}" in frozen for s in slots):
             frozen = {f for f in frozen if not f.startswith("salary:")} | {"salary"}
         return frozenset(frozen), tuple(sorted(z.items()))
+
+    # -- noise rule ---------------------------------------------------------------------------------
+    @property
+    def bootstrap_idx(self) -> np.ndarray:
+        if self._idx is None:
+            self._idx = bootstrap_indices(self.out.request.seed, self.n_paths)
+        return self._idx
+
+    def sd_reduction(self, full: BranchRun, other: BranchRun) -> SdReduction:
+        """Reduction of the sd of end net worth from ``full`` to ``other`` with its noise (plan 04 §4)."""
+        return sd_reduction(full.net_worth[:, -1], other.net_worth[:, -1], self.bootstrap_idx)
 
     # -- runs ---------------------------------------------------------------------------------------
     def projected(self) -> Profile:
