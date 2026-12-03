@@ -18,7 +18,7 @@ transport,tables/transport.csv,P2,geo_level;geo_code;product,price,planned,SBB a
 spending_elasticities,tables/spending_elasticities.csv,P2,model_category,income_elasticity,planned,derived from FSO household budget survey
 countries,tables/countries.csv,P2,country,catalogue,planned,9 countries
 abroad,tables/abroad.csv,P2,country,price_level_index;median_net_earnings_monthly;tax_wedge_average;health_insurance_monthly;fx_chf_per_unit,planned,Eurostat; OECD; SNB
-mortgage_rates,tables/mortgage_rates.csv,P2,product,rate,planned,SNB data portal
+mortgage_rates,tables/mortgage_rates.csv,P2,product,rate,done,"SNB cube zikrepro monthly 2007-12 to 2026-10: fixed_5y, fixed_10y (mean and median); saron = SARON-linked mortgages with unlimited maturity, from 2021-01 only (series start); rate in fraction/year"
 property_prices,tables/property_prices.csv,P2,geo_level;geo_code;property_type,price_per_m2,planned,cantonal statistics
 family,tables/family.csv,P3,canton;child_age_band,child_allowance_monthly;childcare_daily_cost;child_direct_cost_monthly,planned,BSV; cantonal tariffs
 student_support,tables/student_support.csv,P3,canton,scholarship_mean_annual;share_receiving,planned,FSO scholarship statistics

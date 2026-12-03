@@ -167,6 +167,7 @@ Summary: country 30
 | income_tax | 0 | 0 |
 | labour_market | 0 | 0 |
 | macro | 0 | 6 |
+| mortgage_rates | 0 | 0 |
 | rents | 0 | 0 |
 | rules | 0 | 11 |
 | salaries_graduates | 0 | 0 |

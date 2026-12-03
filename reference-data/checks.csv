@@ -20,3 +20,4 @@ tuition,study_material_monthly,CHF/month,0,1000
 labour_market,unemployment_rate,fraction,0,0.5
 labour_market,monthly_job_loss_hazard,fraction/month,0,0.1
 labour_market,mean_unemployment_duration,months,0,48
+mortgage_rates,rate,fraction/year,0,0.15
