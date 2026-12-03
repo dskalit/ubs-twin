@@ -25,6 +25,22 @@ def quantile_values(x: np.ndarray, qs: tuple[int, ...]) -> dict[str, float]:
     return {qkey(q): r2(v) for q, v in zip(qs, pct, strict=True)}
 
 
+def quantile_mc_se(x: np.ndarray, qs: tuple[int, ...]) -> dict[str, float]:
+    """Monte Carlo standard error of the sample quantiles of a ``(N,)`` array (plan 04 §2), no extra runs.
+
+    Distribution-free, from order statistics: ``j± = N q ± 1.96 sqrt(N q (1 - q))`` (1-based ranks, lower rank
+    rounded down and upper rank up, both clipped to [1, N]) and ``se = (x_(j+) - x_(j-)) / (2 * 1.96)``.
+    """
+    n = len(x)
+    xs = np.sort(x)
+    q = np.asarray(qs, dtype=float) / 100.0
+    half = 1.96 * np.sqrt(n * q * (1.0 - q))
+    lo = np.clip(np.floor(n * q - half), 1, n).astype(int)
+    hi = np.clip(np.ceil(n * q + half), 1, n).astype(int)
+    se = (xs[hi - 1] - xs[lo - 1]) / (2.0 * 1.96)
+    return {qkey(k): r2(v) for k, v in zip(qs, se, strict=True)}
+
+
 def quantile_series(x: np.ndarray, points: list[int], qs: tuple[int, ...]) -> dict[str, list[float]]:
     """Quantiles over paths of a ``(N, T)`` array at the month indices ``points``."""
     pct = np.percentile(x[:, points], list(qs), axis=0, method="linear")
@@ -62,6 +78,7 @@ def summary_metrics(run: BranchRun, qs: tuple[int, ...]) -> dict[str, Any]:
     path_min = run.cash.min(axis=1)
     return {
         "net_worth_end": quantile_values(nw_end, qs),
+        "net_worth_end_mc_se": quantile_mc_se(nw_end, qs),
         "net_worth_end_real": quantile_values(real, qs),
         "p_cash_negative_ever": round(float(negative.any(axis=1).mean()), 4),
         "p_cash_negative_end": round(float(negative[:, -1].mean()), 4),

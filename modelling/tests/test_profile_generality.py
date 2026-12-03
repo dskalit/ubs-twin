@@ -20,6 +20,7 @@ def non_finite(node, path="") -> list[str]:
     return []
 
 
+@pytest.mark.slow
 def test_all_1200_profiles_build_and_validate():
     ids = list_profile_ids()
     assert len(ids) == 1200

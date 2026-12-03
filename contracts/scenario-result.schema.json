@@ -9,7 +9,7 @@
                "start_month", "horizon_months", "output_resolution", "quantiles", "disclaimer", "confidence",
                "baseline_branch_id", "branches", "sources", "assumptions", "warnings"],
   "properties": {
-    "schema_version": {"const": "1.0.0"},
+    "schema_version": {"const": "1.1.0"},
     "request_id": {"type": ["string", "null"]},
     "profile_id": {"type": "string"},
     "engine_version": {"type": "string"},
@@ -98,6 +98,7 @@
                    "median_months_cash_negative", "cash_low_p5", "goals", "delta_vs_baseline"],
       "properties": {
         "net_worth_end": {"$ref": "#/$defs/quantile_values"},
+        "net_worth_end_mc_se": {"$ref": "#/$defs/quantile_values", "description": "Monte Carlo standard error of each net_worth_end quantile (plan 04 section 2); optional in the schema, always emitted by the engine"},
         "net_worth_end_real": {"$ref": "#/$defs/quantile_values"},
         "p_cash_negative_ever": {"$ref": "#/$defs/fraction"},
         "p_cash_negative_end": {"$ref": "#/$defs/fraction"},
