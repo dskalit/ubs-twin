@@ -257,10 +257,11 @@ class EmploymentRuntime:
         r = g.rules
         if r is None or not g.netpays:
             return np.zeros_like(gross)
-        monthly = np.minimum(gross, r.alv_ceiling) / 12.0
+        pay = g.netpays[g.netpay_idx[t]]
+        monthly = np.minimum(gross, pay.limit("alv_ceiling", wage_index)) / 12.0
         repl = np.where((g.children[t] > 0) | (monthly <= r.low_income_threshold_monthly),
                         r.replacement_dependants, r.replacement_standard)
-        rate = g.netpays[g.netpay_idx[t]].tax_rate(gross, wage_index)
+        rate = pay.tax_rate(gross, wage_index)
         return repl * monthly * (1.0 - rate)
 
     # -- one month ----------------------------------------------------------------------------------

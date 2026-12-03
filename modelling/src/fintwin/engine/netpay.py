@@ -10,6 +10,8 @@
 
 ``W_tab`` is the wage growth from the tax table's period to the path's month: the rate is read at the income
 deflated to the table year (cantons compensate cold progression), so the 2018 ESTV rates stay usable.
+The ceilings and thresholds (ALV, NBU, BVG) of a year after the last table year are the last table value
+uprated to ``start_month`` and then grown with the path's wage index (plan 03 §7.2, stated approximation).
 """
 
 from __future__ import annotations
@@ -51,15 +53,28 @@ class NetPay:
     tax_y: np.ndarray
     f_tab: float
     inputs: tuple[TraceInput, ...] = ()
+    #: (limit name, uprating to start_month) of the limits that have no table value for this year and grow
+    #: with the path's wage index
+    indexed: tuple[tuple[str, float], ...] = ()
 
-    def social(self, gross: np.ndarray) -> np.ndarray:
+    def limit(self, name: str, wage_index: np.ndarray | float = 1.0) -> np.ndarray | float:
+        """A ceiling/threshold (``alv_ceiling``, ``nbu_ceiling``, ``bvg_entry``, ``bvg_coordination``,
+        ``bvg_upper``, ``bvg_min_coordinated``) in the path's wage level."""
+        value = getattr(self, name)
+        for key, base in self.indexed:
+            if key == name:
+                return value * base * wage_index
+        return value
+
+    def social(self, gross: np.ndarray, wage_index: np.ndarray | float = 1.0) -> np.ndarray:
         """Employee social contributions per year (CHF) for annual gross ``gross``."""
         gross = np.asarray(gross, dtype=float)
-        coordinated = np.maximum(np.minimum(gross, self.bvg_upper) - self.bvg_coordination,
-                                 self.bvg_min_coordinated)
-        bvg = np.where(gross >= self.bvg_entry, self.bvg_rate * coordinated, 0.0)
-        return (gross * self.ahv_rate + np.minimum(gross, self.alv_ceiling) * self.alv_rate + bvg
-                + np.minimum(gross, self.nbu_ceiling) * self.nbu_rate)
+        coordinated = np.maximum(np.minimum(gross, self.limit("bvg_upper", wage_index))
+                                 - self.limit("bvg_coordination", wage_index),
+                                 self.limit("bvg_min_coordinated", wage_index))
+        bvg = np.where(gross >= self.limit("bvg_entry", wage_index), self.bvg_rate * coordinated, 0.0)
+        return (gross * self.ahv_rate + np.minimum(gross, self.limit("alv_ceiling", wage_index)) * self.alv_rate
+                + bvg + np.minimum(gross, self.limit("nbu_ceiling", wage_index)) * self.nbu_rate)
 
     def tax_rate(self, gross: np.ndarray, wage_index: np.ndarray | float = 1.0) -> np.ndarray:
         """Effective tax rate at ``gross`` deflated by ``f_tab × wage_index`` (path index since start)."""
@@ -74,7 +89,7 @@ class NetPay:
 
     def net_annual(self, gross: np.ndarray, wage_index: np.ndarray | float = 1.0) -> np.ndarray:
         gross = np.asarray(gross, dtype=float)
-        return gross - self.social(gross) - self.tax(gross, wage_index)
+        return gross - self.social(gross, wage_index) - self.tax(gross, wage_index)
 
     def net_monthly(self, gross: np.ndarray, wage_index: np.ndarray | float = 1.0) -> np.ndarray:
         return self.net_annual(gross, wage_index) / 12.0
@@ -148,26 +163,35 @@ def build_netpay(refs: Refs, canton: str, household: str, age: int, month: str, 
     period = str(year)
     inputs: list[TraceInput] = []
 
-    def social(contribution: str, band: str, metric: str, stat: str, label: str) -> float:
+    indexed: list[tuple[str, float]] = []
+
+    def social(contribution: str, band: str, metric: str, stat: str, label: str, limit: str | None = None
+               ) -> float:
         ref = refs.lookup("social_contributions", metric, stat,
                           {"contribution": contribution, "age_band": band}, period=period)
         if ref is None:
             return 0.0
         inputs.append(ref_input(label, ref))
+        if limit is not None and ref.period.isdigit() and int(ref.period) < year:
+            up = refs.uprate(ref, start_month, "wage")  # table year -> start_month, then the path's index
+            indexed.append((limit, up.uprating_factor))
+            inputs.append(TraceInput(f"{label}: grows with your wage index after {ref.period}",
+                                     up.uprating_factor, "ratio", "reference", ref.source_id, ref.fallback_level,
+                                     ref.quality))
         return ref.value
 
     band = bvg_band(age)
     ahv = social("ahv_iv_eo", "all", "employee_rate", "rate", "AHV/IV/EO employee rate")
     alv = social("alv", "all", "employee_rate", "rate", "ALV employee rate")
-    alv_ceiling = social("alv", "all", "ceiling_chf_year", "value", "ALV salary ceiling")
+    alv_ceiling = social("alv", "all", "ceiling_chf_year", "value", "ALV salary ceiling", "alv_ceiling")
     nbu = social("nbu", "all", "employee_rate", "rate", "NBU employee rate")
-    nbu_ceiling = social("nbu", "all", "ceiling_chf_year", "value", "NBU salary ceiling")
+    nbu_ceiling = social("nbu", "all", "ceiling_chf_year", "value", "NBU salary ceiling", "nbu_ceiling")
     bvg_rate = social("bvg_savings", band, "employee_rate", "rate", f"BVG employee rate (age band {band})")
-    entry = social("bvg_savings", "all", "entry_threshold_chf_year", "value", "BVG entry threshold")
-    coord = social("bvg_savings", "all", "coordination_deduction_chf_year", "value", "BVG coordination deduction")
-    upper = social("bvg_savings", "all", "bvg_upper_limit_chf_year", "value", "BVG upper limit")
+    entry = social("bvg_savings", "all", "entry_threshold_chf_year", "value", "BVG entry threshold", "bvg_entry")
+    coord = social("bvg_savings", "all", "coordination_deduction_chf_year", "value", "BVG coordination deduction", "bvg_coordination")
+    upper = social("bvg_savings", "all", "bvg_upper_limit_chf_year", "value", "BVG upper limit", "bvg_upper")
     minc = social("bvg_savings", "all", "bvg_min_coordinated_salary_chf_year", "value",
-                  "BVG minimum coordinated salary")
+                  "BVG minimum coordinated salary", "bvg_min_coordinated")
     xs, ys, probe, f_tab, warns = _tax_ladder(
         str(catalog.reference_dir()), canton, household, float(cfg["tax_ladder_step_chf"]),
         float(cfg["tax_ladder_max_chf"]), start_month)
@@ -182,4 +206,5 @@ def build_netpay(refs: Refs, canton: str, household: str, age: int, month: str, 
         nbu_ceiling=nbu_ceiling if nbu_ceiling > 0 else float("inf"), bvg_rate=bvg_rate,
         bvg_entry=entry if entry > 0 else float("inf"), bvg_coordination=coord, bvg_upper=upper if upper > 0
         else float("inf"), bvg_min_coordinated=minc, tax_x=xs, tax_y=ys, f_tab=f_tab, inputs=tuple(inputs),
+        indexed=tuple(indexed),
     )

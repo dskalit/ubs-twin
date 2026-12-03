@@ -33,23 +33,25 @@ def test_bvg_entry_threshold_step(pay):
     below = float(pay.social(np.array([pay.bvg_entry - 0.01]))[0])
     at = float(pay.social(np.array([pay.bvg_entry]))[0])
     step = pay.bvg_rate * pay.bvg_min_coordinated
-    assert pay.bvg_entry == 23_040 and step > 0  # 2027 values
+    assert pay.bvg_entry == 23_040 and step > 0  # 2027 table values (no indexing in the table year)
+    assert "bvg_entry" not in dict(pay.indexed)
     assert at - below == pytest.approx(step + 0.01 * (pay.ahv_rate + pay.alv_rate + pay.nbu_rate), abs=1e-6)
 
 
 def test_alv_and_nbu_ceilings(pay):
-    gross = np.array([pay.alv_ceiling, pay.alv_ceiling + 10_000.0])
+    ceiling = float(pay.limit("alv_ceiling"))
+    gross = np.array([ceiling, ceiling + 10_000.0])
     social = pay.social(gross)
     # above the ceiling only AHV/IV/EO (and BVG, capped) grow
     assert social[1] - social[0] == pytest.approx(10_000.0 * pay.ahv_rate, rel=1e-9)
 
 
 def test_bvg_upper_limit_caps_the_coordinated_salary(pay):
-    g1, g2 = np.array([pay.bvg_upper + 1.0]), np.array([pay.bvg_upper + 50_000.0])
+    upper, alv, nbu = (float(pay.limit(k)) for k in ("bvg_upper", "alv_ceiling", "nbu_ceiling"))
+    g1, g2 = np.array([upper + 1.0]), np.array([upper + 50_000.0])
     d = pay.social(g2) - pay.social(g1)
-    expected = 49_999.0 * pay.ahv_rate + (min(pay.bvg_upper + 50_000.0, pay.alv_ceiling)
-                                          - min(pay.bvg_upper + 1.0, pay.alv_ceiling)) * pay.alv_rate \
-        + (min(pay.bvg_upper + 50_000.0, pay.nbu_ceiling) - min(pay.bvg_upper + 1.0, pay.nbu_ceiling)) * pay.nbu_rate
+    expected = 49_999.0 * pay.ahv_rate + (min(upper + 50_000.0, alv) - min(upper + 1.0, alv)) * pay.alv_rate \
+        + (min(upper + 50_000.0, nbu) - min(upper + 1.0, nbu)) * pay.nbu_rate
     assert d[0] == pytest.approx(expected, rel=1e-9)  # no BVG growth above the upper limit
 
 
@@ -108,3 +110,18 @@ def test_missing_tax_table_falls_back_with_warning(reference_copy):
     pay = build_netpay(refs, "VD", "single", 30, "2027-03", "2027-01")
     assert pay.tax_x.size == 0 or refs.warnings  # either the fixture has a table or a warning was recorded
     assert float(pay.tax_rate(np.array([50_000.0]))[0]) >= 0.0
+
+
+def test_limits_beyond_the_last_table_year_grow_with_the_wage_index():
+    late = build_netpay(Refs(), "VD", "single", 30, "2031-03", "2027-01")  # tables end in 2026 / 2027
+    keys = dict(late.indexed)
+    assert {"alv_ceiling", "nbu_ceiling", "bvg_entry", "bvg_upper"} <= set(keys)
+    for name in ("alv_ceiling", "bvg_entry", "bvg_upper", "bvg_coordination"):
+        assert late.limit(name, 1.25) == pytest.approx(1.25 * late.limit(name, 1.0))
+    assert late.limit("alv_ceiling", 1.0) == pytest.approx(148_200.0 * keys["alv_ceiling"])
+    # a salary just above the unindexed ceiling still pays ALV in a world with 25 % higher wages
+    gross = np.array([150_000.0])
+    assert late.social(gross, 1.25)[0] > late.social(gross, 1.0)[0] - 1e-9
+    # the table year itself is not indexed
+    table_year = build_netpay(Refs(), "VD", "single", 30, "2027-03", "2027-01")
+    assert table_year.limit("bvg_upper", 2.0) == table_year.bvg_upper

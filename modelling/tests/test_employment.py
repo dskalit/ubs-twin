@@ -100,7 +100,9 @@ def test_benefit_is_capped_at_the_alv_ceiling():
     group = make_group(hazard, mean_duration=10_000.0)
     paid, _ = run_months(runtime(group, 1, insured=True), group, 1, months=3, gross=300_000.0)
     rate = group.netpays[0].tax_rate(np.array([300_000.0]))[0]
-    assert paid[1, 0] == pytest.approx(0.7 * 148_200.0 / 12 * (1 - rate))
+    ceiling = float(group.netpays[0].limit("alv_ceiling"))
+    assert paid[1, 0] == pytest.approx(0.7 * ceiling / 12 * (1 - rate))
+    assert 148_200.0 <= ceiling < 150_000.0  # 2026 table value uprated to 2027
 
 
 def test_expected_unemployment_formula_recursion():
