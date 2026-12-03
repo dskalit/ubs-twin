@@ -1,4 +1,10 @@
-# 07 — demo2: use more of the twin's result
+---
+noteId: "47a69f70ef6a11f18b500b58daed47eb"
+tags: []
+
+---
+
+# 10 — demo2: use more of the twin's result
 
 Agreed with the owner on 2026-12-03 ("fix 1–3"). Front end only (`frontend/demo2/index.html`); no backend or
 contract change.

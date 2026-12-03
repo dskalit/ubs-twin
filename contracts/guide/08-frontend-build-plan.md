@@ -32,8 +32,12 @@ with something that can be demoed. Each milestone also has checks, so you know i
 1. Fan chart of `series.cash` and `series.net_worth` per branch, with a branch selector; markers at
    `events[].start_month`.
 2. Comparison table ([05](05-reading-the-result.md#branch-comparison-view-recommended)).
-3. Goals with probabilities; "after the simulated period" for `in_horizon: false`.
-4. "Assumptions to check" (`assumptions[]`), warnings per branch, disclaimer.
+3. Goals with probabilities; "after the simulated period" for `in_horizon: false`. Per goal also the gap
+   (`median_gap_chf`) and the range at the target date (`liquid_at_target`); conflict sentences
+   (`text.conflict_lines`) on the branch the user looks at ([06](06-display-rules.md)).
+4. With `options.compare_to` = the user's current path: `delta_vs_reference`, `text.comparison_reference`,
+   `break_even.month` and `cash_low` as key figures ([05](05-reading-the-result.md)).
+5. "Assumptions to check" (`assumptions[]`), warnings per branch, disclaimer.
 
 **Done when:** all display rules in [06](06-display-rules.md) "Must" 1–4 and 7–9 are met.
 
@@ -46,6 +50,8 @@ with something that can be demoed. Each milestone also has checks, so you know i
 3. Generated ids (`s1`, `s1_e1`), human `label`s; client-side checks for required fields and ranges; the
    server's `INVALID_PARAMS` highlights `details.param` of `details.event_id`.
 4. "Run": first with breakdown and value of information off (~1 s), then with them on.
+5. Life Path design: one route per aspect chained into one leaf; route previews as extra leaves of the same
+   request with `compare_to` = the current path ([04](04-scenarios-and-choices.md#aspects-and-routes-life-path-design)).
 
 **Done when:** a user can build "Master at EPFL → graduate job in Zurich" vs. "Job now" vs. "Move to
 Zurich (1 room)" without typing JSON, and see the results.
@@ -88,8 +94,10 @@ Loading states for 1–15 s runs; table views of the charts (accessibility); a "
 
 1. Pick Alexia (P00001), a student in Lausanne. Show what the twin learned (income vs. spending,
    confidence 82 %).
-2. Compare "job now" vs. "master at EPFL, then a job" vs. "master, then a job in Zurich". Show the fan
-   chart, the comparison table and the goal chances.
+2. Compare "job now" vs. "master at EPFL, then a job" vs. "PhD at EPFL, then a job" (recipe 1 in
+   [04](04-scenarios-and-choices.md#recipes-copy-and-adapt), `compare_to` = job now). Show the fan chart, the
+   goal chances and the conflict sentence: emergency savings by 2029 fall from 95 % to 1 % with the Master's,
+   to 57 % with the PhD, which is paid by the published EPFL scale (open its source).
 3. Open the Zurich rent: formula, official FSO source, "your rent level partly carried over".
 4. Show "what drives the uncertainty" (the future salary) and "knowing the salary would narrow it by
    CHF 18,000". Enter a salary offer and rerun.

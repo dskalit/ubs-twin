@@ -23,7 +23,7 @@ from fintwin.engine.months import month_index, month_list, months_between
 from fintwin.engine.netpay import NetPay, build_netpay, bvg_band, household_kind
 from fintwin.engine.refs import Refs, canton_region, city_info
 from fintwin.engine.request import Branch, ScenarioRequest
-from fintwin.engine.trace import (FORMULAS, TraceInput, TraceLayer, TraceSegment, config_input, profile_input,
+from fintwin.engine.trace import (FORMULAS, TraceInput, clip_note, TraceLayer, TraceSegment, config_input, profile_input,
                                   ref_input, user_input)
 from fintwin.events.base import EventSpec, Modifier
 from fintwin.profile.models import Category, Profile
@@ -240,9 +240,12 @@ class TimelineBuilder:
             self._region_factor[region] = None
             return 1.0, ()
         factor = float(np.median(ratios))
-        inputs = (TraceInput(f"wage level in region {region} vs. Switzerland (median over {len(ratios)} "
-                             "occupations)", factor, "ratio", "reference", first_ref.source_id, "region",
-                             first_ref.quality),)
+        regional = ref_input(f"wage level in region {region} vs. Switzerland (median over {len(ratios)} "
+                             "occupations)", first_ref, value=factor, unit="ratio", fallback_level="region")
+        regional = replace(regional, source_note=clip_note(
+            f"median over {len(ratios)} occupations of (regional median / Swiss median); first row: {first_ref.note}"
+            if first_ref is not None and first_ref.note else None))
+        inputs = (regional,)
         self._region_factor[region] = (factor, inputs)
         return factor, inputs
 

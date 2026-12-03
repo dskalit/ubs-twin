@@ -81,6 +81,25 @@ result shows this as wider ranges and a lower confidence.
 - `as_of_date` (optional form field, `YYYY-MM-DD`) sets "today": data after it is ignored. A date later than
   the data is ignored too. A malformed date gives `422` (`as_of_date must be a date YYYY-MM-DD`).
 
+### Start without transactions (questionnaire only)
+
+Upload a CSV that has **only the header line** and give `as_of_date`:
+
+```bash
+printf 'date,amount_chf,category\n' > empty.csv
+curl -s -X POST http://localhost:8000/profiles/upload \
+  -F transactions=@empty.csv -F as_of_date=2026-11-30 \
+  -F 'answers={"schema_version":"1.0.0","answers":{"about.age":24,"about.canton":"VD","about.employment_status":"student","money.cash_today_chf":8000}}'
+```
+
+Tested on 2026-12-03: the profile is built from typical values of similar people (peer group by employment status
+and age), with warnings such as `INSUFFICIENT_HISTORY` and `ASSUMPTION`, confidence about 0.06, and scenarios run normally.
+Without `as_of_date` the API answers `422` ("cannot tell which month the profile is for"). Tell the user plainly:
+"The twin does not know your spending yet; it uses typical values of people like you." The questions
+`money.monthly_net_income_chf` and `money.monthly_rent_chf` are shown in this case (`_system.has_transactions` =
+false) but are **not used by the model yet**; do not ask them, or say they are for later. A typed name
+(`display_name`) is not stored.
+
 ### Minimum answers for an upload
 
 `about.age`, `about.canton`, `about.employment_status`, `money.cash_today_chf`. Everything else has a

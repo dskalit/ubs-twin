@@ -169,6 +169,7 @@ def _relocation(b: TimelineBuilder, contexts: list[Context], active: np.ndarray,
 def build_groups(b: TimelineBuilder, contexts: list[Context]) -> tuple[list[JobGroup], bool]:
     """Job groups of the branch and whether the person starts with a full insurance history."""
     employed = np.array([c.employment_mode == "employed" for c in contexts])
+    doctoral = np.array([c.employment_mode == "doctoral" for c in contexts])
     status = b.profile.context.employment.status
     initial = status in b.cfg["job_loss_statuses"]
     rules = benefit_rules(b)
@@ -180,11 +181,16 @@ def build_groups(b: TimelineBuilder, contexts: list[Context]) -> tuple[list[JobG
         candidates.append((CURRENT, inc.active & employed, members, "income_main", None))
     for item in list(b.items.values()):
         if item.salary is not None:
-            candidates.append((item.salary.slot, item.active & employed, [item.item_id], None, item.item_id))
+            mask = employed | doctoral if item.salary.fixed_term else employed
+            candidates.append((item.salary.slot, item.active & mask, [item.item_id], None, item.item_id))
     for gid, active, members, base, salary_item in candidates:
         if not active.any():
             continue
-        hazard, mean_d, inputs = _hazard(b, contexts, active)
+        fixed_term = salary_item is not None and b.items[salary_item].salary.fixed_term
+        if fixed_term:  # fixed-term doctoral contract: it ends at its end date, it is not lost (plan 07 A)
+            hazard, mean_d, inputs = np.zeros(b.T), 4.0, ()
+        else:
+            hazard, mean_d, inputs = _hazard(b, contexts, active)
         netpays, idx = (_netpay_for_group(b, contexts, active) if salary_item is None else
                         (b.items[salary_item].salary.netpays, b.items[salary_item].salary.netpay_idx))
         relocation = _relocation(b, contexts, active, netpays, idx) if gid == CURRENT else None
@@ -193,7 +199,7 @@ def build_groups(b: TimelineBuilder, contexts: list[Context]) -> tuple[list[JobG
             netpays=netpays, netpay_idx=idx, age=np.array([c.age for c in contexts]),
             children=np.array([c.children for c in contexts]), rules=rules, base_item=base,
             salary_item=salary_item, initially_insured=initial and gid == CURRENT, inputs=inputs,
-            start_t=int(np.argmax(active)),
+            start_t=int(np.argmax(active)), fixed_term=fixed_term,
             workload_factor=b.workload_factor if gid == CURRENT and (b.workload_factor != 1.0).any() else None,
             **(relocation or {}),
         ))
@@ -202,7 +208,10 @@ def build_groups(b: TimelineBuilder, contexts: list[Context]) -> tuple[list[JobG
 
 
 def _add_group_traces(b: TimelineBuilder, g: JobGroup) -> None:
-    """Benefit item and the 'expected share unemployed' layer on the group's income items."""
+    """Benefit item and the 'expected share unemployed' layer on the group's income items (none for a
+    fixed-term contract, which has no job-loss process)."""
+    if g.fixed_term:
+        return
     for iid in g.income_items:
         item = b.items.get(iid)
         if item is not None:

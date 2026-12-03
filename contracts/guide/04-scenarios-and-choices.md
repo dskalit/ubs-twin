@@ -57,6 +57,31 @@ can come later. It only saves repeating the shared first choices and gives nicer
 Choices on the **root** apply to every branch (e.g. "I will buy a car for CHF 20,000 in 2028" in all
 scenarios).
 
+### Aspects and routes (Life Path design)
+
+The design shows **aspects** (study, career, housing, investing), each with several **routes**, and lets the user
+combine one route per aspect. The backend has no "aspect" object; build it from the tree like this:
+
+1. **The chosen path = one leaf.** Put the chosen route of every aspect into one chain: one child of the root
+   whose `events` are all the chosen choices, each with its own `start_month_offset` (order does not matter; the
+   engine sorts by month). At most **12 choices** per leaf.
+2. **Preview a route = a second leaf in the same request.** To show "current path vs this route", send one request
+   with two children of the root: the current chain, and the same chain with the one aspect swapped. Both are run
+   on the **same simulated futures** (paired), so their difference is precise. With `options.compare_to` set to the
+   current chain's branch id (result 1.3.0, see [05](05-reading-the-result.md)), every other branch also gets
+   `delta_vs_reference` and conflict lines against it.
+3. **Several previews at once:** add one leaf per alternative route (at most **16 leaves** per request,
+   `TOO_MANY_BRANCHES` above). 4 study × 3 housing × 3 career routes = 36 combinations is too many: preview
+   one aspect at a time, keeping the others at their chosen route.
+4. **Fast previews:** `n_paths` 500–1000 and `include_expected_path`, `include_uncertainty_breakdown`,
+   `include_value_of_information` set to `false`; when the user picks a route, run the full request (2,000 paths,
+   everything on). Identical requests are cached (`X-Cache: hit`), so going back is instant.
+5. **Separate requests** (e.g. one per screen) with the same `seed` are reproducible, but their differences are
+   **not paired**: subtracting medians of two requests is noisier. Prefer one request per comparison.
+
+Route names, blurbs and presets ("PhD at EPFL", "Cheaper flat") are frontend content; the backend only sees the
+choices and their params.
+
 ## The request (`POST /scenarios/run`)
 
 | Field | Required | Default | Allowed | Recommendation |
@@ -109,21 +134,21 @@ response**; the tables below are for orientation.
 
 ### `start_studies` — Start studies (phase 1)
 
-Enrol in a degree programme. Tuition is paid each semester; you can keep part of your current income; you may move to the university's city.
+Enrol in a degree programme. Tuition is paid each semester; you may move to the university's city. Bachelor and Master: you can keep part of your current income. PhD: paid as a doctoral researcher according to the published salary scale of the university (the national SNSF reference if the university has none in the data), for the whole duration.
 
 | Param | Type | Required | Default | Allowed values / range | Notes |
 |---|---|---|---|---|---|
 | `institution_id` | choice | yes | — | `GET /catalog/options/institutions` |  |
 | `level` | choice | yes | — | `bachelor`, `master`, `phd` |  |
 | `field_id` | choice | yes | — | `GET /catalog/options/fields_of_study` |  |
-| `duration_semesters` | integer | no | — | 1 – 14 semesters | Default: typical duration of the programme. |
+| `duration_semesters` | integer | no | — | 1 – 14 semesters | Default: typical duration of the programme; for a PhD 8 semesters (the SNSF funding period, listed in `assumptions`). |
 | `student_origin` | choice | no | `resident` | `resident`, `foreign` |  |
 | `relocate` | boolean | no | — |  | Default: yes if the university is in another city. |
 | `housing_rooms` | choice | no | — | `room_in_shared_flat`, `1`, `2`, `3` |  |
-| `side_income_mode` | choice | no | `keep_current` | `keep_current`, `fixed`, `none` |  |
+| `side_income_mode` | choice | no | — | `keep_current`, `fixed`, `none` | Default: `keep_current` for Bachelor and Master, `none` for a PhD (the doctoral salary replaces the current income). |
 | `side_income_monthly_chf` | currency | no | — | 0 – | Shown only if `side_income_mode` ∈ ['fixed']. |
 
-Effects shown to the user: Tuition each semester; Current study costs replaced; Optional move; Degree completed at the end.
+Effects shown to the user: Tuition each semester; Current study costs replaced; PhD: doctoral salary from the published scale; Optional move; Degree completed at the end.
 
 ### `start_job` — Start a job (phase 1)
 
@@ -305,17 +330,26 @@ All for demo person `P00001` (student in Lausanne). Build the profile first:
       "params": {"occupation_id": "graduate"}}]},
    {"id": "phd", "label": "PhD at EPFL, then a job", "children": [], "events": [
      {"id": "phd_e1", "template": "start_studies", "label": "PhD in computer science", "start_month_offset": 8,
-      "params": {"institution_id": "epfl", "level": "phd", "field_id": "computer_science", "duration_semesters": 8,
-                 "side_income_mode": "fixed", "side_income_monthly_chf": 3500}},
+      "params": {"institution_id": "epfl", "level": "phd", "field_id": "computer_science", "duration_semesters": 8}},
      {"id": "phd_e2", "template": "start_job", "label": "Job after the PhD", "start_month_offset": 56,
       "params": {"occupation_id": "graduate"}}]}
  ]}}
 ```
 
-> **PhD today:** in Switzerland doctoral students are employed and paid (roughly CHF 47,000–55,000 gross a
-> year). The engine does not model a doctoral salary yet (see [09](09-limitations-and-roadmap.md)).
-> Until then, use `side_income_mode: "fixed"` with a net monthly amount, as above (CHF 3,500 is an
-> illustrative net amount; it is not taxed in this workaround). Label it "estimated" in the UI.
+> **PhD = paid job.** In Switzerland doctoral candidates are employed by their university. With `level: "phd"`
+> the engine pays the **published doctoral salary scale** of the institution for each year of the PhD (ETH
+> Zurich, EPFL, UZH, UNIL), or the national SNSF reference (CHF 50,000 a year) for other institutions, then
+> warns `REFERENCE_FALLBACK`. The salary goes through normal net pay (social contributions, BVG, tax of the
+> canton of residence). There is no job loss during the fixed-term contract; after the PhD the normal rules
+> apply. Without `duration_semesters` a PhD lasts 8 semesters (the SNSF funds at most 4 years; listed in `assumptions`).
+> `side_income_mode` defaults to `none` for a PhD (the salary replaces the current income);
+> `keep_current` adds the current income on top. At the end, the degree becomes `phd`, so a following
+> `start_job` with `occupation_id: "graduate"` uses the PhD graduate salaries.
+>
+> **Show the justification:** the trace of the item `salary:<event_id>` has one input per year of the PhD,
+> "gross annual salary of the doctoral scale, year 1 of the PhD" (EPFL: CHF 55,225), with `source_id` and
+> `source_note` (where the figure is on the official scale), plus the wage-index growth to the start month. Link it as in [05 § Sources](05-reading-the-result.md) so the user can open the university's page
+> and find the same number.
 
 **2. Where to live: compare flats in Zurich** (moves 3 months from now):
 

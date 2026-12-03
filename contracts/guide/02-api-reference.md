@@ -34,7 +34,7 @@ call 6 or 7 first, otherwise you get `404 NOT_FOUND` ("build it first").
 ```
 
 `contracts_version` is the version of the request-side contracts (questionnaire, answers, request,
-profile). The scenario result carries its own `schema_version` (currently `1.1.0`).
+profile). The scenario result carries its own `schema_version` (currently `1.2.0`).
 `reference_data_hash` here is the full SHA-256 (64 hex characters); the scenario result has a **different,
 shorter** `reference_data_hash` (16 hex characters, computed over a different set of files). Don't compare
 the two; show the one from the result in an "about this calculation" footer.
@@ -163,6 +163,18 @@ Body: `ScenarioRequest` ([schema](../scenario-request.schema.json),
   }
 }
 ```
+
+`schema_version` of a request is `"1.1.0"` (requests with `"1.0.0"` are still accepted and behave as before).
+
+Request `options` (all optional):
+
+| Option | Default | Effect |
+|---|---|---|
+| `output_resolution` | `"month"` | `"year"`: one point per year in `series` (summaries are always computed on monthly data) |
+| `quantiles` | `[5,25,50,75,95]` | which quantiles `series` and the summaries contain (1 to 9 integers, 1 to 99) |
+| `include_expected_path`, `include_uncertainty_breakdown`, `include_value_of_information` | `true` | switch the heavy parts off for a fast first answer |
+| `compare_to` (1.1.0) | none | id of a branch of **this request** (`"baseline"` or the node ids joined by `/`, e.g. `"root/work_now"`). Every other branch is then also compared with it: `summary.delta_vs_reference`, `text.comparison_reference`, `summary.break_even.against` and the reference of `text.conflict_lines`. An unknown id gives `422 INVALID_REQUEST` with `details.param = "options.compare_to"` |
+| `balances` (1.1.0) | all five | subset of `["cash","investments","debt","net_worth","liquid"]`. `series` then holds `months` plus only these keys (smaller answer for a chart that needs one balance). Summaries are unchanged |
 
 Response: `ScenarioResult` ([schema](../scenario-result.schema.json),
 [example](../examples/scenario-result.example.json)): one block per branch plus a **baseline**

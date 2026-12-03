@@ -18,10 +18,17 @@ import numpy as np
 
 import fintwin
 from fintwin.analysis.breakdown import Breakdown, uncertainty_breakdown
-from fintwin.analysis.goals import GoalResult, goal_results, paired_delta
+from fintwin.analysis.goals import GoalResult, goal_conflicts, goal_results, paired_delta
 from fintwin.analysis.runs import AnalysisRuns
 from fintwin.analysis.splits import shock_splits, worst_decile_drivers
-from fintwin.analysis.summary import output_points, quantile_mc_se, series_block, summary_metrics
+from fintwin.analysis.summary import (
+    break_even,
+    cash_low,
+    output_points,
+    quantile_mc_se,
+    series_block,
+    summary_metrics,
+)
 from fintwin.analysis.voi import value_of_information
 from fintwin.engine.config import load_engine_config
 from fintwin.engine.run import BranchOutcome, RunOutput, run_request
@@ -32,7 +39,9 @@ from fintwin.explain.trace import expected_path_json
 from fintwin.profile.models import Profile
 from fintwin.reference import catalog
 
-SCHEMA_VERSION = "1.1.0"  # result schema: 1.1.0 added summary.net_worth_end_mc_se (requests stay 1.0.0)
+# result schema: 1.1.0 added summary.net_worth_end_mc_se, 1.2.0 source_note, 1.3.0 goal readings, comparison with any
+# branch, cash_low, break_even and options.balances (plan 09 §7; requests 1.1.0 add options.compare_to and balances)
+SCHEMA_VERSION = "1.3.0"
 BASELINE_LABEL = "Nothing changes"
 
 
@@ -62,8 +71,18 @@ def _funding_gap_sentence(outcome: BranchOutcome) -> str | None:
     return text.funding_gap_sentence(share, float(np.median(gap[gap > 0])))
 
 
+def branch_label(outcome: BranchOutcome) -> str:
+    """Label of a branch for sentences: the baseline's, else the labels of its path below the root joined by
+    ' / ' (the root only when the branch has no other node)."""
+    if outcome.branch.is_baseline:
+        return BASELINE_LABEL
+    path = outcome.branch.label_path
+    return " / ".join(path[1:] or path)
+
+
 def _text_block(outcome: BranchOutcome, goals: list[GoalResult], delta: dict | None,
-                breakdown: Breakdown | None) -> dict[str, Any]:
+                breakdown: Breakdown | None, ref_delta: dict | None, ref_outcome: BranchOutcome,
+                conflicts: list[dict]) -> dict[str, Any]:
     p5, p50, p95 = _end_quantiles(outcome)
     median_se = quantile_mc_se(outcome.run.net_worth[:, -1], (50,))["p50"]
     headline = text.headline(outcome.run.months[-1], p50, p5, p95, median_se)
@@ -71,12 +90,17 @@ def _text_block(outcome: BranchOutcome, goals: list[GoalResult], delta: dict | N
     if gap:
         headline = f"{headline} {gap}"
     top = breakdown.top if breakdown is not None else None
+    ref_label = branch_label(ref_outcome)
     return {
         "headline": headline,
         "goal_lines": [text.goal_line(g.name, g.target_month, g.probability, g.in_horizon, g.before_start)
                        for g in goals],
+        "conflict_lines": [text.conflict_line(c["goal"].name, c["goal"].target_month, c["p"], c["p_ref"], ref_label)
+                           for c in conflicts],
         "comparison": None if delta is None else text.comparison(delta["net_worth_end_median_difference"],
                                                                  delta["p_better_than_baseline"]),
+        "comparison_reference": None if ref_delta is None else text.comparison_reference(
+            ref_label, ref_delta["net_worth_end_median_difference"], ref_delta["p_better_than_reference"]),
         "uncertainty": None if top is None else text.uncertainty(GROUP_LABELS[top.group], top.share),
     }
 
@@ -93,12 +117,22 @@ def _events_json(outcome: BranchOutcome) -> list[dict]:
 
 
 def _branch_block(profile: Profile, out: RunOutput, outcome: BranchOutcome, runs: AnalysisRuns,
-                  baseline_goals: list[GoalResult]) -> tuple[dict[str, Any], Breakdown | None]:
+                  goals_by_branch: dict[str, list[GoalResult]]) -> tuple[dict[str, Any], Breakdown | None]:
     opts = out.request.options
     qs = opts.quantiles
     run = outcome.run
-    goals = goal_results(profile.goals, run)
+    goals = goals_by_branch[run.branch_id]
+    baseline_goals = goals_by_branch[out.baseline.run.branch_id]
     delta = None if outcome.branch.is_baseline else paired_delta(run, out.baseline.run, goals, baseline_goals)
+    # comparison with the branch named by options.compare_to, else with the baseline (plan 09 §7.2, §7.3)
+    ref = out.by_id(opts.compare_to or out.baseline.branch.branch_id)
+    is_ref = ref.branch.branch_id == outcome.branch.branch_id
+    ref_goals = goals_by_branch[ref.run.branch_id]
+    ref_delta = None
+    if opts.compare_to is not None and not is_ref:
+        ref_delta = {**paired_delta(run, ref.run, goals, ref_goals, reference=True),
+                     "reference_branch_id": ref.branch.branch_id}
+    conflicts = [] if is_ref else goal_conflicts(run, ref.run, goals, ref_goals)
     breakdown = uncertainty_breakdown(outcome, runs) if opts.include_uncertainty_breakdown else None
     voi = value_of_information(profile, outcome, runs) if opts.include_value_of_information else []
     points = output_points(run.cash.shape[1], opts.output_resolution)
@@ -108,13 +142,15 @@ def _branch_block(profile: Profile, out: RunOutput, outcome: BranchOutcome, runs
         "label_path": [BASELINE_LABEL] if outcome.branch.is_baseline else list(run.label_path),
         "is_baseline": outcome.branch.is_baseline,
         "status": run.status, "messages": list(run.messages), "events": _events_json(outcome),
-        "series": series_block(run, qs, opts.output_resolution),
-        "summary": {**summary_metrics(run, qs), "goals": [g.to_json() for g in goals], "delta_vs_baseline": delta},
+        "series": series_block(run, qs, opts.output_resolution, opts.balances),
+        "summary": {**summary_metrics(run, qs), "goals": [g.to_json() for g in goals], "delta_vs_baseline": delta,
+                    "delta_vs_reference": ref_delta, "cash_low": cash_low(run),
+                    "break_even": None if is_ref else break_even(run, ref.run)},
         "shock_splits": shock_splits(run), "worst_decile_drivers": worst_decile_drivers(run),
         "expected_path": None if expected is None else expected_path_json(expected, points),
         "uncertainty_breakdown": None if breakdown is None else breakdown.to_json(),
         "value_of_information": voi,
-        "text": _text_block(outcome, goals, delta, breakdown),
+        "text": _text_block(outcome, goals, delta, breakdown, ref_delta, ref, conflicts),
     }
     return block, breakdown
 
@@ -136,10 +172,11 @@ def scenario_result(profile: Profile, request: Mapping[str, Any], *, analysis_n_
     req = out.request
     n_analysis = int(analysis_n_paths if analysis_n_paths is not None else load_engine_config()["analysis_n_paths"])
     runs = AnalysisRuns(profile, out, n_analysis)
-    baseline_goals = goal_results(profile.goals, out.baseline.run)
+    qs = req.options.quantiles
+    goals_by_branch = {o.run.branch_id: goal_results(profile.goals, o.run, qs) for o in out.outcomes}
     branches, habits_share = [], {}
     for outcome in out.outcomes:
-        block, breakdown = _branch_block(profile, out, outcome, runs, baseline_goals)
+        block, breakdown = _branch_block(profile, out, outcome, runs, goals_by_branch)
         branches.append(block)
         share = None if breakdown is None else breakdown.share_of("habits")
         habits_share[outcome.branch.branch_id] = None if share is None else round(share, 4)

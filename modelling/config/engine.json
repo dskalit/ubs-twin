@@ -227,6 +227,13 @@
       "5_plus": 140
     }
   },
+  "goal_conflict": {
+    "_why": "Plan 09 §7.2, a judgement by the modelling owner's coordinator: a goal counts as in conflict with a choice only when its chance is at least min_drop_pp percentage points lower than on the comparison branch (a smaller drop is not worth a sentence) and the drop exceeds min_se_multiple standard errors of the paired difference (so Monte Carlo noise never creates a conflict line).",
+    "value": {
+      "min_drop_pp": 15,
+      "min_se_multiple": 2
+    }
+  },
   "home_price_warn_ratio": {
     "_why": "Placeholder (plan 03 §4.6): the home price per m2 is called far from the reference when it is below the first or above the second multiple of the reference price per m2. Only triggers the warning HOME_PRICE_FAR_FROM_REFERENCE; listed under assumptions.",
     "value": [0.5, 2.0]

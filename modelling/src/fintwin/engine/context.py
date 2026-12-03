@@ -24,7 +24,7 @@ class Context:
     children: int
     housing_rooms: str
     age: int
-    employment_mode: str  # student | employed | not_working
+    employment_mode: str  # student | employed | doctoral (paid, fixed-term) | not_working
     education_completed: str
     education_in_progress: str | None
     field_id: str | None

@@ -56,6 +56,8 @@ class RefValue:
     resolved_keys: Pairs  # sorted (key, value) pairs; ``keys_dict()`` gives a dict copy
     uprating_factor: float = 1.0
     warnings: Pairs = ()  # (code, message), e.g. ("REFERENCE_FALLBACK", "...")
+    note: str = ""  # ``notes`` of the table row used (where to find the number in the publication);
+    # interpolated values join the notes of the base rows with " | "
 
     def keys_dict(self) -> dict[str, str]:
         """``resolved_keys`` as a fresh dict (includes ``geo_level``/``geo_code`` and, if the period
@@ -92,6 +94,7 @@ class _Row(NamedTuple):
     source_id: str
     quality: str
     pk: Period | None  # sortable period, None for long_run
+    note: str = ""
 
 
 @dataclass(frozen=True)
@@ -115,6 +118,7 @@ def _index_in(directory: str, table: str) -> _Index:
         row = _Row(
             tuple(rec[c] for c in key_cols), rec["metric"], rec["stat"], float(rec["value"]), rec["unit"],
             rec["period"], rec["source_id"], rec["quality"], period_sort_key(rec["period"]),
+            str(rec["notes"]).strip(),
         )
         place = (rec["geo_level"], rec["geo_code"]) if has_geo else (None, None)
         groups[(row.metric, *place)].append(row)
@@ -233,7 +237,7 @@ def _make_ref(table: str, idx: _Index, row: _Row, place: GeoKey | None, requeste
     return RefValue(
         value=row.value, unit=row.unit, table=table, metric=row.metric, stat=row.stat, period=row.period,
         source_id=row.source_id, quality=row.quality, fallback_level=level,
-        resolved_keys=tuple(sorted(resolved.items())), warnings=tuple(notes),
+        resolved_keys=tuple(sorted(resolved.items())), warnings=tuple(notes), note=row.note,
     )
 
 
@@ -409,9 +413,10 @@ def _interpolated(table: str, idx: _Index, grid: list[tuple[float, _Row]], x_key
     upper = points[hi][2] or grid[0][1]
     ref = _make_ref(table, idx, upper, place, requested, wants, period, skip=xi)
     resolved = {**ref.keys_dict(), x_key: f"{x:g}"}
+    note = " | ".join(dict.fromkeys(r.note for r in (bracket or [upper]) if r.note))
     return replace(
         ref, value=float(value), resolved_keys=tuple(sorted(resolved.items())),
-        quality=worst_quality([r.quality for r in bracket] or [upper.quality]),
+        quality=worst_quality([r.quality for r in bracket] or [upper.quality]), note=note,
     )
 
 

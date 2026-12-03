@@ -164,6 +164,7 @@ Summary: country 30
 | table | placeholder | estimate |
 |---|---|---|
 | abroad | 0 | 1 |
+| doctoral_salaries | 0 | 0 |
 | health_insurance | 0 | 0 |
 | income_tax | 0 | 0 |
 | labour_market | 0 | 0 |

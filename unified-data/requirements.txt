@@ -1,0 +1,5 @@
+# build_dataset.py (the project environment)
+numpy
+pandas
+pyarrow
+# The pragmatiq generator runs in its own environment, .venv-pragmatiq; see README.md.

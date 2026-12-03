@@ -185,7 +185,7 @@ table.sb td b{font-weight:600}
 .opt b{font-weight:600}.opt span{color:var(--soft)}.opt small{grid-column:1/-1;color:var(--soft);font-size:12px}
 .opt.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
 .opt:hover{background:var(--panel)}
-/* choice details (plan 07): uncertainty bars, budget rows with "where from", risk lines */
+/* choice details (plan 10): uncertainty bars, budget rows with "where from", risk lines */
 .ubr{display:grid;grid-template-columns:1fr 44px;gap:2px 8px;font-size:12px;margin:6px 0;align-items:center}
 .ubr .bar{grid-column:1/-1;height:6px;background:var(--line)}.ubr .bar i{display:block;height:100%;background:var(--red)}
 .ubr span:last-of-type{text-align:right;font-weight:600}
@@ -450,7 +450,7 @@ async function runMany(list){
  return keys.map(k=>cache.get(k)||null)}
 const toEvents=(evs,i)=>evs.map((e,j)=>({id:`b${i}e${j}`,template:e.template,...(e.label?{label:e.label.slice(0,60)}:{}),
  start_month_offset:Math.max(0,Math.min(N-1,Math.round(e.start))),params:clean(e.params)}));
-// one choice in detail (plan 07): the same scenario run alone with the twin's explanations switched on
+// one choice in detail (plan 10): the same scenario run alone with the twin's explanations switched on
 // (expected path with formulas and sources, what drives the spread, what would help to know, risk splits); ~5 s, then cached
 LS.det=LS.det||{};
 const dcache=new Map();
@@ -769,7 +769,7 @@ function openChoice(id){const c=C(id),on=committed[slot(c)]===id,t=TPL[c.tpl];
  forSheet(list,r=>{$('pl').innerHTML=plain(c,r[0],r[1]);if(fork)paintFork(c,r.slice(2));if(inv)drawInv(c,r[1])})
   .then(()=>runDetail(evsWith(c))).then(d=>{if(my===sheetSeq&&$('dt'))paintDetail(c,d)})})}
 
-/* ---- choice details (plan 07) ---- */
+/* ---- choice details (plan 10) ---- */
 // an input value with its unit, as the twin reports it
 function fv(v,u){if(typeof v!=='number')return String(v);u=u||'';
  if(u.startsWith('CHF'))return fmt(v)+u.slice(3).replace('/month','/mo').replace('/year','/yr');

@@ -62,8 +62,21 @@ def goal_line(name: str, month: str, probability: float | None, in_horizon: bool
     return f"'{name}' ({month}) is after the end of this simulation."
 
 
+def conflict_line(goal_name: str, month: str, p: float, p_reference: float, reference_label: str) -> str:
+    """One goal whose chance is clearly lower on this path than on the comparison branch (plan 09 §7.2). The
+    gap in points is the difference of the rounded whole percents, so the three numbers always agree."""
+    points = int(math.floor(p_reference * 100.0 + 0.5)) - int(math.floor(p * 100.0 + 0.5))
+    return (f"'{goal_name}' by {month}: chance {pct(p)} % on this path vs {pct(p_reference)} % on "
+            f"'{reference_label}' ({points} points lower).")
+
+
 def comparison(median_difference: float, p_better: float) -> str:
     return (f"Compared with changing nothing: median difference {chf(median_difference)}; better in "
+            f"{pct(p_better)} % of futures.")
+
+
+def comparison_reference(reference_label: str, median_difference: float, p_better: float) -> str:
+    return (f"Compared with '{reference_label}': median difference {chf(median_difference)}; better in "
             f"{pct(p_better)} % of futures.")
 
 
