@@ -3,7 +3,8 @@
 Turns any user's transactions and questionnaire answers into a Bayesian profile, combines it with sourced
 reference data, and simulates decision trees of life choices with Bayesian Monte Carlo.
 
-**Status:** planned, no code yet (milestone M0). Start with [plans/README.md](../plans/README.md).
+**Status:** implemented (profile, reference data, engine, analysis, API; validation reports in `validation/reports/`).
+Plans: [plans/README.md](../plans/README.md). Frontend integration: [contracts/guide/README.md](../contracts/guide/README.md).
 
 | Folder | Plan | Content |
 |---|---|---|

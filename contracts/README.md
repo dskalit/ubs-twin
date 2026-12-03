@@ -16,8 +16,10 @@ Rules and versioning: [plans/05-interfaces-and-api.md](../plans/05-interfaces-an
 
 ## Notes for the frontend
 
-- **Examples are illustrative.** The numbers in `examples/` are not engine output; reference values are
-  placeholders until `reference-data/` is filled. The shapes are exact.
+- **Start with the [frontend integration guide](guide/README.md)**: how to run the backend, every endpoint,
+  the questionnaire, the choices, every result field, display rules and a build plan.
+- `examples/scenario-result.example.json` is real engine output for the example request (demo person P00001);
+  `examples/profile.example.json` and the other examples are valid documents with exact shapes.
 - `options_source: "catalog:<kind>"` → fetch `GET /catalog/options/<kind>`; `depends_on` filters the options
   by the answer of another question (`filter_key` is a field of each option, e.g. `canton` for cities).
 - `show_if` hides a question/param unless the referenced answer is in the list. `_system.has_transactions`
