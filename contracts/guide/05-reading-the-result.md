@@ -2,7 +2,11 @@
 
 `POST /scenarios/run` returns a `ScenarioResult`
 ([schema](../scenario-result.schema.json), [full real example](../examples/scenario-result.example.json),
-demo person P00001, 60 months, yearly points). All numbers below come from that example.
+demo person P00001, 60 months, yearly points). The numbers below come from engine runs of that request; a run
+on your machine can differ in the last digits, or slightly more after model updates, but the shape is exact.
+
+If you change `options.quantiles` (default `[5, 25, 50, 75, 95]`), the keys of every quantile object change
+accordingly (e.g. `[10, 50, 90]` → `p10`, `p50`, `p90`). Keep the default unless you have a reason.
 
 ## How to think about the numbers
 

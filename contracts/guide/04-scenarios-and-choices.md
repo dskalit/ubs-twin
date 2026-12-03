@@ -78,7 +78,8 @@ scenarios).
 Node: `{"id", "label", "events": [...], "children": [...]}`. All four are required; use empty arrays.
 Event: `{"id", "template", "label"?, "start_month_offset", "params": {...}}`.
 
-Limits: ids match `^[a-z0-9_-]{1,40}$` and are **unique across the whole tree** (nodes and events);
+Limits: ids match `^[a-z0-9_-]{1,40}$`; node ids must be unique and event ids must be unique (keeping
+all ids unique across the tree is simplest);
 at most **16 branches**, at most **12 choices per branch**; labels ≤ 80 characters. Generate ids such as
 `s1`, `s1_e2`, and keep human text in `label`.
 
@@ -331,7 +332,7 @@ All for demo person `P00001` (student in Lausanne). Build the profile first:
 ```
 
 The monthly rent of each option after the move is in `branches[].expected_path.line_items[]` with
-`item_id = "rent"` (see [05](05-reading-the-result.md#expected-path-and-where-does-this-come-from)).
+`item_id = "rent"` (see [05](05-reading-the-result.md#expected_path-where-does-the-money-go-and-where-does-this-come-from)).
 
 **3. Spend less and save for a trip:** `recurring_change` with
 `{"label": "Fewer restaurant visits", "target": "restaurants", "mode": "percent", "value": -30}`, plus a goal

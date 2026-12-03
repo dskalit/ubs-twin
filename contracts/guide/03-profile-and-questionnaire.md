@@ -13,13 +13,18 @@ run starts from a profile. There are two ways to get one:
 
 1. `GET /profiles/dataset` → show a picker (name, age, status, city), with filters.
 2. On selection: `POST /profiles/dataset/{id}` with an empty body → profile.
-3. Show the questionnaire **pre-filled from the profile** (mapping below). When the user changes
-   answers, send **only the changed answers** with the same call; it rebuilds the profile under the
-   same id.
+3. Show the questionnaire **pre-filled from the profile** (mapping below). Keep an `answers` object in
+   the frontend state with **every answer the user has changed so far**. On each change, send that
+   **whole object** with the same call; it rebuilds the profile under the same id.
+
+   **Important:** each call starts again from the data plus the answers in *that* call; earlier calls are
+   not remembered. If you send `{about.housing_rooms: "2"}` and later only
+   `{habits.risk_tolerance: "high"}`, the rooms go back to the data's value. Always send all overrides
+   together.
 
 ### Suggested demo personas
 
-All 1,200 people work, but their synthetic rents and health premiums are not calibrated to real Swiss
+All 1,200 people can be simulated, but their synthetic rents and health premiums are not calibrated to real Swiss
 prices: rents are about 1.8× typical on average, and premiums lower than real ones. These people pay
 close to typical rent, so moves and comparisons look most realistic:
 
@@ -48,7 +53,7 @@ CSV (with a header row) or a JSON array of objects. One row per transaction:
 
 Categories understood today: `salary_or_support`, `annual_bonus`, `housing_rent`, `health_insurance`,
 `transport`, `telecom`, `utilities`, `groceries`, `pharmacy`, `restaurants`, `retail`, `leisure`, `travel`,
-`unexpected_expense`, `study_costs`. These are the ledger categories of the challenge data; see
+`unexpected_expense`, `education` (study costs). These are the ledger categories of the challenge data; see
 `modelling/config/category_map.csv`. Rows with any other category are kept as `other_expense` (money out) or
 `other_income` (money in), with the warning `UNKNOWN_CATEGORY`.
 
@@ -65,10 +70,23 @@ person's rows from `Data/synthetic-transactions.csv` (filter on `profile_id`; th
 Ideally the file covers **12–24 months**. With fewer months the profile is less certain, and the
 result shows this as wider ranges and a lower confidence.
 
+**After every upload, check the profile** before running scenarios:
+
+- `history.months_used`: complete months used. The last month of a file is dropped if it is incomplete,
+  and so is any month after `as_of_date`; both are listed in `history.dropped_months`. With `0` months
+  (e.g. every row invalid) the API still returns a profile (200) built only from typical values of
+  similar people, with warnings such as `ROWS_DROPPED_INVALID` and `INSUFFICIENT_HISTORY`: tell the user
+  the file could not be used.
+- `warnings[]`: show them (codes below).
+- `as_of_date` (optional form field, `YYYY-MM-DD`) sets "today": data after it is ignored. A date later than
+  the data is ignored too. A malformed date gives `422` (`as_of_date must be a date YYYY-MM-DD`).
+
 ### Minimum answers for an upload
 
 `about.age`, `about.canton`, `about.employment_status`, `money.cash_today_chf`. Everything else has a
-default. Without these the API answers `422 PROFILE_INPUT_ERROR` and names the missing ones.
+default (used defaults are reported as `ASSUMPTION` warnings). Without these four the API answers
+`422 PROFILE_INPUT_ERROR` and names the missing ones. Note that `money.cash_today_chf` has
+`"required": false` but `"required_in": ["upload"]` in the questionnaire (see the table below).
 
 ## The questionnaire: how to render it
 
@@ -80,7 +98,8 @@ Each section is `{id, title, description, questions[]}`. Each question has:
 | `id` | e.g. `about.age` | key in the answers object |
 | `type` | `single_choice`, `number`, `currency`, `month`, `boolean`, `text`, `list` | which input component |
 | `label`, `help` | text | label and help tooltip |
-| `required` | bool | required in **upload** mode; for demo people everything is optional |
+| `required` | bool | **ask the user** (show it as a normal, non-optional field); the backend still has a default for most of them, so it never rejects a missing one except the four upload minimums above |
+| `required_in` | e.g. `["upload"]` | strictly required in that mode: the backend rejects the upload without it (today only `money.cash_today_chf`) |
 | `default` | value | pre-select it; you may omit the answer, because the backend uses the same default |
 | `options` | `[{value, label}]` | inline choices |
 | `options_source` | `"catalog:<kind>"` | load `GET /catalog/options/<kind>` |
@@ -95,13 +114,14 @@ Answer formats:
 | `type` | Send | Example |
 |---|---|---|
 | `number`, `currency` | number | `"about.age": 30`, `"money.cash_today_chf": 5000` |
-| `single_choice` | the option's `value` (always a string, e.g. rooms `"2"`) | `"about.housing_rooms": "2"` |
+| `single_choice` | the option's `value` exactly as given in `options` (usually a string, e.g. rooms `"2"`; for `habits.spending_flexibility_pct` the values are numbers `0`, `10`, `20`, `30`) | `"about.housing_rooms": "2"` |
 | `month` | `"YYYY-MM"` | `"money.income_ends_month": "2027-08"` |
 | `boolean` | `true` / `false` | |
 | `list` | array of objects with the `item_fields` ids | `"goals.list": [{"name": "Trip", "type": "travel", "target_chf": 3000, "target_month": "2028-06", "priority": "medium"}]` |
 
-Wrap the answers: `{"schema_version": "1.0.0", "answers": { … }}`. Omit unanswered questions; don't send
-`null` for them.
+Wrap the answers: `{"schema_version": "1.0.0", "answers": { … }}`. Both keys are required; without
+`schema_version` the error message is confusing (`'answers' does not match any of the regexes`). Omit
+unanswered questions; don't send `null` for them.
 
 **Percent fields:** the debt `annual_interest_rate` is entered in % (e.g. `3.5`); the backend converts it.
 `habits.spending_flexibility_pct` is a choice whose values are already numbers in %.
@@ -115,7 +135,7 @@ put the rest behind "More details (optional)":
 |---|---|---|
 | About you | `about.age` | age-dependent rules (pension contributions, health premiums, unemployment benefits) |
 | | `about.canton` + `about.city` | tax, rent, health premium of where you live |
-| | `about.housing_rooms` | reference rent today and after moves |
+| | `about.housing_rooms` | the typical rent you are compared with, and the default flat size after moves (today's rent itself is learned from the transactions, so changing this alone does not change the "nothing changes" branch) |
 | | `about.household_adults` + `about.household_children` | tax, health premiums |
 | | `about.employment_status` (+ `about.occupation_id`, `about.workload_pct` if working) | today's job and the risk of losing it |
 | | `about.education_completed` (+ `about.education_in_progress`) | salary after studies |
@@ -124,7 +144,7 @@ put the rest behind "More details (optional)":
 | | `habits.risk_tolerance` | how savings are invested |
 
 For a **demo person**, pre-fill the "About you" screen from the profile and let the user confirm or
-change it. Only send answers the user actually changed. "More details" covers
+change it. Send the answers the user actually changed (all of them, every time). "More details" covers
 `money.investments_chf`, `money.debts`, `money.income_ends_month`, `habits.lifestyle_when_income_rises`,
 `habits.spending_flexibility_pct`, `habits.emergency_buffer_chf`, `habits.planned_changes`,
 `habits.monthly_saving_chf`. Their defaults are listed in the result under "assumptions".
@@ -140,14 +160,18 @@ change it. Only send answers the user actually changed. "More details" covers
 | `about.household_adults` / `_children` | `context.household.adults` / `.children` |
 | `about.employment_status` | `context.employment.status` |
 | `about.workload_pct` | `context.employment.workload_pct` |
-| `about.occupation_id` | `context.employment.occupation_id` |
-| `about.education_completed` / `_in_progress` / `_field` | `context.education.highest_completed` / `.in_progress` / `.field_id` |
+| `about.occupation_id` | `context.employment.occupation_id` (**`null` for all demo people**: leave the field empty) |
+| `about.education_completed` / `_in_progress` / `_field` | `context.education.highest_completed` / `.in_progress` / `.field_id`. **`highest_completed` is `"unknown"` for most non-student demo people**, which is not an option of the question: leave it unselected and don't send it unless the user picks a value |
 | `money.cash_today_chf` | `state.cash_chf` |
 | `money.investments_chf` | `state.investments_chf` |
+| `money.debts` | `state.debts[]`: same fields, but `annual_interest_rate` is a **fraction** in the profile (`0.0769`) and **percent** in the question (`7.69`): multiply by 100 |
+| `money.income_ends_month` | `preferences.income_ends_month` |
 | `goals.list` | `goals[]` (without `goal_id`) |
-| `habits.*` | `preferences.*` (`risk_tolerance`, `monthly_saving_chf`, `spending_flexibility_pct`, `emergency_buffer_chf`, …) |
+| `habits.lifestyle_when_income_rises` | `preferences.lifestyle_choice` (`keep_same`, `moderate`, `follow_income`) |
+| `habits.risk_tolerance`, `habits.monthly_saving_chf`, `habits.spending_flexibility_pct`, `habits.emergency_buffer_chf`, `habits.planned_changes` | `preferences.` + the same name |
 
-The `maps_to` field of each question gives the same mapping, so you can pre-fill generically.
+The `maps_to` field of each question gives the same path, so you can pre-fill generically, applying the three
+special cases above (unknown education, debt rate in %, `null` occupation).
 
 ## What to show from the profile
 
@@ -185,7 +209,13 @@ Suggested profile screen:
   probability that a prediction is right; don't present it as accuracy.
 - **Net flow:** `net_flow_mean_chf` = typical monthly income minus spending (negative = spending more
   than earning).
-- **Warnings:** show `warnings[].message` in a small "notes" area.
+- **Warnings:** show `warnings[].message` in a small "notes" area. Codes you may see: `ASSUMPTION`
+  (a default was used), `REFERENCE_MISSING`, `REFERENCE_FALLBACK`, `FACTOR_CLAMPED`, `CATEGORY_NOT_OBSERVED`,
+  `INSUFFICIENT_HISTORY`, `ROWS_DROPPED_INVALID`, `DUPLICATE_TRANSACTIONS`, `SIGN_MISMATCH`,
+  `FUTURE_TRANSACTIONS`, `UNKNOWN_CATEGORY`, `CITY_UNKNOWN`, `PEER_GROUP_FALLBACK`. The `message` is always
+  readable; show it as it is.
+- **`model`** of a category: `stream` = a regular monthly amount (rent, groceries); `event` = something that
+  happens in some months only (bonus, unexpected expenses).
 
 Note: `state.cash_chf` can be negative for synthetic people (an overdraft in the data). The simulation
 handles it.

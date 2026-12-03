@@ -68,13 +68,15 @@ citation.
 
 1. Questionnaire rendered from `GET /questionnaire`: the 9 core questions first, the rest under "more
    details" ([03](03-profile-and-questionnaire.md#which-questions-to-show-first-recommended-for-version-1));
-   pre-filled from the profile for demo people; on change → rebuild the profile (only changed answers),
-   then rerun.
+   pre-filled from the profile for demo people; on change → rebuild the profile with **all** answers the
+   user changed so far (see [03](03-profile-and-questionnaire.md#a-demo-person)), then rerun.
 2. Upload: file + answers as multipart ([02](02-api-reference.md#7-post-profilesupload)); show
    `PROFILE_INPUT_ERROR` messages next to the form.
 
-**Done when:** changing "home" from 1 to 2 rooms for P00001 changes the rent in the result; an upload of a
-demo person's exported rows produces a `U-…` profile.
+**Done when:** for P00001, changing the risk tolerance and then the goal keeps both changes in the
+rebuilt profile; changing "home" from 1 to 2 rooms changes the rent after a **move** (e.g. the Zurich branch
+of the example), not in "nothing changes"; an upload of a demo person's exported rows produces a `U-…`
+profile with `history.months_used` > 0.
 
 ## F6 — Polish
 
