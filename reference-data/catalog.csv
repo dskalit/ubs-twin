@@ -5,7 +5,7 @@ fields_of_study,tables/fields_of_study.csv,P1,field_id,catalogue,planned,15 fiel
 occupations,tables/occupations.csv,P1,occupation_id,catalogue,planned,30 occupations with ISCO-08
 institutions,tables/institutions.csv,P1,institution_id,catalogue,planned,19 universities and UAS
 salaries_graduates,tables/salaries_graduates.csv,P1,degree_level;field_id;years_after,gross_annual_salary_fte;unemployment_rate_ilo;share_employed_in_field,done,FSO graduate survey 2025 (cohorts 2024 and 2020); share_employed_in_field not collected (optional)
-salaries_occupations,tables/salaries_occupations.csv,P1,occupation_id;geo_level;geo_code;age_band,gross_monthly_salary_fte;apprentice_monthly_wage,planned,FSO earnings structure survey
+salaries_occupations,tables/salaries_occupations.csv,P1,occupation_id;geo_level;geo_code;age_band,gross_monthly_salary_fte;apprentice_monthly_wage,done,FSO LSE 2024 by 2-digit CH-ISCO-19 group and great region; age_band = all only (cube bands <=29/30-49/>=50 differ from plan); apprentice_monthly_wage not collected (optional P2)
 social_contributions,tables/social_contributions.csv,P1,contribution;age_band,employee_rate;ceiling_chf_year;entry_threshold_chf_year;coordination_deduction_chf_year,planned,AHV/IV/EO ALV BVG NBU
 income_tax,tables/income_tax.csv,P1,geo_level;geo_code;household;gross_income_chf_year,effective_tax_rate,planned,ESTV tax burden in cantonal capitals
 rents,tables/rents.csv,P1,geo_level;geo_code;rooms,net_rent_monthly;asking_rent_monthly,planned,FSO structural survey; shared rooms estimate
