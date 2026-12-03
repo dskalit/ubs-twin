@@ -19,11 +19,16 @@ class ApiError(Exception):
     def __init__(self, code: str, message: str, details: dict[str, Any] | None = None,
                  status: int | None = None) -> None:
         super().__init__(message)
-        assert code in ERROR_CODES, code
+        if code not in ERROR_CODES:
+            raise ValueError(f"unknown API error code {code!r}")
         self.code = code
         self.message = message
         self.details = details or {}
         self.status = status or STATUS.get(code, 422)
+
+    def with_details(self, **details: Any) -> ApiError:
+        self.details = {**self.details, **details}
+        return self
 
     def body(self) -> dict[str, Any]:
         return {"error": {"code": self.code, "message": self.message, "details": self.details}}

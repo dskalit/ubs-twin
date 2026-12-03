@@ -16,8 +16,12 @@
     "_why": "A ScenarioResult that violates scenario-result.schema.json is a bug: it is answered with INTERNAL_ERROR and never cached, so the frontend can rely on the contract. Costs well under a second for a 2 MB result.",
     "value": true
   },
+  "max_json_bytes": {
+    "_why": "Largest JSON body accepted by POST /scenarios/run, POST /profiles/dataset/{id} and the 'answers' part of an upload: a request with 16 branches and 12 events each is well under 100 KB, so 1 MB leaves room and stops absurd bodies early (413).",
+    "value": 1000000
+  },
   "max_upload_bytes": {
-    "_why": "Protects the service from huge uploads: 20 MB holds about 200,000 transaction rows, far more than 24 months of one person.",
+    "_why": "Largest transactions file of POST /profiles/upload (413): 20 MB holds about 200,000 transaction rows, far more than 24 months of one person.",
     "value": 20000000
   }
 }

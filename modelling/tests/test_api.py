@@ -16,6 +16,7 @@ from jsonschema import Draft202012Validator
 
 from fintwin.api import hashing
 from fintwin.api.app import create_app
+from fintwin.api.errors import ApiError
 from fintwin.api.service import get_scenario_runner
 
 CONTRACTS = Path(__file__).resolve().parents[2] / "contracts"
@@ -228,16 +229,6 @@ def test_upload_accepts_answers_as_a_plain_form_field_and_as_of_date(client, led
     assert_valid("profile.schema.json", response.json())
 
 
-def test_upload_size_limit(tmp_path, answers_small, monkeypatch):
-    from dataclasses import replace
-
-    from fintwin.api import app as app_module
-    real = app_module.load_settings
-    monkeypatch.setattr(app_module, "load_settings", lambda d=None: replace(real(d), max_upload_bytes=10))
-    small = TestClient(create_app(tmp_path))
-    assert_error(_upload(small, b"x" * 50, answers_small), 413, "INVALID_REQUEST")
-
-
 def test_upload_errors(client, ledger_small, answers_small):
     ledger = ledger_small.read_bytes()
     assert_error(_upload(client, ledger, b"{not json"), 400, "BAD_JSON")
@@ -417,17 +408,38 @@ def test_internal_errors_are_hidden(client, runner, alexia, request_doc, caplog)
     request_doc["seed"] = 4242
     runner.fail = RuntimeError("secret /path/to/file.py line 3")
     try:
-        error = assert_error(post_json(client, "/scenarios/run", request_doc), 500, "INTERNAL_ERROR")
+        with caplog.at_level("ERROR", logger="fintwin.api"):
+            error = assert_error(post_json(client, "/scenarios/run", request_doc), 500, "INTERNAL_ERROR")
     finally:
         runner.fail = None
-    assert "secret" not in json.dumps(error) and error["details"]["request_id"]
+    assert "secret" not in json.dumps(error) and list(error["details"]) == ["request_id"]
+    assert error["details"]["request_id"] in caplog.text and "secret" in caplog.text  # the cause is logged
     runner.break_result = True
     try:
         error = assert_error(post_json(client, "/scenarios/run", request_doc), 500, "INTERNAL_ERROR")
-        assert "contract" in error["message"]
+        assert list(error["details"]) == ["request_id"] and "disclaimer" not in json.dumps(error)
     finally:
         runner.break_result = False
     assert post_json(client, "/scenarios/run", request_doc).headers["x-cache"] == "miss"  # nothing was cached
+
+
+def test_every_500_has_a_request_id_and_no_internals(client, alexia, request_doc, monkeypatch):
+    from fintwin.api import service as service_module
+    monkeypatch.setattr(service_module, "_lazy_scenario_result", lambda *_: (_ for _ in ()).throw(
+        ApiError("INTERNAL_ERROR", "engine missing", {"reason": "No module named secret_module"})))
+    request_doc["seed"] = 4245
+    fresh = TestClient(create_app(client.app.state.service.settings.cache_dir))
+    error = assert_error(post_json(fresh, "/scenarios/run", request_doc), 500, "INTERNAL_ERROR")
+    assert list(error["details"]) == ["request_id"] and "secret_module" not in json.dumps(error)
+
+
+def test_api_error_rejects_unknown_codes():
+    with pytest.raises(ValueError):
+        ApiError("TEAPOT", "no")
+
+
+def test_profile_ids_must_match_completely(client, alexia):
+    assert_error(client.get("/profiles/P00001%0A"), 404, "NOT_FOUND")
 
 
 def test_engine_value_errors_become_422(client, runner, alexia, request_doc):
@@ -451,6 +463,59 @@ def test_engine_codes_outside_the_error_enum_become_invalid_request(client, runn
     finally:
         runner.fail = None
     assert error["details"]["reason"] == "SOME_FUTURE_CODE"
+
+
+# ---- size limits --------------------------------------------------------------------------------
+
+@pytest.fixture
+def small_limits(tmp_path, monkeypatch):
+    """An app whose JSON limit is 2 KB and upload limit 5 KB."""
+    from dataclasses import replace
+
+    from fintwin.api import app as app_module
+    real = app_module.load_settings
+    monkeypatch.setattr(app_module, "load_settings",
+                        lambda d=None: replace(real(d), max_json_bytes=2000, max_upload_bytes=5000))
+    app = create_app(tmp_path)
+    app.dependency_overrides[get_scenario_runner] = lambda: FakeRunner()
+    return TestClient(app)
+
+
+def test_scenario_body_over_the_limit_is_413_before_reading(small_limits, request_doc):
+    request_doc["tree"]["label"] = "x" * 5000
+    error = assert_error(post_json(small_limits, "/scenarios/run", request_doc), 413, "INVALID_REQUEST")
+    assert error["details"]["limit_bytes"] == 2000
+
+
+def test_streamed_body_is_counted_without_content_length(small_limits):
+    def chunks():
+        for _ in range(10):
+            yield b" " * 500  # no Content-Length header: chunked
+
+    assert_error(small_limits.post("/scenarios/run", content=chunks()), 413, "INVALID_REQUEST")
+    assert_error(small_limits.post("/profiles/dataset/P00001", content=chunks()), 413, "INVALID_REQUEST")
+
+
+def test_dataset_body_over_the_limit_is_413(small_limits):
+    body = json.dumps({"schema_version": "1.0.0", "answers": {"about.age": 30}, "pad": "x" * 3000})
+    assert_error(small_limits.post("/profiles/dataset/P00001", content=body.encode()), 413, "INVALID_REQUEST")
+
+
+def test_upload_limits_apply_to_the_ledger_and_to_the_answers_part(small_limits, answers_small):
+    ledger = b"date,amount_chf,category\n" + b"2025-01-01,1,groceries\n" * 400
+    assert_error(_upload(small_limits, ledger, answers_small), 413, "INVALID_REQUEST")
+    big_answers = json.dumps({"schema_version": "1.0.0", "answers": {"about.age": 30}, "pad": "x" * 2500})
+    error = assert_error(_upload(small_limits, b"date,amount_chf,category\n", big_answers.encode()), 413,
+                         "INVALID_REQUEST")
+    assert error["details"]["field"] == "answers"
+    as_field = small_limits.post("/profiles/upload", files={"transactions": ("t.csv", b"a")},
+                                 data={"answers": big_answers})
+    assert_error(as_field, 413, "INVALID_REQUEST")
+
+
+def test_413_carries_cors_headers(small_limits):
+    response = small_limits.post("/scenarios/run", content=b"x" * 5000, headers={"origin": "http://localhost:3000"})
+    assert response.status_code == 413 and response.headers["access-control-allow-origin"] == "http://localhost:3000"
 
 
 # ---- transport ----------------------------------------------------------------------------------

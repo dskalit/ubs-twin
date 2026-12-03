@@ -12,7 +12,7 @@ from typing import Any
 
 from fintwin.api.errors import not_found
 
-ID_RE = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
+ID_RE = re.compile(r"[A-Za-z0-9_-]{1,64}")
 
 
 def _write_atomic(path: Path, data: bytes) -> None:
@@ -34,7 +34,7 @@ class ProfileStore:
         self.dir = cache_dir / "profiles"
 
     def _path(self, profile_id: str) -> Path:
-        if not ID_RE.match(profile_id):
+        if not ID_RE.fullmatch(profile_id):
             raise not_found(f"profile {profile_id!r} not found", profile_id=profile_id)
         return self.dir / f"{profile_id}.json"
 

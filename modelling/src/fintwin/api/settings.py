@@ -21,6 +21,7 @@ class Settings:
     enabled_phase: int
     cache_dir: Path
     validate_results: bool
+    max_json_bytes: int
     max_upload_bytes: int
 
 
@@ -35,4 +36,5 @@ def load_settings(cache_dir: str | Path | None = None) -> Settings:
         chosen = MODELLING_ROOT / chosen
     return Settings(cors_origins=tuple(values["cors_origins"]), enabled_phase=int(values["enabled_phase"]),
                     cache_dir=chosen, validate_results=bool(values["validate_results"]),
+                    max_json_bytes=int(values["max_json_bytes"]),
                     max_upload_bytes=int(values["max_upload_bytes"]))
