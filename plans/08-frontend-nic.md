@@ -81,3 +81,4 @@ link to plan 09.
 |---|---|---|
 | 2026-12-03 | Build the React app in `frontend-nic/` at the repo root; Daria's files stay as they are | Owner asked for a separate folder; her branch is the design reference |
 | 2026-12-03 | React rewrite dropped. `frontend-nic/` = Daria's demo code as ES modules (Vite, no framework) plus feature modules on hooks: person, catalogue, insight, explain | Owner: the rewrite did not keep her look and quality; improve from her code instead |
+| 2026-12-03 | Feature module `readings` for result 1.3.0 / request 1.1.0 (goal readings, conflict lines, break-even, `compare_to`); `runDetailed` compares with the first list by default; road-box hook for the conflict badge | The backend added these fields during the build (plan 09 §7) |

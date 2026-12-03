@@ -1,0 +1,11 @@
+/* Goal readings: a choice against your goals, break-even, choice against choice. Classes start with rd-. */
+.rd-conf{background:#fff;border:1px solid var(--red);border-left-width:3px}
+.sheet .outc .rd-w{grid-column:1/-1;font-size:12px}
+.rd-blk .para{margin:6px 0}
+.rd-blk .opt{margin-top:8px}
+.rd-blk .outc b{color:var(--ink)}
+/* the flag on a box beside the road: same circle as the lock, top left, red */
+.bx .rd-flag{position:absolute;top:-9px;left:-6px;width:20px;height:20px;border-radius:50%;border:1px solid var(--red);background:#fff;color:var(--red);display:grid;place-items:center;font-size:13px;font-weight:700;line-height:1;pointer-events:none}
+table.sb td.rd-l{text-align:left}
+table.sb.rd-t td:not(:first-child),table.sb.rd-t th:not(:first-child){width:98px}
+table.sb.rd-t .dl{white-space:normal}
