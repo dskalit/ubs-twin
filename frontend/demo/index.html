@@ -283,8 +283,8 @@ function drawBg(H){const svg=$('bg'),r=rngOf(7),ty=yOf(today);svg.setAttribute('
  const all=P_(0,H),past=P_(0,Math.min(H,ty)),fut=P_(Math.min(H,ty),H);
  const band=ys=>edge(ys,y=>px(y)-16)+edge(ys.slice().reverse(),y=>px(y)+16).replace('M','L')+'Z';
  d+=`<path d="${band(past)}" fill="#e6e6e6"/><path d="${band(fut)}" fill="#fff"/>`;
- for(const g of GH){const ys=P_(g.y0,g.y0+g.len),gb=ys=>edge(ys,y=>gx(g,y)-9)+edge(ys.slice().reverse(),y=>gx(g,y)+9).replace('M','L');
-  d+=`<path d="${gb(ys)}Z" fill="#fff" opacity=".9"/><path d="${edge(ys,y=>gx(g,y)-9)}M${(gx(g,ys[ys.length-1])+9).toFixed(1)} ${ys[ys.length-1]}${edge(ys.slice().reverse(),y=>gx(g,y)+9).replace('M','L')}" fill="none" stroke="#9b9b9b" stroke-width="1.2" stroke-dasharray="4 4"/>`}
+ for(const g of GH){const ys=P_(g.y0,g.y0+g.len);
+  d+=`<path d="${edge(ys,y=>gx(g,y))}" fill="none" stroke="#8c8c8c" stroke-width="2" stroke-dasharray="1 6" stroke-linecap="round"/>`}
  d+=`<path d="${edge(all,y=>px(y)-16)}" fill="none" stroke="#111" stroke-width="1.5"/><path d="${edge(all,y=>px(y)+16)}" fill="none" stroke="#111" stroke-width="1.5"/>`;
  d+=`<path d="${edge(fut,y=>px(y))}" fill="none" stroke="#E60000" stroke-width="1.5" stroke-dasharray="1 7" stroke-linecap="round"/>`;
  svg.innerHTML=d}
