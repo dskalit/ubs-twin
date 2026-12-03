@@ -18,7 +18,7 @@
 
 - `examples/scenario-result.example.json` regenerated from engine output after the transport and spending-elasticity reference data were added; no schema change.
 
-## 1.1.0 — event catalogue (new templates)
+## 1.1.0 — 2026-12-03 (event catalogue only: phase-2 templates)
 
 - `event-catalog.json` 1.1.0 (minor, new event templates): the phase-2 templates `change_workload`, `career_break`,
   `invest_monthly` and `buy_home` are now implemented by the engine and listed by `GET /catalog/events`

@@ -82,7 +82,7 @@ def home_verdict(spec: HomeSpec, expected: BranchRun) -> HomeVerdict:
     cost = interest + maintenance + amortisation
     income = float(expected.extra["gross_income"][spec.start_t])
     limit = r["mortgage_max_cost_to_income"]
-    breakdown = (f"{chf(cost)} per year ({r['mortgage_imputed_rate']:.0%} interest on the mortgage "
+    breakdown = (f"{chf(cost)} per year ({r['mortgage_imputed_rate']:.0%} interest on the mortgage = "
                  f"{chf(interest)}, maintenance {chf(maintenance)}, amortisation {chf(amortisation)})")
     if income <= 0:
         ok = False
