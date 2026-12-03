@@ -31,7 +31,8 @@ model and data improvements, with evidence, is in [plans/backlog.md](../../plans
   - **Minor** (e.g. `1.0.0 → 1.1.0`): new optional fields or new choice types. Existing code keeps
     working; ignore unknown fields.
   - **Major**: renamed or removed fields. You are told before it is merged.
-- Current versions: request, questionnaire, answers and profile `1.0.0`; result `1.1.0` (added
-  `summary.net_worth_end_mc_se`); event catalogue `1.1.0` (phase-2 choice types).
+- Current versions: request, questionnaire, answers and profile `1.0.0`; result `1.2.0` (`1.1.0` added
+  `summary.net_worth_end_mc_se`, `1.2.0` added `source_note` and the published salary percentiles);
+  event catalogue `1.1.0` (phase-2 choice types).
 - New choice types appear in `GET /catalog/events`. If the forms are generated from the catalogue, no
   frontend change is needed.

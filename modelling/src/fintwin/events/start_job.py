@@ -10,7 +10,8 @@ import numpy as np
 from fintwin.engine.errors import ScenarioError
 from fintwin.engine.items import LifestyleChange, SalarySpec
 from fintwin.engine.refs import canton_region, city_info, geo_for
-from fintwin.engine.trace import FORMULAS, TraceInput, TraceLayer, profile_input, ref_input, user_input
+from fintwin.engine.trace import (FORMULAS, TraceInput, TraceLayer, profile_input, published_inputs, ref_input,
+                                  user_input)
 from fintwin.events.base import EventSpec, Modifier, ValidationContext
 from fintwin.events.move import move_modifiers
 from fintwin.reference.catalog import GeoKey
@@ -114,8 +115,12 @@ class StartJobTemplate:
         if second is not None:
             inputs.append(ref_input(f"graduate salary, {cfg['second']} years after graduation, median",
                                     second[1]))
-        inputs.append(TraceInput("salary spread (log sd), 1 year after", d1.sigma, "ratio", "reference",
-                                 d1.refs[0].source_id, d1.refs[0].fallback_level, d1.quality))
+        inputs.append(ref_input("salary spread (log sd), 1 year after", d1.refs[0], value=d1.sigma, unit="ratio",
+                                quality=d1.quality))
+        for dist_i, years in ((d1, cfg["first"]), (None if second is None else second[0], cfg["second"])):
+            if dist_i is not None:
+                inputs += published_inputs(f"graduate salary, {years} {'year' if years == 1 else 'years'} "
+                                           "after graduation", dist_i)
         inputs += list(region_inputs)
         inputs.append(user_input("workload", workload, "%"))
         if note:
@@ -153,8 +158,9 @@ class StartJobTemplate:
             mu[t:end] = dist.mu + math.log(12.0) + math.log(up.uprating_factor)
             sigma[t:end] = dist.sigma
             inputs = (ref_input(f"gross monthly salary of {occ.replace('_', ' ')} (FTE, median)", up),
-                      TraceInput("salary spread (log sd)", dist.sigma, "ratio", "reference",
-                                 dist.refs[0].source_id, dist.refs[0].fallback_level, dist.quality),
+                      ref_input("salary spread (log sd)", dist.refs[0], value=dist.sigma, unit="ratio",
+                                quality=dist.quality),
+                      *published_inputs(f"{occ.replace('_', ' ')}, gross monthly salary, FTE", dist),
                       user_input("workload", float(event.params.get("workload_pct", 100)), "%"))
             layers.append((t, end, inputs))
             t = end

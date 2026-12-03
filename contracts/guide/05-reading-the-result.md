@@ -25,7 +25,7 @@ as "the most likely future".
 
 | Field | Example | Meaning / use |
 |---|---|---|
-| `schema_version` | `"1.1.0"` | result contract version |
+| `schema_version` | `"1.2.0"` | result contract version |
 | `request_id`, `profile_id`, `seed`, `n_paths`, `start_month`, `horizon_months`, `output_resolution`, `quantiles` | | echo of the request, with defaults filled in |
 | `engine_version`, `reference_data_hash` | `"0.1.0"`, `"0cfa1e39…"` | show in an "about this calculation" footer |
 | `disclaimer` | `"Simulations under stated assumptions, not forecasts or financial advice."` | **always show** |
@@ -280,6 +280,82 @@ Real example (from the result in `contracts/examples/`):
 For a details panel ("about this source"), `GET /sources/{source_id}` also returns the provider, dataset
 title and code, geography, reference period, retrieval date and the required `attribution` text
 ([02](02-api-reference.md#10-get-sourcessource_id)).
+
+### Where to find it in the source: `source_note`
+
+The link leads to the publisher's page or file. To let the user find the **exact figure** in that file,
+every trace input with `origin` `reference` or `rule`, and every `assumptions[]` item with a `source_id`,
+also has `source_note` (string or `null`, at most 400 characters, schema `1.2.0`). It is the locator of the
+row the number comes from: which file, sheet, column and row. Show it under the link, as a small grey line
+"where to find it in the source". It is `null` for inputs without a reference row (`profile`, `user`,
+`config`), so test for it:
+
+```ts
+function sourceBlock(input: { source_id: string | null; source_note?: string | null }) {
+  const link = sourceLink(input);
+  if (!link) return null;
+  return { ...link, whereToFind: input.source_note ?? null };   // <a href=url>citation</a> + small text
+}
+```
+
+Real example (graduate salary of the example request, 1 year after graduation):
+
+```json
+{"name": "published 25th percentile (graduate salary, 1 year after graduation)", "value": 80000.0,
+ "unit": "CHF/year", "origin": "reference", "source_id": "fso_graduate_earnings_1y_2025",
+ "fallback_level": "exact", "quality": "official",
+ "source_note": "FSO EHA su-d-15.11.03.17 sheet TA3E61-2: UH Master, FSO field 'Wirtschaftswissenschaften', work place Switzerland, column '1. Quartil'; CV 1.3%; cohort 2024 surveyed 2025; standardised to full time"}
+```
+
+Display: "FSO graduate survey ↗" (link from `sources[]`), then under it "Where to find it in the source: FSO EHA
+su-d-15.11.03.17 sheet TA3E61-2: UH Master, FSO field 'Wirtschaftswissenschaften', work place Switzerland,
+column '1. Quartil' …". Notes are text for people (English, with the official German sheet and column names
+in quotes): show them as they are, do not parse them. A long note can be collapsed after the first sentence.
+Interpolated values (for example an effective tax rate between two income steps) join the notes of the two
+rows they lie between with " | ".
+
+### Showing salary expectations
+
+Salary traces list the **published** figures as separate inputs, next to the inputs the simulation uses.
+For a graduate job (`salary:<event id>`, formula "net pay of a graduate job …") there are three inputs for
+1 year and three for 5 years after graduation; for an occupation job three inputs of monthly salary:
+
+| `name` starts with | Meaning |
+|---|---|
+| `published 25th percentile (…)` | 25 % of people earn less than this |
+| `published median (…)` | half earn less, half more |
+| `published 75th percentile (…)` | 25 % earn more than this |
+
+They are the numbers exactly as printed in the publication (gross, full-time equivalent, `unit`
+`CHF/year` for graduates and `CHF/month` for occupations, reference year in `source_note`). They are **not**
+scaled to the start month: the input "graduate salary, … median" next to them is the same median moved to the
+start month with the wage index, and it is the one the simulation uses (so it can be a little higher than the
+published median). Show the published figures to explain the salary, and the model figure when you show the
+path. Do not recompute net pay from them.
+
+Suggested wording (find the inputs by name prefix and the part in brackets):
+
+> Official figure: median CHF 90,000; 25 % of graduates earn less than CHF 80,000, 25 % more than CHF 100,000
+> (FSO graduate survey, sheet TA3E61-2, 1 year after graduation) ↗
+
+```ts
+const pub = (seg: any, stat: string, what: string) =>
+  seg.inputs.find((i: any) => i.name.startsWith(`published ${stat} (${what}`));
+
+const p25 = pub(seg, "25th percentile", "graduate salary, 1 year");
+const med = pub(seg, "median", "graduate salary, 1 year");
+const p75 = pub(seg, "75th percentile", "graduate salary, 1 year");
+if (p25 && med && p75) {
+  text = `Official figure: median CHF ${fmt(med.value)}; 25 % of graduates earn less than CHF ${fmt(p25.value)}, ` +
+         `25 % more than CHF ${fmt(p75.value)} (${sourceLink(med).text}, ${sheetOf(med.source_note)}) ↗`;
+}
+```
+
+If a table has no quartiles for a row, only `published median (…)` is listed, together with an input
+`published quartiles (…)` whose `value` is the text `"not in the table"`: then show the median alone and do
+not invent a range. (Today every graduate and occupation row has quartiles; the rule protects later tables.)
+The quartiles describe all people in that group (degree and field, or occupation), not the user: call them
+the "published range", not "the range of your future salary".
 
 ### Rules for showing sources
 

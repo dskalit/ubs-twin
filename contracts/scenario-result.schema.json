@@ -9,7 +9,7 @@
                "start_month", "horizon_months", "output_resolution", "quantiles", "disclaimer", "confidence",
                "baseline_branch_id", "branches", "sources", "assumptions", "warnings"],
   "properties": {
-    "schema_version": {"const": "1.1.0"},
+    "schema_version": {"const": "1.2.0"},
     "request_id": {"type": ["string", "null"]},
     "profile_id": {"type": "string"},
     "engine_version": {"type": "string"},
@@ -195,7 +195,9 @@
         "origin": {"enum": ["profile", "reference", "user", "rule", "config"]},
         "source_id": {"type": ["string", "null"]},
         "fallback_level": {"anyOf": [{"enum": ["exact", "city", "canton", "region", "country", "wildcard"]}, {"type": "null"}]},
-        "quality": {"anyOf": [{"enum": ["official", "official_derived", "estimate", "placeholder"]}, {"type": "null"}]}
+        "quality": {"anyOf": [{"enum": ["official", "official_derived", "estimate", "placeholder"]}, {"type": "null"}]},
+        "source_note": {"type": ["string", "null"], "maxLength": 400,
+                        "description": "Where to find this number in the official publication (file, sheet, column, row), taken from the reference row used; null if the input has no reference row. Added in 1.2.0."}
       }
     },
     "uncertainty_breakdown": {
@@ -266,6 +268,8 @@
         "quality": {"enum": ["estimate", "placeholder", "config"]},
         "origin": {"enum": ["reference", "rule", "config"]},
         "source_id": {"type": ["string", "null"]},
+        "source_note": {"type": ["string", "null"], "maxLength": 400,
+                        "description": "As in trace_input: where to find the number in the official publication. Added in 1.2.0."},
         "used_in": {"type": "array", "items": {"type": "string"}}
       }
     },

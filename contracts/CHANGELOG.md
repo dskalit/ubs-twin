@@ -1,5 +1,17 @@
 # Contracts changelog
 
+## 1.2.0 — 2026-12-03 (scenario result)
+
+- `scenario-result.schema.json`: `schema_version` of a result is now `1.2.0`. New optional `source_note` (string or
+  null, at most 400 characters) on `trace_input` and on `assumption`: where to find the number in the official
+  publication (file, sheet, column, row), copied from the `notes` of the reference row used; for interpolated values the
+  notes of the two base rows joined with " | ". Null when the input has no reference row. The engine always emits it
+  (additive, minor; consumers that do not know it can ignore it).
+- Salary traces (`start_job`, graduate and occupation salaries) now also list the published 25th percentile, median and
+  75th percentile as separate inputs ("published 25th percentile (…)"), each with `source_id` and `source_note`. Trace
+  only: no simulated number changes. `examples/scenario-result.example.json` regenerated. Requests, profiles and
+  questionnaire stay at `1.0.0`.
+
 ## 1.1.0 — 2026-12-03 (scenario result only)
 
 - `scenario-result.schema.json`: `schema_version` of a result is now `1.1.0`. New optional `summary.net_worth_end_mc_se`
