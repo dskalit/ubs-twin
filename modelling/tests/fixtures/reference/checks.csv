@@ -1,0 +1,5 @@
+table,metric,unit,min,max
+rents,net_rent_monthly,CHF/month,200,6000
+salaries_graduates,gross_annual_salary_fte,CHF/year,30000,400000
+income_tax,effective_tax_rate,fraction,0,0.5
+health_insurance,premium_monthly,CHF/month,50,800

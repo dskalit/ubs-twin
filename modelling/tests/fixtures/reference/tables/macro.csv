@@ -1,0 +1,12 @@
+series,metric,stat,value,unit,period,source_id,quality,notes
+cpi_inflation,annual_rate,value,0.0,fraction/year,2020,fixture_src,official,
+cpi_inflation,annual_rate,value,0.006,fraction/year,2021,fixture_src,official,
+cpi_inflation,annual_rate,value,0.028,fraction/year,2022,fixture_src,official,
+cpi_inflation,annual_rate,value,0.021,fraction/year,2023,fixture_src,official,
+cpi_inflation,annual_rate,value,0.011,fraction/year,2024,fixture_src,official,
+cpi_inflation,annual_rate,mean,0.012,fraction/year,long_run,fixture_src,official_derived,TEST history window 2020-2024
+cpi_inflation,annual_rate,sd,0.01,fraction/year,long_run,fixture_src,official_derived,TEST
+nominal_wage_growth,annual_rate,value,0.009,fraction/year,2022,fixture_src,official,
+nominal_wage_growth,annual_rate,value,0.017,fraction/year,2023,fixture_src,official,
+nominal_wage_growth,annual_rate,value,0.01,fraction/year,2024,fixture_src,official,
+nominal_wage_growth,annual_rate,mean,0.015,fraction/year,long_run,fixture_src,official_derived,TEST

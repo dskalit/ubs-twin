@@ -1,0 +1,9 @@
+degree_level,field_id,years_after,metric,stat,value,unit,period,source_id,quality,notes
+master_uni,business_economics,1,gross_annual_salary_fte,p25,80000,CHF/year,2023,fixture_src,official,
+master_uni,business_economics,1,gross_annual_salary_fte,median,90000,CHF/year,2023,fixture_src,official,
+master_uni,business_economics,1,gross_annual_salary_fte,p75,100000,CHF/year,2023,fixture_src,official,
+master_uni,computer_science,1,gross_annual_salary_fte,p10,70000,CHF/year,2023,fixture_src,official,
+master_uni,computer_science,1,gross_annual_salary_fte,median,95000,CHF/year,2023,fixture_src,official,
+master_uni,computer_science,1,gross_annual_salary_fte,p90,120000,CHF/year,2023,fixture_src,official,
+bachelor_uni,all,1,gross_annual_salary_fte,median,70000,CHF/year,2023,fixture_src,official,
+master_uni,business_economics,5,gross_annual_salary_fte,median,110000,CHF/year,2023,fixture_src,estimate,

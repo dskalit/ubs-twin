@@ -1,0 +1,379 @@
+"""Lookups, fallbacks, distributions, interpolation, uprating, citations (plan 02 §6, §7, §9)."""
+
+from __future__ import annotations
+
+import math
+import warnings
+
+import pytest
+
+from fintwin.reference import citation
+from fintwin.reference.catalog import GeoKey, ReferenceMissing, catalogue_ids, geo_chain, resolve_city
+from fintwin.reference.lookup import (
+    ReferenceWarning,
+    distribution,
+    interpolate,
+    lookup,
+    needs_fallback_warning,
+    value_at,
+)
+
+pytestmark = pytest.mark.usefixtures("reference_dir")
+
+RENT = "net_rent_monthly"
+
+
+def city(code: str) -> GeoKey:
+    return GeoKey("city", code)
+
+
+# ---- geography fallback ---------------------------------------------------------------------
+
+def test_exact_city_hit_returns_latest_period_and_full_provenance():
+    ref = lookup("rents", RENT, "median", {"rooms": "2"}, city("zurich"))
+    assert ref.value == 1850 and ref.period == "2023"
+    assert ref.fallback_level == "city" and ref.stat == "median"
+    assert ref.unit == "CHF/month" and ref.table == "rents" and ref.metric == RENT
+    assert ref.source_id == "fixture_src" and ref.quality == "official"
+    assert ref.resolved_keys == {"rooms": "2", "geo_level": "city", "geo_code": "zurich"}
+    assert ref.uprating_factor == 1.0
+
+
+def test_city_falls_back_to_canton():
+    ref = lookup("rents", RENT, "median", {"rooms": "2"}, city("winterthur"))
+    assert (ref.value, ref.fallback_level) == (1500, "canton")
+    assert ref.resolved_keys["geo_code"] == "ZH"
+    assert needs_fallback_warning(ref, city("winterthur"))
+    assert not needs_fallback_warning(lookup("rents", RENT, "median", {"rooms": "2"}, city("zurich")), city("zurich"))
+
+
+def test_canton_falls_back_to_region():
+    ref = lookup("rents", RENT, "median", {"rooms": "3"}, city("bern"))
+    assert (ref.value, ref.fallback_level) == (1700, "region")
+    assert ref.resolved_keys["geo_code"] == "CH02"
+
+
+def test_falls_back_to_country_and_missing_city_key_uses_canton_chain():
+    ref = lookup("rents", RENT, ["median", "mean"], {"rooms": "2"}, city("st_gallen"))
+    assert (ref.value, ref.fallback_level, ref.stat) == (1400, "country", "mean")
+    # a canton key (e.g. a municipality outside geo.csv) walks canton -> region -> country
+    ref = lookup("rents", RENT, "median", {"rooms": "3"}, GeoKey("canton", "BE"))
+    assert ref.fallback_level == "region"
+
+
+def test_geo_none_means_country_ch():
+    assert lookup("rents", RENT, "mean", {"rooms": "2"}).resolved_keys["geo_code"] == "CH"
+
+
+def test_geo_chain_order():
+    assert geo_chain(city("lausanne")) == [city("lausanne"), GeoKey("canton", "VD"),
+                                           GeoKey("region", "CH01"), GeoKey("country", "CH")]
+    assert geo_chain(GeoKey("canton", "ZH"))[1:] == [GeoKey("region", "CH04"), GeoKey("country", "CH")]
+    assert geo_chain(GeoKey("country", "DE")) == [GeoKey("country", "DE")]
+    assert geo_chain(city("nowhere")) == [city("nowhere"), GeoKey("country", "CH")]
+
+
+# ---- stat preference ------------------------------------------------------------------------
+
+def test_stat_preference_list_is_tried_per_geography_level_geography_first():
+    # Lausanne has only a city *mean*; the canton has a *median*: the finer geography wins.
+    ref = lookup("rents", RENT, ["median", "mean"], {"rooms": "2"}, city("lausanne"))
+    assert (ref.value, ref.stat, ref.fallback_level) == (1600, "mean", "city")
+    only_median = lookup("rents", RENT, "median", {"rooms": "2"}, city("lausanne"))
+    assert (only_median.value, only_median.fallback_level) == (1300, "canton")
+
+
+def test_stat_order_decides_when_both_exist_at_one_level():
+    assert lookup("rents", RENT, ["median", "mean"], {"rooms": "2"}, city("zurich")).stat == "median"
+    assert lookup("rents", RENT, ["mean", "median"], {"rooms": "2"}, city("zurich")).stat == "mean"
+
+
+# ---- wildcard keys --------------------------------------------------------------------------
+
+def test_wildcard_key_used_when_exact_missing_and_flagged():
+    ref = lookup("health_insurance", "premium_monthly", "mean",
+                 {"canton": "ZH", "premium_region": "2", "age_group": "adult_26_plus",
+                  "deductible_chf": "300", "insurance_model": "standard"})
+    assert (ref.value, ref.fallback_level) == (420, "wildcard")
+    assert ref.resolved_keys["premium_region"] == "all" and ref.resolved_keys["insurance_model"] == "all"
+    assert needs_fallback_warning(ref)
+
+
+def test_exact_key_beats_wildcard_row_and_non_geo_table_is_exact():
+    ref = lookup("health_insurance", "premium_monthly", "mean",
+                 {"canton": "ZH", "premium_region": "1", "age_group": "adult_26_plus",
+                  "deductible_chf": "300", "insurance_model": "all"})
+    assert (ref.value, ref.fallback_level) == (440, "exact")
+    ref = lookup("salaries_graduates", "gross_annual_salary_fte", "median",
+                 {"degree_level": "master_uni", "field_id": "business_economics", "years_after": "1"})
+    assert (ref.value, ref.fallback_level) == (90000, "exact")
+
+
+def test_wildcard_in_non_geo_table():
+    ref = lookup("salaries_graduates", "gross_annual_salary_fte", "median",
+                 {"degree_level": "bachelor_uni", "field_id": "computer_science", "years_after": "1"})
+    assert (ref.value, ref.fallback_level) == (70000, "wildcard")
+
+
+def test_exact_key_at_coarser_stat_beats_wildcard_with_preferred_stat():
+    # country level: rooms=2 has only a mean; rooms=all has a median. Key specificity wins.
+    ref = lookup("rents", RENT, ["median", "mean"], {"rooms": "2"}, GeoKey("country", "CH"))
+    assert (ref.value, ref.stat) == (1400, "mean")
+    ref = lookup("rents", RENT, "median", {"rooms": "2"}, GeoKey("country", "CH"))
+    assert (ref.value, ref.fallback_level) == (1350, "wildcard") and ref.resolved_keys["rooms"] == "all"
+
+
+def test_missing_key_in_request_only_matches_all():
+    ref = lookup("rents", RENT, "median", {}, GeoKey("country", "CH"))
+    assert ref.resolved_keys["rooms"] == "all"
+
+
+# ---- period ---------------------------------------------------------------------------------
+
+def test_period_latest_not_after_requested():
+    keys = {"rooms": "2"}
+    assert lookup("rents", RENT, "median", keys, city("zurich"), period="2022").value == 1750
+    assert lookup("rents", RENT, "median", keys, city("zurich"), period="2022").period == "2021"
+    assert lookup("rents", RENT, "median", keys, city("zurich"), period="2023-06").value == 1850
+    assert lookup("rents", RENT, "median", keys, city("zurich")).value == 1850
+
+
+def test_period_before_every_row_is_missing():
+    with pytest.raises(ReferenceMissing):
+        lookup("rents", RENT, "median", {"rooms": "2"}, city("zurich"), period="2019")
+
+
+def test_invalid_period_is_rejected():
+    with pytest.raises(ValueError):
+        lookup("rents", RENT, "median", {"rooms": "2"}, city("zurich"), period="last year")
+
+
+def test_long_run_period_is_explicit():
+    ref = lookup("macro", "annual_rate", "mean", {"series": "cpi_inflation"}, period="long_run")
+    assert (ref.value, ref.period) == (0.012, "long_run")
+    # default latest dated row, not long_run
+    assert lookup("macro", "annual_rate", "value", {"series": "cpi_inflation"}).period == "2024"
+
+
+# ---- placeholders, missing data, bad input ---------------------------------------------------
+
+def test_placeholder_rows_keep_their_quality_and_source():
+    ref = lookup("rents", RENT, "median", {"rooms": "room_in_shared_flat"}, city("lausanne"))
+    assert (ref.value, ref.quality, ref.source_id, ref.fallback_level) == (600, "placeholder", "placeholder", "canton")
+
+
+@pytest.mark.parametrize("args", [
+    ("no_such_table", RENT, "median", {}),
+    ("rents", "no_such_metric", "median", {"rooms": "2"}),
+    ("rents", RENT, "p90", {"rooms": "2"}),
+    ("tuition", "fee_per_semester", "value", {}),  # catalogued but not collected
+])
+def test_missing_data_raises_reference_missing(args):
+    with pytest.raises(ReferenceMissing):
+        lookup(*args, geo=city("zurich"))
+
+
+def test_unknown_key_column_is_a_programming_error():
+    with pytest.raises(ValueError, match="no key column"):
+        lookup("rents", RENT, "median", {"bedrooms": "2"}, city("zurich"))
+
+
+# ---- distribution ---------------------------------------------------------------------------
+
+def test_distribution_from_quartiles():
+    d = distribution("salaries_graduates", "gross_annual_salary_fte",
+                     {"degree_level": "master_uni", "field_id": "business_economics", "years_after": "1"})
+    assert d.mu == pytest.approx(math.log(90000))
+    assert d.sigma == pytest.approx((math.log(100000) - math.log(80000)) / 1.349)
+    assert d.spread_sourced and d.quality == "official" and len(d.refs) == 3
+    assert d.median == pytest.approx(90000)
+
+
+def test_distribution_from_p10_p90():
+    d = distribution("salaries_graduates", "gross_annual_salary_fte",
+                     {"degree_level": "master_uni", "field_id": "computer_science", "years_after": "1"})
+    assert d.sigma == pytest.approx((math.log(120000) - math.log(70000)) / 2.563)
+    assert d.note == "sigma from p10/p90"
+
+
+def test_distribution_median_only_uses_default_log_sd_and_says_so():
+    d = distribution("salaries_graduates", "gross_annual_salary_fte",
+                     {"degree_level": "bachelor_uni", "field_id": "business_economics", "years_after": "1"})
+    assert d.sigma == pytest.approx(0.20) and not d.spread_sourced and d.note == "spread not sourced"
+    assert d.mu == pytest.approx(math.log(70000))
+
+
+def test_distribution_quality_is_the_weakest_used():
+    d = distribution("salaries_graduates", "gross_annual_salary_fte",
+                     {"degree_level": "master_uni", "field_id": "business_economics", "years_after": "5"})
+    assert d.quality == "estimate"
+
+
+def test_distribution_spread_comes_from_the_same_geography_level_as_the_median():
+    # Zurich city has a median for 3 rooms but no quartiles; the canton has quartiles. The spread is
+    # not borrowed from the canton (it would mix levels): default sigma, flagged.
+    d = distribution("rents", RENT, {"rooms": "3"}, city("zurich"))
+    assert d.mu == pytest.approx(math.log(2200)) and not d.spread_sourced
+    d = distribution("rents", RENT, {"rooms": "3"}, city("winterthur"))
+    assert d.mu == pytest.approx(math.log(1900)) and d.spread_sourced
+    assert d.sigma == pytest.approx((math.log(2300) - math.log(1600)) / 1.349)
+
+
+def test_distribution_without_median_is_missing():
+    with pytest.raises(ReferenceMissing):
+        distribution("salaries_graduates", "gross_annual_salary_fte",
+                     {"degree_level": "master_uni", "field_id": "computer_science", "years_after": "5"})
+
+
+# ---- interpolation --------------------------------------------------------------------------
+
+TAX = ("income_tax", "effective_tax_rate", "gross_income_chf_year")
+ZH = GeoKey("canton", "ZH")
+
+
+@pytest.mark.parametrize(("x", "expected"), [
+    (60000, 0.125),     # between grid points
+    (40000, 0.10),      # on a grid point
+    (10000, 0.025),     # below the first point: towards 0 at 0
+    (0, 0.0), (-500, 0.0),
+    (80000, 0.15), (200000, 0.15),  # at / above the last point: last rate
+])
+def test_interpolation(x, expected):
+    ref = interpolate(*TAX, x, {"household": "single"}, ZH)
+    assert ref.value == pytest.approx(expected)
+    assert ref.fallback_level == "canton" and ref.unit == "fraction"
+    assert ref.resolved_keys["gross_income_chf_year"] == f"{x:g}"
+
+
+def test_interpolation_falls_back_in_geography():
+    ref = interpolate(*TAX, 60000, {"household": "single"}, GeoKey("canton", "VD"))
+    assert ref.value == pytest.approx(0.04 + (0.18 - 0.04) * 0.5) and ref.fallback_level == "country"
+    ref = interpolate(*TAX, 60000, {"household": "single"}, city("zurich"))
+    assert ref.fallback_level == "canton"
+
+
+def test_interpolation_missing_grid_raises():
+    with pytest.raises(ReferenceMissing):
+        interpolate(*TAX, 60000, {"household": "married_2_children"}, ZH)
+    with pytest.raises(ValueError):
+        interpolate("income_tax", "effective_tax_rate", "no_such_column", 1.0, {}, ZH)
+
+
+# ---- uprating (plan 02 §6.2) ----------------------------------------------------------------
+
+def _rent_2022():
+    return lookup("rents", RENT, "median", {"rooms": "2"}, city("zurich"), period="2022")  # period 2021
+
+
+def test_value_at_none_index_leaves_value_unchanged():
+    ref = _rent_2022()
+    assert value_at(ref, "2030-01", None) is ref
+
+
+def test_value_at_cpi_compounds_monthly_with_yearly_rates():
+    ref = lookup("health_insurance", "premium_monthly", "mean",
+                 {"canton": "ZH", "premium_region": "1", "age_group": "adult_26_plus",
+                  "deductible_chf": "300", "insurance_model": "all"})  # period 2023, placed in 2023-07
+    up = value_at(ref, "2024-07", "cpi")  # Aug 2023 .. Jul 2024: 5 months at 2023 rate, 7 at 2024
+    expected = (1.021 ** (5 / 12)) * (1.011 ** (7 / 12))
+    assert up.uprating_factor == pytest.approx(expected)
+    assert up.value == pytest.approx(440 * expected)
+    assert up.period == ref.period and up.source_id == ref.source_id
+
+
+def test_value_at_wage_uses_wage_series():
+    ref = lookup("salaries_graduates", "gross_annual_salary_fte", "median",
+                 {"degree_level": "master_uni", "field_id": "business_economics", "years_after": "1"})
+    up = value_at(ref, "2024-07", "wage")  # 2023 -> 2024: 5 months at 0.017, 7 at 0.010
+    assert up.uprating_factor == pytest.approx((1.017 ** (5 / 12)) * (1.010 ** (7 / 12)))
+
+
+def test_value_at_beyond_history_uses_long_run_mean_growth():
+    ref = lookup("macro", "annual_rate", "value", {"series": "cpi_inflation"}, period="2024")
+    hist = lookup("health_insurance", "premium_monthly", "mean",
+                  {"canton": "VD", "premium_region": "all", "age_group": "adult_26_plus",
+                   "deductible_chf": "300", "insurance_model": "all"})  # 2023
+    up = value_at(hist, "2026-07", "cpi")  # Aug23..Dec23 (0.021), 2024 (0.011), 2025+Jan-Jul 2026 long run (0.012)
+    expected = (1.021 ** (5 / 12)) * 1.011 * (1.012 ** (19 / 12))
+    assert up.uprating_factor == pytest.approx(expected)
+    assert ref.value == 0.011
+
+
+def test_value_at_backwards_and_idempotent():
+    ref = lookup("health_insurance", "premium_monthly", "mean",
+                 {"canton": "ZH", "premium_region": "1", "age_group": "adult_26_plus",
+                  "deductible_chf": "300", "insurance_model": "all"})
+    fwd = value_at(ref, "2024-07", "cpi")
+    again = value_at(fwd, "2024-07", "cpi")
+    assert again.value == pytest.approx(fwd.value) and again.uprating_factor == pytest.approx(fwd.uprating_factor)
+    back = value_at(fwd, "2023-07", "cpi")
+    assert back.value == pytest.approx(ref.value) and back.uprating_factor == pytest.approx(1.0)
+    earlier = value_at(ref, "2022-07", "cpi")
+    assert earlier.uprating_factor == pytest.approx(1 / (1.028 ** (5 / 12) * 1.021 ** (7 / 12)))
+
+
+def test_value_at_without_macro_rows_warns_and_leaves_value():
+    ref = lookup("macro", "annual_rate", "mean", {"series": "cpi_inflation"}, period="long_run")
+    with pytest.warns(ReferenceWarning) as caught:
+        out = value_at(ref, "2025-01", "cpi")  # long_run has no calendar position: cannot be uprated
+    assert out.value == ref.value and out.uprating_factor == 1.0
+    assert caught[0].message.code == "REFERENCE_MISSING"
+
+
+def test_value_at_missing_macro_table_does_not_crash(reference_copy):
+    (reference_copy / "tables" / "macro.csv").unlink()
+    from fintwin.reference import catalog
+    catalog.clear_caches()
+    ref = lookup("rents", RENT, "median", {"rooms": "2"}, city("zurich"))
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        out = value_at(ref, "2025-01", "cpi")
+    assert out.value == ref.value and out.uprating_factor == 1.0
+    assert [w.message.code for w in caught if isinstance(w.message, ReferenceWarning)] == ["REFERENCE_MISSING"]
+
+
+def test_value_at_validates_arguments():
+    ref = _rent_2022()
+    with pytest.raises(ValueError):
+        value_at(ref, "2025", "cpi")
+    with pytest.raises(ValueError):
+        value_at(ref, "2025-01", "gdp")
+
+
+# ---- catalogue: cities and citations --------------------------------------------------------
+
+@pytest.mark.parametrize("text", ["zurich", "ZURICH", "Zürich", "  zürich ", "Zurich"])
+def test_resolve_city_case_and_diacritics_insensitive(text):
+    assert resolve_city(text) == city("zurich")
+
+
+@pytest.mark.parametrize("text", ["St Gallen", "st. gallen", "St.Gallen", "Saint-Gall", "st_gallen"])
+def test_resolve_city_aliases(text):
+    assert resolve_city(text) == city("st_gallen")
+
+
+def test_resolve_city_unknown_municipality():
+    assert resolve_city("Köniz", canton="be") == GeoKey("canton", "BE")
+    with pytest.raises(ReferenceMissing):
+        resolve_city("Köniz")
+
+
+def test_catalogue_ids_follow_file_order():
+    assert catalogue_ids("geo")[:2] == ["zurich", "winterthur"]
+    assert "unil" in catalogue_ids("institutions")
+
+
+def test_citation_template():
+    assert citation("fixture_src") == (
+        "Test Provider — Test Dataset (TD-1) — Switzerland (CH) — 2023 — Retrieved 2026-01-15 — "
+        "https://example.org/data — CC0 (test fixture)"
+    )
+    assert citation("placeholder").startswith("Project team — Value not yet sourced")
+    with pytest.raises(ReferenceMissing):
+        citation("no_such_source")
+
+
+def test_lookup_is_deterministic_and_cached():
+    a = lookup("rents", RENT, ["median", "mean"], {"rooms": "2"}, city("winterthur"))
+    b = lookup("rents", RENT, ["median", "mean"], {"rooms": "2"}, city("winterthur"))
+    assert a == b

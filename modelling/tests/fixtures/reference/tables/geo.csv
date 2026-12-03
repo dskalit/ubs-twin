@@ -1,0 +1,6 @@
+city_id,name,aliases,canton,great_region,premium_region,country,source_id,notes
+zurich,Zurich,Zürich;Zurich,ZH,CH04,1,CH,fixture_src,
+winterthur,Winterthur,Winterthur,ZH,CH04,2,CH,fixture_src,
+lausanne,Lausanne,Lausanne,VD,CH01,1,CH,fixture_src,
+bern,Bern,Bern;Berne,BE,CH02,1,CH,fixture_src,
+st_gallen,St. Gallen,St Gallen;St. Gallen;Saint-Gall,SG,CH05,1,CH,fixture_src,
