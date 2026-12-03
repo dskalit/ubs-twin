@@ -34,7 +34,7 @@ call 6 or 7 first, otherwise you get `404 NOT_FOUND` ("build it first").
 ```
 
 `contracts_version` is the version of the request-side contracts (questionnaire, answers, request,
-profile). The scenario result carries its own `schema_version` (currently `1.1.0`).
+profile). The scenario result carries its own `schema_version` (currently `1.2.0`).
 `reference_data_hash` here is the full SHA-256 (64 hex characters); the scenario result has a **different,
 shorter** `reference_data_hash` (16 hex characters, computed over a different set of files). Don't compare
 the two; show the one from the result in an "about this calculation" footer.
