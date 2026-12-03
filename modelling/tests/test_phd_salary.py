@@ -99,6 +99,19 @@ def test_institution_without_a_scale_falls_back_to_the_national_one(student):
     scale = next(i for i in seg.inputs if i.source_id == "snsf_annex12_salary_bands_2026")
     assert scale.value == 50000 and scale.fallback_level == "country"
     assert any(c == "REFERENCE_FALLBACK" and "unibe" in m for c, m in tl.warnings)
+    # one warning for the whole PhD, not one per year of the scale
+    assert sum(c == "REFERENCE_FALLBACK" and "doctoral_salaries" in m for c, m in tl.warnings) == 1
+    later = [s for s in item.trace_segments() if "year 4 of the PhD" in s.formula][0]
+    assert next(i for i in later.inputs if i.source_id == "snsf_annex12_salary_bands_2026").fallback_level == "country"
+
+
+def test_phd_without_a_duration_lasts_8_semesters_and_says_so(student):
+    tree = node("root", [event("st", "start_studies", 3, institution_id="epfl", level="phd",
+                               field_id="natural_sciences")])
+    tl = compiled(student, tree)
+    assert tl.items["salary:st"].active[3:51].all() and not tl.items["salary:st"].active[51:].any()
+    a = next(x for x in tl.assumptions if "duration of the PhD" in x.name)
+    assert a.value == 8 and a.source_id == "snsf_annex12_salary_bands_2026" and a.source_note
 
 
 def test_side_income_defaults_to_none_for_a_phd_and_can_be_kept():

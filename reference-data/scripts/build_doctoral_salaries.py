@@ -77,10 +77,10 @@ scale("epfl", [55225, 56225, 57225, 58225], "2026", "epfl_doctoral_salaries_2026
 scale("uzh", [50504.40, 52114.95, 53725.05, 53725.05], "2026", "uzh_doctoral_rates_2026", "official",
       "UZH Personal 'Merkblatt ESKAS-Stipendiat*innen (Anstellung als Doktorierende)' of 03.02.2026, page 1: "
       "'Die SNF Doktorandenansätze betragen (Stand 2026, Beschäftigungsgrad 80 %)'",
-      "Rates of UZH's own doctoral employment at 80 % workload; the page lists 'Ab 3. Jahr' for year 3 and later "
-      "(the UZH budgeting factsheet shows the same rates, with 50,404 for year 1)",
-      workload=0.8, workload_where="Same page: 'Beschäftigungsgrad 80 %' (UZH's fixed employment level for "
-                                   "doctoral candidates; the rates are the salary at this workload)")
+      "SNSF doctoral rates as applied at UZH, from the UZH leaflet for ESKAS scholarship holders employed as "
+      "doctoral candidates, at 80 % workload; the page lists 'Ab 3. Jahr' for year 3 and later",
+      workload=0.8, workload_where="Same page: 'Beschäftigungsgrad 80 %' (the employment level the rates are "
+                                   "stated for; the rates are the salary at this workload)")
 
 # UNIL: https://wiki.unil.ch/recherche/books/instruments-fns/page/nouveau-bareme-salarial-des-doctorantes-fnsfe-a-lunil
 # "Nouveau barème salarial des Doctorant·es FNS/FE à l’UNIL" (meeting note SRH - PAT UNIL, 14 July 2025, in force

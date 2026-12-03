@@ -26,6 +26,9 @@ def degree_key(level: str, inst_type: str) -> str:
     return f"{level}_uas" if inst_type == "uas" else f"{level}_uni"
 
 
+PHD_DEFAULT_SEMESTERS = 8
+PHD_DURATION_SOURCE = "snsf_annex12_salary_bands_2026"
+
 class StartStudiesTemplate:
     id = "start_studies"
 
@@ -85,6 +88,12 @@ class StartStudiesTemplate:
         p = event.params
         if p.get("duration_semesters"):
             return int(p["duration_semesters"])
+        if p["level"] == "phd":  # no typical PhD duration is published; the SNSF funding period is the default
+            ctx.assume(Assumption("duration of the PhD (not given): the SNSF funding period of at most 4 years",
+                                  PHD_DEFAULT_SEMESTERS, "semesters", "estimate", "reference", PHD_DURATION_SOURCE,
+                                  (f"salary:{event.id}", f"tuition:{event.id}"),
+                                  "SNSF Annex 12: doctoral positions are funded for at most 4 years"))
+            return PHD_DEFAULT_SEMESTERS
         ref = ctx.refs.lookup("tuition", "typical_duration", "value",
                               {"institution_id": p["institution_id"], "level": p["level"], "student_origin": "all"},
                               drop=("student_origin",))

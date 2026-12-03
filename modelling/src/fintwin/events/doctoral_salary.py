@@ -26,8 +26,8 @@ MAX_YEAR = 4  # the table's last year stands for "fourth year and later"
 YEAR_MONTHS = 12
 
 
-def _scale_value(ctx: Any, institution_id: str, year: int, metric: str) -> RefValue | None:
-    """Scale value of the institution, else the national one (``fallback_level = country``, with a warning)."""
+def _scale_value(ctx: Any, institution_id: str, year: int, metric: str, warn: bool = True) -> RefValue | None:
+    """Scale value of the institution, else the national one (``fallback_level = country``; warning once if ``warn``)."""
     keys = {"year_of_phd": str(year)}
     for geo in (institution_id, NATIONAL):
         try:
@@ -36,11 +36,12 @@ def _scale_value(ctx: Any, institution_id: str, year: int, metric: str) -> RefVa
             continue
         ref = ctx.refs.note(ref)
         if geo == NATIONAL and institution_id != NATIONAL:
-            note = ("REFERENCE_FALLBACK", f"doctoral_salaries.{metric}: no published scale for {institution_id}; "
-                                          "used the national reference (SNSF) for year "
-                                          f"{year} of the PhD")
-            ref = dataclasses.replace(ref, fallback_level="country", warnings=(*ref.warnings, note))
-            ctx.refs.note(ref)
+            ref = dataclasses.replace(ref, fallback_level="country")
+            if warn:
+                note = ("REFERENCE_FALLBACK", f"doctoral_salaries.{metric}: no published scale for {institution_id}; "
+                                              "used the national reference (SNSF) for every year of the PhD")
+                ref = dataclasses.replace(ref, warnings=(*ref.warnings, note))
+                ctx.refs.note(ref)
         return ref
     return None
 
@@ -54,7 +55,7 @@ def doctoral_salary_item(event: EventSpec, ctx: Any, s: int, end: int) -> Item |
     for k, lo in enumerate(range(s, min(end, T), YEAR_MONTHS)):
         year = min(k + 1, MAX_YEAR)
         hi = min(lo + YEAR_MONTHS, end, T)
-        ref = _scale_value(ctx, inst, year, "gross_annual_salary")
+        ref = _scale_value(ctx, inst, year, "gross_annual_salary", warn=k == 0)
         if ref is None:
             ctx.warn("REFERENCE_MISSING", f"event '{event.id}': no doctoral salary scale for {inst} or "
                                           f"{NATIONAL}; the PhD has no salary")
@@ -66,7 +67,7 @@ def doctoral_salary_item(event: EventSpec, ctx: Any, s: int, end: int) -> Item |
         if abs(up.uprating_factor - 1.0) > 1e-9:
             inputs.append(ref_input(f"scale value grown with the wage index from {ref.period} to {ctx.start_month}",
                                     ref, value=up.uprating_factor, unit="ratio"))
-        workload = _scale_value(ctx, inst, year, "workload")
+        workload = _scale_value(ctx, inst, year, "workload", warn=False)
         if workload is not None:
             inputs.append(ref_input("workload the scale states", workload))
         layers.append((lo, hi, FORMULAS["salary_doctoral"].format(year=year), tuple(inputs)))

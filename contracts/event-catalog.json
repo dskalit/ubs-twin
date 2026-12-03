@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.1.0",
+  "schema_version": "1.2.0",
   "description": "Event templates a user can place in a decision tree. Behaviour: plans/03-scenario-engine.md §4. Every event in a request has id, template, start_month_offset and params (this list). phase 1 = MVP, 2 and 3 = later; the API omits templates of phases not yet enabled.",
   "param_types": {
     "string": "free text",
@@ -19,14 +19,14 @@
         {"id": "institution_id", "type": "choice", "label": "University", "required": true, "options_source": "catalog:institutions"},
         {"id": "level", "type": "choice", "label": "Degree", "required": true, "help": "PhD: paid as a doctoral researcher according to the published salary scale (step-ups each year); tuition is still charged where the university publishes a doctoral fee.", "options": [{"value": "bachelor", "label": "Bachelor"}, {"value": "master", "label": "Master"}, {"value": "phd", "label": "PhD"}]},
         {"id": "field_id", "type": "choice", "label": "Field of study", "required": true, "options_source": "catalog:fields_of_study"},
-        {"id": "duration_semesters", "type": "integer", "label": "Duration", "required": false, "min": 1, "max": 14, "unit": "semesters", "help": "Default: typical duration of the programme. Required for a PhD (no typical duration is published; the SNSF funds up to 4 years = 8 semesters)."},
+        {"id": "duration_semesters", "type": "integer", "label": "Duration", "required": false, "min": 1, "max": 14, "unit": "semesters", "help": "Default: typical duration of the programme; for a PhD 8 semesters (the SNSF funds doctoral positions for at most 4 years; listed as an assumption)."},
         {"id": "student_origin", "type": "choice", "label": "Fee category", "required": false, "default": "resident", "options": [{"value": "resident", "label": "Swiss or resident"}, {"value": "foreign", "label": "Foreign student"}]},
         {"id": "relocate", "type": "boolean", "label": "Move to the university's city", "required": false, "help": "Default: yes if the university is in another city."},
         {"id": "housing_rooms", "type": "choice", "label": "Housing during studies", "required": false, "options": [{"value": "room_in_shared_flat", "label": "Room in a shared flat"}, {"value": "1", "label": "1 to 1.5 rooms"}, {"value": "2", "label": "2 to 2.5 rooms"}, {"value": "3", "label": "3 to 3.5 rooms"}]},
         {"id": "side_income_mode", "type": "choice", "label": "Income while studying", "required": false, "help": "Default: keep my current income for Bachelor and Master; no income for a PhD (the doctoral salary replaces it; 'keep my current income' adds it to the salary).", "options": [{"value": "keep_current", "label": "Keep my current income"}, {"value": "fixed", "label": "A fixed amount"}, {"value": "none", "label": "No income"}]},
         {"id": "side_income_monthly_chf", "type": "currency", "label": "Monthly income while studying", "required": false, "min": 0, "show_if": {"param": "side_income_mode", "in": ["fixed"]}}
       ],
-      "effects": ["Tuition each semester", "Current study costs replaced", "Optional move", "Degree completed at the end"]
+      "effects": ["Tuition each semester", "Current study costs replaced", "PhD: doctoral salary from the published scale", "Optional move", "Degree completed at the end"]
     },
     {
       "id": "start_job",
