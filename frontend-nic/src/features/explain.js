@@ -139,7 +139,7 @@ hooks.choice.push(async(el,c,{without,with:w})=>{
  const ix=Math.max(0,ep.months.indexOf(ym(m))),at=(b)=>flows(((b&&b.expected_path&&b.expected_path.line_items)||[]).map(it=>[it,it.values[ix]]));
  const f=at(wi),f0=at(wo),ctx={title:c.title,lead:`${c.title}, with and without it. Pick a year to see a typical month.`,withB:wi,woB:wo,srcs:srcMap(r.res),back:()=>openChoice(c.id)};
  el.innerHTML=`<h4>Where the money goes</h4><p class="para">A year after it starts (${ep.months[ix]?lab(mOf(ep.months[ix])):lab(m)}), a typical month brings in <b>${fmt(f.i)}</b> and sends out <b>${fmt(f.o)}</b>. Without it: ${fmt(f0.i)} in, ${fmt(f0.o)} out.</p>
- <button class="opt" id="exOpen"><b>Where the money goes</b><span>›</span><small>Every line of the monthly budget, with the formula and the official source of each number</small></button>`;
+ <button class="opt" id="exOpen"><b>Monthly budget, line by line</b><span>›</span><small>With the formula and the official source of each number</small></button>`;
  el.querySelector('#exOpen').onclick=()=>budgetSheet(ctx,(ep.months[ix]||ym(m)).slice(0,4))});
 
 /* ---------- About these numbers ---------- */
