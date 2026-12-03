@@ -1,7 +1,7 @@
 """Named random streams, common random numbers and freezing (plan 03 §6).
 
 ``named_stream(seed, name)`` is ``default_rng(SeedSequence(entropy=seed, spawn_key=(crc32(name),)))``
-(the construction of plan 01 §9; the coordinator reconciles it with ``fintwin.rng`` at merge). Names never
+(``fintwin.rng``, shared with the profile builder). Names never
 contain a branch id, so every branch draws the same numbers from the same source (common random numbers).
 Job streams are keyed by job slot ``job<k>`` (k-th ``start_job`` along the branch), the profile's current
 job by ``current``. Monthly streams draw ``(n_paths,)`` once per month in month order, whether or not the
@@ -10,10 +10,11 @@ item is active, so adding an event never shifts another stream's draws.
 
 from __future__ import annotations
 
-import zlib
 from collections.abc import Iterable
 
 import numpy as np
+
+from fintwin.rng import named_stream
 
 GROUPS = ("habits", "salary", "macro", "shocks")
 #: stream name -> source group (plan 03 §6 table; plan 04 §3)
@@ -21,12 +22,6 @@ GROUP_OF_PREFIX = {
     "params": "habits", "factor": "habits", "planned": "habits", "noise": "shocks", "events": "shocks",
     "salary": "salary", "jobloss": "shocks", "macro": "macro",
 }
-
-
-def named_stream(seed: int, name: str) -> np.random.Generator:
-    """The generator of stream ``name`` for ``seed`` (a fresh generator at its start every call)."""
-    seq = np.random.SeedSequence(entropy=seed, spawn_key=(zlib.crc32(name.encode("utf-8")),))
-    return np.random.default_rng(seq)
 
 
 stream = named_stream  # engine-internal short name

@@ -57,18 +57,6 @@
       4.0
     ]
   },
-  "size_cap_z": {
-    "_why": "Plan 01 §5: event sizes are capped at the 99.9th percentile of their posterior predictive (z = 3.09); mirrors modelling/config/priors.json when that file exists (it wins).",
-    "value": 3.09
-  },
-  "planned_change_sd": {
-    "_why": "Plan 01 §7: standard deviation of the planned-change multiplier by the user's confidence; mirrors priors.json when that file exists (it wins).",
-    "value": {
-      "high": 0.05,
-      "medium": 0.15,
-      "low": 0.3
-    }
-  },
   "gross_from_net_max_chf": {
     "_why": "Plan 03 §7.2: upper end of the bisection that inverts net pay (CHF per year); far above any realistic salary.",
     "value": 2000000

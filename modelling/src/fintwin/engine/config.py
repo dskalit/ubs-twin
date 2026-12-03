@@ -29,17 +29,14 @@ class EngineConfig:
 
 @functools.lru_cache(maxsize=1)
 def load_engine_config() -> EngineConfig:
-    """Read ``engine.json``; entries are ``{"value": ..., "_why": ...}``. ``priors.json`` (plan 01),
-    if present, overrides ``size_cap_z`` and ``planned_change_sd``."""
+    """Read ``engine.json``; entries are ``{"value": ..., "_why": ...}``. ``size_cap_z`` and
+    ``planned_change_sd`` come from ``priors.json`` (plan 01) only."""
     with (CONFIG_DIR / "engine.json").open(encoding="utf-8") as fh:
         raw = json.load(fh)
     values = {k: v["value"] for k, v in raw.items() if not k.startswith("_")}
     why = {k: v.get("_why", "") for k, v in raw.items() if not k.startswith("_")}
-    try:
-        priors = catalog.load_config_file("priors")
-    except FileNotFoundError:
-        priors = {}
-    for key in ("size_cap_z", "planned_change_sd"):
-        if key in priors:
-            values[key] = priors[key]
+    priors = catalog.load_config_file("priors")  # size_cap_z and planned_change_sd live only there (plan 01)
+    values["size_cap_z"] = priors["size_cap_z"]["value"]
+    values["planned_change_sd"] = {k: priors["planned_change_sd"][k] for k in ("high", "medium", "low")}
+    why["size_cap_z"] = priors["size_cap_z"].get("_why", "")
     return EngineConfig(values, why)
