@@ -66,6 +66,9 @@ class BranchRun:
     capped_share: float
     warnings: list[tuple[str, str]] = field(default_factory=list)
     initial_cash: float = 0.0
+    #: ``(item_id, kind)`` -> (T,) mean multiplier (kind: lifestyle | flex | credit_cut); only months != 1 matter
+    multipliers: dict = field(default_factory=dict)
+    lifestyle_ratio: list = field(default_factory=list)  # (from_t, mean income ratio, event_id)
 
     @property
     def funding_gap(self) -> np.ndarray:
@@ -140,4 +143,5 @@ def simulate_branch(profile: Profile, timeline: Timeline, request: ScenarioReque
         interest=res.interest, unfunded=res.unfunded, item_ids=res.item_ids, item_meta=_meta(timeline, res.item_ids),
         item_means=res.item_means, tallies=res.tallies, capped_share=res.capped_share,
         warnings=sorted(warnings), initial_cash=profile.state.cash_chf,
+        multipliers=res.extra.get("multipliers", {}), lifestyle_ratio=res.extra.get("lifestyle_ratio", []),
     )

@@ -83,3 +83,38 @@ def test_option_can_skip_the_expected_path():
                options={"include_expected_path": False})
     out = run_request(doc, profile)
     assert all(o.expected is None for o in out.outcomes)
+
+
+def _formulas(ep, item_id):
+    return [s.formula for li in ep.line_items if li.item_id == item_id for s in li.segments]
+
+
+def test_every_multiplier_and_cut_is_its_own_trace_layer():
+    # a flexible person who runs into the credit limit: flexibility cut, then the credit-limit cut
+    profile = employed_profile(income=600.0, cash=0.0, flexibility=30, buffer=1_000.0)
+    out = run_request(make_request(profile, node("root"), n_paths=200, horizon=24), profile)
+    ep = out.baseline.expected
+    leisure = _formulas(ep, "leisure")
+    assert any("cut by 30 %" in f and "emergency buffer" in f for f in leisure)
+    assert any("credit limit" in f for f in leisure)
+    # amount not explained by an unnamed layer: segments with a cut carry its value as an input
+    for li in ep.line_items:
+        if li.item_id == "leisure":
+            for seg in li.segments:
+                if "credit limit" in seg.formula:
+                    assert any(i.name.startswith("share of the amount kept") for i in seg.inputs)
+
+
+def test_lifestyle_factor_value_appears_in_the_trace_and_matches_the_amounts():
+    profile = employed_profile(income=2_000.0, cash=20_000.0)
+    tree = node("root", [], [node("raise", [event("j", "start_job", 6, occupation_id="software_developer",
+                                                  city_id="lausanne")])])
+    out = run_request(make_request(profile, tree, n_paths=200, horizon=24), profile)
+    ep = out.by_id("root/raise").expected
+    segs = [s for li in ep.line_items if li.item_id == "restaurants" for s in li.segments]
+    after = [s for s in segs if s.from_t >= 6]
+    assert after and all("lifestyle factor" in s.formula for s in after)
+    value = next(i.value for s in after for i in s.inputs if i.name == "lifestyle factor applied")
+    assert 1.0 < value <= 4.0 ** 0.4 + 1e-9
+    before = [s for s in segs if s.to_t <= 6]
+    assert before and not any("lifestyle factor" in s.formula for s in before)

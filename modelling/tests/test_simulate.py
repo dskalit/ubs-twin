@@ -93,3 +93,29 @@ def test_first_paths_do_not_depend_on_the_number_of_paths():
     a = simulate_branch(profile, tl, req, n_paths=20)
     b = simulate_branch(profile, tl, req, n_paths=20)
     assert np.array_equal(a.cash, b.cash)
+
+
+def test_lifestyle_ratio_is_deflated_and_relative_to_total_income():
+    """r = (job net / W_t) / μ_p(income_main + prorated bonus), plan 03 §7.4."""
+    from fintwin.engine.params import draw_params
+    from fintwin.engine.streams import StreamFactory
+
+    profile = employed_profile(income=2_500.0, cash=20_000.0)
+    request = request_for(profile, node("root", [], [node("a", [event("j", "start_job", 12,
+                                                                      occupation_id="software_developer",
+                                                                      city_id="lausanne")])]), n_paths=200,
+                          horizon=24)
+    tl = compile_branch(profile, enumerate_branches(request)[1], request)
+    run = simulate_branch(profile, tl, request, freeze=GROUPS, n_paths=1)
+    (t0, ratio, _), = run.lifestyle_ratio
+    assert t0 == 12
+    params = draw_params(profile, tl, StreamFactory(0, 1), frozenset(GROUPS), {}, 3.09)
+    ev = params.event["bonus"]
+    mu_total = float(params.stream["income_main"].mu[0]
+                     + ev.p[0] * np.exp(ev.mu[0] + 0.5 * ev.sbar ** 2) * len(ev.eligible) / 12.0)
+    assert mu_total > 2_500.0  # the prorated bonus counts
+    salary_id = next(i for i in run.item_ids if i.startswith("salary:"))
+    net = float(run.item_means[run.item_ids.index(salary_id), 12])
+    w12 = (1.0 + tl.macro.wage_mean) ** (12 / 12.0)
+    assert w12 > 1.0
+    assert ratio == pytest.approx(min(max(net / w12 / mu_total, 0.25), 4.0), rel=1e-6)

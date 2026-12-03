@@ -161,17 +161,19 @@ class Item:
         if self.mult is None:
             self.mult = np.ones(self.T)
 
-    def trace_segments(self) -> list[TraceSegment]:
+    def trace_segments(self, extra_layers: tuple[TraceLayer, ...] = ()) -> list[TraceSegment]:
         """Trace segments over the item's active months: per month the latest ``base`` layer plus all ``extra``
-        layers covering it; runs of equal combinations become one segment."""
+        layers covering it; runs of equal combinations become one segment. ``extra_layers`` are run-time layers
+        (applied multipliers and cuts of the expected path) added after the compile-time ones."""
+        layers = [*self.layers, *extra_layers]
         signature: list[tuple | None] = []
         for t in range(self.T):
             if not self.active[t]:
                 signature.append(None)
                 continue
-            base = max((i for i, ly in enumerate(self.layers)
+            base = max((i for i, ly in enumerate(layers)
                         if ly.kind == "base" and ly.from_t <= t < ly.to_t), default=None)
-            extras = tuple(i for i, ly in enumerate(self.layers)
+            extras = tuple(i for i, ly in enumerate(layers)
                            if ly.kind == "extra" and ly.from_t <= t < ly.to_t)
             signature.append(None if base is None else (base, extras))
         segments: list[TraceSegment] = []
@@ -183,9 +185,9 @@ class Item:
                 end += 1
             if sig is not None:
                 base, extras = sig
-                formula = self.layers[base].formula + "".join(self.layers[i].formula for i in extras)
-                inputs = tuple(dict.fromkeys(self.layers[base].inputs
-                                             + tuple(x for i in extras for x in self.layers[i].inputs)))
+                formula = layers[base].formula + "".join(layers[i].formula for i in extras)
+                inputs = tuple(dict.fromkeys(layers[base].inputs
+                                             + tuple(x for i in extras for x in layers[i].inputs)))
                 segments.append(TraceSegment(self.item_id, self.label, self.class_, self.direction, t, end,
                                              formula, inputs))
             t = end
