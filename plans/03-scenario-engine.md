@@ -261,7 +261,8 @@ Each month in employment mode `employed`:
    Eligible for benefits if `sum(months_insured) ≥ alv_min_contribution_months`.
 2. If unemployed: income = `replacement × last_gross_monthly × (1 − effective_tax_rate)` while eligible
    and `benefit_months_used < max_benefit_months` (age < 25 → `alv_max_benefit_months_under_25`, else
-   standard), else 0. Replacement = `with_dependants` rate if the household has children, else standard.
+   standard), else 0. Replacement = `with_dependants` rate if the household has children or
+   `last_gross_monthly ≤ alv_low_income_threshold_monthly` (AVIG Art. 22 para. 2), else standard.
 3. After unemployment, the person returns to the same job salary position (simplification, stated).
 
 **Current job (baseline and every branch until the job ends).** If `context.employment.status` ∈
