@@ -21,7 +21,8 @@ otherwise, so typos fail loudly.
 
 ### 1.1 Versioning
 
-- Every document carries `schema_version` (semver). Current: `1.0.0` for all.
+- Every document carries `schema_version` (semver). Current: `1.0.0` for all except the scenario result,
+  `1.1.0` (additive: optional `summary.net_worth_end_mc_se`, plan 04 §2).
 - **Patch**: wording, descriptions. **Minor**: new optional fields, new enum values the consumer can ignore,
   new event templates. **Major**: removed/renamed fields, changed meaning or units, new required fields.
 - A contract change = schema + examples + `contracts/CHANGELOG.md` entry in the same commit, and the

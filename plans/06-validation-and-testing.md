@@ -92,8 +92,12 @@ Checks that the Bayesian intervals are honest.
 1. Run the example request with `n_paths = 2000` for seeds 0–9 and once with `n_paths = 20000`.
 2. Report, per branch: spread across seeds of `net_worth_end.p50` and each goal probability, and their
    difference to the 20,000-path run.
-3. **Pass**: medians within max(1 %, CHF 500) of the large run; probabilities within 2 standard errors.
-   The report states the standard errors shown to users.
+3. **Pass**: (a) the shown `net_worth_end_mc_se` of the median matches the seed-to-seed sd of the median
+   within a ratio of 0.7–1.3 in every branch; (b) the paired median difference to the baseline
+   (`delta_vs_baseline.net_worth_end_median_difference`) varies across seeds by at most
+   max(1 % of the large run's baseline median, CHF 500) (sd); (c) probabilities within 2 standard errors
+   (probabilities below 1 % or above 99 % in the large run are excluded, their binomial standard error is
+   degenerate). The report states the standard errors shown to users. Default `n_paths` stays 2000.
 
 ## 8. Reference-data checks
 

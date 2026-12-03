@@ -19,6 +19,7 @@ All quantiles use `numpy.percentile(..., method="linear")` over paths. `q` = req
 |---|---|
 | `series.<balance>` | quantiles per output step of `cash`, `investments`, `debt`, `net_worth`, `liquid`. Resolution `month`: every month; `year`: months with index `t % 12 == 11` plus the last month. `series.months` lists the `YYYY-MM` of each point |
 | `net_worth_end` | quantiles of net worth in the last month (nominal) |
+| `net_worth_end_mc_se` | Monte Carlo standard error of each `net_worth_end` quantile, distribution-free from order statistics (no extra runs): for quantile `q` and `N` paths, `j± = N·q ± 1.96·sqrt(N·q·(1−q))` (clipped to [1, N]), `se = (x_(j+) − x_(j−)) / (2 · 1.96)` on the sorted end values |
 | `net_worth_end_real` | quantiles of `net_worth_T / price_index_T` (CHF of `start_month`) |
 | `p_cash_negative_ever` | share of paths with `cash_t < 0` for some t |
 | `p_cash_negative_end` | share with `cash_T < 0` |
@@ -27,8 +28,10 @@ All quantiles use `numpy.percentile(..., method="linear")` over paths. `q` = req
 | `goals[]` | per profile goal: `probability = P(liquid at target month ≥ target_chf)`, `mc_standard_error = sqrt(p(1−p)/N)`, `in_horizon`; goals after the horizon get `in_horizon = false` and no probability |
 | `delta_vs_baseline` | paired comparisons thanks to common random numbers: `net_worth_end_median_difference` = median over paths of `(branch − baseline)` net worth at T; `p_better_than_baseline` = share of paths where the branch's net worth at T is higher; goal probability differences |
 
-Probabilities are reported with their Monte Carlo standard error; the frontend shows a probability with
-at most whole-percent precision and never claims more precision than ± 2 standard errors.
+Probabilities and the end net-worth quantiles are reported with their Monte Carlo standard error; the
+frontend shows a probability with at most whole-percent precision and never claims more precision than
+± 2 standard errors. Paired comparisons (`delta_vs_baseline`) use common random numbers and are much more
+precise than the branch medians themselves.
 
 ## 3. Shock splits and drivers (`analysis/splits.py`)
 
@@ -141,7 +144,9 @@ Deterministic English sentence templates filled with result numbers (frontend ma
 - disclaimer (always): "Simulations under stated assumptions, not forecasts or financial advice."
 Salary figures in VOI text name their price basis ("CHF of <start_month>"). Probabilities are never
 shown as exactly 0 % or 100 % ("<1 %", ">99 %"). Trace segments that apply the price or wage index list
-the index inputs (long-run mean with source). Numbers: `CHF 12,300` (thousands separator `,`, rounded to 100 for amounts ≥ 10,000, to 10 otherwise).
+the index inputs (long-run mean with source). Numbers: `CHF 12,300` (thousands separator `,`, rounded to 100 for amounts ≥ 10,000, to 10 otherwise;
+the headline net-worth quantiles are rounded to the larger of that step and the largest power of 10 not above
+the median's `net_worth_end_mc_se`).
 No LLM output is ever placed in the result.
 
 ## 8. Module layout
