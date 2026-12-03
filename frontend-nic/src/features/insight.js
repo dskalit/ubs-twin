@@ -20,7 +20,7 @@ function brief(el, b, open) {
  const src = ((b.uncertainty_breakdown || {}).sources || [])[0],
   line = (b.text || {}).uncertainty || (src ? `Largest source of uncertainty: ${src.label} (${pc(src.share)}).` : 'The twin gave no breakdown of the spread for this one.');
  // a clash with a goal is the most useful thing the twin says about a choice: show it here, not only in the details
- el.innerHTML = `${conflicts(b)}<h4>Why this range</h4><p class="para">${line}</p><button class="opt in-open"><b>What drives this range</b><span>Details</span></button>`;
+ el.innerHTML = `<h4>Why this range</h4><p class="para">${line}</p><button class="opt in-open"><b>What drives this range</b><span>Details</span></button>`;
  el.querySelector('.in-open').onclick = open }
 
 hooks.choice.push((el, c, { without, with: w }) => {
@@ -36,7 +36,7 @@ hooks.goal.push((el, g) => {
   if (!b) { el.innerHTML = '<h4>What moves this chance</h4><p class="para">No answer from the twin.</p>'; return }
   // the goal reading first (how far a typical future is from the target); salary ranges only when the twin has them
   const ranges = (b.value_of_information || []).flatMap(x => (x.goal_probability_ranges || []).filter(r => r.goal_id === g.gid)),
-   line = [readingLine(b, g), ...ranges.map(r => rangeLine(r, g.name))].filter(Boolean).join(' ');
+   line = ranges.map(r => rangeLine(r, g.name)).join(' ');
   el.innerHTML = `${line ? `<h4>What moves this chance</h4><p class="para">${line}</p>` : ''}
    <button class="opt in-open"><b>What drives this chance</b><span>Details</span></button>`;
   el.querySelector('.in-open').onclick = () => openWhy({ lead: `${g.name} · your current path`, list, i: 0, back: () => openGoal(g.id), goal: g }) }) });
@@ -67,7 +67,7 @@ function openWhy(o) {
    const b = d && d.branches[o.i];
    if (!b) { me.innerHTML = '<p class="para">No answer from the twin.</p>'; return }
    // one short answer per question; the twin's full sentences repeat what the sheets above already say, so they are left out
-   me.innerHTML = [goalPart(b, o.goal), conflicts(b), endLine(b), spread(b), clearer(b, o), wrong(b), cash(b, d.res)].join('');
+   me.innerHTML = [goalPart(b, o.goal), endLine(b), spread(b), clearer(b, o), wrong(b), cash(b, d.res)].join('');
    me.querySelectorAll('.in-sal').forEach(x => x.onclick = () => openForm(o.salary.c.cat, o.salary.c.tpl, o.salary.c.id)) }) }) }
 
 // the goal itself, in the wording of the display rules: a chance, and what a typical future looks like at the date
@@ -80,18 +80,6 @@ function goalPart(b, g) {
   ${gap == null ? '' : ` In a typical future you are ${gap > 0 ? `${fmt(gap)} short` : `about ${fmt(-gap)} above it`} then.`}
   ${q ? ` Cash and investments then: typically ${fmt(q.p50)}, 90% of futures between ${fmt(q.p5)} and ${fmt(q.p95)}.` : ''}
   ${r.month_median_reaches_target ? ` A typical future is at the target from ${lab(mOf(r.month_median_reaches_target))}.` : r.month_median_reaches_target === null ? ' A typical future does not get there within the simulated period.' : ''}</p>` }
-
-// a clash between this path and a goal, in the twin's words (result 1.3.0 text.conflict_lines)
-function conflicts(b) { const l = (b && b.text && b.text.conflict_lines) || [];
- return l.length ? `<h4>Clashes with your goals</h4>${l.map(x => `<p class="plain">${x}</p>`).join('')}` : '' }
-
-// the goal reading in one sentence: how far a typical future is from the target, and when it gets there
-function readingLine(b, g) { const r = g && b.summary.goals.find(x => x.goal_id === g.gid);
- if (!r || !r.in_horizon) return '';
- const gap = r.median_gap_chf, m = r.month_median_reaches_target, when = lab(mOf(r.target_month));
- const a = gap == null ? '' : gap > 0 ? `By ${when} a typical future is ${fmt(gap)} short.` : `By ${when} a typical future has about ${fmt(-gap)} more than needed.`;
- const z = m ? ` It reaches the target in ${lab(mOf(m))}.` : m === null && gap > 0 ? ' It doesn’t get there within the simulated period.' : '';
- return a + z }
 
 // net worth at the end in one line, in CHF of then and of today, rounded to what the simulation can tell apart
 function endLine(b) { const s = b.summary, q = s.net_worth_end, r = s.net_worth_end_real, se = s.net_worth_end_mc_se || {};
