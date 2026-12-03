@@ -106,10 +106,14 @@ def test_build_on_a_subset_keeps_rules_and_excludes():
 
 def test_history_end_month_limits_peer_months():
     ids = list_profile_ids()[:60]
-    priors = build_peer_priors(ids, history_end_month="2025-12")
-    assert priors.meta["history_end_month"] == "2025-12"
-    # only December 2025 holds a bonus in months 1-12; study costs only 2025-02 and 2025-09
-    assert priors.eligible_months("bonus") in {(12,), tuple(range(1, 13))}
+    cut, full = build_peer_priors(ids, history_end_month="2025-12"), build_peer_priors(ids)
+    assert cut.meta["history_end_month"] == "2025-12"
+    # 60 peers x 12 months of 2025 instead of x 24; every one of the 12 calendar months is eligible
+    assert cut.groups["*|*"].events["unexpected_expense"].n_eligible_months == 60 * 12
+    assert full.groups["*|*"].events["unexpected_expense"].n_eligible_months == 60 * 24
+    # the bonus is paid only in December, so with 2025 only the 60 Decembers remain eligible
+    assert cut.groups["*|*"].events["bonus"].n_eligible_months == 60
+    assert cut.groups["*|*"].events["bonus"].n_occurrences == 19
 
 
 @pytest.mark.slow

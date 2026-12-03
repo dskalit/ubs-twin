@@ -125,10 +125,17 @@ def test_history_end_month_and_as_of_date_overrides():
 
 
 def test_peer_priors_can_be_replaced():
-    ids = [i for i in list_profile_ids() if i != "P00001"][:200]
-    own = build_peer_priors(ids)
-    a, b = build_profile("P00001", peer_priors=own), build_profile("P00001")
-    assert a.peer_group.size != b.peer_group.size or a.confidence != b.confidence
+    """Leave-one-out priors (without P00001) change the student group from 39 to 38 peers."""
+    from fintwin.profile.ingest import load_dataset
+
+    records = load_dataset().records
+    students = [i for i, r in sorted(records.items()) if r.profile["employment_status"] == "student"]
+    others = [i for i in list_profile_ids() if i not in students][:100]
+    own = build_peer_priors([i for i in students + others if i != "P00001"])
+    replaced, default = build_profile("P00001", peer_priors=own), build_profile("P00001")
+    assert (default.peer_group.key, default.peer_group.size) == ("student|*", 39)
+    assert (replaced.peer_group.key, replaced.peer_group.size) == ("student|*", 38)
+    assert replaced.confidence != default.confidence
 
 
 def test_apprentice_uses_student_peers(answers_small, ledger_small):
