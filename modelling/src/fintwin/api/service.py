@@ -68,6 +68,8 @@ def parse_json_bytes(data: bytes, what: str) -> Any:
         return json.loads(data.decode("utf-8"))
     except (UnicodeDecodeError, json.JSONDecodeError) as exc:
         raise ApiError("BAD_JSON", f"{what} is not valid JSON: {exc}") from exc
+    except RecursionError as exc:
+        raise ApiError("BAD_JSON", f"{what} is nested too deeply") from exc
 
 
 def _compact(**fields: Any) -> dict[str, Any]:
@@ -150,7 +152,7 @@ class Service:
             raise ApiError("INVALID_REQUEST", "'answers' must be a QuestionnaireAnswers JSON object")
         frame = _read_ledger(transactions, filename)
         inputs = ProfileInputs.from_upload(frame, answers, as_of_date=as_of_date)
-        text = hashing.canonical_json(answers) + (f"\n{as_of_date}" if as_of_date else "")
+        text = hashing.canonical_json(answers) + (as_of_date or "")
         digest = hashlib.sha256(transactions + text.encode("utf-8")).hexdigest()
         inputs.profile_id = "U-" + digest[:8]
         return self._store(build_profile(inputs))
@@ -170,8 +172,11 @@ class Service:
             raise ApiError("INVALID_REQUEST", "the body must be a ScenarioRequest object with a profile_id")
         profile_doc = self.profiles.load(doc["profile_id"])
         profile = Profile.model_validate(profile_doc)
-        parse_request(doc, profile)
-        key = hashing.cache_key(doc, hashing.profile_hash(profile_doc))
+        try:
+            parsed = parse_request(doc, profile)
+        except RecursionError as exc:
+            raise ApiError("INVALID_REQUEST", "the request is nested too deeply") from exc
+        key = hashing.cache_key(dataclasses.asdict(parsed), hashing.profile_hash(profile_doc))
         cached = self.results.get(key)
         if cached is not None:
             return cached, key, True
@@ -201,6 +206,8 @@ def _read_ledger(data: bytes, filename: str | None) -> pd.DataFrame:
                 raise ValueError("expected a list of transaction objects")
             return pd.DataFrame(rows)
         return pd.read_csv(io.BytesIO(data), dtype=str, keep_default_na=False)
+    except RecursionError as exc:
+        raise ApiError("BAD_JSON", "the transactions file is nested too deeply") from exc
     except (ValueError, UnicodeDecodeError, pd.errors.ParserError, pd.errors.EmptyDataError) as exc:
         raise ProfileInputError(f"could not read the transactions file as {'JSON' if is_json else 'CSV'}: "
                                 f"{exc}") from exc

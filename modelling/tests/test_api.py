@@ -292,18 +292,86 @@ def test_rebuilt_profile_changes_the_cache_key(client, runner, alexia, request_d
     assert again.headers["x-cache"] == "hit" and again.headers["x-cache-key"] == first.headers["x-cache-key"]
 
 
-def test_cache_key_depends_on_every_ingredient(monkeypatch):
+@pytest.fixture
+def data_copy(tmp_path, monkeypatch):
+    """Copies of reference-data, modelling/config and the contracts that the cache key hashes, plus a
+    function computing a key from them (real files, nothing patched but the folders)."""
+    import shutil
+
+    from fintwin.reference import catalog
+    repo = tmp_path / "repo"
+    shutil.copytree(CONTRACTS, repo / "contracts")
+    shutil.copytree(catalog.repo_root() / "reference-data", repo / "reference-data",
+                    ignore=shutil.ignore_patterns("raw", "scripts"))
+    shutil.copytree(hashing.CONFIG_DIR, repo / "config")
+    monkeypatch.setenv(catalog.ENV_REPO_ROOT, str(repo))
+    monkeypatch.setattr(hashing, "CONFIG_DIR", repo / "config")
+    catalog.clear_caches()
+    yield repo
+    monkeypatch.undo()
+    catalog.clear_caches()
+
+
+def _key() -> str:
+    return hashing.cache_key({"a": 1}, "p")
+
+
+def _touch(path: Path, text: str = "\n") -> None:
+    path.write_text(path.read_text(encoding="utf-8") + text, encoding="utf-8")
+
+
+def test_cache_key_follows_reference_config_and_contract_files(data_copy):
+    from fintwin.reference import catalog
+    base = _key()
+    assert _key() == base
+    for relative in ("reference-data/tables/rents.csv", "reference-data/sources.csv", "config/engine.json",
+                     "config/category_map.csv", "contracts/event-catalog.json",
+                     "contracts/scenario-request.schema.json"):
+        path = data_copy / relative
+        original = path.read_text(encoding="utf-8")
+        _touch(path)
+        assert _key() == base, "the hashes live as long as the loaded data: no re-read before clear_caches"
+        catalog.clear_caches()
+        assert _key() != base, relative
+        path.write_text(original, encoding="utf-8")
+        catalog.clear_caches()
+        assert _key() == base
+
+
+def test_cache_key_ignores_api_settings_and_other_files(data_copy):
+    from fintwin.reference import catalog
+    base = _key()
+    _touch(data_copy / "config" / "api.json", " ")
+    (data_copy / "reference-data" / "tables" / "notes.txt").write_text("not data")
+    (data_copy / "config" / "notes.md").write_text("not data")
+    catalog.clear_caches()
+    assert _key() == base
+
+
+def test_cache_key_depends_on_request_profile_and_version(monkeypatch):
     base = hashing.cache_key({"a": 1}, "p")
-    assert hashing.cache_key({"a": 1}, "p") == hashing.cache_key({"a": 1}, "p")
     assert hashing.cache_key({"a": 2}, "p") != base and hashing.cache_key({"a": 1}, "q") != base
     monkeypatch.setattr(hashing.fintwin, "__version__", "9.9.9")
     assert hashing.cache_key({"a": 1}, "p") != base
-    monkeypatch.undo()
-    monkeypatch.setattr(hashing, "reference_data_hash", lambda: "changed")
-    assert hashing.cache_key({"a": 1}, "p") != base
-    monkeypatch.undo()
-    monkeypatch.setattr(hashing, "config_hash", lambda: "changed")
-    assert hashing.cache_key({"a": 1}, "p") != base
+
+
+def test_equal_requests_share_a_key(client, runner, alexia, request_doc):
+    """seed 7 and 7.0, key order and spelled-out defaults are the same request."""
+    request_doc["seed"] = 7
+    first = post_json(client, "/scenarios/run", request_doc)
+    floaty = copy.deepcopy(request_doc)
+    floaty["seed"] = 7.0
+    floaty["options"]["quantiles"] = [5.0, 25, 50, 75, 95]
+    second = client.post("/scenarios/run", content=json.dumps(floaty).encode())
+    assert second.headers["x-cache"] == "hit" and second.headers["x-cache-key"] == first.headers["x-cache-key"]
+
+
+def test_deeply_nested_json_is_bad_json(client, ledger_small):
+    deep = b"[" * 200000
+    assert_error(client.post("/scenarios/run", content=deep), 400, "BAD_JSON")
+    assert_error(client.post("/profiles/dataset/P00001", content=deep), 400, "BAD_JSON")
+    assert_error(_upload(client, ledger_small.read_bytes(), deep), 400, "BAD_JSON")
+    assert_error(_upload(client, deep, {"about.age": 30}, filename="tx.json"), 400, "BAD_JSON")
 
 
 def test_run_errors_of_the_request(client, runner, alexia, request_doc):
