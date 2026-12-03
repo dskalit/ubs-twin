@@ -185,6 +185,26 @@ table.sb td b{font-weight:600}
 .opt b{font-weight:600}.opt span{color:var(--soft)}.opt small{grid-column:1/-1;color:var(--soft);font-size:12px}
 .opt.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
 .opt:hover{background:var(--panel)}
+/* choice details (plan 07): uncertainty bars, budget rows with "where from", risk lines */
+.ubr{display:grid;grid-template-columns:1fr 44px;gap:2px 8px;font-size:12px;margin:6px 0;align-items:center}
+.ubr .bar{grid-column:1/-1;height:6px;background:var(--line)}.ubr .bar i{display:block;height:100%;background:var(--red)}
+.ubr span:last-of-type{text-align:right;font-weight:600}
+.voi{border:1px solid var(--line);padding:9px 10px;margin-top:8px;font-size:13px;line-height:1.4}
+.voi b{font-weight:600}.voi .row2{display:flex;gap:8px;margin-top:8px}.voi input{flex:1;min-width:0;padding:7px;border:1px solid var(--line);font:inherit}
+.rng{font-size:13px;margin:6px 0}.rng s{color:var(--soft)}
+details.bi{border-top:1px solid var(--line);font-size:13px}
+details.bi summary{display:grid;grid-template-columns:1fr 70px 70px;gap:6px;padding:7px 0;cursor:pointer;list-style:none}
+details.bi summary::-webkit-details-marker{display:none}
+details.bi summary span{text-align:right}details.bi summary span.w{font-weight:600}
+details.bi summary b{font-weight:500}details.bi summary b::after{content:' ⓘ';color:var(--soft);font-size:11px}
+.bh{display:grid;grid-template-columns:1fr 70px 70px;gap:6px;font-size:11px;color:var(--soft);font-weight:600}.bh span{text-align:right}
+.why{background:var(--panel);padding:8px 10px;margin-bottom:8px;font-size:12px;line-height:1.4}
+.why .fm{font-style:italic;margin-bottom:6px}.why table{width:100%;border-collapse:collapse}.why td{padding:3px 0;vertical-align:top;border-top:1px solid var(--line)}
+.why td:last-child{text-align:right;white-space:nowrap;padding-left:8px}
+.bdg{display:inline-block;font-size:10px;border:1px solid var(--soft);color:var(--soft);padding:0 4px;margin-left:4px;border-radius:2px;white-space:nowrap}
+.bdg.off{border-color:var(--ink);color:var(--ink)}
+.tot{display:grid;grid-template-columns:1fr 70px 70px;gap:6px;border-top:1.5px solid var(--ink);padding:7px 0;font-size:13px;font-weight:600}.tot span{text-align:right}
+.risk{border-top:1px solid var(--line);padding:7px 0;font-size:13px;line-height:1.4}.risk b{font-weight:600}
 /* survey */
 .survey{position:absolute;inset:0;background:#fff;z-index:20;padding:30px 24px 24px;overflow-y:auto;display:flex;flex-direction:column}
 .survey h2{font-weight:300;font-size:34px;line-height:1.05;margin:8px 0 6px}
@@ -316,7 +336,7 @@ const R=v=>v;
 
 /* ================= state ================= */
 // The person comes from the bank data through the twin's API (profile P00911, Aline). These are only the shapes.
-const API='http://localhost:8000',PID='P00911';
+const API=new URLSearchParams(location.search).get('api')||'http://localhost:8000',PID='P00911';   // ?api= for a proxy when testing on another port
 const P={name:'Aline',scarf:0,age:21,city:'Zurich',nw0:0,liq0:0,inv0:0,rent:0,income:0,spend:0,
  past:[{name:'Matura',y:2024.3,ic:'study',det:'Done'},{name:'Bachelor at university',y:2024.8,ic:'study',det:'In progress'}],
  habits:[]};
@@ -391,7 +411,7 @@ const LSK='lp-twin-v1';
 let LS={};try{LS=JSON.parse(localStorage.getItem(LSK)||'{}')}catch(e){LS={}}
 LS.runs=LS.runs||{};
 function saveLS(){const k=Object.keys(LS.runs);k.slice(0,Math.max(0,k.length-80)).forEach(x=>delete LS.runs[x]);
- try{localStorage.setItem(LSK,JSON.stringify(LS))}catch(e){LS.runs={}}}
+ try{localStorage.setItem(LSK,JSON.stringify(LS))}catch(e){LS.det={};try{localStorage.setItem(LSK,JSON.stringify(LS))}catch(e2){LS.runs={}}}}
 function goalList(){return activeGoals().map(g=>({name:g.name,type:g.type||'other',target_chf:Math.max(1,Math.round(g.target)),target_month:ym(g.due),priority:g.bank?'high':'medium'}))}
 let builtSig=null;
 // the profile is rebuilt from the bank data plus the answers in this one call, so the goal list is always sent whole
@@ -415,8 +435,7 @@ async function runMany(list){
   try{await ensureProfile();
    for(let s=0;s<need.length;s+=12){const part=need.slice(s,s+12),kids=[];
     part.forEach(p=>{if(!p.evs.length)return;const i=kids.length;
-     kids.push({id:'b'+i,label:'Scenario '+(i+1),children:[],events:p.evs.map((e,j)=>({id:`b${i}e${j}`,template:e.template,...(e.label?{label:e.label.slice(0,60)}:{}),
-      start_month_offset:Math.max(0,Math.min(N-1,Math.round(e.start))),params:clean(e.params)}))})});
+     kids.push({id:'b'+i,label:'Scenario '+(i+1),children:[],events:toEvents(p.evs,i)})});
     const res=await api('/scenarios/run',{schema_version:'1.0.0',profile_id:PID,horizon_months:N,n_paths:1000,
      options:{output_resolution:'month',include_expected_path:false,include_uncertainty_breakdown:false,include_value_of_information:false},
      tree:{id:'root',label:'Today',events:[],children:kids}});
@@ -429,6 +448,24 @@ async function runMany(list){
    need.forEach(p=>{if(LS.runs[p.k])cache.set(p.k,LS.runs[p.k])})}
   netState()}
  return keys.map(k=>cache.get(k)||null)}
+const toEvents=(evs,i)=>evs.map((e,j)=>({id:`b${i}e${j}`,template:e.template,...(e.label?{label:e.label.slice(0,60)}:{}),
+ start_month_offset:Math.max(0,Math.min(N-1,Math.round(e.start))),params:clean(e.params)}));
+// one choice in detail (plan 07): the same scenario run alone with the twin's explanations switched on
+// (expected path with formulas and sources, what drives the spread, what would help to know, risk splits); ~5 s, then cached
+LS.det=LS.det||{};
+const dcache=new Map();
+async function runDetail(evs){const k=keyOf(evs);if(dcache.has(k))return dcache.get(k);
+ try{await ensureProfile();
+  const res=await api('/scenarios/run',{schema_version:'1.0.0',profile_id:PID,horizon_months:N,n_paths:1000,
+   options:{output_resolution:'year',include_expected_path:true,include_uncertainty_breakdown:true,include_value_of_information:true},
+   tree:{id:'root',label:'Today',events:[],children:evs.length?[{id:'b0',label:'Scenario',children:[],events:toEvents(evs,0)}]:[]}});
+  const base=res.branches.find(x=>x.is_baseline),b=evs.length?res.branches.find(x=>!x.is_baseline):base,s=b.summary;
+  const used=new Set();[b,base].forEach(x=>((x.expected_path||{}).line_items||[]).forEach(li=>li.segments.forEach(sg=>sg.inputs.forEach(i=>i.source_id&&used.add(i.source_id)))));
+  const src={};(res.sources||[]).forEach(x=>{META.sources[x.source_id]=x;if(used.has(x.source_id))src[x.source_id]=x});
+  const d={ep:b.expected_path,ep0:base.expected_path,ub:b.uncertainty_breakdown,voi:b.value_of_information||[],shocks:b.shock_splits||[],wdd:b.worst_decile_drivers||[],
+   nwEnd:s.net_worth_end,cashLow:s.cash_low_p5,negEnd:s.p_cash_negative_end,text:b.text||{},src};
+  dcache.set(k,d);const ks=Object.keys(LS.det);ks.slice(0,Math.max(0,ks.length-5)).forEach(x=>delete LS.det[x]);LS.det[k]=d;saveLS();return d}
+ catch(e){console.warn('twin detail:',e);const d=LS.det[k];if(d){dcache.set(k,d);Object.assign(META.sources,d.src)}return d||null}}
 function blank(){const f=Array(N).fill(P.nw0),l=Array(N).fill(P.liq0),z=Array(N).fill(0),q=a=>({q10:a,q25:a,q50:a,q75:a,q90:a});
  return{nw:q(f),liq:q(l),inv:q(z),g:{},status:'offline',msgs:[],text:{},warn:[],blank:true}}
 const gp=(r,g)=>r&&g.gid&&r.g[g.gid]!=null?r.g[g.gid]:null;    // the twin's chance for one goal in one scenario
@@ -722,12 +759,70 @@ function openChoice(id){const c=C(id),on=committed[slot(c)]===id,t=TPL[c.tpl];
  ${t.note?`<p class="note">${t.note}</p>`:''}
  ${inv?invHTML(c):''}
  ${fork?forkHTML(c):''}
+ <div id="dt"><p class="note"><span class="wait">Asking your twin for the details (a few seconds)…</span></p></div>
  <div class="btns" style="margin-top:14px">${on?`<button class="btn" id="oOff">Take off my path</button>`:`<button class="btn pri" id="oOn">Put on my path</button>`}<button class="btn" id="oEd">Edit</button></div>`,()=>{
  if($('oOn'))$('oOn').onclick=()=>commit(id);
  if($('oOff'))$('oOff').onclick=()=>{delete committed[slot(c)];closeSheet();update();toast(`${c.title} is off your path.`)};
  $('oEd').onclick=()=>openForm(c.cat,c.tpl,id);
  const list=[baseEvs(slot(c)),evsWith(c)];if(fork)MKT.forEach((k,i)=>list.push([...baseEvs(slot(c)),...evOf(c,i)]));
- forSheet(list,r=>{$('pl').innerHTML=plain(c,r[0],r[1]);if(fork)paintFork(c,r.slice(2));if(inv)drawInv(c,r[1])})})}
+ const my=sheetSeq;
+ forSheet(list,r=>{$('pl').innerHTML=plain(c,r[0],r[1]);if(fork)paintFork(c,r.slice(2));if(inv)drawInv(c,r[1])})
+  .then(()=>runDetail(evsWith(c))).then(d=>{if(my===sheetSeq&&$('dt'))paintDetail(c,d)})})}
+
+/* ---- choice details (plan 07) ---- */
+// an input value with its unit, as the twin reports it
+function fv(v,u){if(typeof v!=='number')return String(v);u=u||'';
+ if(u.startsWith('CHF'))return fmt(v)+u.slice(3).replace('/month','/mo').replace('/year','/yr');
+ if(u.startsWith('fraction'))return (Math.round(v*1000)/10)+' %'+u.slice(8).replace('/',' a ');
+ if(u==='share')return pc(v);
+ return (Math.abs(v)>=100?Math.round(v).toLocaleString('de-CH'):String(Math.round(v*100)/100)).replace(/^-/,'−')+(u&&u!=='ratio'?' '+u:'')}
+const ORIGIN={profile:'your data',reference:'statistics',rule:'law or rule',user:'your input',config:'model setting'};
+function srcHTML(i){const s=i.source_id&&META.sources[i.source_id];
+ const fb=i.fallback_level&&!['exact','city','wildcard'].includes(i.fallback_level)?`<span class="bdg">${i.fallback_level} figure</span>`:'';
+ return `<span class="bdg ${i.origin==='profile'||i.origin==='user'?'off':''}">${ORIGIN[i.origin]||i.origin}</span>${i.quality?`<span class="bdg">${i.quality.replace('_',' ')}</span>`:''}${fb}`+
+  (s?`<span class="dl">${s.url?`<a href="${s.url}" target="_blank" rel="noopener">`:''}${s.citation.split(' — ').slice(0,2).join(' — ')}${s.url?' ↗</a>':''}</span>`:'')}
+function whyHTML(li,month){if(!li)return'';const sg=li.segments.find(s=>s.from_month<=month&&month<=s.to_month)||li.segments[li.segments.length-1];if(!sg)return'';
+ return `<div class="why"><div class="fm">${sg.formula}</div><table>${sg.inputs.map(i=>`<tr><td>${i.name}${srcHTML(i)}</td><td>${fv(i.value,i.unit)}</td></tr>`).join('')}</table></div>`}
+function paintDetail(c,d){const box=$('dt');if(!d){box.innerHTML='<p class="note">The details need your twin, and there’s no saved answer for this choice yet.</p>';return}
+ box.innerHTML=clearerHTML(c,d)+budgetHTML(c,d)+riskHTML(c,d);
+ const b=$('salGo');if(b)b.onclick=async()=>{const v=parseFloat($('salIn').value);if(!(v>=10000&&v<=500000)){toast('Enter a gross yearly salary between CHF 10,000 and 500,000.');return}
+  c.prevRange=[d.nwEnd.p5,d.nwEnd.p95];c.f.sal=Math.round(v);const on=committed[slot(c)]===c.id;
+  b.disabled=true;b.textContent='Running…';if(on)await update();openChoice(c.id);toast(`Salary offer ${fmt(v)} a year: your twin no longer guesses it.`)}}
+// 1 · what drives the spread, and what would make it smaller
+function clearerHTML(c,d){const e=d.nwEnd,L=lab(N-1);let h=`<h4>What would make this clearer</h4>`;
+ h+=`<p class="rng">Net worth by ${L}: 90 % of futures between <b>${fmt(e.p5)}</b> and <b>${fmt(e.p95)}</b>.`;
+ if(c.prevRange)h+=` Before your salary offer: <s>${fmt(c.prevRange[0])} to ${fmt(c.prevRange[1])}</s>, a range ${Math.round((1-(e.p95-e.p5)/(c.prevRange[1]-c.prevRange[0]))*100)} % narrower now.`;
+ h+='</p>';
+ const ub=d.ub&&d.ub.sources.filter(s=>s.share>0);
+ if(ub&&ub.length)h+=`<p class="para">Where the spread comes from:</p>`+ub.map(s=>`<div class="ubr"><span>${s.label}</span><span>${pc(s.share)}</span><div class="bar"><i style="width:${Math.max(2,s.share*100)}%"></i></div></div>`).join('');
+ const mine=new Set(evOf(c).map((_,j,a)=>'known_salary:b0e'+(evsWith(c).length-a.length+j)));
+ (d.voi||[]).forEach(v=>{const cta=mine.has(v.id)&&'sal' in TPL[c.tpl].f;
+  if(!(v.sd_reduction_chf>0)&&!cta){h+=`<p class="note">${v.description}</p>`;return}
+  h+=`<div class="voi"><b>${v.label}</b><br>${v.description}${cta?`<div class="row2"><input id="salIn" type="number" step="1000" placeholder="Have an offer? Gross CHF a year"><button class="btn pri" id="salGo">Run with it</button></div>`:''}</div>`});
+ return h}
+// 2 · where the money goes, one year into the choice, with and without it
+function budgetHTML(c,d){const mo=n=>(n<-.5?'−':'')+Math.abs(Math.round(n/10)*10).toLocaleString('de-CH');if(!d.ep||!d.ep0)return'';const ms=d.ep.months,want=ym(Math.min(N-1,c.start+12));
+ const i=Math.max(0,ms.findIndex(m=>m>=want)),i0=d.ep0.months.indexOf(ms[i]),month=ms[i];
+ const by=(ep)=>Object.fromEntries(ep.line_items.filter(li=>li.class!=='balance_flow').map(li=>[li.item_id,li]));
+ const W=by(d.ep),W0=by(d.ep0),ids=[...new Set([...Object.keys(W0),...Object.keys(W)])];
+ const val=(m,id,k)=>m[id]?m[id].values[k]:0;
+ const rows=ids.map(id=>{const li=W[id]||W0[id];return{id,li,dir:li.direction,a:i0>=0?val(W0,id,i0):0,b:val(W,id,i)}})
+  .filter(r=>Math.max(r.a,r.b)>=5).sort((x,y)=>(x.dir===y.dir?0:x.dir==='in'?-1:1)||Math.max(y.a,y.b)-Math.max(x.a,x.b));
+ const net=k=>rows.reduce((s,r)=>s+(r.dir==='in'?1:-1)*r[k],0);
+ const yr=month.slice(0,4);
+ return `<h4>Where the money goes in ${yr}</h4><p class="note" style="margin-top:0">A typical month in ${lab(mOf(month))}. Tap a line to see how your twin got it and where the figures come from.</p>
+ <div class="bh"><span style="text-align:left"></span><span>Without</span><span>With</span></div>
+ ${rows.map(r=>`<details class="bi"><summary><b>${r.dir==='in'?'+ ':'− '}${r.li.label}</b><span>${mo(r.a)}</span><span class="w">${mo(r.b)}</span></summary>${whyHTML(W[r.id],month)||whyHTML(W0[r.id],month)}</details>`).join('')}
+ <div class="tot"><span style="text-align:left">Left over a month</span><span>${mo(net('a'))}</span><span>${mo(net('b'))}</span></div>
+ <p class="note">One run with typical values, to explain where the money goes. Not the most likely future. When spending can’t be covered within the credit limit, the gap counts as debt (not shown here).</p>`}
+// 3 · what could go wrong
+function riskHTML(c,d){let h=`<h4>What could go wrong</h4>`;const L=lab(N-1);
+ d.shocks.forEach(s=>{h+=`<div class="risk"><b>${s.label}</b> in ${pc(s.share_of_paths)} of futures. Then your net worth by ${L} is typically <b>${fmt(s.net_worth_end_median_with)}</b> instead of ${fmt(s.net_worth_end_median_without)}.</div>`});
+ if(d.cashLow!=null)h+=`<div class="risk">In a bad case (1 in 20) your account dips to <b>${fmt(d.cashLow)}</b>.${d.negEnd!=null?` Chance it’s still below zero in ${L}: <b>${pc(d.negEnd)}</b>.`:''}</div>`;
+ const rel=w=>Math.abs(w.worst_10_mean-w.other_90_mean)/Math.max(Math.abs(w.worst_10_mean),Math.abs(w.other_90_mean),1e-9);
+ const top=[...d.wdd].sort((a,b)=>rel(b)-rel(a)).filter(w=>rel(w)>.2).slice(0,2);
+ if(top.length)h+=`<div class="risk">The worst 10 % of futures have in common: ${top.map(w=>`<b>${w.label}</b> (${fv(w.worst_10_mean,w.unit==='standard deviations'?'':w.unit)} vs ${fv(w.other_90_mean,w.unit==='standard deviations'?'':w.unit)} in the others)`).join('; ')}.</div>`;
+ return h+`<p class="note">The job-loss risk is an upper bound (all new registrations at the unemployment office). Conditional outcomes, not a forecast.</p>`}
 // in plain words: net worth with vs without, the biggest goal change, and anything new the twin warns about
 function plain(c,wo,w){if(!wo||!w)return'Your twin can’t be reached, and there’s no saved answer for this choice yet.';
  const m=Math.min(N-1,c.start+(c.f.dur||12)),d=w.nw.q50[m]-wo.nw.q50[m],e=w.nw.q50[N-1]-wo.nw.q50[N-1];
