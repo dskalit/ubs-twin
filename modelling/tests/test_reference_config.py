@@ -13,8 +13,10 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 def test_profile_defaults_have_documented_blocks_and_valid_goal_types():
     raw = json.loads((REPO_ROOT / "modelling" / "config" / "profile_defaults.json").read_text(encoding="utf-8"))
     cfg = catalog.load_config_file("profile_defaults")
-    assert set(cfg) == {"health_deductible_chf", "goal_type_map"}          # '_comment' dropped
-    for block in ("health_deductible_chf", "goal_type_map"):
+    blocks = {"health_deductible_chf", "goal_type_map", "lifestyle_multiplier", "household_defaults",
+              "workload_pct_default"}
+    assert set(cfg) == blocks                                              # '_comment' dropped
+    for block in sorted(blocks):
         assert raw[block]["_why"].strip()
     assert {k: cfg["health_deductible_chf"][k] for k in ("adult", "young_adult", "child")} == {
         "adult": 300, "young_adult": 300, "child": 0}

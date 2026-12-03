@@ -36,11 +36,7 @@ if TYPE_CHECKING:
     from fintwin.profile.ingest import ProfileInputs
 
 MONTH_RE = re.compile(r"^[0-9]{4}-(0[1-9]|1[0-2])$")
-LIFESTYLE_MULTIPLIER = {"keep_same": 0, "moderate": 1, "follow_income": 1.5}
-HOUSEHOLD_ADULTS_CHILDREN = {"single": (1, 0), "couple": (2, 0), "family": (2, 2), "shared_housing": (1, 0)}
-HOUSING_BY_HOUSEHOLD = {"single": "1", "shared_housing": "room_in_shared_flat", "couple": "2", "family": "4"}
 DEBT_TYPES = ("personal_loan", "student_loan", "car_loan", "credit_card", "mortgage", "other")
-WORKLOAD_DEFAULT = {"employed": 100, "self_employed": 100, "part_time": 50}
 REQUIRED_IN_UPLOAD = ("about.age", "about.canton", "about.employment_status", "money.cash_today_chf")
 
 
@@ -215,6 +211,11 @@ def _profile_defaults() -> dict[str, Any]:
     return catalog.load_config_file("profile_defaults")
 
 
+def _workload_default(status: str) -> float:
+    table = _profile_defaults()["workload_pct_default"]
+    return float(table.get(status, table["other"]))
+
+
 def _whole_years(start: date, end: date) -> int:
     years = end.year - start.year - ((end.month, end.day) < (start.month, start.day))
     return max(years, 0)
@@ -243,13 +244,14 @@ def _context(inputs: ProfileInputs, as_of_month: str, warnings: list[Warning_]) 
         raise ProfileInputError("canton is unknown: answer 'about.canton'")
     city = a["about.city"] if "about.city" in a else rec.get("city")
     canton, city_id = _locate(city, canton, warnings)
-    adults_default, children_default = HOUSEHOLD_ADULTS_CHILDREN[household_type] if rec else (1, 0)
+    household = _profile_defaults()["household_defaults"][household_type] if rec else {"adults": 1, "children": 0}
+    adults_default, children_default = household["adults"], household["children"]
     adults = int(a.get("about.household_adults", adults_default))
     children = int(a.get("about.household_children", children_default))
     if "about.housing_rooms" in a:
         rooms = str(a["about.housing_rooms"])
     elif rec:
-        rooms = HOUSING_BY_HOUSEHOLD[household_type]
+        rooms = household["housing_rooms"]
     else:
         rooms = "4" if children > 0 else ("2" if adults > 1 else "1")
         warnings.append(Warning_(code="ASSUMPTION", category="rent", message=(
@@ -262,7 +264,7 @@ def _context(inputs: ProfileInputs, as_of_month: str, warnings: list[Warning_]) 
         age=age, canton=canton, city_id=city_id, country=rec.get("country", "CH"),
         household=Household(adults=adults, children=children), housing_rooms=rooms,
         employment=Employment(status=status, workload_pct=float(a.get(
-            "about.workload_pct", WORKLOAD_DEFAULT.get(status, 0))), occupation_id=a.get("about.occupation_id")),
+            "about.workload_pct", _workload_default(status))), occupation_id=a.get("about.occupation_id")),
         education=Education(highest_completed=completed, in_progress=None if in_progress == "none" else in_progress,
                             field_id=a.get("about.education_field")))
 
@@ -318,7 +320,7 @@ def _preferences(inputs: ProfileInputs) -> Preferences:
                for c in a.get("habits.planned_changes", [])]
     changes.sort(key=lambda c: (c.from_month, c.category))
     return Preferences(
-        lifestyle_choice=choice, lifestyle_multiplier=LIFESTYLE_MULTIPLIER[choice],
+        lifestyle_choice=choice, lifestyle_multiplier=_profile_defaults()["lifestyle_multiplier"][choice],
         spending_flexibility_pct=int(a.get("habits.spending_flexibility_pct", 10)),
         emergency_buffer_chf=float(a.get("habits.emergency_buffer_chf", 0)), planned_changes=changes,
         monthly_saving_chf=float(a.get("habits.monthly_saving_chf", 0)),

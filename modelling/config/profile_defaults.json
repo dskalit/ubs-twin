@@ -14,5 +14,41 @@
     "Retirement reserve": "retirement",
     "Career transition": "other",
     "Long-term financial resilience": "other"
+  },
+  "lifestyle_multiplier": {
+    "_why": "Maps the answer habits.lifestyle_when_income_rises to preferences.lifestyle_multiplier, which multiplies the reference income elasticities (plan 01 §7, plan 03 §7.4): 0 keeps spending flat, 1 follows typical households, 1.5 follows income more than typical.",
+    "keep_same": 0,
+    "moderate": 1,
+    "follow_income": 1.5
+  },
+  "household_defaults": {
+    "_why": "Dataset-mode defaults by household_type of Data/synthetic-profiles.csv (plan 01 §7): adults and children living in the household and the home assumed when no answer was given (a single person rents 1 room, a shared household a room in a flat, a couple 2 rooms, a family 4 rooms).",
+    "single": {
+      "adults": 1,
+      "children": 0,
+      "housing_rooms": "1"
+    },
+    "couple": {
+      "adults": 2,
+      "children": 0,
+      "housing_rooms": "2"
+    },
+    "family": {
+      "adults": 2,
+      "children": 2,
+      "housing_rooms": "4"
+    },
+    "shared_housing": {
+      "adults": 1,
+      "children": 0,
+      "housing_rooms": "room_in_shared_flat"
+    }
+  },
+  "workload_pct_default": {
+    "_why": "Default workload (%) when the answer about.workload_pct is missing (plan 01 §7): full-time for employed and self-employed, half for part-time, 0 for everyone else (students, unemployed, retired).",
+    "employed": 100,
+    "self_employed": 100,
+    "part_time": 50,
+    "other": 0
   }
 }
