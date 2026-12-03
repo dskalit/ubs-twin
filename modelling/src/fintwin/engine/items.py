@@ -245,6 +245,7 @@ class Assumption:
     origin: str  # reference | rule | config
     source_id: str | None
     used_in: tuple[str, ...]
+    source_note: str | None = None
 
 
 @dataclass(frozen=True)

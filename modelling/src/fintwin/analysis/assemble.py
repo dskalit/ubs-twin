@@ -32,7 +32,7 @@ from fintwin.explain.trace import expected_path_json
 from fintwin.profile.models import Profile
 from fintwin.reference import catalog
 
-SCHEMA_VERSION = "1.1.0"  # result schema: 1.1.0 added summary.net_worth_end_mc_se (requests stay 1.0.0)
+SCHEMA_VERSION = "1.2.0"  # result schema: 1.1.0 added summary.net_worth_end_mc_se, 1.2.0 source_note (requests stay 1.0.0)
 BASELINE_LABEL = "Nothing changes"
 
 

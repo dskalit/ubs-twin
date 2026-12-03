@@ -30,7 +30,8 @@ def r6(x: float) -> float:
 def input_json(i: TraceInput) -> dict[str, Any]:
     value = i.value if isinstance(i.value, str) else r6(i.value)
     return {"name": i.name, "value": value, "unit": i.unit, "origin": i.origin, "source_id": i.source_id,
-            "fallback_level": i.fallback_level, "quality": i.quality}
+            "fallback_level": i.fallback_level, "quality": i.quality,
+            "source_note": i.source_note}
 
 
 #: formula phrase -> name of the macro input (``Timeline.macro.inputs``) of the index it applies
