@@ -30,6 +30,7 @@ FORMULAS = {
     "debt_payment": "monthly payment of your debt (until it is repaid)",
     "saving": "your monthly saving moved from cash to investments when cash exceeds buffer + saving",
     "interest": "interest on cash (savings rate if positive, overdraft rate if negative) and on debts",
+    "unfunded": "spending that could not be paid because cash reached the credit limit (not a debt)",
     "lifestyle": " × lifestyle factor (net income ratio ^ income elasticity × your lifestyle preference)",
     "planned": " × planned change (your answer)",
     "scale": " × (1 + {pct:g} %)",

@@ -78,6 +78,7 @@ class StartJobTemplate:
         return item
 
     def _known(self, known: float, mu: np.ndarray, sigma: np.ndarray, wl: np.ndarray, s: int):
+        """A known gross salary is the actual salary of the job: it is not scaled by the workload (plan 03)."""
         mu[:] = math.log(max(known, 1.0))
         wl[:] = 1.0  # the offer is the actual gross salary of the job (not scaled by workload)
         return [(s, len(mu), (user_input("your offered gross salary", float(known), "CHF/year"),))]

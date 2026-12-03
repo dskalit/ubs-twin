@@ -41,6 +41,7 @@ class StepResult:
     outflow: np.ndarray
     saving: np.ndarray
     interest: np.ndarray
+    unfunded: np.ndarray
     item_ids: list[str]
     item_means: np.ndarray
     tallies: dict[str, np.ndarray]
@@ -57,6 +58,7 @@ class Simulator:
         self.freeze, self.ledger = freeze, ledger
         self.N, self.T = factory.n_paths, timeline.T
         cfg = load_engine_config()
+        self.floor = -np.inf if ledger else -float(cfg["credit_limit_chf"])
         self.factor_clip = tuple(cfg["factor_clip"])
         self.ratio_clip = tuple(cfg["lifestyle_ratio_clip"])
         self.cv = float(cfg["salary_monthly_cv"])
@@ -152,7 +154,7 @@ class Simulator:
         prefs = self.profile.preferences
         m = tl.macro
         items = list(tl.items.values())
-        ids = [i.item_id for i in items] + ["saving", "interest", "overdraft_interest"]
+        ids = [i.item_id for i in items] + ["saving", "interest", "overdraft_interest", "unfunded"]
         means = np.zeros((len(ids), T))
         noise = {c: self.factory.monthly(f"noise/{c}") for c in self.p.stream}
         events = {c: self.factory.monthly(f"events/{c}") for c in self.p.event}
@@ -165,9 +167,11 @@ class Simulator:
                                 framework_months=rules.framework_months if rules else 24)
         cash = np.full(N, self.profile.state.cash_chf, dtype=float)
         inv = np.full(N, self.profile.state.investments_chf, dtype=float)
-        out = {k: np.zeros((N, T)) for k in ("cash", "inv", "inflow", "outflow", "saving", "interest")}
+        out = {k: np.zeros((N, T)) for k in ("cash", "inv", "inflow", "outflow", "saving", "interest", "unfunded")}
         shock_total = np.zeros(N)
         months_neg = np.zeros(N)
+        months_limit = np.zeros(N)
+        unfunded_total = np.zeros(N)
         ret_sum = np.zeros(N)
         gross_base: dict[str, np.ndarray] = {}
         r_pos = (1.0 + m.savings_rate) ** (1.0 / 12.0) - 1.0
@@ -202,6 +206,7 @@ class Simulator:
             flex = (np.where(cash < buffer, 1.0 - flex_cut, 1.0)
                     if (flex_cut > 0 and not self.ledger) else None)
             inflow, outflow = np.zeros(N), np.zeros(N)
+            flexible_out: list[tuple[int, np.ndarray]] = []
             for k, item in enumerate(items):
                 if not item.active[t] or (self.ledger and item.kind == "debt"):
                     continue
@@ -213,8 +218,22 @@ class Simulator:
                     inflow += amt
                 else:
                     outflow += amt
-            # 4. cash
-            cash = cash + inflow - outflow
+                    if item.flexible and not self.ledger:
+                        flexible_out.append((k, amt))
+            # 4. cash, credit limit: cut flexible categories first (up to 100 %), the rest is unfunded
+            deficit = np.maximum(self.floor - (cash + inflow - outflow), 0.0)
+            unfunded = np.zeros(N)
+            if deficit.any():
+                flex_total = sum((a for _, a in flexible_out), np.zeros(N))
+                cut = np.where(flex_total > 0, np.minimum(deficit / np.where(flex_total > 0, flex_total, 1.0), 1.0),
+                               0.0)
+                for k, amt in flexible_out:
+                    means[k, t] = float((amt * (1.0 - cut)).mean())
+                outflow = outflow - cut * flex_total
+                unfunded = np.maximum(deficit - cut * flex_total, 0.0)
+            cash = cash + inflow - outflow + unfunded
+            months_limit += unfunded > 0
+            unfunded_total += unfunded
             # 5. saving
             saving = np.where(cash > buffer + saving_amount, saving_amount, 0.0) if saving_amount > 0 else np.zeros(N)
             cash = cash - saving
@@ -233,20 +252,22 @@ class Simulator:
             # 8. record
             months_neg += cash < 0
             for key, arr in (("cash", cash), ("inv", inv), ("inflow", inflow), ("outflow", outflow),
-                             ("saving", saving), ("interest", interest)):
+                             ("saving", saving), ("interest", interest), ("unfunded", unfunded)):
                 out[key][:, t] = arr
             means[len(items), t] = float(saving.mean())
             means[len(items) + 1, t] = float(np.maximum(interest, 0).mean())
             means[len(items) + 2, t] = float(-np.minimum(interest, 0).mean())
+            means[len(items) + 3, t] = float(unfunded.mean())
         tallies = {
             "months_unemployed": emp.months_unemployed, "job_loss_occurred": emp.job_loss_occurred,
             "unexpected_total_chf": shock_total, "avg_inflation": self.p.inflation.mean(axis=1),
             "avg_investment_return": ret_sum / T * 12.0, "months_cash_negative": months_neg,
+            "months_at_credit_limit": months_limit, "unfunded_total_chf": unfunded_total,
             **{f"salary_z:{slot}": z for slot, z in self.p.salary_z.items()},
         }
         capped = self.captured / self.occurred if self.occurred > 0 else 0.0
         return StepResult(out["cash"], out["inv"], self.P, out["inflow"], out["outflow"], out["saving"],
-                          out["interest"], ids, means, tallies, capped)
+                          out["interest"], out["unfunded"], ids, means, tallies, capped)
 
     def _item_amount(self, item: Item, t: int, eps, ev, states: dict[str, GroupMonth], salary_gross,
                      sal_noise, flex) -> np.ndarray:

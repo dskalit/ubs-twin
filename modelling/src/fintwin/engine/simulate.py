@@ -33,7 +33,8 @@ class BranchRun:
 
     ``cash``, ``investments``, ``debt``, ``home_value`` are closing balances of each month; ``price_index`` is
     ``P_t`` (1 at the first month). ``inflow``, ``outflow``, ``saving`` and ``interest`` are the flows of
-    the monthly step, so that ``cash_t − cash_{t−1} = inflow − outflow − saving + interest``
+    the monthly step, so that ``cash_t − cash_{t−1} = inflow − outflow + unfunded − saving + interest``
+    (``outflow`` before the unfunded part is removed; plan 03 §7.7)
     (``cash_{−1}`` = the profile's cash). ``item_means`` is ``(n_items, T)``: the mean over paths of each item's
     monthly amount (positive; direction in ``item_meta``). ``tallies`` are per-path ``(N,)`` arrays.
     """
@@ -57,6 +58,7 @@ class BranchRun:
     outflow: np.ndarray
     saving: np.ndarray
     interest: np.ndarray
+    unfunded: np.ndarray
     item_ids: list[str]
     item_meta: list[ItemMeta]
     item_means: np.ndarray
@@ -82,6 +84,8 @@ def _meta(timeline: Timeline, item_ids: list[str]) -> list[ItemMeta]:
             meta.append(ItemMeta(iid, item.label, item.class_, item.direction))
         elif iid == "saving":
             meta.append(ItemMeta(iid, "Saving moved to investments", "balance_flow", "out"))
+        elif iid == "unfunded":
+            meta.append(ItemMeta(iid, "Spending that cannot be financed (credit limit reached)", "balance_flow", "in"))
         elif iid == "interest":
             meta.append(ItemMeta(iid, "Interest on cash", "balance_flow", "in"))
         else:
@@ -114,6 +118,11 @@ def simulate_branch(profile: Profile, timeline: Timeline, request: ScenarioReque
     messages = list(timeline.messages)
     if res.capped_share > 0:
         messages.append(f"{res.capped_share:.2%} of simulated event sizes were capped at the 99.9th percentile")
+    warnings = list(timeline.warnings)
+    share = float((res.tallies["months_at_credit_limit"] > 0).mean())
+    if share > 0.05:
+        warnings.append(("CREDIT_LIMIT_REACHED", f"{share:.0%} of simulated paths reach the credit limit of "
+                         f"CHF {float(cfg['credit_limit_chf']):,.0f}; spending beyond it is reported as unfunded"))
     debt = np.broadcast_to(timeline.debt_balance if not ledger else
                            np.full(timeline.T, sum(d.principal_chf for d in profile.state.debts)),
                            (n, timeline.T)).copy()
@@ -122,7 +131,7 @@ def simulate_branch(profile: Profile, timeline: Timeline, request: ScenarioReque
         events=list(timeline.events), timeline=timeline, n_paths=n, months=timeline.months, freeze=freeze_set,
         mode=mode, cash=res.cash, investments=res.investments, debt=debt, home_value=np.zeros((n, timeline.T)),
         price_index=res.price_index, inflow=res.inflow, outflow=res.outflow, saving=res.saving,
-        interest=res.interest, item_ids=res.item_ids, item_meta=_meta(timeline, res.item_ids),
+        interest=res.interest, unfunded=res.unfunded, item_ids=res.item_ids, item_meta=_meta(timeline, res.item_ids),
         item_means=res.item_means, tallies=res.tallies, capped_share=res.capped_share,
-        warnings=list(timeline.warnings), initial_cash=profile.state.cash_chf,
+        warnings=sorted(warnings), initial_cash=profile.state.cash_chf,
     )

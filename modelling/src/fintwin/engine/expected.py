@@ -15,7 +15,7 @@ from fintwin.engine.request import ScenarioRequest
 from fintwin.engine.simulate import BranchRun, simulate_branch
 from fintwin.engine.streams import GROUPS
 from fintwin.engine.timeline import Timeline
-from fintwin.engine.trace import FORMULAS, TraceSegment, ref_input, user_input
+from fintwin.engine.trace import FORMULAS, TraceSegment, config_input, ref_input, user_input
 from fintwin.profile.models import Profile
 
 
@@ -65,6 +65,10 @@ def _synthetic_segments(iid: str, meta, tl: Timeline, profile: Profile, values: 
         inputs = (user_input("monthly saving", prefs.monthly_saving_chf, "CHF/month"),
                   user_input("emergency buffer", prefs.emergency_buffer_chf, "CHF"))
         formula = FORMULAS["saving"]
+    elif iid == "unfunded":
+        from fintwin.engine.config import load_engine_config
+        inputs = (config_input("credit limit", float(load_engine_config()["credit_limit_chf"]), "CHF"),)
+        formula = FORMULAS["unfunded"]
     else:
         inputs = tuple(i for i in tl.macro.inputs if "savings" in i.name or "overdraft" in i.name)
         formula = FORMULAS["interest"]

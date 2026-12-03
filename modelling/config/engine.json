@@ -24,6 +24,10 @@
     "_why": "Plan 03 §2: ten years is long enough for studies plus a first job and short enough for the reference data to be meaningful.",
     "value": 120
   },
+  "credit_limit_chf": {
+    "_why": "Placeholder (plan 03 §7.7): a typical account overdraft plus credit card limit. Cash never goes below minus this amount; flexible spending is cut first, the rest is reported as unfunded spending, not as debt. Listed under assumptions.",
+    "value": 10000
+  },
   "default_income_elasticity": {
     "_why": "Placeholder used until spending_elasticities.csv exists (plan 03 §7.4): spending on a habit category rises by about 0.4 % when income rises by 1 %. Shown as 'config' in traces and listed under assumptions.",
     "value": 0.4
