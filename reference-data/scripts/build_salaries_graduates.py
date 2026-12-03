@@ -138,6 +138,11 @@ def mapping(kind: str, degree: str, field: str) -> tuple[list[str], list[str]]:
     return [], []
 
 
+def quality_of(degrees: list[str], field_ids: list[str]) -> str:
+    """`official` for a one-to-one copy; `official_derived` when one FSO value feeds several ids."""
+    return "official" if len(degrees) == 1 and len(field_ids) == 1 else "official_derived"
+
+
 def field_note(kind: str, field: str, field_ids: list[str]) -> str:
     note = f"FSO field '{field}'" if field != "Total" else f"FSO {kind} total (all fields)"
     if len(field_ids) > 1:
@@ -181,10 +186,13 @@ def earnings_rows(src: Source, sheet: str, kind: str, years_after: str, block: b
                         note += "; PH teaching diplomas (all PH degrees pooled) attached to this UAS level"
                     if block:
                         note += "; FSO labels the series 'real': values at 2025 prices"
+                    if d == "bachelor_uni" and years_after == "1" and value / 12 < 4500:
+                        note += ("; caveat: most university bachelor graduates continue to a master, so this "
+                                 "1-year cell is a small, unrepresentative group")
                     out.append({"degree_level": d, "field_id": f, "years_after": years_after,
                                 "metric": "gross_annual_salary_fte", "stat": stat, "value": fmt(value),
                                 "unit": "CHF/year", "period": PERIOD, "source_id": src.source_id,
-                                "quality": "official", "notes": note})
+                                "quality": quality_of(degrees, field_ids), "notes": note})
     return out
 
 
@@ -220,10 +228,13 @@ def unemployment_rows(src: Source, sheet: str, kind: str, years_after: str, bloc
                             f"cohort {COHORT[years_after]} surveyed 2025")
                     if row_kind == "PH":
                         note += "; PH teaching diplomas (all PH degrees pooled) attached to this UAS level"
+                    if value == 0:
+                        note += "; caveat: 0.0 comes from a small sample"
                     out.append({"degree_level": d, "field_id": f, "years_after": years_after,
                                 "metric": "unemployment_rate_ilo", "stat": "rate",
                                 "value": fmt(value / 100.0), "unit": "fraction", "period": PERIOD,
-                                "source_id": src.source_id, "quality": "official", "notes": note})
+                                "source_id": src.source_id, "quality": quality_of(degrees, field_ids),
+                                "notes": note})
     return out
 
 

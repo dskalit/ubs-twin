@@ -51,8 +51,8 @@ OCCUPATIONS: dict[str, tuple[str, str, str]] = {
                              "LSE group 72 names Polymechaniker explicitly (metal workers and mechanics)"),
     "carpenter": ("71", "7115",
                              "ISCO 7115 carpenters belong to building trades, group 71"),
-    "commercial_employee": ("33", "3343/3341",
-                             "Kaufmann/-frau EFZ fits business and administration associate professionals (33); group 41 office clerks has a lower median"),
+    "commercial_employee": ("41", "4110/4311",
+                            "Kaufmann/-frau EFZ is clerical support (ISCO 4110/4311), group 41; group 33 would be higher"),
     "accountant": ("24", "2411",
                              "ISCO 2411 accountants are business professionals, group 24"),
     "bank_relationship_manager": ("24", "2412",
@@ -98,6 +98,8 @@ OCCUPATIONS: dict[str, tuple[str, str, str]] = {
     "lawyer_junior": ("26", "2611",
                              "ISCO 2611 lawyers, group 26; the group pools lawyers, social scientists and cultural occupations"),
 }
+
+POOLED = {"graphic_designer", "nurse", "lawyer_junior", "social_worker"}
 
 # cube dimension "Grossregion" (codes -1,1..7) -> plan geography keys; 1..7 = FSO NUTS-2 CH01..CH07
 GEO = {"-1": ("country", "CH", "Switzerland")}
@@ -176,7 +178,9 @@ def build() -> list[dict[str, str]]:
                         f"occupation mapped to this group via ISCO-08 {isco}: {remark}; value is the group's, not the occupation's own; "
                         "standardised monthly wage, full-time equivalent, private+public sector, "
                         "includes 1/12 of the 13th salary and of annual special payments; survey month Oct 2024; "
-                        "cube age bands (<=29, 30-49, >=50) do not match plan bands, so age_band = all")
+                        "cube age bands (<=29, 30-49, >=50) do not match plan bands, so age_band = all"
+                        + ("; group median pools higher-paid occupations and all experience levels; "
+                           "entry pay is lower" if occ_id in POOLED else ""))
                 rows.append({"occupation_id": occ_id, "geo_level": level, "geo_code": code, "age_band": "all",
                              "metric": "gross_monthly_salary_fte", "stat": stat, "value": raw,
                              "unit": "CHF/month", "period": YEAR, "source_id": SOURCE_ID,
