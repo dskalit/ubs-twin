@@ -1,0 +1,170 @@
+# 00 — Overview: AI Financial Twin model
+
+## 1. Goal
+
+Build a **general** Financial Twin backend that works for any new user, not only the demo persona:
+
+1. Analyse a user's past transactions and answers to a questionnaire → a **personal profile** that describes
+   their spending behaviour, income, shock exposure and goals as Bayesian posteriors.
+2. Combine the profile with **reference data** (official statistics with cited sources: salaries, rents,
+   health insurance, taxes, tuition, rates, labour market).
+3. Let the user build **scenarios as a decision tree** (study, job, move, buy a home, …; choices made later
+   are branches) and compute, for every branch, the distribution of future cash, net worth and goal
+   success with **Bayesian Monte Carlo**.
+4. Explain every number: where it came from (profile, reference table with source, user input, rule)
+   and which uncertainties drive the spread.
+
+The challenge framing (README.md): *"Don't predict the future. Make it explorable."* The twin shows
+conditional consequences under stated assumptions; it never recommends a decision.
+
+### Non-goals
+
+- No forecasting accuracy claims, no investment advice, no recommendation of a "best" choice.
+- No real personal data. Only the synthetic data in `Data/` and public reference data with licences checked.
+- No LLM in the calculation path. Any generated text must only restate numbers produced by the engine.
+- No Monte Carlo *without* the Bayesian layer: parameter uncertainty must always be propagated.
+
+## 2. Architecture
+
+```
+ Transactions + questionnaire          Reference data (shared facts)          Scenario engine
+┌───────────────────────────┐     ┌──────────────────────────────┐     ┌────────────────────────────┐
+│ 01 Profile builder        │     │ 02 reference-data/tables/*.csv│     │ 03 Decision tree of events │
+│ • ingest + categorise     │     │ • one schema for every value  │     │ • Bayesian Monte Carlo     │
+│ • peer priors (emp. Bayes)│ ──▶ │ • sources.csv (citations)     │ ──▶ │ • monthly state update     │
+│ • conjugate posteriors    │     │ • geo fallbacks city→canton→CH│     │ • shocks, rules, branches  │
+│ • personal factors        │     │                               │     │ 04 Analysis + explanation  │
+│ • goals, preferences      │     │                               │     │ • goals, confidence, VOI   │
+└───────────────────────────┘     └──────────────────────────────┘     └────────────────────────────┘
+            │                                                                       │
+            └──────────── contracts/profile.schema.json ─────┐   contracts/scenario-result.schema.json
+                                                             ▼                      ▼
+                                              05 API (FastAPI)  ◀──────▶  frontend/ (teammate)
+```
+
+Data flow for one user session:
+
+1. Frontend uploads transactions (or picks a synthetic profile) and questionnaire answers → `POST /profiles`.
+2. Backend builds the profile (01) using reference data (02) for personal factors → returns `Profile`.
+3. User builds a decision tree in the frontend using `GET /catalog/events` → `POST /scenarios/run`.
+4. Engine (03) simulates every branch + baseline, analysis (04) adds goal probabilities, uncertainty
+   breakdown, value of information and traces → returns `ScenarioResult`.
+
+## 3. Repository layout and ownership
+
+The challenge folders `Data/`, `docs/`, `evaluation/`, `examples/`, `faq/`, `resources/`, `starter-kit/`
+and the root `README.md` are **read-only** (provided material). `twin/` is the first prototype: frozen,
+reference only; new code must not import from it (ideas such as the NIG/Beta classes may be re-implemented).
+
+```
+ubs-twin/
+├── CLAUDE.md                  working agreement for agents
+├── plans/                     this folder
+├── contracts/                 shared data formats (JSON Schema + catalogues + examples)
+├── reference-data/            tables with sources (owner: modelling owner)
+│   ├── README.md              short schema summary, pointer to plan 02
+│   ├── catalog.csv            list of all planned tables, priority, status
+│   ├── sources.csv            one row per source (citation data)
+│   ├── tables/                cleaned tables, one CSV per table
+│   ├── raw/                   downloaded originals (git-ignored unless licence allows)
+│   └── scripts/               build_<table>.py: raw → tables (reproducible)
+├── modelling/                 the general twin model (owner: modelling owner)
+│   ├── README.md
+│   ├── requirements.txt
+│   ├── config/                model configuration as data (category map, prior settings, defaults)
+│   ├── src/fintwin/
+│   │   ├── profile/           plan 01
+│   │   ├── reference/         plan 02 §7 (loader, lookups, fallbacks, citations)
+│   │   ├── events/            plan 03 §4 (one module per event template)
+│   │   ├── engine/            plan 03 §5–§9 (tree, random streams, state, monthly step)
+│   │   ├── analysis/          plan 04 §2–§5
+│   │   ├── explain/           plan 04 §7 (traces, citations, text templates)
+│   │   └── api/               plan 05 (FastAPI app + CLI)
+│   ├── tests/                 plan 06
+│   └── validation/            plan 06 §5–§6 (calibration and generality reports)
+├── frontend/                  owner: frontend teammate (consumes contracts/ only)
+├── research/                  background material (papers, decks); not used by code
+└── twin/                      frozen prototype
+```
+
+| Area | Owner | Others may |
+|---|---|---|
+| `modelling/`, `reference-data/`, `plans/` | Modelling owner (repo user) | read |
+| `contracts/` | Modelling owner, changes agreed with the frontend teammate | propose changes |
+| `frontend/` | Frontend teammate | read |
+
+## 4. Conventions (apply to all code)
+
+- **Python 3.12**, package `fintwin` under `modelling/src/`, installed in editable mode
+  (`pip install -e modelling` once a `pyproject.toml` exists; milestone M1 creates it).
+- Dependencies (pin in `modelling/requirements.txt`): `numpy`, `pandas`, `scipy`, `jsonschema`,
+  `fastapi`, `uvicorn`, `pydantic>=2`, `pytest`. Nothing else without a decision-log entry.
+- **Money**: CHF, `float`, rounded to 2 decimals only when serialising. Never mix currencies inside the
+  engine; foreign amounts are converted at load time with the rate recorded in the trace.
+- **Time**: monthly steps. Months are strings `YYYY-MM` at interfaces; inside the engine month index
+  `t = 0 … T-1` where `t = 0` is `start_month`. Annual rates in tables are converted to monthly as
+  `(1 + r) ** (1/12) - 1` for compounding quantities, `r / 12` only where a plan says so explicitly.
+- **Signs**: in the ledger, inflows > 0 and outflows < 0. In the profile and engine, amounts are stored
+  positive and the line-item `direction` (`in` / `out`) carries the sign.
+- **Nominal vs real**: the engine computes nominal CHF. Results add real values (deflated by the path's
+  own price index to `start_month` prices) where the result contract asks for them.
+- **Determinism**: the same request (including `seed`) must produce byte-identical results. All randomness
+  goes through named random streams (plan 03 §6). No global `np.random` calls, no time-based seeds,
+  no iteration over unordered sets when it affects output order.
+- **Vectorisation**: simulate all paths at once (`numpy` arrays of shape `(n_paths,)`), loop over months.
+- **Configuration as data**: tunable numbers (prior strengths, defaults) live in `modelling/config/*.json|csv`
+  with a comment field; facts about the world live in `reference-data/`; nothing is hard-coded in Python
+  except physical constants of the model (e.g. 12 months per year).
+- **Style**: type hints everywhere, dataclasses or pydantic models for structured data, docstrings stating
+  units. Functions ≤ ~60 lines. Module names follow the folder plan exactly.
+- **Errors**: invalid user input → `ValueError` subclasses with a message a user can understand;
+  the API maps them to HTTP 422. Missing reference data never crashes: fall back and add a warning.
+
+## 5. Glossary
+
+| Term | Meaning |
+|---|---|
+| Profile | Output of plan 01: the twin's knowledge about one person at `as_of_month`. |
+| Category | A spending or income category of the ledger (e.g. `groceries`), mapped to a model class. |
+| Class | How scenarios treat a category: `income`, `habit_cost`, `context_cost`, `decision_cost`, `shock` (plan 01 §3.2). |
+| Model | Statistical model of a category: `stream` (a value every month; Normal with Normal-Inverse-Gamma posterior) or `event` (happens in some months; Beta-Bernoulli occurrence × log-normal size). |
+| Personal factor | Person's level relative to the reference value for their context (e.g. rent ÷ reference rent). |
+| Reference value | A number from `reference-data/tables/` with a `source_id`. |
+| Event template | A user choice type (start_studies, start_job, move, …) defined in `contracts/event-catalog.json`. |
+| Decision tree | Nodes containing events; every root-to-leaf path is a **branch** = one scenario. |
+| Baseline | The branch with no user events: current behaviour continues. Always computed. |
+| Path | One simulated future inside a branch (Monte Carlo sample). |
+| Epistemic | Uncertainty about parameters (person's habits, future salary level, macro averages). |
+| Aleatory | Randomness given the parameters (month-to-month noise, shock occurrences). |
+| Expected path | Deterministic path with parameters at posterior means and shocks at their expectation; used for explanations. |
+| Trace | Formula + inputs (+ source ids) explaining one line item over a span of months. |
+
+## 6. Milestones
+
+Each milestone ends with its tests green and the listed artefacts committed.
+
+| ID | Content | Plans | Done when |
+|---|---|---|---|
+| M0 | Folder structure, plans, contracts with examples | all | Examples validate against schemas (done 2026-12-03) |
+| M1 | `pyproject.toml`, package skeleton, reference loader + `geo`, `fields_of_study`, `occupations` catalog tables, `sources.csv` validator | 02 §3–§7, 05 §2 | `pytest modelling/tests/test_reference_*.py` green |
+| M2 | Profile builder for any ledger + questionnaire mapping; profiles for all 1,200 synthetic users | 01 | Generality run: 1,200 profiles, 0 exceptions, all validate against `profile.schema.json` |
+| M3 | Priority-1 reference tables collected with sources | 02 §5 | `reference-data` validator green, coverage report shows every catalog key resolvable |
+| M4 | Engine core: tree, random streams, monthly step, templates `start_studies`, `start_job`, `move`, `one_off`, `recurring_change`; expected path with traces | 03, 04 §7 | Accounting-identity, determinism and common-random-numbers tests green |
+| M5 | Analysis: goal probabilities, confidence, uncertainty breakdown, value of information; full `ScenarioResult` | 04 | Result for the example request validates against schema; golden test stored |
+| M6 | API (FastAPI) + CLI; frontend integration | 05 | Contract tests on all endpoints green |
+| M7 | Validation reports (calibration backtest, MC error, generality); phase-2 templates (`buy_home`, `change_workload`, `career_break`, `invest_monthly`) | 06, 03 §4 | Reports in `modelling/validation/reports/`, coverage 85–95 % |
+
+M3 (data collection) can run in parallel with M2 and M4: the engine uses the fallback/placeholder rows
+until real rows exist.
+
+## 7. Decision log
+
+| Date | Decision | Why |
+|---|---|---|
+| 2026-12-03 | Bayesian Monte Carlo (sample parameters from posteriors per path, then simulate shocks) instead of closed-form moments | Handles non-linear rules (tax, overdraft, unemployment eligibility) exactly; still deterministic via fixed seed and named streams |
+| 2026-12-03 | User choices, including later choices, are branches of a decision tree; uncontrolled large shocks (job loss) are sampled inside Monte Carlo and reported as splits | Choices must be compared side by side; shocks are probabilistic |
+| 2026-12-03 | User-facing Bayesian features in scope: (1) confidence that grows with data, (3) uncertainty breakdown by source, (4) value of information | Agreed with owner |
+| 2026-12-03 | Personal factors connect current behaviour to new contexts: new amount = reference value for new context × personal factor | Generalises to any user and any city/job without persona-specific code |
+| 2026-12-03 | Streams modelled on the natural CHF scale (Normal, NIG posterior, draws clipped at 0); event sizes log-normal | Natural scale is explainable ("CHF 541 ± 108"); event sizes are skewed |
+| 2026-12-03 | New code lives in `modelling/` (package `fintwin`) and `reference-data/`; `twin/` frozen | Clean separation from prototype |
+| 2026-12-03 | API: FastAPI service with JSON contracts in `contracts/` | Frontend can build against example files before the engine exists |

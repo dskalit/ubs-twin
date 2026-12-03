@@ -1,0 +1,657 @@
+{
+  "schema_version": "1.0.0",
+  "profile_id": "P00001",
+  "display_name": "Alexia",
+  "source": "dataset",
+  "as_of_month": "2026-12",
+  "history": {
+    "first_month": "2025-01",
+    "last_month": "2026-12",
+    "months_used": 24,
+    "transactions_used": 454,
+    "dropped_months": []
+  },
+  "state": {
+    "cash_chf": -16741.11,
+    "investments_chf": 0,
+    "debts": []
+  },
+  "context": {
+    "age": 21,
+    "canton": "VD",
+    "city_id": "lausanne",
+    "country": "CH",
+    "household": {
+      "adults": 1,
+      "children": 0
+    },
+    "housing_rooms": "room_in_shared_flat",
+    "employment": {
+      "status": "student",
+      "workload_pct": 0,
+      "occupation_id": null
+    },
+    "education": {
+      "highest_completed": "matura",
+      "in_progress": "bachelor_uni",
+      "field_id": "business_economics"
+    }
+  },
+  "categories": [
+    {
+      "category": "income_main",
+      "label": "Income (salary or support)",
+      "ledger_categories": [
+        "salary_or_support"
+      ],
+      "class": "income",
+      "model": "stream",
+      "direction": "in",
+      "flexible": false,
+      "months_observed": 24,
+      "prior_weight": 0.0,
+      "stream": {
+        "mean_chf": 1175.8,
+        "ci90_chf": [
+          1138.12,
+          1213.48
+        ],
+        "noise_sd_chf": 112.5,
+        "posterior": {
+          "mu": 1175.8,
+          "kappa": 24.05,
+          "alpha": 15.0,
+          "beta": 177187.5
+        }
+      },
+      "event": null,
+      "personal_factor": null
+    },
+    {
+      "category": "bonus",
+      "label": "Annual bonus",
+      "ledger_categories": [
+        "annual_bonus"
+      ],
+      "class": "income",
+      "model": "event",
+      "direction": "in",
+      "flexible": false,
+      "months_observed": 2,
+      "prior_weight": 0.86,
+      "stream": null,
+      "event": {
+        "probability": 0.0973,
+        "probability_ci90": [
+          0.0438,
+          0.1752
+        ],
+        "eligible_months": [
+          12
+        ],
+        "size_median_chf": 3950.0,
+        "size_mean_chf": 4424.0,
+        "occurrence_posterior": {
+          "a": 1.46,
+          "b": 13.54
+        },
+        "size_posterior": {
+          "mu": 8.2815,
+          "kappa": 2,
+          "alpha": 3.0,
+          "beta": 0.5
+        }
+      },
+      "personal_factor": null
+    },
+    {
+      "category": "rent",
+      "label": "Rent",
+      "ledger_categories": [
+        "housing_rent"
+      ],
+      "class": "context_cost",
+      "model": "stream",
+      "direction": "out",
+      "flexible": false,
+      "months_observed": 24,
+      "prior_weight": 0.0,
+      "stream": {
+        "mean_chf": 900.0,
+        "ci90_chf": [
+          898.33,
+          901.67
+        ],
+        "noise_sd_chf": 5.0,
+        "posterior": {
+          "mu": 900.0,
+          "kappa": 24.05,
+          "alpha": 15.0,
+          "beta": 350.0
+        }
+      },
+      "event": null,
+      "personal_factor": {
+        "value": 1.06,
+        "ci90": [
+          1.04,
+          1.08
+        ],
+        "reference": {
+          "table": "rents",
+          "metric": "net_rent_monthly",
+          "stat": "median",
+          "keys": {
+            "city": "lausanne",
+            "rooms": "room_in_shared_flat"
+          },
+          "value_chf": 850.0,
+          "source_id": "placeholder",
+          "fallback_level": "city",
+          "quality": "placeholder"
+        }
+      }
+    },
+    {
+      "category": "health_insurance",
+      "label": "Health insurance",
+      "ledger_categories": [
+        "health_insurance"
+      ],
+      "class": "context_cost",
+      "model": "stream",
+      "direction": "out",
+      "flexible": false,
+      "months_observed": 24,
+      "prior_weight": 0.0,
+      "stream": {
+        "mean_chf": 250.0,
+        "ci90_chf": [
+          249.33,
+          250.67
+        ],
+        "noise_sd_chf": 2.0,
+        "posterior": {
+          "mu": 250.0,
+          "kappa": 24.05,
+          "alpha": 15.0,
+          "beta": 56.0
+        }
+      },
+      "event": null,
+      "personal_factor": {
+        "value": 0.81,
+        "ci90": [
+          0.79,
+          0.83
+        ],
+        "reference": {
+          "table": "health_insurance",
+          "metric": "premium_monthly",
+          "stat": "mean",
+          "keys": {
+            "canton": "VD",
+            "age_group": "young_adult_19_25",
+            "deductible_chf": "2500"
+          },
+          "value_chf": 310.0,
+          "source_id": "placeholder",
+          "fallback_level": "city",
+          "quality": "placeholder"
+        }
+      }
+    },
+    {
+      "category": "transport",
+      "label": "Transport",
+      "ledger_categories": [
+        "transport"
+      ],
+      "class": "context_cost",
+      "model": "stream",
+      "direction": "out",
+      "flexible": false,
+      "months_observed": 24,
+      "prior_weight": 0.0,
+      "stream": {
+        "mean_chf": 65.0,
+        "ci90_chf": [
+          64.33,
+          65.67
+        ],
+        "noise_sd_chf": 2.0,
+        "posterior": {
+          "mu": 65.0,
+          "kappa": 24.05,
+          "alpha": 15.0,
+          "beta": 56.0
+        }
+      },
+      "event": null,
+      "personal_factor": {
+        "value": 1.0,
+        "ci90": [
+          0.98,
+          1.02
+        ],
+        "reference": {
+          "table": "transport",
+          "metric": "price",
+          "stat": "value",
+          "keys": {
+            "city": "lausanne",
+            "product": "local_monthly"
+          },
+          "value_chf": 65.0,
+          "source_id": "placeholder",
+          "fallback_level": "city",
+          "quality": "placeholder"
+        }
+      }
+    },
+    {
+      "category": "telecom",
+      "label": "Mobile and internet",
+      "ledger_categories": [
+        "telecom"
+      ],
+      "class": "habit_cost",
+      "model": "stream",
+      "direction": "out",
+      "flexible": false,
+      "months_observed": 24,
+      "prior_weight": 0.0,
+      "stream": {
+        "mean_chf": 45.0,
+        "ci90_chf": [
+          44.33,
+          45.67
+        ],
+        "noise_sd_chf": 2.0,
+        "posterior": {
+          "mu": 45.0,
+          "kappa": 24.05,
+          "alpha": 15.0,
+          "beta": 56.0
+        }
+      },
+      "event": null,
+      "personal_factor": null
+    },
+    {
+      "category": "utilities",
+      "label": "Utilities",
+      "ledger_categories": [
+        "utilities"
+      ],
+      "class": "habit_cost",
+      "model": "stream",
+      "direction": "out",
+      "flexible": false,
+      "months_observed": 24,
+      "prior_weight": 0.0,
+      "stream": {
+        "mean_chf": 85.0,
+        "ci90_chf": [
+          84.33,
+          85.67
+        ],
+        "noise_sd_chf": 2.0,
+        "posterior": {
+          "mu": 85.0,
+          "kappa": 24.05,
+          "alpha": 15.0,
+          "beta": 56.0
+        }
+      },
+      "event": null,
+      "personal_factor": null
+    },
+    {
+      "category": "groceries",
+      "label": "Groceries",
+      "ledger_categories": [
+        "groceries"
+      ],
+      "class": "habit_cost",
+      "model": "stream",
+      "direction": "out",
+      "flexible": false,
+      "months_observed": 24,
+      "prior_weight": 0.0,
+      "stream": {
+        "mean_chf": 265.9,
+        "ci90_chf": [
+          242.46,
+          289.34
+        ],
+        "noise_sd_chf": 70.0,
+        "posterior": {
+          "mu": 265.9,
+          "kappa": 24.05,
+          "alpha": 15.0,
+          "beta": 68600.0
+        }
+      },
+      "event": null,
+      "personal_factor": null
+    },
+    {
+      "category": "pharmacy",
+      "label": "Pharmacy",
+      "ledger_categories": [
+        "pharmacy"
+      ],
+      "class": "habit_cost",
+      "model": "stream",
+      "direction": "out",
+      "flexible": false,
+      "months_observed": 24,
+      "prior_weight": 0.0,
+      "stream": {
+        "mean_chf": 26.9,
+        "ci90_chf": [
+          19.16,
+          34.64
+        ],
+        "noise_sd_chf": 23.1,
+        "posterior": {
+          "mu": 26.9,
+          "kappa": 24.05,
+          "alpha": 15.0,
+          "beta": 7470.54
+        }
+      },
+      "event": null,
+      "personal_factor": null
+    },
+    {
+      "category": "restaurants",
+      "label": "Restaurants",
+      "ledger_categories": [
+        "restaurants"
+      ],
+      "class": "habit_cost",
+      "model": "stream",
+      "direction": "out",
+      "flexible": true,
+      "months_observed": 24,
+      "prior_weight": 0.0,
+      "stream": {
+        "mean_chf": 85.4,
+        "ci90_chf": [
+          62.49,
+          108.31
+        ],
+        "noise_sd_chf": 68.4,
+        "posterior": {
+          "mu": 85.4,
+          "kappa": 24.05,
+          "alpha": 15.0,
+          "beta": 65499.84
+        }
+      },
+      "event": null,
+      "personal_factor": null
+    },
+    {
+      "category": "retail",
+      "label": "Shopping",
+      "ledger_categories": [
+        "retail"
+      ],
+      "class": "habit_cost",
+      "model": "stream",
+      "direction": "out",
+      "flexible": true,
+      "months_observed": 24,
+      "prior_weight": 0.0,
+      "stream": {
+        "mean_chf": 93.4,
+        "ci90_chf": [
+          62.56,
+          124.24
+        ],
+        "noise_sd_chf": 92.1,
+        "posterior": {
+          "mu": 93.4,
+          "kappa": 24.05,
+          "alpha": 15.0,
+          "beta": 118753.74
+        }
+      },
+      "event": null,
+      "personal_factor": null
+    },
+    {
+      "category": "leisure",
+      "label": "Leisure",
+      "ledger_categories": [
+        "leisure"
+      ],
+      "class": "habit_cost",
+      "model": "stream",
+      "direction": "out",
+      "flexible": true,
+      "months_observed": 24,
+      "prior_weight": 0.0,
+      "stream": {
+        "mean_chf": 68.3,
+        "ci90_chf": [
+          50.42,
+          86.18
+        ],
+        "noise_sd_chf": 53.4,
+        "posterior": {
+          "mu": 68.3,
+          "kappa": 24.05,
+          "alpha": 15.0,
+          "beta": 39921.84
+        }
+      },
+      "event": null,
+      "personal_factor": null
+    },
+    {
+      "category": "travel",
+      "label": "Travel",
+      "ledger_categories": [
+        "travel"
+      ],
+      "class": "habit_cost",
+      "model": "event",
+      "direction": "out",
+      "flexible": true,
+      "months_observed": 24,
+      "prior_weight": 0.33,
+      "stream": null,
+      "event": {
+        "probability": 0.1205,
+        "probability_ci90": [
+          0.0542,
+          0.217
+        ],
+        "eligible_months": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "size_median_chf": 405.0,
+        "size_mean_chf": 453.6,
+        "occurrence_posterior": {
+          "a": 4.46,
+          "b": 32.54
+        },
+        "size_posterior": {
+          "mu": 6.0039,
+          "kappa": 5,
+          "alpha": 4.5,
+          "beta": 0.875
+        }
+      },
+      "personal_factor": null
+    },
+    {
+      "category": "unexpected_expense",
+      "label": "Unexpected expenses",
+      "ledger_categories": [
+        "unexpected_expense"
+      ],
+      "class": "shock",
+      "model": "event",
+      "direction": "out",
+      "flexible": false,
+      "months_observed": 24,
+      "prior_weight": 0.33,
+      "stream": null,
+      "event": {
+        "probability": 0.1205,
+        "probability_ci90": [
+          0.0542,
+          0.217
+        ],
+        "eligible_months": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "size_median_chf": 880.0,
+        "size_mean_chf": 985.6,
+        "occurrence_posterior": {
+          "a": 4.46,
+          "b": 32.54
+        },
+        "size_posterior": {
+          "mu": 6.7799,
+          "kappa": 5,
+          "alpha": 4.5,
+          "beta": 0.875
+        }
+      },
+      "personal_factor": null
+    },
+    {
+      "category": "study_costs",
+      "label": "Study costs",
+      "ledger_categories": [
+        "education"
+      ],
+      "class": "decision_cost",
+      "model": "event",
+      "direction": "out",
+      "flexible": false,
+      "months_observed": 4,
+      "prior_weight": 0.75,
+      "stream": null,
+      "event": {
+        "probability": 0.3212,
+        "probability_ci90": [
+          0.1445,
+          0.5781
+        ],
+        "eligible_months": [
+          2,
+          9
+        ],
+        "size_median_chf": 920.0,
+        "size_mean_chf": 1030.4,
+        "occurrence_posterior": {
+          "a": 5.46,
+          "b": 11.54
+        },
+        "size_posterior": {
+          "mu": 6.8244,
+          "kappa": 6,
+          "alpha": 5.0,
+          "beta": 1.0
+        }
+      },
+      "personal_factor": null
+    }
+  ],
+  "goals": [
+    {
+      "goal_id": "G-P00001-01",
+      "name": "Emergency savings",
+      "type": "emergency_fund",
+      "target_chf": 12800.0,
+      "target_month": "2029-12",
+      "priority": "high"
+    },
+    {
+      "goal_id": "G-P00001-02",
+      "name": "Career transition",
+      "type": "other",
+      "target_chf": 39365.95,
+      "target_month": "2032-12",
+      "priority": "medium"
+    }
+  ],
+  "preferences": {
+    "lifestyle_choice": "moderate",
+    "lifestyle_multiplier": 1,
+    "spending_flexibility_pct": 10,
+    "emergency_buffer_chf": 0,
+    "planned_changes": [],
+    "monthly_saving_chf": 0,
+    "risk_tolerance": "medium",
+    "income_ends_month": null
+  },
+  "peer_group": {
+    "key": "student|*",
+    "employment_status": "student",
+    "age_band": "*",
+    "size": 39,
+    "fallback_level": "status"
+  },
+  "confidence": {
+    "overall": 0.71,
+    "by_category": {
+      "income_main": 0.7,
+      "bonus": 0.7,
+      "rent": 0.7,
+      "health_insurance": 0.7,
+      "transport": 0.7,
+      "telecom": 0.7,
+      "utilities": 0.7,
+      "groceries": 0.7,
+      "pharmacy": 0.7,
+      "restaurants": 0.7,
+      "retail": 0.7,
+      "leisure": 0.7,
+      "travel": 0.7,
+      "unexpected_expense": 0.7,
+      "study_costs": 0.7
+    },
+    "net_flow_mean_chf": -1037.0,
+    "net_flow_ci90_chf": [
+      -1230.0,
+      -912.0
+    ],
+    "projected_overall_after_6_more_months": 0.76
+  },
+  "warnings": [
+    {
+      "code": "REFERENCE_MISSING",
+      "message": "Example only: reference values are placeholders until reference-data tables exist."
+    }
+  ]
+}

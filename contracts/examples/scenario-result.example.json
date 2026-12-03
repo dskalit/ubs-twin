@@ -1,0 +1,2319 @@
+{
+  "schema_version": "1.0.0",
+  "request_id": "example-alexia-1",
+  "profile_id": "P00001",
+  "engine_version": "0.0.0-example",
+  "reference_data_hash": "example",
+  "seed": 0,
+  "n_paths": 2000,
+  "start_month": "2027-01",
+  "horizon_months": 60,
+  "output_resolution": "year",
+  "quantiles": [
+    5,
+    25,
+    50,
+    75,
+    95
+  ],
+  "disclaimer": "Simulations under stated assumptions, not forecasts or financial advice.",
+  "confidence": {
+    "overall": 0.71,
+    "projected_overall_after_6_more_months": 0.76,
+    "net_flow_mean_chf": -1037.0,
+    "net_flow_ci90_chf": [
+      -1230.0,
+      -912.0
+    ],
+    "habits_share_by_branch": {
+      "baseline": 0.62,
+      "root/work_now": 0.21,
+      "root/masters/job_lausanne": 0.21,
+      "root/masters/job_zurich": 0.21
+    }
+  },
+  "baseline_branch_id": "baseline",
+  "branches": [
+    {
+      "branch_id": "baseline",
+      "label_path": [
+        "Nothing changes"
+      ],
+      "is_baseline": true,
+      "status": "ok",
+      "messages": [
+        "Example only: numbers are illustrative, not engine output."
+      ],
+      "events": [],
+      "series": {
+        "months": [
+          "2027-12",
+          "2028-12",
+          "2029-12",
+          "2030-12",
+          "2031-12"
+        ],
+        "cash": {
+          "p5": [
+            -35747.15,
+            -54377.38,
+            -74042.46,
+            -94914.92,
+            -117077.22
+          ],
+          "p25": [
+            -33197.72,
+            -50304.47,
+            -68648.91,
+            -88312.3,
+            -109340.02
+          ],
+          "p50": [
+            -31428.09,
+            -47477.33,
+            -64905.09,
+            -83729.23,
+            -103969.39
+          ],
+          "p75": [
+            -29658.46,
+            -44650.2,
+            -61161.27,
+            -79146.16,
+            -98598.77
+          ],
+          "p95": [
+            -27109.04,
+            -40577.29,
+            -55767.72,
+            -72543.55,
+            -90861.57
+          ]
+        },
+        "investments": {
+          "p5": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "p25": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "p50": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "p75": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "p95": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "debt": {
+          "p5": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "p25": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "p50": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "p75": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "p95": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "net_worth": {
+          "p5": [
+            -35747.15,
+            -54377.38,
+            -74042.46,
+            -94914.92,
+            -117077.22
+          ],
+          "p25": [
+            -33197.72,
+            -50304.47,
+            -68648.91,
+            -88312.3,
+            -109340.02
+          ],
+          "p50": [
+            -31428.09,
+            -47477.33,
+            -64905.09,
+            -83729.23,
+            -103969.39
+          ],
+          "p75": [
+            -29658.46,
+            -44650.2,
+            -61161.27,
+            -79146.16,
+            -98598.77
+          ],
+          "p95": [
+            -27109.04,
+            -40577.29,
+            -55767.72,
+            -72543.55,
+            -90861.57
+          ]
+        },
+        "liquid": {
+          "p5": [
+            -35747.15,
+            -54377.38,
+            -74042.46,
+            -94914.92,
+            -117077.22
+          ],
+          "p25": [
+            -33197.72,
+            -50304.47,
+            -68648.91,
+            -88312.3,
+            -109340.02
+          ],
+          "p50": [
+            -31428.09,
+            -47477.33,
+            -64905.09,
+            -83729.23,
+            -103969.39
+          ],
+          "p75": [
+            -29658.46,
+            -44650.2,
+            -61161.27,
+            -79146.16,
+            -98598.77
+          ],
+          "p95": [
+            -27109.04,
+            -40577.29,
+            -55767.72,
+            -72543.55,
+            -90861.57
+          ]
+        }
+      },
+      "summary": {
+        "net_worth_end": {
+          "p5": -117077.22,
+          "p25": -109340.02,
+          "p50": -103969.39,
+          "p75": -98598.77,
+          "p95": -90861.57
+        },
+        "net_worth_end_real": {
+          "p5": -111502.11,
+          "p25": -104133.35,
+          "p50": -99018.47,
+          "p75": -93903.59,
+          "p95": -86534.83
+        },
+        "p_cash_negative_ever": 1.0,
+        "p_cash_negative_end": 1.0,
+        "median_months_cash_negative": 60,
+        "cash_low_p5": -106969.39,
+        "goals": [
+          {
+            "goal_id": "G-P00001-01",
+            "name": "Emergency savings",
+            "target_chf": 12800.0,
+            "target_month": "2029-12",
+            "in_horizon": true,
+            "probability": 0.0,
+            "mc_standard_error": 0.0
+          },
+          {
+            "goal_id": "G-P00001-02",
+            "name": "Career transition",
+            "target_chf": 39365.95,
+            "target_month": "2032-12",
+            "in_horizon": false,
+            "probability": null,
+            "mc_standard_error": null
+          }
+        ],
+        "delta_vs_baseline": null
+      },
+      "shock_splits": [
+        {
+          "shock": "high_unexpected_expenses",
+          "label": "Many unexpected expenses",
+          "share_of_paths": 0.25,
+          "net_worth_end_median_with": -107969.39,
+          "net_worth_end_median_without": -102769.39
+        }
+      ],
+      "worst_decile_drivers": [
+        {
+          "driver": "unexpected_total_chf",
+          "label": "unexpected expenses",
+          "unit": "CHF",
+          "worst_10_mean": 11200.0,
+          "other_90_mean": 7100.0
+        }
+      ],
+      "expected_path": {
+        "months": [
+          "2027-12",
+          "2028-12",
+          "2029-12",
+          "2030-12",
+          "2031-12"
+        ],
+        "balances": {
+          "cash": [
+            -31428.09,
+            -47477.33,
+            -64905.09,
+            -83729.23,
+            -103969.39
+          ],
+          "net_worth": [
+            -31428.09,
+            -47477.33,
+            -64905.09,
+            -83729.23,
+            -103969.39
+          ]
+        },
+        "line_items": [
+          {
+            "item_id": "income_main",
+            "label": "Income (salary or support)",
+            "class": "income",
+            "direction": "in",
+            "values": [
+              1176.0,
+              1176.0,
+              1176.0,
+              1176.0,
+              1176.0
+            ],
+            "segments": [
+              {
+                "from_month": "2027-01",
+                "to_month": "2031-12",
+                "formula": "your average monthly income (learned from 24 months) × wage index",
+                "inputs": [
+                  {
+                    "name": "your average income",
+                    "value": 1175.8,
+                    "unit": "CHF/month",
+                    "origin": "profile",
+                    "source_id": null,
+                    "fallback_level": null,
+                    "quality": null
+                  },
+                  {
+                    "name": "wage growth",
+                    "value": 0.01,
+                    "unit": "fraction/year",
+                    "origin": "reference",
+                    "source_id": "placeholder",
+                    "fallback_level": "country",
+                    "quality": "placeholder"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "item_id": "rent",
+            "label": "Rent",
+            "class": "context_cost",
+            "direction": "out",
+            "values": [
+              900.0,
+              909.0,
+              918.0,
+              927.0,
+              936.0
+            ],
+            "segments": [
+              {
+                "from_month": "2027-01",
+                "to_month": "2031-12",
+                "formula": "your current rent × price index",
+                "inputs": [
+                  {
+                    "name": "your current rent",
+                    "value": 900.0,
+                    "unit": "CHF/month",
+                    "origin": "profile",
+                    "source_id": null,
+                    "fallback_level": null,
+                    "quality": null
+                  },
+                  {
+                    "name": "inflation",
+                    "value": 0.01,
+                    "unit": "fraction/year",
+                    "origin": "reference",
+                    "source_id": "placeholder",
+                    "fallback_level": "country",
+                    "quality": "placeholder"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "item_id": "groceries",
+            "label": "Groceries",
+            "class": "habit_cost",
+            "direction": "out",
+            "values": [
+              268.6,
+              271.2,
+              273.9,
+              276.6,
+              279.4
+            ],
+            "segments": [
+              {
+                "from_month": "2027-01",
+                "to_month": "2031-12",
+                "formula": "your average groceries × lifestyle adjustment × price index",
+                "inputs": [
+                  {
+                    "name": "your average groceries",
+                    "value": 265.9,
+                    "unit": "CHF/month",
+                    "origin": "profile",
+                    "source_id": null,
+                    "fallback_level": null,
+                    "quality": null
+                  },
+                  {
+                    "name": "income elasticity",
+                    "value": 0.4,
+                    "unit": "ratio",
+                    "origin": "config",
+                    "source_id": null,
+                    "fallback_level": null,
+                    "quality": "placeholder"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "uncertainty_breakdown": {
+        "metric": "net_worth_end",
+        "total_sd_chf": 7968.28,
+        "sources": [
+          {
+            "group": "habits",
+            "label": "what we don't know yet about your spending and income habits",
+            "sd_reduction_chf": 5600.0,
+            "share": 0.62
+          },
+          {
+            "group": "macro",
+            "label": "inflation, wages and markets",
+            "sd_reduction_chf": 900.0,
+            "share": 0.1
+          },
+          {
+            "group": "shocks",
+            "label": "unexpected events and month-to-month ups and downs",
+            "sd_reduction_chf": 2500.0,
+            "share": 0.28
+          }
+        ],
+        "interaction_share": 0.03
+      },
+      "value_of_information": [
+        {
+          "id": "more_history_6m",
+          "label": "Six more months of transactions",
+          "description": "With 6 more months of data the twin would know your habits better.",
+          "metric": "net_worth_end",
+          "sd_reduction_chf": 900.0,
+          "goal_probability_ranges": []
+        }
+      ],
+      "text": {
+        "headline": "Median net worth in 2031-12: CHF -103,969 (90 % of simulated futures between CHF -117,077 and CHF -90,862).",
+        "goal_lines": [
+          "Chance of reaching 'Emergency savings' by 2029-12: 0 %.",
+          "'Career transition' (2032-12) is after the end of this simulation."
+        ],
+        "comparison": null,
+        "uncertainty": "Largest source of uncertainty: what we don't know yet about your spending and income habits (62 %)."
+      }
+    },
+    {
+      "branch_id": "root/work_now",
+      "label_path": [
+        "Today",
+        "Start working now"
+      ],
+      "is_baseline": false,
+      "status": "ok",
+      "messages": [
+        "Example only: numbers are illustrative, not engine output."
+      ],
+      "events": [
+        {
+          "event_id": "job_now",
+          "template": "start_job",
+          "label": "Commercial employee in Lausanne",
+          "start_month": "2027-01",
+          "end_month": null
+        }
+      ],
+      "series": {
+        "months": [
+          "2027-12",
+          "2028-12",
+          "2029-12",
+          "2030-12",
+          "2031-12"
+        ],
+        "cash": {
+          "p5": [
+            -5119.42,
+            9445.05,
+            24628.37,
+            40157.92,
+            55921.33
+          ],
+          "p25": [
+            -291.98,
+            17362.89,
+            35271.31,
+            53321.59,
+            71467.7
+          ],
+          "p50": [
+            3058.89,
+            22858.89,
+            42658.89,
+            62458.89,
+            82258.89
+          ],
+          "p75": [
+            6409.76,
+            28354.89,
+            50046.47,
+            71596.19,
+            93050.08
+          ],
+          "p95": [
+            11237.2,
+            36272.73,
+            60689.41,
+            84759.86,
+            108596.45
+          ]
+        },
+        "investments": {
+          "p5": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "p25": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "p50": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "p75": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "p95": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "debt": {
+          "p5": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "p25": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "p50": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "p75": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "p95": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "net_worth": {
+          "p5": [
+            -5119.42,
+            9445.05,
+            24628.37,
+            40157.92,
+            55921.33
+          ],
+          "p25": [
+            -291.98,
+            17362.89,
+            35271.31,
+            53321.59,
+            71467.7
+          ],
+          "p50": [
+            3058.89,
+            22858.89,
+            42658.89,
+            62458.89,
+            82258.89
+          ],
+          "p75": [
+            6409.76,
+            28354.89,
+            50046.47,
+            71596.19,
+            93050.08
+          ],
+          "p95": [
+            11237.2,
+            36272.73,
+            60689.41,
+            84759.86,
+            108596.45
+          ]
+        },
+        "liquid": {
+          "p5": [
+            -5119.42,
+            9445.05,
+            24628.37,
+            40157.92,
+            55921.33
+          ],
+          "p25": [
+            -291.98,
+            17362.89,
+            35271.31,
+            53321.59,
+            71467.7
+          ],
+          "p50": [
+            3058.89,
+            22858.89,
+            42658.89,
+            62458.89,
+            82258.89
+          ],
+          "p75": [
+            6409.76,
+            28354.89,
+            50046.47,
+            71596.19,
+            93050.08
+          ],
+          "p95": [
+            11237.2,
+            36272.73,
+            60689.41,
+            84759.86,
+            108596.45
+          ]
+        }
+      },
+      "summary": {
+        "net_worth_end": {
+          "p5": 55921.33,
+          "p25": 71467.7,
+          "p50": 82258.89,
+          "p75": 93050.08,
+          "p95": 108596.45
+        },
+        "net_worth_end_real": {
+          "p5": 53258.41,
+          "p25": 68064.48,
+          "p50": 78341.8,
+          "p75": 88619.12,
+          "p95": 103425.19
+        },
+        "p_cash_negative_ever": 1.0,
+        "p_cash_negative_end": 0.0,
+        "median_months_cash_negative": 11,
+        "cash_low_p5": -21391.11,
+        "goals": [
+          {
+            "goal_id": "G-P00001-01",
+            "name": "Emergency savings",
+            "target_chf": 12800.0,
+            "target_month": "2029-12",
+            "in_horizon": true,
+            "probability": 0.997,
+            "mc_standard_error": 0.0012
+          },
+          {
+            "goal_id": "G-P00001-02",
+            "name": "Career transition",
+            "target_chf": 39365.95,
+            "target_month": "2032-12",
+            "in_horizon": false,
+            "probability": null,
+            "mc_standard_error": null
+          }
+        ],
+        "delta_vs_baseline": {
+          "net_worth_end_median_difference": 186228.28,
+          "p_better_than_baseline": 1.0,
+          "goal_probability_differences": [
+            {
+              "goal_id": "G-P00001-01",
+              "difference": 0.997
+            }
+          ]
+        }
+      },
+      "shock_splits": [
+        {
+          "shock": "job_loss",
+          "label": "Lost their job at least once",
+          "share_of_paths": 0.18,
+          "net_worth_end_median_with": 73258.89,
+          "net_worth_end_median_without": 83758.89
+        },
+        {
+          "shock": "high_unexpected_expenses",
+          "label": "Many unexpected expenses",
+          "share_of_paths": 0.25,
+          "net_worth_end_median_with": 78258.89,
+          "net_worth_end_median_without": 83458.89
+        }
+      ],
+      "worst_decile_drivers": [
+        {
+          "driver": "months_unemployed",
+          "label": "months without a job",
+          "unit": "months",
+          "worst_10_mean": 4.1,
+          "other_90_mean": 1.0
+        },
+        {
+          "driver": "unexpected_total_chf",
+          "label": "unexpected expenses",
+          "unit": "CHF",
+          "worst_10_mean": 11200.0,
+          "other_90_mean": 7100.0
+        }
+      ],
+      "expected_path": {
+        "months": [
+          "2027-12",
+          "2028-12",
+          "2029-12",
+          "2030-12",
+          "2031-12"
+        ],
+        "balances": {
+          "cash": [
+            3058.89,
+            22858.89,
+            42658.89,
+            62458.89,
+            82258.89
+          ],
+          "net_worth": [
+            3058.89,
+            22858.89,
+            42658.89,
+            62458.89,
+            82258.89
+          ]
+        },
+        "line_items": [
+          {
+            "item_id": "salary:job_now",
+            "label": "Net salary",
+            "class": "income",
+            "direction": "in",
+            "values": [
+              4180.0,
+              4220.0,
+              4260.0,
+              4300.0,
+              4345.0
+            ],
+            "segments": [
+              {
+                "from_month": "2027-01",
+                "to_month": "2031-12",
+                "formula": "median gross salary (commercial employee, Lake Geneva region, age 18-25) × workload × wage index − social contributions − income tax",
+                "inputs": [
+                  {
+                    "name": "median gross salary",
+                    "value": 62000,
+                    "unit": "CHF/year",
+                    "origin": "reference",
+                    "source_id": "placeholder",
+                    "fallback_level": "region",
+                    "quality": "placeholder"
+                  },
+                  {
+                    "name": "workload",
+                    "value": 100,
+                    "unit": "%",
+                    "origin": "user",
+                    "source_id": null,
+                    "fallback_level": null,
+                    "quality": null
+                  },
+                  {
+                    "name": "social contributions rate",
+                    "value": 0.11,
+                    "unit": "fraction",
+                    "origin": "reference",
+                    "source_id": "placeholder",
+                    "fallback_level": "country",
+                    "quality": "placeholder"
+                  },
+                  {
+                    "name": "effective tax rate",
+                    "value": 0.09,
+                    "unit": "fraction",
+                    "origin": "reference",
+                    "source_id": "placeholder",
+                    "fallback_level": "canton",
+                    "quality": "placeholder"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "item_id": "rent",
+            "label": "Rent",
+            "class": "context_cost",
+            "direction": "out",
+            "values": [
+              900.0,
+              909.0,
+              918.0,
+              927.0,
+              936.0
+            ],
+            "segments": [
+              {
+                "from_month": "2027-01",
+                "to_month": "2031-12",
+                "formula": "your current rent × price index",
+                "inputs": [
+                  {
+                    "name": "your current rent",
+                    "value": 900.0,
+                    "unit": "CHF/month",
+                    "origin": "profile",
+                    "source_id": null,
+                    "fallback_level": null,
+                    "quality": null
+                  },
+                  {
+                    "name": "inflation",
+                    "value": 0.01,
+                    "unit": "fraction/year",
+                    "origin": "reference",
+                    "source_id": "placeholder",
+                    "fallback_level": "country",
+                    "quality": "placeholder"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "item_id": "groceries",
+            "label": "Groceries",
+            "class": "habit_cost",
+            "direction": "out",
+            "values": [
+              330.5,
+              333.8,
+              337.1,
+              340.5,
+              343.9
+            ],
+            "segments": [
+              {
+                "from_month": "2027-01",
+                "to_month": "2031-12",
+                "formula": "your average groceries × lifestyle adjustment × price index",
+                "inputs": [
+                  {
+                    "name": "your average groceries",
+                    "value": 265.9,
+                    "unit": "CHF/month",
+                    "origin": "profile",
+                    "source_id": null,
+                    "fallback_level": null,
+                    "quality": null
+                  },
+                  {
+                    "name": "income elasticity",
+                    "value": 0.4,
+                    "unit": "ratio",
+                    "origin": "config",
+                    "source_id": null,
+                    "fallback_level": null,
+                    "quality": "placeholder"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "uncertainty_breakdown": {
+        "metric": "net_worth_end",
+        "total_sd_chf": 16010.67,
+        "sources": [
+          {
+            "group": "habits",
+            "label": "what we don't know yet about your spending and income habits",
+            "sd_reduction_chf": 2100.0,
+            "share": 0.21
+          },
+          {
+            "group": "salary",
+            "label": "how well-paid your future job will be",
+            "sd_reduction_chf": 5200.0,
+            "share": 0.52
+          },
+          {
+            "group": "macro",
+            "label": "inflation, wages and markets",
+            "sd_reduction_chf": 700.0,
+            "share": 0.07
+          },
+          {
+            "group": "shocks",
+            "label": "unexpected events and month-to-month ups and downs",
+            "sd_reduction_chf": 2000.0,
+            "share": 0.2
+          }
+        ],
+        "interaction_share": 0.03
+      },
+      "value_of_information": [
+        {
+          "id": "known_salary:job_now",
+          "label": "A concrete salary offer",
+          "description": "Knowing your exact salary removes the uncertainty about how well-paid the job is.",
+          "metric": "net_worth_end",
+          "sd_reduction_chf": 5200.0,
+          "goal_probability_ranges": [
+            {
+              "goal_id": "G-P00001-01",
+              "low_case_salary_chf": 55000.0,
+              "low_case_probability": 0.847,
+              "high_case_salary_chf": 72000.0,
+              "high_case_probability": 1
+            }
+          ]
+        },
+        {
+          "id": "more_history_6m",
+          "label": "Six more months of transactions",
+          "description": "With 6 more months of data the twin would know your habits better.",
+          "metric": "net_worth_end",
+          "sd_reduction_chf": 900.0,
+          "goal_probability_ranges": []
+        }
+      ],
+      "text": {
+        "headline": "Median net worth in 2031-12: CHF 82,259 (90 % of simulated futures between CHF 55,921 and CHF 108,596).",
+        "goal_lines": [
+          "Chance of reaching 'Emergency savings' by 2029-12: 100 %.",
+          "'Career transition' (2032-12) is after the end of this simulation."
+        ],
+        "comparison": "Compared with changing nothing: median difference CHF 186,228; better in 100 % of futures.",
+        "uncertainty": "Largest source of uncertainty: how well-paid your future job will be (52 %)."
+      }
+    },
+    {
+      "branch_id": "root/masters/job_lausanne",
+      "label_path": [
+        "Today",
+        "Master's at UNIL",
+        "Then a job in Lausanne"
+      ],
+      "is_baseline": false,
+      "status": "ok",
+      "messages": [
+        "Example only: numbers are illustrative, not engine output."
+      ],
+      "events": [
+        {
+          "event_id": "msc_unil",
+          "template": "start_studies",
+          "label": "Master in business and economics",
+          "start_month": "2027-09",
+          "end_month": "2029-08"
+        },
+        {
+          "event_id": "grad_job_lsn",
+          "template": "start_job",
+          "label": "Graduate job in Lausanne",
+          "start_month": "2029-09",
+          "end_month": null
+        }
+      ],
+      "series": {
+        "months": [
+          "2027-12",
+          "2028-12",
+          "2029-12",
+          "2030-12",
+          "2031-12"
+        ],
+        "cash": {
+          "p5": [
+            -41127.47,
+            -66624.74,
+            -76359.71,
+            -59438.49,
+            -42290.54
+          ],
+          "p25": [
+            -36460.55,
+            -58996.26,
+            -66125.19,
+            -46796.38,
+            -27374.66
+          ],
+          "p50": [
+            -33221.11,
+            -53701.11,
+            -59021.11,
+            -38021.11,
+            -17021.11
+          ],
+          "p75": [
+            -29981.67,
+            -48405.96,
+            -51917.03,
+            -29245.84,
+            -6667.56
+          ],
+          "p95": [
+            -25314.75,
+            -40777.48,
+            -41682.51,
+            -16603.73,
+            8248.32
+          ]
+        },
+        "investments": {
+          "p5": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "p25": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "p50": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "p75": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "p95": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "debt": {
+          "p5": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "p25": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "p50": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "p75": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "p95": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "net_worth": {
+          "p5": [
+            -41127.47,
+            -66624.74,
+            -76359.71,
+            -59438.49,
+            -42290.54
+          ],
+          "p25": [
+            -36460.55,
+            -58996.26,
+            -66125.19,
+            -46796.38,
+            -27374.66
+          ],
+          "p50": [
+            -33221.11,
+            -53701.11,
+            -59021.11,
+            -38021.11,
+            -17021.11
+          ],
+          "p75": [
+            -29981.67,
+            -48405.96,
+            -51917.03,
+            -29245.84,
+            -6667.56
+          ],
+          "p95": [
+            -25314.75,
+            -40777.48,
+            -41682.51,
+            -16603.73,
+            8248.32
+          ]
+        },
+        "liquid": {
+          "p5": [
+            -41127.47,
+            -66624.74,
+            -76359.71,
+            -59438.49,
+            -42290.54
+          ],
+          "p25": [
+            -36460.55,
+            -58996.26,
+            -66125.19,
+            -46796.38,
+            -27374.66
+          ],
+          "p50": [
+            -33221.11,
+            -53701.11,
+            -59021.11,
+            -38021.11,
+            -17021.11
+          ],
+          "p75": [
+            -29981.67,
+            -48405.96,
+            -51917.03,
+            -29245.84,
+            -6667.56
+          ],
+          "p95": [
+            -25314.75,
+            -40777.48,
+            -41682.51,
+            -16603.73,
+            8248.32
+          ]
+        }
+      },
+      "summary": {
+        "net_worth_end": {
+          "p5": -42290.54,
+          "p25": -27374.66,
+          "p50": -17021.11,
+          "p75": -6667.56,
+          "p95": 8248.32
+        },
+        "net_worth_end_real": {
+          "p5": -40276.7,
+          "p25": -26071.1,
+          "p50": -16210.58,
+          "p75": -6350.06,
+          "p95": 7855.54
+        },
+        "p_cash_negative_ever": 1.0,
+        "p_cash_negative_end": 0.866,
+        "median_months_cash_negative": 44,
+        "cash_low_p5": -69021.11,
+        "goals": [
+          {
+            "goal_id": "G-P00001-01",
+            "name": "Emergency savings",
+            "target_chf": 12800.0,
+            "target_month": "2029-12",
+            "in_horizon": true,
+            "probability": 0.0,
+            "mc_standard_error": 0.0
+          },
+          {
+            "goal_id": "G-P00001-02",
+            "name": "Career transition",
+            "target_chf": 39365.95,
+            "target_month": "2032-12",
+            "in_horizon": false,
+            "probability": null,
+            "mc_standard_error": null
+          }
+        ],
+        "delta_vs_baseline": {
+          "net_worth_end_median_difference": 86948.28,
+          "p_better_than_baseline": 1.0,
+          "goal_probability_differences": [
+            {
+              "goal_id": "G-P00001-01",
+              "difference": 0.0
+            }
+          ]
+        }
+      },
+      "shock_splits": [
+        {
+          "shock": "job_loss",
+          "label": "Lost their job at least once",
+          "share_of_paths": 0.18,
+          "net_worth_end_median_with": -26021.11,
+          "net_worth_end_median_without": -15521.11
+        },
+        {
+          "shock": "high_unexpected_expenses",
+          "label": "Many unexpected expenses",
+          "share_of_paths": 0.25,
+          "net_worth_end_median_with": -21021.11,
+          "net_worth_end_median_without": -15821.11
+        }
+      ],
+      "worst_decile_drivers": [
+        {
+          "driver": "months_unemployed",
+          "label": "months without a job",
+          "unit": "months",
+          "worst_10_mean": 4.1,
+          "other_90_mean": 1.0
+        },
+        {
+          "driver": "unexpected_total_chf",
+          "label": "unexpected expenses",
+          "unit": "CHF",
+          "worst_10_mean": 11200.0,
+          "other_90_mean": 7100.0
+        }
+      ],
+      "expected_path": {
+        "months": [
+          "2027-12",
+          "2028-12",
+          "2029-12",
+          "2030-12",
+          "2031-12"
+        ],
+        "balances": {
+          "cash": [
+            -33221.11,
+            -53701.11,
+            -59021.11,
+            -38021.11,
+            -17021.11
+          ],
+          "net_worth": [
+            -33221.11,
+            -53701.11,
+            -59021.11,
+            -38021.11,
+            -17021.11
+          ]
+        },
+        "line_items": [
+          {
+            "item_id": "income_main",
+            "label": "Income (salary or support)",
+            "class": "income",
+            "direction": "in",
+            "values": [
+              1176.0,
+              1176.0,
+              0,
+              0,
+              0
+            ],
+            "segments": [
+              {
+                "from_month": "2027-01",
+                "to_month": "2029-08",
+                "formula": "your average monthly income (learned from 24 months) × wage index",
+                "inputs": [
+                  {
+                    "name": "your average income",
+                    "value": 1175.8,
+                    "unit": "CHF/month",
+                    "origin": "profile",
+                    "source_id": null,
+                    "fallback_level": null,
+                    "quality": null
+                  },
+                  {
+                    "name": "wage growth",
+                    "value": 0.01,
+                    "unit": "fraction/year",
+                    "origin": "reference",
+                    "source_id": "placeholder",
+                    "fallback_level": "country",
+                    "quality": "placeholder"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "item_id": "salary:grad_job_lsn",
+            "label": "Net salary",
+            "class": "income",
+            "direction": "in",
+            "values": [
+              0,
+              0,
+              0,
+              5320.0,
+              5480.0
+            ],
+            "segments": [
+              {
+                "from_month": "2029-09",
+                "to_month": "2031-12",
+                "formula": "median gross salary (master_uni, business_economics, 1 to 5 years after) × workload × wage index − social contributions − income tax",
+                "inputs": [
+                  {
+                    "name": "median gross salary",
+                    "value": 80000,
+                    "unit": "CHF/year",
+                    "origin": "reference",
+                    "source_id": "placeholder",
+                    "fallback_level": "region",
+                    "quality": "placeholder"
+                  },
+                  {
+                    "name": "workload",
+                    "value": 100,
+                    "unit": "%",
+                    "origin": "user",
+                    "source_id": null,
+                    "fallback_level": null,
+                    "quality": null
+                  },
+                  {
+                    "name": "social contributions rate",
+                    "value": 0.11,
+                    "unit": "fraction",
+                    "origin": "reference",
+                    "source_id": "placeholder",
+                    "fallback_level": "country",
+                    "quality": "placeholder"
+                  },
+                  {
+                    "name": "effective tax rate",
+                    "value": 0.09,
+                    "unit": "fraction",
+                    "origin": "reference",
+                    "source_id": "placeholder",
+                    "fallback_level": "canton",
+                    "quality": "placeholder"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "item_id": "rent",
+            "label": "Rent",
+            "class": "context_cost",
+            "direction": "out",
+            "values": [
+              900.0,
+              909.0,
+              918.0,
+              927.0,
+              936.0
+            ],
+            "segments": [
+              {
+                "from_month": "2027-01",
+                "to_month": "2031-12",
+                "formula": "your current rent × price index",
+                "inputs": [
+                  {
+                    "name": "your current rent",
+                    "value": 900.0,
+                    "unit": "CHF/month",
+                    "origin": "profile",
+                    "source_id": null,
+                    "fallback_level": null,
+                    "quality": null
+                  },
+                  {
+                    "name": "inflation",
+                    "value": 0.01,
+                    "unit": "fraction/year",
+                    "origin": "reference",
+                    "source_id": "placeholder",
+                    "fallback_level": "country",
+                    "quality": "placeholder"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "item_id": "groceries",
+            "label": "Groceries",
+            "class": "habit_cost",
+            "direction": "out",
+            "values": [
+              330.5,
+              333.8,
+              337.1,
+              340.5,
+              343.9
+            ],
+            "segments": [
+              {
+                "from_month": "2027-01",
+                "to_month": "2031-12",
+                "formula": "your average groceries × lifestyle adjustment × price index",
+                "inputs": [
+                  {
+                    "name": "your average groceries",
+                    "value": 265.9,
+                    "unit": "CHF/month",
+                    "origin": "profile",
+                    "source_id": null,
+                    "fallback_level": null,
+                    "quality": null
+                  },
+                  {
+                    "name": "income elasticity",
+                    "value": 0.4,
+                    "unit": "ratio",
+                    "origin": "config",
+                    "source_id": null,
+                    "fallback_level": null,
+                    "quality": "placeholder"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "item_id": "tuition",
+            "label": "Tuition",
+            "class": "decision_cost",
+            "direction": "out",
+            "values": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "segments": [
+              {
+                "from_month": "2027-09",
+                "to_month": "2029-08",
+                "formula": "fee per semester, paid in September and March",
+                "inputs": [
+                  {
+                    "name": "fee per semester",
+                    "value": 580.0,
+                    "unit": "CHF/semester",
+                    "origin": "reference",
+                    "source_id": "placeholder",
+                    "fallback_level": "exact",
+                    "quality": "placeholder"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "uncertainty_breakdown": {
+        "metric": "net_worth_end",
+        "total_sd_chf": 15361.35,
+        "sources": [
+          {
+            "group": "habits",
+            "label": "what we don't know yet about your spending and income habits",
+            "sd_reduction_chf": 2100.0,
+            "share": 0.21
+          },
+          {
+            "group": "salary",
+            "label": "how well-paid your future job will be",
+            "sd_reduction_chf": 5200.0,
+            "share": 0.52
+          },
+          {
+            "group": "macro",
+            "label": "inflation, wages and markets",
+            "sd_reduction_chf": 700.0,
+            "share": 0.07
+          },
+          {
+            "group": "shocks",
+            "label": "unexpected events and month-to-month ups and downs",
+            "sd_reduction_chf": 2000.0,
+            "share": 0.2
+          }
+        ],
+        "interaction_share": 0.03
+      },
+      "value_of_information": [
+        {
+          "id": "known_salary:grad_job_lsn",
+          "label": "A concrete salary offer",
+          "description": "Knowing your exact salary removes the uncertainty about how well-paid the job is.",
+          "metric": "net_worth_end",
+          "sd_reduction_chf": 5200.0,
+          "goal_probability_ranges": [
+            {
+              "goal_id": "G-P00001-01",
+              "low_case_salary_chf": 55000.0,
+              "low_case_probability": 0,
+              "high_case_salary_chf": 72000.0,
+              "high_case_probability": 0.1
+            }
+          ]
+        },
+        {
+          "id": "more_history_6m",
+          "label": "Six more months of transactions",
+          "description": "With 6 more months of data the twin would know your habits better.",
+          "metric": "net_worth_end",
+          "sd_reduction_chf": 900.0,
+          "goal_probability_ranges": []
+        }
+      ],
+      "text": {
+        "headline": "Median net worth in 2031-12: CHF -17,021 (90 % of simulated futures between CHF -42,291 and CHF 8,248).",
+        "goal_lines": [
+          "Chance of reaching 'Emergency savings' by 2029-12: 0 %.",
+          "'Career transition' (2032-12) is after the end of this simulation."
+        ],
+        "comparison": "Compared with changing nothing: median difference CHF 86,948; better in 100 % of futures.",
+        "uncertainty": "Largest source of uncertainty: how well-paid your future job will be (52 %)."
+      }
+    },
+    {
+      "branch_id": "root/masters/job_zurich",
+      "label_path": [
+        "Today",
+        "Master's at UNIL",
+        "Then a job in Zurich"
+      ],
+      "is_baseline": false,
+      "status": "ok",
+      "messages": [
+        "Example only: numbers are illustrative, not engine output."
+      ],
+      "events": [
+        {
+          "event_id": "msc_unil",
+          "template": "start_studies",
+          "label": "Master in business and economics",
+          "start_month": "2027-09",
+          "end_month": "2029-08"
+        },
+        {
+          "event_id": "move_zh",
+          "template": "move",
+          "label": "Move to Zurich",
+          "start_month": "2029-09",
+          "end_month": null
+        },
+        {
+          "event_id": "grad_job_zh",
+          "template": "start_job",
+          "label": "Graduate job in Zurich",
+          "start_month": "2029-09",
+          "end_month": null
+        }
+      ],
+      "series": {
+        "months": [
+          "2027-12",
+          "2028-12",
+          "2029-12",
+          "2030-12",
+          "2031-12"
+        ],
+        "cash": {
+          "p5": [
+            -41820.32,
+            -67762.99,
+            -82391.09,
+            -68833.72,
+            -55029.84
+          ],
+          "p25": [
+            -36744.44,
+            -59462.63,
+            -71252.64,
+            -55072.9,
+            -38792.16
+          ],
+          "p50": [
+            -33221.11,
+            -53701.11,
+            -63521.11,
+            -45521.11,
+            -27521.11
+          ],
+          "p75": [
+            -29697.78,
+            -47939.59,
+            -55789.58,
+            -35969.32,
+            -16250.06
+          ],
+          "p95": [
+            -24621.9,
+            -39639.23,
+            -44651.13,
+            -22208.5,
+            -12.38
+          ]
+        },
+        "investments": {
+          "p5": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "p25": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "p50": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "p75": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "p95": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "debt": {
+          "p5": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "p25": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "p50": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "p75": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "p95": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "net_worth": {
+          "p5": [
+            -41820.32,
+            -67762.99,
+            -82391.09,
+            -68833.72,
+            -55029.84
+          ],
+          "p25": [
+            -36744.44,
+            -59462.63,
+            -71252.64,
+            -55072.9,
+            -38792.16
+          ],
+          "p50": [
+            -33221.11,
+            -53701.11,
+            -63521.11,
+            -45521.11,
+            -27521.11
+          ],
+          "p75": [
+            -29697.78,
+            -47939.59,
+            -55789.58,
+            -35969.32,
+            -16250.06
+          ],
+          "p95": [
+            -24621.9,
+            -39639.23,
+            -44651.13,
+            -22208.5,
+            -12.38
+          ]
+        },
+        "liquid": {
+          "p5": [
+            -41820.32,
+            -67762.99,
+            -82391.09,
+            -68833.72,
+            -55029.84
+          ],
+          "p25": [
+            -36744.44,
+            -59462.63,
+            -71252.64,
+            -55072.9,
+            -38792.16
+          ],
+          "p50": [
+            -33221.11,
+            -53701.11,
+            -63521.11,
+            -45521.11,
+            -27521.11
+          ],
+          "p75": [
+            -29697.78,
+            -47939.59,
+            -55789.58,
+            -35969.32,
+            -16250.06
+          ],
+          "p95": [
+            -24621.9,
+            -39639.23,
+            -44651.13,
+            -22208.5,
+            -12.38
+          ]
+        }
+      },
+      "summary": {
+        "net_worth_end": {
+          "p5": -55029.84,
+          "p25": -38792.16,
+          "p50": -27521.11,
+          "p75": -16250.06,
+          "p95": -12.38
+        },
+        "net_worth_end_real": {
+          "p5": -52409.37,
+          "p25": -36944.91,
+          "p50": -26210.58,
+          "p75": -15476.25,
+          "p95": -11.79
+        },
+        "p_cash_negative_ever": 1.0,
+        "p_cash_negative_end": 0.95,
+        "median_months_cash_negative": 44,
+        "cash_low_p5": -71021.11,
+        "goals": [
+          {
+            "goal_id": "G-P00001-01",
+            "name": "Emergency savings",
+            "target_chf": 12800.0,
+            "target_month": "2029-12",
+            "in_horizon": true,
+            "probability": 0.0,
+            "mc_standard_error": 0.0
+          },
+          {
+            "goal_id": "G-P00001-02",
+            "name": "Career transition",
+            "target_chf": 39365.95,
+            "target_month": "2032-12",
+            "in_horizon": false,
+            "probability": null,
+            "mc_standard_error": null
+          }
+        ],
+        "delta_vs_baseline": {
+          "net_worth_end_median_difference": 76448.28,
+          "p_better_than_baseline": 1.0,
+          "goal_probability_differences": [
+            {
+              "goal_id": "G-P00001-01",
+              "difference": 0.0
+            }
+          ]
+        }
+      },
+      "shock_splits": [
+        {
+          "shock": "job_loss",
+          "label": "Lost their job at least once",
+          "share_of_paths": 0.18,
+          "net_worth_end_median_with": -36521.11,
+          "net_worth_end_median_without": -26021.11
+        },
+        {
+          "shock": "high_unexpected_expenses",
+          "label": "Many unexpected expenses",
+          "share_of_paths": 0.25,
+          "net_worth_end_median_with": -31521.11,
+          "net_worth_end_median_without": -26321.11
+        }
+      ],
+      "worst_decile_drivers": [
+        {
+          "driver": "months_unemployed",
+          "label": "months without a job",
+          "unit": "months",
+          "worst_10_mean": 4.1,
+          "other_90_mean": 1.0
+        },
+        {
+          "driver": "unexpected_total_chf",
+          "label": "unexpected expenses",
+          "unit": "CHF",
+          "worst_10_mean": 11200.0,
+          "other_90_mean": 7100.0
+        }
+      ],
+      "expected_path": {
+        "months": [
+          "2027-12",
+          "2028-12",
+          "2029-12",
+          "2030-12",
+          "2031-12"
+        ],
+        "balances": {
+          "cash": [
+            -33221.11,
+            -53701.11,
+            -63521.11,
+            -45521.11,
+            -27521.11
+          ],
+          "net_worth": [
+            -33221.11,
+            -53701.11,
+            -63521.11,
+            -45521.11,
+            -27521.11
+          ]
+        },
+        "line_items": [
+          {
+            "item_id": "income_main",
+            "label": "Income (salary or support)",
+            "class": "income",
+            "direction": "in",
+            "values": [
+              1176.0,
+              1176.0,
+              0,
+              0,
+              0
+            ],
+            "segments": [
+              {
+                "from_month": "2027-01",
+                "to_month": "2029-08",
+                "formula": "your average monthly income (learned from 24 months) × wage index",
+                "inputs": [
+                  {
+                    "name": "your average income",
+                    "value": 1175.8,
+                    "unit": "CHF/month",
+                    "origin": "profile",
+                    "source_id": null,
+                    "fallback_level": null,
+                    "quality": null
+                  },
+                  {
+                    "name": "wage growth",
+                    "value": 0.01,
+                    "unit": "fraction/year",
+                    "origin": "reference",
+                    "source_id": "placeholder",
+                    "fallback_level": "country",
+                    "quality": "placeholder"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "item_id": "salary:grad_job_zh",
+            "label": "Net salary",
+            "class": "income",
+            "direction": "in",
+            "values": [
+              0,
+              0,
+              0,
+              5380.0,
+              5540.0
+            ],
+            "segments": [
+              {
+                "from_month": "2029-09",
+                "to_month": "2031-12",
+                "formula": "median gross salary (master_uni, business_economics, 1 to 5 years after) × workload × wage index − social contributions − income tax",
+                "inputs": [
+                  {
+                    "name": "median gross salary",
+                    "value": 80000,
+                    "unit": "CHF/year",
+                    "origin": "reference",
+                    "source_id": "placeholder",
+                    "fallback_level": "region",
+                    "quality": "placeholder"
+                  },
+                  {
+                    "name": "workload",
+                    "value": 100,
+                    "unit": "%",
+                    "origin": "user",
+                    "source_id": null,
+                    "fallback_level": null,
+                    "quality": null
+                  },
+                  {
+                    "name": "social contributions rate",
+                    "value": 0.11,
+                    "unit": "fraction",
+                    "origin": "reference",
+                    "source_id": "placeholder",
+                    "fallback_level": "country",
+                    "quality": "placeholder"
+                  },
+                  {
+                    "name": "effective tax rate",
+                    "value": 0.09,
+                    "unit": "fraction",
+                    "origin": "reference",
+                    "source_id": "placeholder",
+                    "fallback_level": "canton",
+                    "quality": "placeholder"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "item_id": "rent",
+            "label": "Rent",
+            "class": "context_cost",
+            "direction": "out",
+            "values": [
+              900.0,
+              909.0,
+              918.0,
+              1450.0,
+              1465.0
+            ],
+            "segments": [
+              {
+                "from_month": "2027-01",
+                "to_month": "2029-08",
+                "formula": "your current rent × price index",
+                "inputs": [
+                  {
+                    "name": "your current rent",
+                    "value": 900.0,
+                    "unit": "CHF/month",
+                    "origin": "profile",
+                    "source_id": null,
+                    "fallback_level": null,
+                    "quality": null
+                  },
+                  {
+                    "name": "inflation",
+                    "value": 0.01,
+                    "unit": "fraction/year",
+                    "origin": "reference",
+                    "source_id": "placeholder",
+                    "fallback_level": "country",
+                    "quality": "placeholder"
+                  }
+                ]
+              },
+              {
+                "from_month": "2029-09",
+                "to_month": "2031-12",
+                "formula": "reference rent (Zurich, 1 room) × your rent factor × (1 + new-lease premium) × price index",
+                "inputs": [
+                  {
+                    "name": "reference rent",
+                    "value": 1240.0,
+                    "unit": "CHF/month",
+                    "origin": "reference",
+                    "source_id": "placeholder",
+                    "fallback_level": "city",
+                    "quality": "placeholder"
+                  },
+                  {
+                    "name": "your rent factor",
+                    "value": 1.06,
+                    "unit": "ratio",
+                    "origin": "profile",
+                    "source_id": null,
+                    "fallback_level": null,
+                    "quality": null
+                  },
+                  {
+                    "name": "new-lease premium",
+                    "value": 0.1,
+                    "unit": "fraction",
+                    "origin": "rule",
+                    "source_id": "placeholder",
+                    "fallback_level": "country",
+                    "quality": "placeholder"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "item_id": "groceries",
+            "label": "Groceries",
+            "class": "habit_cost",
+            "direction": "out",
+            "values": [
+              330.5,
+              333.8,
+              337.1,
+              340.5,
+              343.9
+            ],
+            "segments": [
+              {
+                "from_month": "2027-01",
+                "to_month": "2031-12",
+                "formula": "your average groceries × lifestyle adjustment × price index",
+                "inputs": [
+                  {
+                    "name": "your average groceries",
+                    "value": 265.9,
+                    "unit": "CHF/month",
+                    "origin": "profile",
+                    "source_id": null,
+                    "fallback_level": null,
+                    "quality": null
+                  },
+                  {
+                    "name": "income elasticity",
+                    "value": 0.4,
+                    "unit": "ratio",
+                    "origin": "config",
+                    "source_id": null,
+                    "fallback_level": null,
+                    "quality": "placeholder"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "item_id": "tuition",
+            "label": "Tuition",
+            "class": "decision_cost",
+            "direction": "out",
+            "values": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "segments": [
+              {
+                "from_month": "2027-09",
+                "to_month": "2029-08",
+                "formula": "fee per semester, paid in September and March",
+                "inputs": [
+                  {
+                    "name": "fee per semester",
+                    "value": 580.0,
+                    "unit": "CHF/semester",
+                    "origin": "reference",
+                    "source_id": "placeholder",
+                    "fallback_level": "exact",
+                    "quality": "placeholder"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "uncertainty_breakdown": {
+        "metric": "net_worth_end",
+        "total_sd_chf": 16722.63,
+        "sources": [
+          {
+            "group": "habits",
+            "label": "what we don't know yet about your spending and income habits",
+            "sd_reduction_chf": 2100.0,
+            "share": 0.21
+          },
+          {
+            "group": "salary",
+            "label": "how well-paid your future job will be",
+            "sd_reduction_chf": 5200.0,
+            "share": 0.52
+          },
+          {
+            "group": "macro",
+            "label": "inflation, wages and markets",
+            "sd_reduction_chf": 700.0,
+            "share": 0.07
+          },
+          {
+            "group": "shocks",
+            "label": "unexpected events and month-to-month ups and downs",
+            "sd_reduction_chf": 2000.0,
+            "share": 0.2
+          }
+        ],
+        "interaction_share": 0.03
+      },
+      "value_of_information": [
+        {
+          "id": "known_salary:grad_job_zh",
+          "label": "A concrete salary offer",
+          "description": "Knowing your exact salary removes the uncertainty about how well-paid the job is.",
+          "metric": "net_worth_end",
+          "sd_reduction_chf": 5200.0,
+          "goal_probability_ranges": [
+            {
+              "goal_id": "G-P00001-01",
+              "low_case_salary_chf": 55000.0,
+              "low_case_probability": 0,
+              "high_case_salary_chf": 72000.0,
+              "high_case_probability": 0.1
+            }
+          ]
+        },
+        {
+          "id": "more_history_6m",
+          "label": "Six more months of transactions",
+          "description": "With 6 more months of data the twin would know your habits better.",
+          "metric": "net_worth_end",
+          "sd_reduction_chf": 900.0,
+          "goal_probability_ranges": []
+        }
+      ],
+      "text": {
+        "headline": "Median net worth in 2031-12: CHF -27,521 (90 % of simulated futures between CHF -55,030 and CHF -12).",
+        "goal_lines": [
+          "Chance of reaching 'Emergency savings' by 2029-12: 0 %.",
+          "'Career transition' (2032-12) is after the end of this simulation."
+        ],
+        "comparison": "Compared with changing nothing: median difference CHF 76,448; better in 100 % of futures.",
+        "uncertainty": "Largest source of uncertainty: how well-paid your future job will be (52 %)."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "source_id": "placeholder",
+      "citation": "Project team — value not yet sourced — placeholder",
+      "url": "",
+      "quality": "placeholder",
+      "license": "n/a"
+    }
+  ],
+  "assumptions": [
+    {
+      "name": "income elasticity of spending",
+      "value": 0.4,
+      "unit": "ratio",
+      "quality": "config",
+      "origin": "config",
+      "source_id": null,
+      "used_in": [
+        "groceries",
+        "restaurants",
+        "retail",
+        "leisure"
+      ]
+    },
+    {
+      "name": "new-lease premium",
+      "value": 0.1,
+      "unit": "fraction",
+      "quality": "placeholder",
+      "origin": "rule",
+      "source_id": "placeholder",
+      "used_in": [
+        "rent"
+      ]
+    }
+  ],
+  "warnings": [
+    {
+      "code": "EXAMPLE_ONLY",
+      "message": "This file illustrates the contract; numbers are not engine output."
+    }
+  ]
+}

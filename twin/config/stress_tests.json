@@ -1,0 +1,9 @@
+{
+  "_note": "Named shocks applied on top of the random futures. Months count from the simulation start (0 = first month).",
+  "none":            {"label": "Random shocks only"},
+  "job_loss":        {"label": "Job loss in month 7, 6 months out of work", "job_loss_at_month": 6, "duration_months": 6},
+  "big_expense":     {"label": "CHF 5,000 emergency in month 4", "one_off": {"month": 3, "amount_chf": 5000, "label": "emergency"}},
+  "inflation_spike": {"label": "+4%/yr extra inflation, years 2-3", "extra_inflation_annual": 0.04, "from_month": 12, "to_month": 36},
+  "rent_increase":   {"label": "Fixed costs +15% from year 2", "fixed_cost_increase": 0.15, "from_month": 12},
+  "market_crash":    {"label": "Investments -30% in month 13", "crash_month": 12, "investment_shock": -0.30}
+}

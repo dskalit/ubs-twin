@@ -1,0 +1,9 @@
+# Pinned versions are chosen in milestone M1 (plans/00-overview.md §4). Allowed dependencies:
+numpy
+pandas
+scipy
+jsonschema
+fastapi
+uvicorn
+pydantic>=2
+pytest

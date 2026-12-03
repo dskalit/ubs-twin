@@ -1,0 +1,24 @@
+table_id,file,priority,key_columns,metrics,status,notes
+cantons,tables/cantons.csv,P1,canton,catalogue,planned,all 26 cantons with great region
+geo,tables/geo.csv,P1,city_id,catalogue,planned,15 cities with aliases (plan 02 §4.1)
+fields_of_study,tables/fields_of_study.csv,P1,field_id,catalogue,planned,15 fields mapped to FSO fields
+occupations,tables/occupations.csv,P1,occupation_id,catalogue,planned,30 occupations with ISCO-08
+institutions,tables/institutions.csv,P1,institution_id,catalogue,planned,19 universities and UAS
+salaries_graduates,tables/salaries_graduates.csv,P1,degree_level;field_id;years_after,gross_annual_salary_fte;unemployment_rate_ilo;share_employed_in_field,planned,FSO graduate survey
+salaries_occupations,tables/salaries_occupations.csv,P1,occupation_id;geo_level;geo_code;age_band,gross_monthly_salary_fte;apprentice_monthly_wage,planned,FSO earnings structure survey
+social_contributions,tables/social_contributions.csv,P1,contribution;age_band,employee_rate;ceiling_chf_year;entry_threshold_chf_year;coordination_deduction_chf_year,planned,AHV/IV/EO ALV BVG NBU
+income_tax,tables/income_tax.csv,P1,geo_level;geo_code;household;gross_income_chf_year,effective_tax_rate,planned,ESTV tax burden in cantonal capitals
+rents,tables/rents.csv,P1,geo_level;geo_code;rooms,net_rent_monthly;asking_rent_monthly,planned,FSO structural survey; shared rooms estimate
+health_insurance,tables/health_insurance.csv,P1,canton;premium_region;age_group;deductible_chf;insurance_model,premium_monthly,planned,FOPH premium statistics
+tuition,tables/tuition.csv,P1,institution_id;level;student_origin,fee_per_semester;typical_duration;study_material_monthly,planned,institution fee pages
+macro,tables/macro.csv,P1,series,value (history) and mean/sd (long_run),planned,FSO CPI and wage index; SNB
+labour_market,tables/labour_market.csv,P1,geo_level;geo_code;age_band,unemployment_rate;monthly_job_loss_hazard;mean_unemployment_duration,planned,SECO amstat; FSO labour force survey
+rules,tables/rules.csv,P1,rule_id;scope,value,planned,unemployment insurance; finance; housing; mortgage; minimum wages
+transport,tables/transport.csv,P2,geo_level;geo_code;product,price,planned,SBB and fare networks
+spending_elasticities,tables/spending_elasticities.csv,P2,model_category,income_elasticity,planned,derived from FSO household budget survey
+countries,tables/countries.csv,P2,country,catalogue,planned,9 countries
+abroad,tables/abroad.csv,P2,country,price_level_index;median_net_earnings_monthly;tax_wedge_average;health_insurance_monthly;fx_chf_per_unit,planned,Eurostat; OECD; SNB
+mortgage_rates,tables/mortgage_rates.csv,P2,product,rate,planned,SNB data portal
+property_prices,tables/property_prices.csv,P2,geo_level;geo_code;property_type,price_per_m2,planned,cantonal statistics
+family,tables/family.csv,P3,canton;child_age_band,child_allowance_monthly;childcare_daily_cost;child_direct_cost_monthly,planned,BSV; cantonal tariffs
+student_support,tables/student_support.csv,P3,canton,scholarship_mean_annual;share_receiving,planned,FSO scholarship statistics

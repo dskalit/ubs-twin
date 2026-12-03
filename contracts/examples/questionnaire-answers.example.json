@@ -1,0 +1,39 @@
+{
+  "schema_version": "1.0.0",
+  "answers": {
+    "about.age": 21,
+    "about.canton": "VD",
+    "about.city": "lausanne",
+    "about.household_adults": 1,
+    "about.household_children": 0,
+    "about.housing_rooms": "room_in_shared_flat",
+    "about.employment_status": "student",
+    "about.education_completed": "matura",
+    "about.education_in_progress": "bachelor_uni",
+    "about.education_field": "business_economics",
+    "money.investments_chf": 0,
+    "money.debts": [],
+    "goals.list": [
+      {
+        "name": "Emergency savings",
+        "type": "emergency_fund",
+        "target_chf": 12800,
+        "target_month": "2029-12",
+        "priority": "high"
+      },
+      {
+        "name": "Career transition",
+        "type": "other",
+        "target_chf": 39366,
+        "target_month": "2032-12",
+        "priority": "medium"
+      }
+    ],
+    "habits.lifestyle_when_income_rises": "moderate",
+    "habits.spending_flexibility_pct": 10,
+    "habits.emergency_buffer_chf": 0,
+    "habits.planned_changes": [],
+    "habits.monthly_saving_chf": 0,
+    "habits.risk_tolerance": "medium"
+  }
+}

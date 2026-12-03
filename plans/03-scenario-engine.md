@@ -1,0 +1,360 @@
+# 03 — Scenario engine: decision tree + Bayesian Monte Carlo
+
+Read `00-overview.md`, `01-profile.md` §3 and §5, and `02-reference-data.md` §6 first.
+Contracts: `contracts/scenario-request.schema.json`, `contracts/event-catalog.json`,
+`contracts/scenario-result.schema.json`. Code: `modelling/src/fintwin/engine/` and `.../events/`.
+
+## 1. Purpose
+
+Given a profile and a decision tree of user choices, simulate every branch month by month and return the
+distribution of cash, investments, debt and net worth, plus everything plan 04 needs (driver tallies,
+expected path with traces, frozen re-runs).
+
+**Bayesian Monte Carlo** means: for every simulated path, first draw the *parameters* (the person's habits
+from the profile posteriors, the quality of a future job from the reference salary distribution, the macro
+path), then draw the monthly randomness given those parameters. Parameter uncertainty is therefore always
+part of the spread; plan 04 separates it from pure randomness.
+
+## 2. Inputs
+
+- `Profile` (plan 01), loaded from the cache by `profile_id`.
+- `ScenarioRequest` (contract): `start_month`, `horizon_months`, `n_paths`, `seed`, `options`, `tree`.
+  Defaults: `start_month` = profile `as_of_month` + 1, `horizon_months` = 120, `n_paths` = 2000,
+  `seed` = 0.
+- Reference lookups (plan 02 §7) and config `modelling/config/engine.json` (§11).
+
+## 3. Decision tree and branches (`engine/request.py`)
+
+- A node has `id`, `label`, `events` (applied in this branch from their start month) and `children`.
+- **Branch** = one root-to-leaf path; its events = all events of the nodes on the path, sorted by start month
+  (ties: order of appearance from root to leaf). Branch id = node ids joined by `/`, e.g.
+  `root/masters/job_zurich`. A root without children is a single branch.
+- **Baseline** = no user events (profile preferences still apply, §7.8). Always simulated, id `baseline`,
+  used for deltas. If the tree root has no events and no children, it is equal to the baseline and is
+  reported once.
+- Later choices are expressed as children: e.g. root → `masters` (start_studies) → children
+  `job_zurich` (start_job at month 24) and `abroad` (move + start_job at month 24).
+- Validation (HTTP 422 with a message naming the node/event):
+  unique node ids and event ids (pattern `^[a-z0-9_-]{1,40}$`); ≤ 16 branches; ≤ 12 events per branch;
+  every event start in `[0, horizon_months)`; unknown template; params invalid against
+  `event-catalog.json` (type, range, option lists resolved from reference catalogues).
+- Warning (not error) `CHILD_STARTS_BEFORE_PARENT` if a child's first event starts before its parent
+  node's last event.
+
+## 4. Event templates (`events/`)
+
+Each template implements:
+
+```python
+class EventTemplate(Protocol):
+    id: str
+    def validate(self, params: dict, ctx: CompileContext) -> dict          # normalised params or raise
+    def compile(self, event: EventSpec, ctx: CompileContext) -> list[Modifier]
+```
+
+`compile` runs **before** simulation and only uses deterministic information (the profile, the request,
+reference data and the context left by earlier events of the same branch, e.g. the degree completed by an
+earlier `start_studies`). It returns **modifiers** (§5.2). Templates never touch random numbers.
+
+Parameter definitions (ids, types, defaults, option sources) are the contract
+`contracts/event-catalog.json`; the descriptions below define the behaviour.
+
+### 4.1 `start_studies` (MVP)
+
+Params: `institution_id`, `level` (`bachelor|master|phd`), `field_id`, `duration_semesters` (default:
+`tuition.typical_duration`), `student_origin` (default `resident`), `relocate` (default: true if the
+institution's city ≠ current city), `housing_rooms` (default `room_in_shared_flat` when relocating and the
+household has 1 adult, otherwise unchanged), `side_income_mode` (`keep_current` default | `fixed` | `none`),
+`side_income_monthly_chf` (required if `fixed`).
+
+At start month `s`, end `e = s + 6 · duration_semesters`:
+- Employment mode → `student` from `s` to `e`: any active job item ends; job-loss process off.
+- Income: `keep_current` keeps the profile `income_main` item; `fixed` replaces it by a fixed item;
+  `none` removes it.
+- Profile `study_costs` item off; new schedule item `tuition`: `fee_per_semester` at months
+  `s, s+6, …` (< e), plus `study_material_monthly` if available.
+- If `relocate`: apply the `move` modifiers (§4.3) to the institution's city at `s` with the domestic
+  moving cost.
+- At `e`: context `education` = completed `{degree_level, field_id}` where `degree_level` = `<level>_uas`
+  for `type = uas`, `<level>_uni` otherwise (`phd` stays `phd`). Employment mode → `not_working`. If the
+  branch has no `start_job` at or after `e`, warning `NO_JOB_AFTER_STUDIES` and `income_main`
+  (side income) continues.
+
+### 4.2 `start_job` (MVP)
+
+Params: `occupation_id` (catalog id or `graduate`), `city_id` (default current), `relocate`
+(default false; if true and the city differs, apply `move` at `s`), `workload_pct` (10–100, default 100),
+`known_gross_annual_salary_chf` (optional), `keep_current_income` (default false).
+
+At `s`:
+- Ends any active job and, unless `keep_current_income`, the profile `income_main` and `bonus` items.
+- Creates item `salary:<event_id>` (§7.2) with a salary distribution:
+  - `graduate`: `salaries_graduates` for the context education (`degree_level`, `field_id`); log-salary
+    interpolated linearly between `years_after = 1` (at `s`) and `years_after = 5` (at `s + 48`), constant
+    after; if `field_id` unresolved → `all` (fallback shown).
+  - occupation: `salaries_occupations` for the job city's great region, the person's age band (re-looked
+    up when the age band changes).
+  - `known_gross_annual_salary_chf` given → degenerate distribution (no salary uncertainty).
+  - Workload scales gross linearly.
+- Employment mode → `employed`; job-loss process on (§7.5).
+- Habit costs rescale by lifestyle (§7.4) using the ratio of the new expected net income to the current
+  expected `income_main`.
+- Profile `study_costs` off if still on.
+
+### 4.3 `move` (MVP: within Switzerland; P2: `country`)
+
+Params: `city_id` (or `country` in P2), `housing_rooms` (default unchanged), `moving_cost_chf`
+(default rule `moving_cost_domestic` / `moving_cost_abroad`), `new_lease` (default true).
+
+At `s`: context city/canton (country) changes; context items are recomputed (§7.3): `rent`,
+`health_insurance`, `transport`; tax and the job's great region follow the new canton; one-off
+`moving_cost` at `s`. P2 abroad: habit items × `price_level_index(country) / price_level_index(CH)`,
+rent ≈ Swiss rent of the current canton × the same ratio (stated approximation), health insurance from
+`abroad.csv`, salary of a job started abroad from `abroad.csv` median net earnings (σ = `default_log_sd`)
+unless known, tax via `tax_wedge_average`, FX conversion recorded in the trace.
+
+### 4.4 `one_off` (MVP)
+
+Params: `label`, `amount_chf` (> 0), `direction` (`out` default | `in`). Schedule item at `s`.
+
+### 4.5 `recurring_change` (MVP)
+
+Params: `label`, `target` (a profile category id or `new_item`), `mode` (`percent|amount`), `value`,
+`duration_months` (optional, default until the horizon), `direction` (for `new_item`).
+`percent` multiplies the target from `s`; `amount` adds a fixed monthly item (price-indexed if
+`indexed = true`, default true).
+
+### 4.6 Phase 2 templates
+
+| Template | Params | Behaviour |
+|---|---|---|
+| `change_workload` | `workload_pct` | active job gross × new/old workload from `s` |
+| `career_break` | `duration_months` | job income 0, mode `not_working`, job-loss off; job resumes at the same salary position after |
+| `invest_monthly` | `amount_chf`, `risk_tolerance` | replaces the preference saving from `s` |
+| `buy_home` | `price_chf`, `city_id`, `property_type`, `rooms`, `down_payment_chf`, `mortgage_product` | affordability and equity checks with `rules.csv` (`mortgage_*`); if the expected path fails → branch `status = infeasible` with reasons (still simulated, flagged); share of paths without enough cash at `s` reported; rent item off; items `mortgage_interest`, `mortgage_amortisation`, `home_maintenance`; balances `home_value` (grows with CPI) and `mortgage` (in debt) |
+
+### 4.7 Phase 3 templates
+
+`have_child` (child costs, allowances, childcare, optional workload change; `family.csv`), `scholarship`
+(fixed income item for a duration; `student_support.csv`).
+
+## 5. Compilation: branch → timeline (`engine/timeline.py`)
+
+### 5.1 Context snapshot per month
+
+`compile_branch(profile, branch_events, request) -> Timeline` walks the events in order and produces, for
+every month `t`: `context[t]` = `{city_id, canton, great_region, country, household, housing_rooms,
+age_years, employment_mode (student|employed|not_working), education, workload_pct}`, and the set of active
+**items** with their parameters. This is deterministic and identical for all paths.
+
+### 5.2 Items and modifiers
+
+An **item** is one line of the monthly budget. Kinds:
+
+| Kind | Amount per path and month | Used for |
+|---|---|---|
+| `profile_stream` | `max(0, μ_p + σ_p · ε_t) × multipliers_t` (μ_p, σ_p drawn per path from the NIG posterior; ε from the category's noise stream) | habit and income streams of the profile |
+| `context_stream` | before the first context change: like `profile_stream`; after: `reference(context_t) × factor_p × (1 + ε_t · σ_p/μ_p) × multipliers_t` | rent, health insurance, transport |
+| `profile_event` | `occurs_t × size_t × multipliers_t`, occurs with prob `p_p` in eligible calendar months, size log-normal with per-path parameters | bonus, travel, unexpected expense, study costs |
+| `salary` | net pay of the job (§7.2), subject to employment state (§7.5) | jobs |
+| `schedule` | fixed amounts at given months | tuition, one-offs, moving cost |
+| `fixed` | fixed monthly amount (optionally price-indexed) | recurring_change amounts, mortgage items |
+
+A **modifier** is `(op, item_id, from_t, to_t, payload, trace)` with `op` ∈ `add`, `remove`, `scale`,
+`replace`, `set_context`. The timeline is the result of applying all modifiers in order. Every modifier
+carries a trace segment (plan 04 §7).
+
+## 6. Randomness: named streams (`engine/streams.py`)
+
+- `stream(name) = np.random.default_rng(np.random.SeedSequence(entropy=seed, spawn_key=(zlib.crc32(name.encode()),)))`
+- Stream names never contain the branch id, so the same source gets the **same draws in every branch**
+  (common random numbers): differences between branches come from the choices, not from luck.
+  Event-specific streams use the event id (a shared parent event has the same id in all its branches).
+- Every stream draws its **full array** up front (shape `(n_paths,)` for parameters, `(n_paths, T)` for
+  monthly draws), whether or not the item is active, so adding an event never shifts other draws.
+
+| Stream name | Draws | Source group (plan 04 §3) |
+|---|---|---|
+| `params/<category>` | NIG (μ, σ) or Beta p + size NIG (μ, σ) per path | `habits` |
+| `factor/<category>` | none (factor = μ_p / reference, derived) | `habits` |
+| `noise/<category>` | standard normal `(N, T)` | `shocks` |
+| `events/<category>` | uniform `(N, T)` for occurrence, standard normal `(N, T)` for size | `shocks` |
+| `salary/<event_id>` | standard normal `z_p` `(N,)` | `salary` |
+| `jobloss/<event_id>` | uniform `(N, T)` hazard, uniform `(N, T)` durations | `shocks` |
+| `macro/inflation`, `macro/wage` | normal `(N, years)` | `macro` |
+| `macro/returns` | normal `(N, T)` | `macro` |
+| `planned/<index>` | normal `(N,)` planned-change multiplier | `habits` |
+
+**Freezing** (needed by plan 04): `simulate(..., freeze={groups})` replaces the draws of a group by their
+central values: `habits` → posterior means (μ = μn, σ² = βn/(αn−1), p = mean, size at posterior mean);
+`salary` → `z = 0`; `macro` → long-run means every year/month; `shocks` → monthly noise 0, events replaced by
+their expectation `p · E[size]` in eligible months, job loss replaced by the expected-unemployment formula
+of §7.5. With all four frozen the simulation equals the expected path (§9).
+
+## 7. Monthly model
+
+### 7.1 Indices
+
+Per path: yearly inflation `π_y ~ Normal(mean, sd)` and wage growth `g_y ~ Normal(mean, sd)` from
+`macro.csv` `long_run` rows. Monthly price index `P_t = Π_{k≤t} (1 + π_{y(k)})^(1/12)`, wage index `W_t`
+likewise, `P_0 = W_0 = 1` at `start_month`. Costs are multiplied by `P_t`, incomes by `W_t`.
+
+### 7.2 Net pay (`engine/netpay.py`)
+
+Per path and job: gross annual `G = exp(μ_ln + σ_ln · z_p) × workload/100 × W_t` (μ_ln, σ_ln from
+plan 02 §6.1; interpolation for graduates per §4.2). Then, using `social_contributions.csv` and
+`income_tax.csv` for the context canton/household at month `t`:
+
+```
+social  = G · rate_ahv_iv_eo + min(G, alv_ceiling) · rate_alv + max(G − alv_ceiling, 0) · rate_alv_solidarity
+        + max(G − coordination_deduction, 0) · bvg_employee_rate(age)   if G ≥ bvg_entry_threshold
+        + G · rate_nbu
+tax     = G · effective_tax_rate(G, canton, household)          (interpolated, plan 02 §5.4)
+net_monthly = (G − social − tax) / 12
+```
+
+Household for tax: `single` if 1 adult; `married_no_children` if 2 adults and no children;
+`married_2_children` otherwise (stated approximation). Pension assets from BVG savings are not tracked in
+MVP (trace says so).
+
+### 7.3 Context costs and personal factors
+
+When context changes at `s`, for each context item: `base_t = reference(context_t) × factor_p`, where
+`factor_p = μ_p / reference(context at as_of)` (plan 01 §6) computed per path from the same posterior draw
+μ_p. If the profile factor is `null` (reference missing at as_of): before the change keep the person's own
+amount; after the change use `factor = 1` and warning `FACTOR_DEFAULTED`. Rent after a move with
+`new_lease = true` is multiplied by `1 + new_lease_premium` (rules table) until an `asking_rent_monthly`
+row exists.
+
+### 7.4 Habit costs and lifestyle
+
+Habit items are carried into every branch. Multipliers at month `t`:
+`P_t × lifestyle_t × location_t × planned_t × flex_t` where
+- `lifestyle_t = clip(r, 0.25, 4) ^ (ε_c · preferences.lifestyle_multiplier)` after a job start, with
+  `r = expected net monthly income of the job for this path / μ_p(income_main)` and `ε_c` from
+  `spending_elasticities.csv` (fallback: `modelling/config/engine.json` `default_income_elasticity`, shown as
+  placeholder); 1 before any income change. Unemployment does not reduce habits (sticky); flexibility does.
+- `location_t` = price-level ratio abroad (P2), else 1.
+- `planned_t` = planned-change multiplier (plan 01 §7) from its month.
+- `flex_t = 1 − spending_flexibility_pct/100` for `flexible` categories in months where the previous
+  month's closing cash < `emergency_buffer_chf`, else 1.
+
+### 7.5 Employment, job loss and unemployment benefits (`engine/employment.py`)
+
+Per path state: `employed`, `unemployed_left` (months), `months_insured` ring buffer of the last
+`alv_framework_period_months`, `benefit_months_used`, `last_gross_monthly`.
+
+Each month in employment mode `employed`:
+1. If `unemployed_left = 0`: job lost with probability `h` = `monthly_job_loss_hazard` (labour_market,
+   canton, age band). Duration ~ Geometric with mean `D` = `mean_unemployment_duration`.
+   Eligible for benefits if `sum(months_insured) ≥ alv_min_contribution_months`.
+2. If unemployed: income = `replacement × last_gross_monthly × (1 − effective_tax_rate)` while eligible
+   and `benefit_months_used < max_benefit_months` (age < 25 → `alv_max_benefit_months_under_25`, else
+   standard), else 0. Replacement = `with_dependants` rate if the household has children, else standard.
+3. After unemployment, the person returns to the same job salary position (simplification, stated).
+
+Expected-unemployment formula (frozen `shocks` and expected path): `u_0 = 0`,
+`u_{t+1} = u_t (1 − 1/D) + (1 − u_t) h`; expected income = `(1 − u_t) · net + u_t · benefit` with benefit
+eligibility assumed once 12 months of employment have passed in the branch.
+
+### 7.6 Events and shocks
+
+`profile_event` items occur only in eligible calendar months (profile). Sizes are price-indexed. Bonus
+(`in`) only while the profile's own `income_main` is active (a new job has no bonus unless a later plan adds
+it).
+
+### 7.7 Balances and interest
+
+Order of operations in month `t` (fixed; tests rely on it):
+
+1. Apply the timeline for `t` (items, context).
+2. Employment process (§7.5).
+3. Income items → `inflow_t`; cost items (incl. flexibility from `cash_{t−1}`) → `outflow_t`; debt
+   payments are cost items.
+4. `cash = cash + inflow_t − outflow_t`.
+5. Saving: if `cash > emergency_buffer + saving_amount` move `saving_amount` to investments.
+6. Interest: `cash < 0` → `cash · (1 + r_od)^(1/12)` with `r_od` = rule `overdraft_interest_annual`;
+   `cash > 0` → savings rate from `macro.csv`. Debts: `principal · (1 + r)^(1/12) − payment_principal_part`.
+7. Investments: `· exp(ret_t)`, `ret_t ~ Normal(m/12 − s²/24, s/√12)`, (m, s) =
+   `portfolio_return_<risk_tolerance>` long-run mean/sd. Home value (P2): `· P_t / P_{t−1}`.
+8. Record balances and tallies.
+
+Accounting identity (tested on every path and month):
+`cash_t − cash_{t−1} = inflow_t − outflow_t − saving_t + interest_t`.
+
+### 7.8 What the baseline contains
+
+The profile's items as of `as_of_month`, the profile's planned changes, `income_ends_month` (removes
+`income_main` from that month), preference saving and flexibility. No user events.
+
+## 8. Outputs of one branch run (`engine/simulate.py`)
+
+`simulate_branch(profile, timeline, request, freeze=frozenset()) -> BranchRun` with:
+- arrays `(N, T)`: `cash`, `investments`, `debt`, `home_value`, `price_index`;
+  derived `liquid = cash + investments`, `net_worth = cash + investments + home_value − debt`;
+- per-item monthly mean over paths `(n_items, T)` (for the line-item chart);
+- per-path tallies `(N,)`: `months_unemployed`, `job_loss_occurred`, `unexpected_total_chf`,
+  `salary_z[<event_id>]`, `avg_inflation`, `avg_investment_return`, `months_cash_negative`;
+- `status` (`ok|infeasible|error`), `messages`, the resolved event list (start/end months), the timeline's
+  trace segments.
+
+## 9. Expected path (`engine/expected.py`)
+
+`expected_path(profile, timeline, request)` = `simulate_branch` with `n_paths = 1` and all groups frozen,
+returned as line items per month (amount, direction, class) with their trace segments. It is the
+explanation view; it is **not** the median of the Monte Carlo (non-linear rules) and results label it
+"expected path".
+
+## 10. Performance
+
+Vectorised over paths, Python loop over months. Targets on a laptop: one branch, 2,000 paths, 120 months
+< 0.5 s; a request with 8 branches including all plan-04 re-runs < 15 s. Pre-compute reference lookups per
+timeline segment, never inside the month loop.
+
+## 11. Configuration `modelling/config/engine.json`
+
+`default_n_paths` 2000, `max_n_paths` 20000, `max_branches` 16, `max_events_per_branch` 12,
+`default_income_elasticity` 0.4 (placeholder, shown as such), `salary_monthly_cv` 0,
+`factor_clip` [0.25, 4], `lifestyle_ratio_clip` [0.25, 4]. Each entry has a `"_why"` text.
+
+## 12. Module layout
+
+```
+engine/
+├── request.py      parse + validate request, enumerate branches (§3)
+├── timeline.py     compile_branch → Timeline (§5)
+├── items.py        item kinds (§5.2)
+├── streams.py      named random streams, freezing (§6)
+├── netpay.py       §7.2
+├── employment.py   §7.5
+├── step.py         monthly step (§7.7)
+├── simulate.py     simulate_branch (§8)
+├── expected.py     §9
+└── run.py          run_request(request) → ScenarioResult (calls analysis, plan 04)
+events/
+├── base.py, registry.py
+├── start_studies.py, start_job.py, move.py, one_off.py, recurring_change.py        (MVP)
+├── change_workload.py, career_break.py, invest_monthly.py, buy_home.py             (P2)
+└── have_child.py, scholarship.py                                                     (P3)
+```
+
+## 13. Acceptance criteria and tests
+
+| Test | Checks |
+|---|---|
+| `test_request.py` | branch enumeration, ids, ordering, every validation error and the warning |
+| `test_streams.py` | same seed → identical arrays; different names → independent; adding a branch or event leaves other streams unchanged |
+| `test_timeline_<template>.py` | each template's modifiers and context changes on a fixture profile (one file per template) |
+| `test_netpay.py` | monotonic in G; thresholds (BVG entry, ALV ceiling); interpolation |
+| `test_employment.py` | eligibility with < and ≥ min contribution; benefit cap; expected-unemployment formula vs. MC mean (200k paths, within 1 %) |
+| `test_accounting.py` | identity of §7.7 on every path/month for a 3-branch fixture |
+| `test_determinism.py` | full `run_request` twice → identical JSON bytes |
+| `test_crn.py` | baseline results identical whether or not other branches are in the request |
+| `test_expected_path.py` | all-frozen simulation equals expected path |
+| `test_performance.py` (marked slow) | targets of §10 |
+
+## 14. Open questions
+
+1. Should inflation and wage growth be correlated per year? (MVP: independent.)
+2. Track pension (BVG) assets as a separate balance in P2?
+3. Re-employment after unemployment at a lower salary position?

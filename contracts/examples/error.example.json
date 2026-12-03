@@ -1,0 +1,11 @@
+{
+  "error": {
+    "code": "INVALID_PARAMS",
+    "message": "Event 'msc_unil': 'level' must be one of bachelor, master, phd.",
+    "details": {
+      "node_id": "masters",
+      "event_id": "msc_unil",
+      "param": "level"
+    }
+  }
+}

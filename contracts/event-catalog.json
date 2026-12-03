@@ -1,0 +1,156 @@
+{
+  "schema_version": "1.0.0",
+  "description": "Event templates a user can place in a decision tree. Behaviour: plans/03-scenario-engine.md §4. Every event in a request has id, template, start_month_offset and params (this list). phase 1 = MVP, 2 and 3 = later; the API omits templates of phases not yet enabled.",
+  "param_types": {
+    "string": "free text",
+    "integer": "whole number between min and max",
+    "number": "number between min and max",
+    "currency": "CHF amount",
+    "boolean": "true/false",
+    "choice": "one value from options or options_source"
+  },
+  "templates": [
+    {
+      "id": "start_studies",
+      "label": "Start studies",
+      "phase": 1,
+      "description": "Enrol in a degree programme. Tuition is paid each semester; you can keep part of your current income; you may move to the university's city.",
+      "params": [
+        {"id": "institution_id", "type": "choice", "label": "University", "required": true, "options_source": "catalog:institutions"},
+        {"id": "level", "type": "choice", "label": "Degree", "required": true, "options": [{"value": "bachelor", "label": "Bachelor"}, {"value": "master", "label": "Master"}, {"value": "phd", "label": "PhD"}]},
+        {"id": "field_id", "type": "choice", "label": "Field of study", "required": true, "options_source": "catalog:fields_of_study"},
+        {"id": "duration_semesters", "type": "integer", "label": "Duration", "required": false, "min": 1, "max": 14, "unit": "semesters", "help": "Default: typical duration of the programme."},
+        {"id": "student_origin", "type": "choice", "label": "Fee category", "required": false, "default": "resident", "options": [{"value": "resident", "label": "Swiss or resident"}, {"value": "foreign", "label": "Foreign student"}]},
+        {"id": "relocate", "type": "boolean", "label": "Move to the university's city", "required": false, "help": "Default: yes if the university is in another city."},
+        {"id": "housing_rooms", "type": "choice", "label": "Housing during studies", "required": false, "options": [{"value": "room_in_shared_flat", "label": "Room in a shared flat"}, {"value": "1", "label": "1 to 1.5 rooms"}, {"value": "2", "label": "2 to 2.5 rooms"}, {"value": "3", "label": "3 to 3.5 rooms"}]},
+        {"id": "side_income_mode", "type": "choice", "label": "Income while studying", "required": false, "default": "keep_current", "options": [{"value": "keep_current", "label": "Keep my current income"}, {"value": "fixed", "label": "A fixed amount"}, {"value": "none", "label": "No income"}]},
+        {"id": "side_income_monthly_chf", "type": "currency", "label": "Monthly income while studying", "required": false, "min": 0, "show_if": {"param": "side_income_mode", "in": ["fixed"]}}
+      ],
+      "effects": ["Tuition each semester", "Current study costs replaced", "Optional move", "Degree completed at the end"]
+    },
+    {
+      "id": "start_job",
+      "label": "Start a job",
+      "phase": 1,
+      "description": "Start working. Without a known offer, the salary comes from official statistics for the occupation (or your degree and field) with its spread.",
+      "params": [
+        {"id": "occupation_id", "type": "choice", "label": "Occupation", "required": true, "options_source": "catalog:occupations", "extra_options": [{"value": "graduate", "label": "A job matching my degree"}]},
+        {"id": "city_id", "type": "choice", "label": "Job location", "required": false, "options_source": "catalog:cities", "help": "Default: where you live."},
+        {"id": "relocate", "type": "boolean", "label": "Move to the job's city", "required": false, "default": false},
+        {"id": "workload_pct", "type": "integer", "label": "Workload", "required": false, "default": 100, "min": 10, "max": 100, "unit": "%"},
+        {"id": "known_gross_annual_salary_chf", "type": "currency", "label": "Gross yearly salary, if you have an offer", "required": false, "min": 0},
+        {"id": "keep_current_income", "type": "boolean", "label": "Keep my current income as well", "required": false, "default": false}
+      ],
+      "effects": ["Net salary after social contributions and tax", "Risk of job loss with unemployment insurance", "Spending adjusts to the new income as per your habits"]
+    },
+    {
+      "id": "move",
+      "label": "Move",
+      "phase": 1,
+      "description": "Move to another city. Rent, health insurance, transport and tax follow the new place; your personal habits come with you.",
+      "params": [
+        {"id": "city_id", "type": "choice", "label": "New city", "required": true, "options_source": "catalog:cities"},
+        {"id": "housing_rooms", "type": "choice", "label": "New home", "required": false, "options": [{"value": "room_in_shared_flat", "label": "Room in a shared flat"}, {"value": "1", "label": "1 to 1.5 rooms"}, {"value": "2", "label": "2 to 2.5 rooms"}, {"value": "3", "label": "3 to 3.5 rooms"}, {"value": "4", "label": "4 to 4.5 rooms"}, {"value": "5_plus", "label": "5 rooms or more"}]},
+        {"id": "moving_cost_chf", "type": "currency", "label": "Moving cost", "required": false, "min": 0, "help": "Default from reference data."},
+        {"id": "new_lease", "type": "boolean", "label": "New rental contract", "required": false, "default": true}
+      ],
+      "effects": ["Rent, health insurance and transport recomputed", "Tax by the new canton", "One-off moving cost"]
+    },
+    {
+      "id": "one_off",
+      "label": "One-off expense or income",
+      "phase": 1,
+      "description": "A single amount in one month, e.g. a car, a wedding, an inheritance.",
+      "params": [
+        {"id": "label", "type": "string", "label": "What is it?", "required": true},
+        {"id": "amount_chf", "type": "currency", "label": "Amount", "required": true, "min": 1},
+        {"id": "direction", "type": "choice", "label": "Type", "required": false, "default": "out", "options": [{"value": "out", "label": "Expense"}, {"value": "in", "label": "Income"}]}
+      ],
+      "effects": ["One amount in the start month"]
+    },
+    {
+      "id": "recurring_change",
+      "label": "Change a regular amount",
+      "phase": 1,
+      "description": "Change one of your spending categories by a percentage, or add a new regular amount.",
+      "params": [
+        {"id": "label", "type": "string", "label": "Description", "required": true},
+        {"id": "target", "type": "choice", "label": "What changes", "required": true, "options_source": "catalog:profile_categories", "extra_options": [{"value": "new_item", "label": "A new regular amount"}]},
+        {"id": "mode", "type": "choice", "label": "How", "required": true, "options": [{"value": "percent", "label": "By a percentage"}, {"value": "amount", "label": "By a fixed monthly amount"}]},
+        {"id": "value", "type": "number", "label": "Value", "required": true, "min": -100, "max": 100000, "help": "Percent (-100 to 200) or CHF per month."},
+        {"id": "direction", "type": "choice", "label": "Type (new amount only)", "required": false, "default": "out", "options": [{"value": "out", "label": "Expense"}, {"value": "in", "label": "Income"}]},
+        {"id": "duration_months", "type": "integer", "label": "For how long", "required": false, "min": 1, "max": 360, "unit": "months", "help": "Default: until the end."},
+        {"id": "indexed", "type": "boolean", "label": "Rises with inflation", "required": false, "default": true}
+      ],
+      "effects": ["Scales a category or adds a regular amount"]
+    },
+    {
+      "id": "change_workload",
+      "label": "Change workload",
+      "phase": 2,
+      "description": "Work more or fewer hours in your current job.",
+      "params": [
+        {"id": "workload_pct", "type": "integer", "label": "New workload", "required": true, "min": 10, "max": 100, "unit": "%"}
+      ],
+      "effects": ["Salary scales with workload"]
+    },
+    {
+      "id": "career_break",
+      "label": "Career break",
+      "phase": 2,
+      "description": "Stop working for some months (travel, family, sabbatical) and return to the same job.",
+      "params": [
+        {"id": "duration_months", "type": "integer", "label": "Duration", "required": true, "min": 1, "max": 36, "unit": "months"}
+      ],
+      "effects": ["No salary during the break", "No unemployment insurance during the break"]
+    },
+    {
+      "id": "invest_monthly",
+      "label": "Invest every month",
+      "phase": 2,
+      "description": "Move a fixed amount from cash to investments every month.",
+      "params": [
+        {"id": "amount_chf", "type": "currency", "label": "Monthly amount", "required": true, "min": 1},
+        {"id": "risk_tolerance", "type": "choice", "label": "Investment style", "required": false, "default": "medium", "options": [{"value": "low", "label": "Safe"}, {"value": "medium", "label": "Balanced"}, {"value": "high", "label": "Growth"}]}
+      ],
+      "effects": ["Replaces your current saving habit"]
+    },
+    {
+      "id": "buy_home",
+      "label": "Buy a home",
+      "phase": 2,
+      "description": "Buy a flat or house with a mortgage. Checks Swiss affordability and equity rules.",
+      "params": [
+        {"id": "price_chf", "type": "currency", "label": "Price", "required": true, "min": 50000},
+        {"id": "city_id", "type": "choice", "label": "Location", "required": true, "options_source": "catalog:cities"},
+        {"id": "property_type", "type": "choice", "label": "Type", "required": true, "options": [{"value": "apartment", "label": "Flat"}, {"value": "house", "label": "House"}]},
+        {"id": "rooms", "type": "choice", "label": "Rooms", "required": true, "options": [{"value": "2", "label": "2 to 2.5"}, {"value": "3", "label": "3 to 3.5"}, {"value": "4", "label": "4 to 4.5"}, {"value": "5_plus", "label": "5 or more"}]},
+        {"id": "down_payment_chf", "type": "currency", "label": "Own funds", "required": true, "min": 0},
+        {"id": "mortgage_product", "type": "choice", "label": "Mortgage", "required": false, "default": "fixed_10y", "options": [{"value": "saron", "label": "SARON (variable)"}, {"value": "fixed_5y", "label": "Fixed 5 years"}, {"value": "fixed_10y", "label": "Fixed 10 years"}]}
+      ],
+      "effects": ["Affordability and equity check", "Rent replaced by mortgage interest, amortisation and maintenance", "Home value counted in net worth"]
+    },
+    {
+      "id": "have_child",
+      "label": "Have a child",
+      "phase": 3,
+      "description": "Child costs, family allowances and childcare; optional workload change.",
+      "params": [
+        {"id": "childcare_days_per_week", "type": "integer", "label": "Childcare days per week", "required": false, "default": 0, "min": 0, "max": 5},
+        {"id": "new_workload_pct", "type": "integer", "label": "Your workload afterwards", "required": false, "min": 0, "max": 100, "unit": "%"}
+      ],
+      "effects": ["Child costs and allowances", "Childcare costs", "Optional workload change"]
+    },
+    {
+      "id": "scholarship",
+      "label": "Scholarship",
+      "phase": 3,
+      "description": "A grant paid monthly for a period.",
+      "params": [
+        {"id": "amount_annual_chf", "type": "currency", "label": "Amount per year", "required": true, "min": 1},
+        {"id": "duration_months", "type": "integer", "label": "Duration", "required": true, "min": 1, "max": 72, "unit": "months"}
+      ],
+      "effects": ["Monthly income for the duration"]
+    }
+  ]
+}
