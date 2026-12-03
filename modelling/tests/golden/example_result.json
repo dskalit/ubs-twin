@@ -28,8 +28,8 @@
   "habits_share_by_branch": {
    "baseline": 0.5577,
    "root/work_now": 0.0,
-   "root/masters/job_lausanne": 0.0116,
-   "root/masters/job_zurich": 0.0119
+   "root/masters/job_lausanne": 0.0,
+   "root/masters/job_zurich": 0.0
   }
  },
  "baseline_branch_id": "baseline",
@@ -37,7 +37,7 @@
   {
    "branch_id": "baseline",
    "label_path": [
-    "Baseline"
+    "Nothing changes"
    ],
    "is_baseline": true,
    "status": "ok",
@@ -299,38 +299,17 @@
     },
     {
      "driver": "avg_inflation",
-     "label": "average inflation",
+     "label": "average yearly inflation",
      "unit": "fraction/year",
      "worst_10_mean": 0.00698,
      "other_90_mean": 0.006152
     },
     {
      "driver": "avg_investment_return",
-     "label": "average investment return",
+     "label": "average yearly investment return",
      "unit": "fraction/year",
      "worst_10_mean": 0.060489,
      "other_90_mean": 0.06309
-    },
-    {
-     "driver": "months_cash_negative",
-     "label": "months with negative cash",
-     "unit": "months",
-     "worst_10_mean": 60.0,
-     "other_90_mean": 59.986111
-    },
-    {
-     "driver": "months_at_credit_limit",
-     "label": "months at the credit limit",
-     "unit": "months",
-     "worst_10_mean": 59.87,
-     "other_90_mean": 59.329444
-    },
-    {
-     "driver": "unfunded_total_chf",
-     "label": "spending that could not be financed (funding gap)",
-     "unit": "CHF",
-     "worst_10_mean": 67013.04,
-     "other_90_mean": 54080.07
     }
    ],
    "expected_path": {
@@ -402,6 +381,15 @@
           "source_id": null,
           "fallback_level": null,
           "quality": null
+         },
+         {
+          "name": "long-run wage growth (mean)",
+          "value": 0.011376,
+          "unit": "fraction/year",
+          "origin": "reference",
+          "source_id": "fso_wage_index_2025",
+          "fallback_level": "exact",
+          "quality": "official_derived"
          }
         ]
        }
@@ -451,6 +439,15 @@
           "source_id": null,
           "fallback_level": null,
           "quality": null
+         },
+         {
+          "name": "long-run wage growth (mean)",
+          "value": 0.011376,
+          "unit": "fraction/year",
+          "origin": "reference",
+          "source_id": "fso_wage_index_2025",
+          "fallback_level": "exact",
+          "quality": "official_derived"
          }
         ]
        }
@@ -500,6 +497,15 @@
           "source_id": null,
           "fallback_level": null,
           "quality": null
+         },
+         {
+          "name": "long-run inflation (mean)",
+          "value": 0.006115,
+          "unit": "fraction/year",
+          "origin": "reference",
+          "source_id": "fso_cpi_2025",
+          "fallback_level": "exact",
+          "quality": "official_derived"
          }
         ]
        }
@@ -549,6 +555,15 @@
           "source_id": null,
           "fallback_level": null,
           "quality": null
+         },
+         {
+          "name": "long-run inflation (mean)",
+          "value": 0.006115,
+          "unit": "fraction/year",
+          "origin": "reference",
+          "source_id": "fso_cpi_2025",
+          "fallback_level": "exact",
+          "quality": "official_derived"
          }
         ]
        }
@@ -598,6 +613,15 @@
           "source_id": null,
           "fallback_level": null,
           "quality": null
+         },
+         {
+          "name": "long-run inflation (mean)",
+          "value": 0.006115,
+          "unit": "fraction/year",
+          "origin": "reference",
+          "source_id": "fso_cpi_2025",
+          "fallback_level": "exact",
+          "quality": "official_derived"
          }
         ]
        }
@@ -647,6 +671,15 @@
           "source_id": null,
           "fallback_level": null,
           "quality": null
+         },
+         {
+          "name": "long-run inflation (mean)",
+          "value": 0.006115,
+          "unit": "fraction/year",
+          "origin": "reference",
+          "source_id": "fso_cpi_2025",
+          "fallback_level": "exact",
+          "quality": "official_derived"
          }
         ]
        }
@@ -696,6 +729,15 @@
           "source_id": null,
           "fallback_level": null,
           "quality": null
+         },
+         {
+          "name": "long-run inflation (mean)",
+          "value": 0.006115,
+          "unit": "fraction/year",
+          "origin": "reference",
+          "source_id": "fso_cpi_2025",
+          "fallback_level": "exact",
+          "quality": "official_derived"
          }
         ]
        }
@@ -745,6 +787,15 @@
           "source_id": null,
           "fallback_level": null,
           "quality": null
+         },
+         {
+          "name": "long-run inflation (mean)",
+          "value": 0.006115,
+          "unit": "fraction/year",
+          "origin": "reference",
+          "source_id": "fso_cpi_2025",
+          "fallback_level": "exact",
+          "quality": "official_derived"
          }
         ]
        }
@@ -794,6 +845,15 @@
           "source_id": null,
           "fallback_level": null,
           "quality": null
+         },
+         {
+          "name": "long-run inflation (mean)",
+          "value": 0.006115,
+          "unit": "fraction/year",
+          "origin": "reference",
+          "source_id": "fso_cpi_2025",
+          "fallback_level": "exact",
+          "quality": "official_derived"
          }
         ]
        }
@@ -879,6 +939,15 @@
           "source_id": null,
           "fallback_level": null,
           "quality": null
+         },
+         {
+          "name": "long-run inflation (mean)",
+          "value": 0.006115,
+          "unit": "fraction/year",
+          "origin": "reference",
+          "source_id": "fso_cpi_2025",
+          "fallback_level": "exact",
+          "quality": "official_derived"
          }
         ]
        }
@@ -964,6 +1033,15 @@
           "source_id": null,
           "fallback_level": null,
           "quality": null
+         },
+         {
+          "name": "long-run inflation (mean)",
+          "value": 0.006115,
+          "unit": "fraction/year",
+          "origin": "reference",
+          "source_id": "fso_cpi_2025",
+          "fallback_level": "exact",
+          "quality": "official_derived"
          }
         ]
        }
@@ -1049,6 +1127,15 @@
           "source_id": null,
           "fallback_level": null,
           "quality": null
+         },
+         {
+          "name": "long-run inflation (mean)",
+          "value": 0.006115,
+          "unit": "fraction/year",
+          "origin": "reference",
+          "source_id": "fso_cpi_2025",
+          "fallback_level": "exact",
+          "quality": "official_derived"
          }
         ]
        }
@@ -1134,6 +1221,15 @@
           "source_id": null,
           "fallback_level": null,
           "quality": null
+         },
+         {
+          "name": "long-run inflation (mean)",
+          "value": 0.006115,
+          "unit": "fraction/year",
+          "origin": "reference",
+          "source_id": "fso_cpi_2025",
+          "fallback_level": "exact",
+          "quality": "official_derived"
          }
         ]
        }
@@ -1183,6 +1279,15 @@
           "source_id": null,
           "fallback_level": null,
           "quality": null
+         },
+         {
+          "name": "long-run inflation (mean)",
+          "value": 0.006115,
+          "unit": "fraction/year",
+          "origin": "reference",
+          "source_id": "fso_cpi_2025",
+          "fallback_level": "exact",
+          "quality": "official_derived"
          }
         ]
        }
@@ -1232,6 +1337,15 @@
           "source_id": null,
           "fallback_level": null,
           "quality": null
+         },
+         {
+          "name": "long-run inflation (mean)",
+          "value": 0.006115,
+          "unit": "fraction/year",
+          "origin": "reference",
+          "source_id": "fso_cpi_2025",
+          "fallback_level": "exact",
+          "quality": "official_derived"
          }
         ]
        }
@@ -1346,9 +1460,9 @@
     }
    ],
    "text": {
-    "headline": "Median net worth in 2031-12: CHF -71,700 (90 % of simulated futures between CHF -83,100 and CHF -62,600). In 100 % of simulated futures some spending could not be financed within the credit limit (a funding gap, e.g. family support or a study loan, counted as debt): median CHF 54,900 among those futures.",
+    "headline": "Median net worth in 2031-12: CHF -71,700 (90 % of simulated futures between CHF -83,100 and CHF -62,600). In >99 % of simulated futures some spending could not be financed within the credit limit (a funding gap, e.g. family support or a study loan, counted as debt): median CHF 54,900 among those futures.",
     "goal_lines": [
-     "Chance of reaching 'Emergency savings' by 2029-12: 0 %.",
+     "Chance of reaching 'Emergency savings' by 2029-12: <1 %.",
      "'Career transition' (2032-12) is after the end of this simulation."
     ],
     "comparison": null,
@@ -1638,14 +1752,14 @@
    "worst_decile_drivers": [
     {
      "driver": "months_unemployed",
-     "label": "months unemployed",
+     "label": "months without a job",
      "unit": "months",
      "worst_10_mean": 4.095,
      "other_90_mean": 2.273889
     },
     {
      "driver": "job_loss_occurred",
-     "label": "job loss (share of paths)",
+     "label": "a job loss happening (share of futures)",
      "unit": "share",
      "worst_10_mean": 0.62,
      "other_90_mean": 0.494444
@@ -1659,42 +1773,21 @@
     },
     {
      "driver": "avg_inflation",
-     "label": "average inflation",
+     "label": "average yearly inflation",
      "unit": "fraction/year",
      "worst_10_mean": 0.007015,
      "other_90_mean": 0.006148
     },
     {
      "driver": "avg_investment_return",
-     "label": "average investment return",
+     "label": "average yearly investment return",
      "unit": "fraction/year",
      "worst_10_mean": 0.067822,
      "other_90_mean": 0.062275
     },
     {
-     "driver": "months_cash_negative",
-     "label": "months with negative cash",
-     "unit": "months",
-     "worst_10_mean": 17.535,
-     "other_90_mean": 6.236667
-    },
-    {
-     "driver": "months_at_credit_limit",
-     "label": "months at the credit limit",
-     "unit": "months",
-     "worst_10_mean": 0.615,
-     "other_90_mean": 0.097222
-    },
-    {
-     "driver": "unfunded_total_chf",
-     "label": "spending that could not be financed (funding gap)",
-     "unit": "CHF",
-     "worst_10_mean": 1235.21,
-     "other_90_mean": 193.39
-    },
-    {
      "driver": "salary_z:job1",
-     "label": "salary draw of job1 (0 = typical, above 0 = better paid)",
+     "label": "how well-paid your first job turns out (above 0 = better than typical)",
      "unit": "standard deviations",
      "worst_10_mean": -1.729423,
      "other_90_mean": 0.165292
@@ -1769,6 +1862,15 @@
           "source_id": null,
           "fallback_level": null,
           "quality": null
+         },
+         {
+          "name": "long-run inflation (mean)",
+          "value": 0.006115,
+          "unit": "fraction/year",
+          "origin": "reference",
+          "source_id": "fso_cpi_2025",
+          "fallback_level": "exact",
+          "quality": "official_derived"
          }
         ]
        }
@@ -1818,6 +1920,15 @@
           "source_id": null,
           "fallback_level": null,
           "quality": null
+         },
+         {
+          "name": "long-run inflation (mean)",
+          "value": 0.006115,
+          "unit": "fraction/year",
+          "origin": "reference",
+          "source_id": "fso_cpi_2025",
+          "fallback_level": "exact",
+          "quality": "official_derived"
          }
         ]
        }
@@ -1867,6 +1978,15 @@
           "source_id": null,
           "fallback_level": null,
           "quality": null
+         },
+         {
+          "name": "long-run inflation (mean)",
+          "value": 0.006115,
+          "unit": "fraction/year",
+          "origin": "reference",
+          "source_id": "fso_cpi_2025",
+          "fallback_level": "exact",
+          "quality": "official_derived"
          }
         ]
        }
@@ -1952,6 +2072,15 @@
           "source_id": null,
           "fallback_level": null,
           "quality": null
+         },
+         {
+          "name": "long-run inflation (mean)",
+          "value": 0.006115,
+          "unit": "fraction/year",
+          "origin": "reference",
+          "source_id": "fso_cpi_2025",
+          "fallback_level": "exact",
+          "quality": "official_derived"
          }
         ]
        }
@@ -2037,6 +2166,15 @@
           "source_id": null,
           "fallback_level": null,
           "quality": null
+         },
+         {
+          "name": "long-run inflation (mean)",
+          "value": 0.006115,
+          "unit": "fraction/year",
+          "origin": "reference",
+          "source_id": "fso_cpi_2025",
+          "fallback_level": "exact",
+          "quality": "official_derived"
          }
         ]
        }
@@ -2122,6 +2260,15 @@
           "source_id": null,
           "fallback_level": null,
           "quality": null
+         },
+         {
+          "name": "long-run inflation (mean)",
+          "value": 0.006115,
+          "unit": "fraction/year",
+          "origin": "reference",
+          "source_id": "fso_cpi_2025",
+          "fallback_level": "exact",
+          "quality": "official_derived"
          }
         ]
        }
@@ -2207,6 +2354,15 @@
           "source_id": null,
           "fallback_level": null,
           "quality": null
+         },
+         {
+          "name": "long-run inflation (mean)",
+          "value": 0.006115,
+          "unit": "fraction/year",
+          "origin": "reference",
+          "source_id": "fso_cpi_2025",
+          "fallback_level": "exact",
+          "quality": "official_derived"
          }
         ]
        }
@@ -2310,6 +2466,15 @@
           "source_id": null,
           "fallback_level": null,
           "quality": null
+         },
+         {
+          "name": "long-run inflation (mean)",
+          "value": 0.006115,
+          "unit": "fraction/year",
+          "origin": "reference",
+          "source_id": "fso_cpi_2025",
+          "fallback_level": "exact",
+          "quality": "official_derived"
          }
         ]
        },
@@ -2380,6 +2545,15 @@
           "source_id": null,
           "fallback_level": null,
           "quality": null
+         },
+         {
+          "name": "long-run inflation (mean)",
+          "value": 0.006115,
+          "unit": "fraction/year",
+          "origin": "reference",
+          "source_id": "fso_cpi_2025",
+          "fallback_level": "exact",
+          "quality": "official_derived"
          }
         ]
        }
@@ -2483,6 +2657,15 @@
           "source_id": null,
           "fallback_level": null,
           "quality": null
+         },
+         {
+          "name": "long-run inflation (mean)",
+          "value": 0.006115,
+          "unit": "fraction/year",
+          "origin": "reference",
+          "source_id": "fso_cpi_2025",
+          "fallback_level": "exact",
+          "quality": "official_derived"
          }
         ]
        },
@@ -2553,6 +2736,15 @@
           "source_id": null,
           "fallback_level": null,
           "quality": null
+         },
+         {
+          "name": "long-run inflation (mean)",
+          "value": 0.006115,
+          "unit": "fraction/year",
+          "origin": "reference",
+          "source_id": "fso_cpi_2025",
+          "fallback_level": "exact",
+          "quality": "official_derived"
          }
         ]
        }
@@ -2656,6 +2848,15 @@
           "source_id": null,
           "fallback_level": null,
           "quality": null
+         },
+         {
+          "name": "long-run inflation (mean)",
+          "value": 0.006115,
+          "unit": "fraction/year",
+          "origin": "reference",
+          "source_id": "fso_cpi_2025",
+          "fallback_level": "exact",
+          "quality": "official_derived"
          }
         ]
        },
@@ -2726,6 +2927,15 @@
           "source_id": null,
           "fallback_level": null,
           "quality": null
+         },
+         {
+          "name": "long-run inflation (mean)",
+          "value": 0.006115,
+          "unit": "fraction/year",
+          "origin": "reference",
+          "source_id": "fso_cpi_2025",
+          "fallback_level": "exact",
+          "quality": "official_derived"
          }
         ]
        }
@@ -2829,6 +3039,15 @@
           "source_id": null,
           "fallback_level": null,
           "quality": null
+         },
+         {
+          "name": "long-run inflation (mean)",
+          "value": 0.006115,
+          "unit": "fraction/year",
+          "origin": "reference",
+          "source_id": "fso_cpi_2025",
+          "fallback_level": "exact",
+          "quality": "official_derived"
          }
         ]
        },
@@ -2899,6 +3118,15 @@
           "source_id": null,
           "fallback_level": null,
           "quality": null
+         },
+         {
+          "name": "long-run inflation (mean)",
+          "value": 0.006115,
+          "unit": "fraction/year",
+          "origin": "reference",
+          "source_id": "fso_cpi_2025",
+          "fallback_level": "exact",
+          "quality": "official_derived"
          }
         ]
        }
@@ -2948,6 +3176,15 @@
           "source_id": null,
           "fallback_level": null,
           "quality": null
+         },
+         {
+          "name": "long-run inflation (mean)",
+          "value": 0.006115,
+          "unit": "fraction/year",
+          "origin": "reference",
+          "source_id": "fso_cpi_2025",
+          "fallback_level": "exact",
+          "quality": "official_derived"
          }
         ]
        }
@@ -3167,6 +3404,15 @@
           "origin": "reference",
           "source_id": "seco_unemployment_report_2025",
           "fallback_level": "country",
+          "quality": "official_derived"
+         },
+         {
+          "name": "long-run wage growth (mean)",
+          "value": 0.011376,
+          "unit": "fraction/year",
+          "origin": "reference",
+          "source_id": "fso_wage_index_2025",
+          "fallback_level": "exact",
           "quality": "official_derived"
          }
         ]
@@ -3409,6 +3655,15 @@
           "source_id": "seco_unemployment_report_2025",
           "fallback_level": "country",
           "quality": "official_derived"
+         },
+         {
+          "name": "long-run wage growth (mean)",
+          "value": 0.011376,
+          "unit": "fraction/year",
+          "origin": "reference",
+          "source_id": "fso_wage_index_2025",
+          "fallback_level": "exact",
+          "quality": "official_derived"
          }
         ]
        },
@@ -3649,6 +3904,15 @@
           "origin": "reference",
           "source_id": "seco_unemployment_report_2025",
           "fallback_level": "country",
+          "quality": "official_derived"
+         },
+         {
+          "name": "long-run wage growth (mean)",
+          "value": 0.011376,
+          "unit": "fraction/year",
+          "origin": "reference",
+          "source_id": "fso_wage_index_2025",
+          "fallback_level": "exact",
           "quality": "official_derived"
          }
         ]
@@ -3891,6 +4155,15 @@
           "source_id": "seco_unemployment_report_2025",
           "fallback_level": "country",
           "quality": "official_derived"
+         },
+         {
+          "name": "long-run wage growth (mean)",
+          "value": 0.011376,
+          "unit": "fraction/year",
+          "origin": "reference",
+          "source_id": "fso_wage_index_2025",
+          "fallback_level": "exact",
+          "quality": "official_derived"
          }
         ]
        },
@@ -4131,6 +4404,15 @@
           "origin": "reference",
           "source_id": "seco_unemployment_report_2025",
           "fallback_level": "country",
+          "quality": "official_derived"
+         },
+         {
+          "name": "long-run wage growth (mean)",
+          "value": 0.011376,
+          "unit": "fraction/year",
+          "origin": "reference",
+          "source_id": "fso_wage_index_2025",
+          "fallback_level": "exact",
           "quality": "official_derived"
          }
         ]
@@ -4384,23 +4666,23 @@
       "group": "salary",
       "label": "how well-paid your future job will be",
       "sd_reduction_chf": 59739.72,
-      "share": 0.9783
-     },
-     {
-      "group": "shocks",
-      "label": "unexpected events and month-to-month ups and downs",
-      "sd_reduction_chf": 634.48,
-      "share": 0.0172
-     },
-     {
-      "group": "macro",
-      "label": "inflation, wages and markets",
-      "sd_reduction_chf": 167.29,
-      "share": 0.0045
+      "share": 1.0
      },
      {
       "group": "habits",
       "label": "what we don't know yet about your spending and income habits",
+      "sd_reduction_chf": 0.0,
+      "share": 0.0
+     },
+     {
+      "group": "macro",
+      "label": "inflation, wages and markets",
+      "sd_reduction_chf": 0.0,
+      "share": 0.0
+     },
+     {
+      "group": "shocks",
+      "label": "unexpected events and month-to-month ups and downs",
       "sd_reduction_chf": 0.0,
       "share": 0.0
      }
@@ -4411,7 +4693,7 @@
     {
      "id": "known_salary:job_now",
      "label": "Knowing the salary of 'Commercial employee in Lausanne'",
-     "description": "If the gross annual salary of 'Commercial employee in Lausanne' were known in advance, the spread of net worth in 2031-12 would shrink by about CHF 59,700. Low end (25th percentile): CHF 70,800; high end (75th percentile): CHF 99,300.",
+     "description": "If the gross annual salary of 'Commercial employee in Lausanne' were known in advance, the spread of net worth in 2031-12 would shrink by about CHF 59,700. Low end (25th percentile): CHF 70,800; high end (75th percentile): CHF 99,300 (gross per year, CHF of 2027-01).",
      "metric": "net_worth_end",
      "sd_reduction_chf": 59739.72,
      "goal_probability_ranges": [
@@ -4427,7 +4709,7 @@
     {
      "id": "more_history_6m",
      "label": "Six more months of transactions",
-     "description": "With 6 more months of data the twin would know your habits better (confidence 82 % to 83 %); the spread of net worth in 2031-12 would shrink by about CHF 0.",
+     "description": "With 6 more months of data the twin would know your habits better (confidence 82 % to 83 %), but the spread of net worth in 2031-12 would show no measurable change.",
      "metric": "net_worth_end",
      "sd_reduction_chf": 0.0,
      "goal_probability_ranges": []
@@ -4439,8 +4721,8 @@
      "Chance of reaching 'Emergency savings' by 2029-12: 98 %.",
      "'Career transition' (2032-12) is after the end of this simulation."
     ],
-    "comparison": "Compared with changing nothing: median difference CHF 219,700; better in 100 % of futures.",
-    "uncertainty": "Largest source of uncertainty: how well-paid your future job will be (98 %)."
+    "comparison": "Compared with changing nothing: median difference CHF 219,700; better in >99 % of futures.",
+    "uncertainty": "Largest source of uncertainty: how well-paid your future job will be (>99 %)."
    }
   },
   {
@@ -4734,14 +5016,14 @@
    "worst_decile_drivers": [
     {
      "driver": "months_unemployed",
-     "label": "months unemployed",
+     "label": "months without a job",
      "unit": "months",
      "worst_10_mean": 3.365,
      "other_90_mean": 0.842778
     },
     {
      "driver": "job_loss_occurred",
-     "label": "job loss (share of paths)",
+     "label": "a job loss happening (share of futures)",
      "unit": "share",
      "worst_10_mean": 0.535,
      "other_90_mean": 0.261111
@@ -4755,42 +5037,21 @@
     },
     {
      "driver": "avg_inflation",
-     "label": "average inflation",
+     "label": "average yearly inflation",
      "unit": "fraction/year",
      "worst_10_mean": 0.006917,
      "other_90_mean": 0.006159
     },
     {
      "driver": "avg_investment_return",
-     "label": "average investment return",
+     "label": "average yearly investment return",
      "unit": "fraction/year",
      "worst_10_mean": 0.062738,
      "other_90_mean": 0.06284
     },
     {
-     "driver": "months_cash_negative",
-     "label": "months with negative cash",
-     "unit": "months",
-     "worst_10_mean": 42.58,
-     "other_90_mean": 36.699444
-    },
-    {
-     "driver": "months_at_credit_limit",
-     "label": "months at the credit limit",
-     "unit": "months",
-     "worst_10_mean": 32.735,
-     "other_90_mean": 31.710556
-    },
-    {
-     "driver": "unfunded_total_chf",
-     "label": "spending that could not be financed (funding gap)",
-     "unit": "CHF",
-     "worst_10_mean": 30565.96,
-     "other_90_mean": 27824.01
-    },
-    {
      "driver": "salary_z:job1",
-     "label": "salary draw of job1 (0 = typical, above 0 = better paid)",
+     "label": "how well-paid your first job turns out (above 0 = better than typical)",
      "unit": "standard deviations",
      "worst_10_mean": -1.50122,
      "other_90_mean": 0.139936
@@ -4865,6 +5126,15 @@
           "source_id": null,
           "fallback_level": null,
           "quality": null
+         },
+         {
+          "name": "long-run wage growth (mean)",
+          "value": 0.011376,
+          "unit": "fraction/year",
+          "origin": "reference",
+          "source_id": "fso_wage_index_2025",
+          "fallback_level": "exact",
+          "quality": "official_derived"
          }
         ]
        }
@@ -4914,6 +5184,15 @@
           "source_id": null,
           "fallback_level": null,
           "quality": null
+         },
+         {
+          "name": "long-run wage growth (mean)",
+          "value": 0.011376,
+          "unit": "fraction/year",
+          "origin": "reference",
+          "source_id": "fso_wage_index_2025",
+          "fallback_level": "exact",
+          "quality": "official_derived"
          }
         ]
        }
@@ -4963,6 +5242,15 @@
           "source_id": null,
           "fallback_level": null,
           "quality": null
+         },
+         {
+          "name": "long-run inflation (mean)",
+          "value": 0.006115,
+          "unit": "fraction/year",
+          "origin": "reference",
+          "source_id": "fso_cpi_2025",
+          "fallback_level": "exact",
+          "quality": "official_derived"
          }
         ]
        }
@@ -5012,6 +5300,15 @@
           "source_id": null,
           "fallback_level": null,
           "quality": null
+         },
+         {
+          "name": "long-run inflation (mean)",
+          "value": 0.006115,
+          "unit": "fraction/year",
+          "origin": "reference",
+          "source_id": "fso_cpi_2025",
+          "fallback_level": "exact",
+          "quality": "official_derived"
          }
         ]
        }
@@ -5061,6 +5358,15 @@
           "source_id": null,
           "fallback_level": null,
           "quality": null
+         },
+         {
+          "name": "long-run inflation (mean)",
+          "value": 0.006115,
+          "unit": "fraction/year",
+          "origin": "reference",
+          "source_id": "fso_cpi_2025",
+          "fallback_level": "exact",
+          "quality": "official_derived"
          }
         ]
        }
@@ -5110,6 +5416,15 @@
           "source_id": null,
           "fallback_level": null,
           "quality": null
+         },
+         {
+          "name": "long-run inflation (mean)",
+          "value": 0.006115,
+          "unit": "fraction/year",
+          "origin": "reference",
+          "source_id": "fso_cpi_2025",
+          "fallback_level": "exact",
+          "quality": "official_derived"
          }
         ]
        },
@@ -5180,6 +5495,15 @@
           "source_id": null,
           "fallback_level": null,
           "quality": null
+         },
+         {
+          "name": "long-run inflation (mean)",
+          "value": 0.006115,
+          "unit": "fraction/year",
+          "origin": "reference",
+          "source_id": "fso_cpi_2025",
+          "fallback_level": "exact",
+          "quality": "official_derived"
          }
         ]
        }
@@ -5229,6 +5553,15 @@
           "source_id": null,
           "fallback_level": null,
           "quality": null
+         },
+         {
+          "name": "long-run inflation (mean)",
+          "value": 0.006115,
+          "unit": "fraction/year",
+          "origin": "reference",
+          "source_id": "fso_cpi_2025",
+          "fallback_level": "exact",
+          "quality": "official_derived"
          }
         ]
        },
@@ -5299,6 +5632,15 @@
           "source_id": null,
           "fallback_level": null,
           "quality": null
+         },
+         {
+          "name": "long-run inflation (mean)",
+          "value": 0.006115,
+          "unit": "fraction/year",
+          "origin": "reference",
+          "source_id": "fso_cpi_2025",
+          "fallback_level": "exact",
+          "quality": "official_derived"
          }
         ]
        }
@@ -5348,6 +5690,15 @@
           "source_id": null,
           "fallback_level": null,
           "quality": null
+         },
+         {
+          "name": "long-run inflation (mean)",
+          "value": 0.006115,
+          "unit": "fraction/year",
+          "origin": "reference",
+          "source_id": "fso_cpi_2025",
+          "fallback_level": "exact",
+          "quality": "official_derived"
          }
         ]
        },
@@ -5418,6 +5769,15 @@
           "source_id": null,
           "fallback_level": null,
           "quality": null
+         },
+         {
+          "name": "long-run inflation (mean)",
+          "value": 0.006115,
+          "unit": "fraction/year",
+          "origin": "reference",
+          "source_id": "fso_cpi_2025",
+          "fallback_level": "exact",
+          "quality": "official_derived"
          }
         ]
        }
@@ -5467,6 +5827,15 @@
           "source_id": null,
           "fallback_level": null,
           "quality": null
+         },
+         {
+          "name": "long-run inflation (mean)",
+          "value": 0.006115,
+          "unit": "fraction/year",
+          "origin": "reference",
+          "source_id": "fso_cpi_2025",
+          "fallback_level": "exact",
+          "quality": "official_derived"
          }
         ]
        },
@@ -5537,6 +5906,15 @@
           "source_id": null,
           "fallback_level": null,
           "quality": null
+         },
+         {
+          "name": "long-run inflation (mean)",
+          "value": 0.006115,
+          "unit": "fraction/year",
+          "origin": "reference",
+          "source_id": "fso_cpi_2025",
+          "fallback_level": "exact",
+          "quality": "official_derived"
          }
         ]
        }
@@ -5622,6 +6000,15 @@
           "source_id": null,
           "fallback_level": null,
           "quality": null
+         },
+         {
+          "name": "long-run inflation (mean)",
+          "value": 0.006115,
+          "unit": "fraction/year",
+          "origin": "reference",
+          "source_id": "fso_cpi_2025",
+          "fallback_level": "exact",
+          "quality": "official_derived"
          }
         ]
        },
@@ -5710,6 +6097,15 @@
           "source_id": null,
           "fallback_level": null,
           "quality": null
+         },
+         {
+          "name": "long-run inflation (mean)",
+          "value": 0.006115,
+          "unit": "fraction/year",
+          "origin": "reference",
+          "source_id": "fso_cpi_2025",
+          "fallback_level": "exact",
+          "quality": "official_derived"
          }
         ]
        },
@@ -5780,6 +6176,15 @@
           "source_id": null,
           "fallback_level": null,
           "quality": null
+         },
+         {
+          "name": "long-run inflation (mean)",
+          "value": 0.006115,
+          "unit": "fraction/year",
+          "origin": "reference",
+          "source_id": "fso_cpi_2025",
+          "fallback_level": "exact",
+          "quality": "official_derived"
          }
         ]
        }
@@ -5865,6 +6270,15 @@
           "source_id": null,
           "fallback_level": null,
           "quality": null
+         },
+         {
+          "name": "long-run inflation (mean)",
+          "value": 0.006115,
+          "unit": "fraction/year",
+          "origin": "reference",
+          "source_id": "fso_cpi_2025",
+          "fallback_level": "exact",
+          "quality": "official_derived"
          }
         ]
        },
@@ -5953,6 +6367,15 @@
           "source_id": null,
           "fallback_level": null,
           "quality": null
+         },
+         {
+          "name": "long-run inflation (mean)",
+          "value": 0.006115,
+          "unit": "fraction/year",
+          "origin": "reference",
+          "source_id": "fso_cpi_2025",
+          "fallback_level": "exact",
+          "quality": "official_derived"
          }
         ]
        },
@@ -6023,6 +6446,15 @@
           "source_id": null,
           "fallback_level": null,
           "quality": null
+         },
+         {
+          "name": "long-run inflation (mean)",
+          "value": 0.006115,
+          "unit": "fraction/year",
+          "origin": "reference",
+          "source_id": "fso_cpi_2025",
+          "fallback_level": "exact",
+          "quality": "official_derived"
          }
         ]
        }
@@ -6108,6 +6540,15 @@
           "source_id": null,
           "fallback_level": null,
           "quality": null
+         },
+         {
+          "name": "long-run inflation (mean)",
+          "value": 0.006115,
+          "unit": "fraction/year",
+          "origin": "reference",
+          "source_id": "fso_cpi_2025",
+          "fallback_level": "exact",
+          "quality": "official_derived"
          }
         ]
        },
@@ -6196,6 +6637,15 @@
           "source_id": null,
           "fallback_level": null,
           "quality": null
+         },
+         {
+          "name": "long-run inflation (mean)",
+          "value": 0.006115,
+          "unit": "fraction/year",
+          "origin": "reference",
+          "source_id": "fso_cpi_2025",
+          "fallback_level": "exact",
+          "quality": "official_derived"
          }
         ]
        },
@@ -6266,6 +6716,15 @@
           "source_id": null,
           "fallback_level": null,
           "quality": null
+         },
+         {
+          "name": "long-run inflation (mean)",
+          "value": 0.006115,
+          "unit": "fraction/year",
+          "origin": "reference",
+          "source_id": "fso_cpi_2025",
+          "fallback_level": "exact",
+          "quality": "official_derived"
          }
         ]
        }
@@ -6351,6 +6810,15 @@
           "source_id": null,
           "fallback_level": null,
           "quality": null
+         },
+         {
+          "name": "long-run inflation (mean)",
+          "value": 0.006115,
+          "unit": "fraction/year",
+          "origin": "reference",
+          "source_id": "fso_cpi_2025",
+          "fallback_level": "exact",
+          "quality": "official_derived"
          }
         ]
        },
@@ -6439,6 +6907,15 @@
           "source_id": null,
           "fallback_level": null,
           "quality": null
+         },
+         {
+          "name": "long-run inflation (mean)",
+          "value": 0.006115,
+          "unit": "fraction/year",
+          "origin": "reference",
+          "source_id": "fso_cpi_2025",
+          "fallback_level": "exact",
+          "quality": "official_derived"
          }
         ]
        },
@@ -6509,6 +6986,15 @@
           "source_id": null,
           "fallback_level": null,
           "quality": null
+         },
+         {
+          "name": "long-run inflation (mean)",
+          "value": 0.006115,
+          "unit": "fraction/year",
+          "origin": "reference",
+          "source_id": "fso_cpi_2025",
+          "fallback_level": "exact",
+          "quality": "official_derived"
          }
         ]
        }
@@ -6558,6 +7044,15 @@
           "source_id": null,
           "fallback_level": null,
           "quality": null
+         },
+         {
+          "name": "long-run inflation (mean)",
+          "value": 0.006115,
+          "unit": "fraction/year",
+          "origin": "reference",
+          "source_id": "fso_cpi_2025",
+          "fallback_level": "exact",
+          "quality": "official_derived"
          }
         ]
        }
@@ -6607,6 +7102,15 @@
           "source_id": null,
           "fallback_level": null,
           "quality": null
+         },
+         {
+          "name": "long-run inflation (mean)",
+          "value": 0.006115,
+          "unit": "fraction/year",
+          "origin": "reference",
+          "source_id": "fso_cpi_2025",
+          "fallback_level": "exact",
+          "quality": "official_derived"
          }
         ]
        }
@@ -6636,6 +7140,15 @@
           "unit": "CHF/semester",
           "origin": "reference",
           "source_id": "unil_tuition_2026",
+          "fallback_level": "exact",
+          "quality": "official_derived"
+         },
+         {
+          "name": "long-run inflation (mean)",
+          "value": 0.006115,
+          "unit": "fraction/year",
+          "origin": "reference",
+          "source_id": "fso_cpi_2025",
           "fallback_level": "exact",
           "quality": "official_derived"
          }
@@ -6921,6 +7434,15 @@
           "source_id": "seco_unemployment_report_2025",
           "fallback_level": "country",
           "quality": "official_derived"
+         },
+         {
+          "name": "long-run wage growth (mean)",
+          "value": 0.011376,
+          "unit": "fraction/year",
+          "origin": "reference",
+          "source_id": "fso_wage_index_2025",
+          "fallback_level": "exact",
+          "quality": "official_derived"
          }
         ]
        },
@@ -7189,6 +7711,15 @@
           "source_id": "seco_unemployment_report_2025",
           "fallback_level": "country",
           "quality": "official_derived"
+         },
+         {
+          "name": "long-run wage growth (mean)",
+          "value": 0.011376,
+          "unit": "fraction/year",
+          "origin": "reference",
+          "source_id": "fso_wage_index_2025",
+          "fallback_level": "exact",
+          "quality": "official_derived"
          }
         ]
        },
@@ -7456,6 +7987,15 @@
           "origin": "reference",
           "source_id": "seco_unemployment_report_2025",
           "fallback_level": "country",
+          "quality": "official_derived"
+         },
+         {
+          "name": "long-run wage growth (mean)",
+          "value": 0.011376,
+          "unit": "fraction/year",
+          "origin": "reference",
+          "source_id": "fso_wage_index_2025",
+          "fallback_level": "exact",
           "quality": "official_derived"
          }
         ]
@@ -7740,25 +8280,25 @@
       "group": "salary",
       "label": "how well-paid your future job will be",
       "sd_reduction_chf": 15316.2,
-      "share": 0.7909
+      "share": 0.8002
      },
      {
       "group": "shocks",
       "label": "unexpected events and month-to-month ups and downs",
       "sd_reduction_chf": 2708.43,
-      "share": 0.1804
+      "share": 0.1825
      },
      {
       "group": "macro",
       "label": "inflation, wages and markets",
       "sd_reduction_chf": 245.69,
-      "share": 0.0171
+      "share": 0.0173
      },
      {
       "group": "habits",
       "label": "what we don't know yet about your spending and income habits",
-      "sd_reduction_chf": 166.95,
-      "share": 0.0116
+      "sd_reduction_chf": 0.0,
+      "share": 0.0
      }
     ],
     "interaction_share": 0.0259
@@ -7767,36 +8307,28 @@
     {
      "id": "known_salary:grad_job_lsn",
      "label": "Knowing the salary of 'Graduate job in Lausanne'",
-     "description": "If the gross annual salary of 'Graduate job in Lausanne' were known in advance, the spread of net worth in 2031-12 would shrink by about CHF 15,300. Low end (25th percentile): CHF 81,200; high end (75th percentile): CHF 101,500.",
+     "description": "If the gross annual salary of 'Graduate job in Lausanne' were known in advance, the spread of net worth in 2031-12 would shrink by about CHF 15,300. Low end (25th percentile): CHF 81,200; high end (75th percentile): CHF 101,500 (gross per year, CHF of 2027-01).",
      "metric": "net_worth_end",
      "sd_reduction_chf": 15316.2,
-     "goal_probability_ranges": [
-      {
-       "goal_id": "G-P00001-01",
-       "low_case_salary_chf": 81188.52,
-       "low_case_probability": 0.0,
-       "high_case_salary_chf": 101468.86,
-       "high_case_probability": 0.0
-      }
-     ]
+     "goal_probability_ranges": []
     },
     {
      "id": "more_history_6m",
      "label": "Six more months of transactions",
-     "description": "With 6 more months of data the twin would know your habits better (confidence 82 % to 83 %); the spread of net worth in 2031-12 would shrink by about CHF 0.",
+     "description": "With 6 more months of data the twin would know your habits better (confidence 82 % to 83 %), but the spread of net worth in 2031-12 would show no measurable change.",
      "metric": "net_worth_end",
      "sd_reduction_chf": 0.0,
      "goal_probability_ranges": []
     }
    ],
    "text": {
-    "headline": "Median net worth in 2031-12: CHF 53,000 (90 % of simulated futures between CHF 8,280 and CHF 103,600). In 100 % of simulated futures some spending could not be financed within the credit limit (a funding gap, e.g. family support or a study loan, counted as debt): median CHF 27,800 among those futures.",
+    "headline": "Median net worth in 2031-12: CHF 53,000 (90 % of simulated futures between CHF 8,280 and CHF 103,600). In >99 % of simulated futures some spending could not be financed within the credit limit (a funding gap, e.g. family support or a study loan, counted as debt): median CHF 27,800 among those futures.",
     "goal_lines": [
-     "Chance of reaching 'Emergency savings' by 2029-12: 0 %.",
+     "Chance of reaching 'Emergency savings' by 2029-12: <1 %.",
      "'Career transition' (2032-12) is after the end of this simulation."
     ],
     "comparison": "Compared with changing nothing: median difference CHF 124,800; better in >99 % of futures.",
-    "uncertainty": "Largest source of uncertainty: how well-paid your future job will be (79 %)."
+    "uncertainty": "Largest source of uncertainty: how well-paid your future job will be (80 %)."
    }
   },
   {
@@ -8097,14 +8629,14 @@
    "worst_decile_drivers": [
     {
      "driver": "months_unemployed",
-     "label": "months unemployed",
+     "label": "months without a job",
      "unit": "months",
      "worst_10_mean": 1.89,
      "other_90_mean": 0.496111
     },
     {
      "driver": "job_loss_occurred",
-     "label": "job loss (share of paths)",
+     "label": "a job loss happening (share of futures)",
      "unit": "share",
      "worst_10_mean": 0.335,
      "other_90_mean": 0.156667
@@ -8118,42 +8650,21 @@
     },
     {
      "driver": "avg_inflation",
-     "label": "average inflation",
+     "label": "average yearly inflation",
      "unit": "fraction/year",
      "worst_10_mean": 0.006978,
      "other_90_mean": 0.006153
     },
     {
      "driver": "avg_investment_return",
-     "label": "average investment return",
+     "label": "average yearly investment return",
      "unit": "fraction/year",
      "worst_10_mean": 0.063816,
      "other_90_mean": 0.06272
     },
     {
-     "driver": "months_cash_negative",
-     "label": "months with negative cash",
-     "unit": "months",
-     "worst_10_mean": 41.64,
-     "other_90_mean": 36.562778
-    },
-    {
-     "driver": "months_at_credit_limit",
-     "label": "months at the credit limit",
-     "unit": "months",
-     "worst_10_mean": 32.37,
-     "other_90_mean": 31.709444
-    },
-    {
-     "driver": "unfunded_total_chf",
-     "label": "spending that could not be financed (funding gap)",
-     "unit": "CHF",
-     "worst_10_mean": 29698.42,
-     "other_90_mean": 27831.33
-    },
-    {
      "driver": "salary_z:job1",
-     "label": "salary draw of job1 (0 = typical, above 0 = better paid)",
+     "label": "how well-paid your first job turns out (above 0 = better than typical)",
      "unit": "standard deviations",
      "worst_10_mean": -1.622267,
      "other_90_mean": 0.153385
@@ -8228,6 +8739,15 @@
           "source_id": null,
           "fallback_level": null,
           "quality": null
+         },
+         {
+          "name": "long-run wage growth (mean)",
+          "value": 0.011376,
+          "unit": "fraction/year",
+          "origin": "reference",
+          "source_id": "fso_wage_index_2025",
+          "fallback_level": "exact",
+          "quality": "official_derived"
          }
         ]
        }
@@ -8277,6 +8797,15 @@
           "source_id": null,
           "fallback_level": null,
           "quality": null
+         },
+         {
+          "name": "long-run wage growth (mean)",
+          "value": 0.011376,
+          "unit": "fraction/year",
+          "origin": "reference",
+          "source_id": "fso_wage_index_2025",
+          "fallback_level": "exact",
+          "quality": "official_derived"
          }
         ]
        }
@@ -8326,6 +8855,15 @@
           "source_id": null,
           "fallback_level": null,
           "quality": null
+         },
+         {
+          "name": "long-run inflation (mean)",
+          "value": 0.006115,
+          "unit": "fraction/year",
+          "origin": "reference",
+          "source_id": "fso_cpi_2025",
+          "fallback_level": "exact",
+          "quality": "official_derived"
          }
         ]
        },
@@ -8360,6 +8898,15 @@
           "source_id": null,
           "fallback_level": null,
           "quality": null
+         },
+         {
+          "name": "long-run inflation (mean)",
+          "value": 0.006115,
+          "unit": "fraction/year",
+          "origin": "reference",
+          "source_id": "fso_cpi_2025",
+          "fallback_level": "exact",
+          "quality": "official_derived"
          }
         ]
        }
@@ -8409,6 +8956,15 @@
           "source_id": null,
           "fallback_level": null,
           "quality": null
+         },
+         {
+          "name": "long-run inflation (mean)",
+          "value": 0.006115,
+          "unit": "fraction/year",
+          "origin": "reference",
+          "source_id": "fso_cpi_2025",
+          "fallback_level": "exact",
+          "quality": "official_derived"
          }
         ]
        },
@@ -8434,6 +8990,15 @@
           "source_id": null,
           "fallback_level": null,
           "quality": null
+         },
+         {
+          "name": "long-run inflation (mean)",
+          "value": 0.006115,
+          "unit": "fraction/year",
+          "origin": "reference",
+          "source_id": "fso_cpi_2025",
+          "fallback_level": "exact",
+          "quality": "official_derived"
          }
         ]
        }
@@ -8483,6 +9048,15 @@
           "source_id": null,
           "fallback_level": null,
           "quality": null
+         },
+         {
+          "name": "long-run inflation (mean)",
+          "value": 0.006115,
+          "unit": "fraction/year",
+          "origin": "reference",
+          "source_id": "fso_cpi_2025",
+          "fallback_level": "exact",
+          "quality": "official_derived"
          }
         ]
        }
@@ -8532,6 +9106,15 @@
           "source_id": null,
           "fallback_level": null,
           "quality": null
+         },
+         {
+          "name": "long-run inflation (mean)",
+          "value": 0.006115,
+          "unit": "fraction/year",
+          "origin": "reference",
+          "source_id": "fso_cpi_2025",
+          "fallback_level": "exact",
+          "quality": "official_derived"
          }
         ]
        },
@@ -8602,6 +9185,15 @@
           "source_id": null,
           "fallback_level": null,
           "quality": null
+         },
+         {
+          "name": "long-run inflation (mean)",
+          "value": 0.006115,
+          "unit": "fraction/year",
+          "origin": "reference",
+          "source_id": "fso_cpi_2025",
+          "fallback_level": "exact",
+          "quality": "official_derived"
          }
         ]
        }
@@ -8651,6 +9243,15 @@
           "source_id": null,
           "fallback_level": null,
           "quality": null
+         },
+         {
+          "name": "long-run inflation (mean)",
+          "value": 0.006115,
+          "unit": "fraction/year",
+          "origin": "reference",
+          "source_id": "fso_cpi_2025",
+          "fallback_level": "exact",
+          "quality": "official_derived"
          }
         ]
        },
@@ -8721,6 +9322,15 @@
           "source_id": null,
           "fallback_level": null,
           "quality": null
+         },
+         {
+          "name": "long-run inflation (mean)",
+          "value": 0.006115,
+          "unit": "fraction/year",
+          "origin": "reference",
+          "source_id": "fso_cpi_2025",
+          "fallback_level": "exact",
+          "quality": "official_derived"
          }
         ]
        }
@@ -8770,6 +9380,15 @@
           "source_id": null,
           "fallback_level": null,
           "quality": null
+         },
+         {
+          "name": "long-run inflation (mean)",
+          "value": 0.006115,
+          "unit": "fraction/year",
+          "origin": "reference",
+          "source_id": "fso_cpi_2025",
+          "fallback_level": "exact",
+          "quality": "official_derived"
          }
         ]
        },
@@ -8840,6 +9459,15 @@
           "source_id": null,
           "fallback_level": null,
           "quality": null
+         },
+         {
+          "name": "long-run inflation (mean)",
+          "value": 0.006115,
+          "unit": "fraction/year",
+          "origin": "reference",
+          "source_id": "fso_cpi_2025",
+          "fallback_level": "exact",
+          "quality": "official_derived"
          }
         ]
        }
@@ -8889,6 +9517,15 @@
           "source_id": null,
           "fallback_level": null,
           "quality": null
+         },
+         {
+          "name": "long-run inflation (mean)",
+          "value": 0.006115,
+          "unit": "fraction/year",
+          "origin": "reference",
+          "source_id": "fso_cpi_2025",
+          "fallback_level": "exact",
+          "quality": "official_derived"
          }
         ]
        },
@@ -8959,6 +9596,15 @@
           "source_id": null,
           "fallback_level": null,
           "quality": null
+         },
+         {
+          "name": "long-run inflation (mean)",
+          "value": 0.006115,
+          "unit": "fraction/year",
+          "origin": "reference",
+          "source_id": "fso_cpi_2025",
+          "fallback_level": "exact",
+          "quality": "official_derived"
          }
         ]
        }
@@ -9044,6 +9690,15 @@
           "source_id": null,
           "fallback_level": null,
           "quality": null
+         },
+         {
+          "name": "long-run inflation (mean)",
+          "value": 0.006115,
+          "unit": "fraction/year",
+          "origin": "reference",
+          "source_id": "fso_cpi_2025",
+          "fallback_level": "exact",
+          "quality": "official_derived"
          }
         ]
        },
@@ -9132,6 +9787,15 @@
           "source_id": null,
           "fallback_level": null,
           "quality": null
+         },
+         {
+          "name": "long-run inflation (mean)",
+          "value": 0.006115,
+          "unit": "fraction/year",
+          "origin": "reference",
+          "source_id": "fso_cpi_2025",
+          "fallback_level": "exact",
+          "quality": "official_derived"
          }
         ]
        },
@@ -9202,6 +9866,15 @@
           "source_id": null,
           "fallback_level": null,
           "quality": null
+         },
+         {
+          "name": "long-run inflation (mean)",
+          "value": 0.006115,
+          "unit": "fraction/year",
+          "origin": "reference",
+          "source_id": "fso_cpi_2025",
+          "fallback_level": "exact",
+          "quality": "official_derived"
          }
         ]
        }
@@ -9287,6 +9960,15 @@
           "source_id": null,
           "fallback_level": null,
           "quality": null
+         },
+         {
+          "name": "long-run inflation (mean)",
+          "value": 0.006115,
+          "unit": "fraction/year",
+          "origin": "reference",
+          "source_id": "fso_cpi_2025",
+          "fallback_level": "exact",
+          "quality": "official_derived"
          }
         ]
        },
@@ -9375,6 +10057,15 @@
           "source_id": null,
           "fallback_level": null,
           "quality": null
+         },
+         {
+          "name": "long-run inflation (mean)",
+          "value": 0.006115,
+          "unit": "fraction/year",
+          "origin": "reference",
+          "source_id": "fso_cpi_2025",
+          "fallback_level": "exact",
+          "quality": "official_derived"
          }
         ]
        },
@@ -9445,6 +10136,15 @@
           "source_id": null,
           "fallback_level": null,
           "quality": null
+         },
+         {
+          "name": "long-run inflation (mean)",
+          "value": 0.006115,
+          "unit": "fraction/year",
+          "origin": "reference",
+          "source_id": "fso_cpi_2025",
+          "fallback_level": "exact",
+          "quality": "official_derived"
          }
         ]
        }
@@ -9530,6 +10230,15 @@
           "source_id": null,
           "fallback_level": null,
           "quality": null
+         },
+         {
+          "name": "long-run inflation (mean)",
+          "value": 0.006115,
+          "unit": "fraction/year",
+          "origin": "reference",
+          "source_id": "fso_cpi_2025",
+          "fallback_level": "exact",
+          "quality": "official_derived"
          }
         ]
        },
@@ -9618,6 +10327,15 @@
           "source_id": null,
           "fallback_level": null,
           "quality": null
+         },
+         {
+          "name": "long-run inflation (mean)",
+          "value": 0.006115,
+          "unit": "fraction/year",
+          "origin": "reference",
+          "source_id": "fso_cpi_2025",
+          "fallback_level": "exact",
+          "quality": "official_derived"
          }
         ]
        },
@@ -9688,6 +10406,15 @@
           "source_id": null,
           "fallback_level": null,
           "quality": null
+         },
+         {
+          "name": "long-run inflation (mean)",
+          "value": 0.006115,
+          "unit": "fraction/year",
+          "origin": "reference",
+          "source_id": "fso_cpi_2025",
+          "fallback_level": "exact",
+          "quality": "official_derived"
          }
         ]
        }
@@ -9773,6 +10500,15 @@
           "source_id": null,
           "fallback_level": null,
           "quality": null
+         },
+         {
+          "name": "long-run inflation (mean)",
+          "value": 0.006115,
+          "unit": "fraction/year",
+          "origin": "reference",
+          "source_id": "fso_cpi_2025",
+          "fallback_level": "exact",
+          "quality": "official_derived"
          }
         ]
        },
@@ -9861,6 +10597,15 @@
           "source_id": null,
           "fallback_level": null,
           "quality": null
+         },
+         {
+          "name": "long-run inflation (mean)",
+          "value": 0.006115,
+          "unit": "fraction/year",
+          "origin": "reference",
+          "source_id": "fso_cpi_2025",
+          "fallback_level": "exact",
+          "quality": "official_derived"
          }
         ]
        },
@@ -9931,6 +10676,15 @@
           "source_id": null,
           "fallback_level": null,
           "quality": null
+         },
+         {
+          "name": "long-run inflation (mean)",
+          "value": 0.006115,
+          "unit": "fraction/year",
+          "origin": "reference",
+          "source_id": "fso_cpi_2025",
+          "fallback_level": "exact",
+          "quality": "official_derived"
          }
         ]
        }
@@ -9980,6 +10734,15 @@
           "source_id": null,
           "fallback_level": null,
           "quality": null
+         },
+         {
+          "name": "long-run inflation (mean)",
+          "value": 0.006115,
+          "unit": "fraction/year",
+          "origin": "reference",
+          "source_id": "fso_cpi_2025",
+          "fallback_level": "exact",
+          "quality": "official_derived"
          }
         ]
        }
@@ -10029,6 +10792,15 @@
           "source_id": null,
           "fallback_level": null,
           "quality": null
+         },
+         {
+          "name": "long-run inflation (mean)",
+          "value": 0.006115,
+          "unit": "fraction/year",
+          "origin": "reference",
+          "source_id": "fso_cpi_2025",
+          "fallback_level": "exact",
+          "quality": "official_derived"
          }
         ]
        }
@@ -10058,6 +10830,15 @@
           "unit": "CHF/semester",
           "origin": "reference",
           "source_id": "unil_tuition_2026",
+          "fallback_level": "exact",
+          "quality": "official_derived"
+         },
+         {
+          "name": "long-run inflation (mean)",
+          "value": 0.006115,
+          "unit": "fraction/year",
+          "origin": "reference",
+          "source_id": "fso_cpi_2025",
           "fallback_level": "exact",
           "quality": "official_derived"
          }
@@ -10091,6 +10872,15 @@
           "source_id": "comparis_nebenkosten_umzug_2026",
           "fallback_level": "exact",
           "quality": "estimate"
+         },
+         {
+          "name": "long-run inflation (mean)",
+          "value": 0.006115,
+          "unit": "fraction/year",
+          "origin": "reference",
+          "source_id": "fso_cpi_2025",
+          "fallback_level": "exact",
+          "quality": "official_derived"
          }
         ]
        }
@@ -10374,6 +11164,15 @@
           "source_id": "seco_unemployment_report_2025",
           "fallback_level": "country",
           "quality": "official_derived"
+         },
+         {
+          "name": "long-run wage growth (mean)",
+          "value": 0.011376,
+          "unit": "fraction/year",
+          "origin": "reference",
+          "source_id": "fso_wage_index_2025",
+          "fallback_level": "exact",
+          "quality": "official_derived"
          }
         ]
        },
@@ -10642,6 +11441,15 @@
           "source_id": "seco_unemployment_report_2025",
           "fallback_level": "country",
           "quality": "official_derived"
+         },
+         {
+          "name": "long-run wage growth (mean)",
+          "value": 0.011376,
+          "unit": "fraction/year",
+          "origin": "reference",
+          "source_id": "fso_wage_index_2025",
+          "fallback_level": "exact",
+          "quality": "official_derived"
          }
         ]
        },
@@ -10909,6 +11717,15 @@
           "origin": "reference",
           "source_id": "seco_unemployment_report_2025",
           "fallback_level": "country",
+          "quality": "official_derived"
+         },
+         {
+          "name": "long-run wage growth (mean)",
+          "value": 0.011376,
+          "unit": "fraction/year",
+          "origin": "reference",
+          "source_id": "fso_wage_index_2025",
+          "fallback_level": "exact",
           "quality": "official_derived"
          }
         ]
@@ -11193,25 +12010,25 @@
       "group": "salary",
       "label": "how well-paid your future job will be",
       "sd_reduction_chf": 18991.23,
-      "share": 0.8335
+      "share": 0.8435
      },
      {
       "group": "shocks",
       "label": "unexpected events and month-to-month ups and downs",
       "sd_reduction_chf": 2337.75,
-      "share": 0.139
+      "share": 0.1407
      },
      {
       "group": "macro",
       "label": "inflation, wages and markets",
       "sd_reduction_chf": 254.63,
-      "share": 0.0156
+      "share": 0.0158
      },
      {
       "group": "habits",
       "label": "what we don't know yet about your spending and income habits",
-      "sd_reduction_chf": 193.89,
-      "share": 0.0119
+      "sd_reduction_chf": 0.0,
+      "share": 0.0
      }
     ],
     "interaction_share": 0.0161
@@ -11220,36 +12037,28 @@
     {
      "id": "known_salary:grad_job_zh",
      "label": "Knowing the salary of 'Graduate job in Zurich'",
-     "description": "If the gross annual salary of 'Graduate job in Zurich' were known in advance, the spread of net worth in 2031-12 would shrink by about CHF 19,000. Low end (25th percentile): CHF 86,400; high end (75th percentile): CHF 108,000.",
+     "description": "If the gross annual salary of 'Graduate job in Zurich' were known in advance, the spread of net worth in 2031-12 would shrink by about CHF 19,000. Low end (25th percentile): CHF 86,400; high end (75th percentile): CHF 108,000 (gross per year, CHF of 2027-01).",
      "metric": "net_worth_end",
      "sd_reduction_chf": 18991.23,
-     "goal_probability_ranges": [
-      {
-       "goal_id": "G-P00001-01",
-       "low_case_salary_chf": 86441.5,
-       "low_case_probability": 0.0,
-       "high_case_salary_chf": 108034.0,
-       "high_case_probability": 0.0
-      }
-     ]
+     "goal_probability_ranges": []
     },
     {
      "id": "more_history_6m",
      "label": "Six more months of transactions",
-     "description": "With 6 more months of data the twin would know your habits better (confidence 82 % to 83 %); the spread of net worth in 2031-12 would shrink by about CHF 0.",
+     "description": "With 6 more months of data the twin would know your habits better (confidence 82 % to 83 %), but the spread of net worth in 2031-12 would show no measurable change.",
      "metric": "net_worth_end",
      "sd_reduction_chf": 0.0,
      "goal_probability_ranges": []
     }
    ],
    "text": {
-    "headline": "Median net worth in 2031-12: CHF 62,900 (90 % of simulated futures between CHF 15,500 and CHF 119,200). In 100 % of simulated futures some spending could not be financed within the credit limit (a funding gap, e.g. family support or a study loan, counted as debt): median CHF 27,800 among those futures.",
+    "headline": "Median net worth in 2031-12: CHF 62,900 (90 % of simulated futures between CHF 15,500 and CHF 119,200). In >99 % of simulated futures some spending could not be financed within the credit limit (a funding gap, e.g. family support or a study loan, counted as debt): median CHF 27,800 among those futures.",
     "goal_lines": [
-     "Chance of reaching 'Emergency savings' by 2029-12: 0 %.",
+     "Chance of reaching 'Emergency savings' by 2029-12: <1 %.",
      "'Career transition' (2032-12) is after the end of this simulation."
     ],
     "comparison": "Compared with changing nothing: median difference CHF 134,600; better in >99 % of futures.",
-    "uncertainty": "Largest source of uncertainty: how well-paid your future job will be (83 %)."
+    "uncertainty": "Largest source of uncertainty: how well-paid your future job will be (84 %)."
    }
   }
  ],
@@ -11457,6 +12266,17 @@
    ]
   },
   {
+   "name": "health insurance deductible of adults and young adults (default, not asked)",
+   "value": 300.0,
+   "unit": "CHF",
+   "quality": "config",
+   "origin": "config",
+   "source_id": null,
+   "used_in": [
+    "Health insurance"
+   ]
+  },
+  {
    "name": "income elasticity of groceries (default, not sourced)",
    "value": 0.4,
    "unit": "ratio",
@@ -11542,6 +12362,34 @@
    "source_id": null,
    "used_in": [
     "Utilities"
+   ]
+  },
+  {
+   "name": "monthly job-loss hazard (age band 15-24), upper bound (counts every new registration with the unemployment insurance)",
+   "value": 0.007222,
+   "unit": "fraction/month",
+   "quality": "estimate",
+   "origin": "reference",
+   "source_id": "seco_unemployment_report_2025",
+   "used_in": [
+    "Salary: Commercial employee in Lausanne",
+    "Salary: Graduate job in Lausanne",
+    "Salary: Graduate job in Zurich",
+    "Unemployment benefit"
+   ]
+  },
+  {
+   "name": "monthly job-loss hazard (age band 25-49), upper bound (counts every new registration with the unemployment insurance)",
+   "value": 0.007222,
+   "unit": "fraction/month",
+   "quality": "estimate",
+   "origin": "reference",
+   "source_id": "seco_unemployment_report_2025",
+   "used_in": [
+    "Salary: Commercial employee in Lausanne",
+    "Salary: Graduate job in Lausanne",
+    "Salary: Graduate job in Zurich",
+    "Unemployment benefit"
    ]
   },
   {
