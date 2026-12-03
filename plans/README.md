@@ -13,6 +13,8 @@ An agent or a person picking up work reads `00-overview.md` first, then the plan
 | [05-interfaces-and-api.md](05-interfaces-and-api.md) | Contracts, API endpoints, versioning, coordination with the frontend | Agreed |
 | [06-validation-and-testing.md](06-validation-and-testing.md) | Tests, generality run, calibration backtest, Monte Carlo error, data checks | Agreed |
 | [07-final-round.md](07-final-round.md) | PhD salary, checkable justifications (source locators, published salary percentiles), checklist tests, submission overview | Agreed |
+| [08-frontend-nic.md](08-frontend-nic.md) | React app on the Life Path design (`frontend-nic/`) | Draft |
+| [09-backend-gaps.md](09-backend-gaps.md) | What the frontend design needs that the backend lacks; §7 = approved final-round items | §7 agreed, rest analysis |
 | [backlog.md](backlog.md) | Known limitations and possible fixes/improvements after the MVP; not agreed work | Backlog |
 
 ## Rules for working with plans
