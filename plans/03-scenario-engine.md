@@ -311,7 +311,10 @@ Order of operations in month `t` (fixed; tests rely on it):
 4. `cash = cash + inflow_t − outflow_t`. **Credit limit**: cash never goes below `−credit_limit_chf`
    (engine.json, placeholder, listed under assumptions). If it would, flexible categories are cut first (up to
    100 %), then the remaining gap is recorded as `unfunded_t` (spending that cannot be financed) and cash is
-   set to `−credit_limit_chf`. Unfunded spending is not debt; it is reported.
+   set to the floor. The floor is `min(−credit_limit_chf, cash_0)`, so an existing overdraft is kept as it is.
+   Unfunded spending accumulates in an interest-free `funding_gap` balance (not repaid automatically),
+   which is part of `debt` in the result series and therefore of net worth: branches that run out of money
+   must not look better. Explanation text: "funding gap, e.g. family support or a study loan".
 5. Saving: if `cash > emergency_buffer + saving_amount` move `saving_amount` to investments.
 6. Interest: `cash < 0` → `cash · (1 + r_od)^(1/12)` with `r_od` = rule `overdraft_interest_annual`;
    `cash > 0` → savings rate from `macro.csv`. Debts: `principal · (1 + r)^(1/12) − payment_principal_part`.
