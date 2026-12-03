@@ -28,3 +28,5 @@ abroad,tax_wedge_average,fraction,0,0.7
 abroad,health_insurance_monthly,CHF/month,0,800
 abroad,fx_chf_per_unit,CHF,0.01,3
 property_prices,price_per_m2,CHF,1000,40000
+doctoral_salaries,gross_annual_salary,CHF/year,30000,120000
+doctoral_salaries,workload,fraction,0.1,1
