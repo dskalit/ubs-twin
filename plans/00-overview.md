@@ -98,7 +98,8 @@ ubs-twin/
 - **Python 3.12**, package `fintwin` under `modelling/src/`, installed in editable mode
   (`pip install -e modelling` once a `pyproject.toml` exists; milestone M1 creates it).
 - Dependencies (pin in `modelling/requirements.txt`): `numpy`, `pandas`, `scipy`, `jsonschema`,
-  `fastapi`, `uvicorn`, `pydantic>=2`, `pytest`. Nothing else without a decision-log entry.
+  `fastapi`, `uvicorn`, `pydantic>=2`, `pytest`, `python-multipart` (uploads), `httpx` (FastAPI test client).
+  Nothing else without a decision-log entry.
 - **Money**: CHF, `float`, rounded to 2 decimals only when serialising. Never mix currencies inside the
   engine; foreign amounts are converted at load time with the rate recorded in the trace.
 - **Time**: monthly steps. Months are strings `YYYY-MM` at interfaces; inside the engine month index
@@ -187,4 +188,5 @@ until real rows exist.
 | 2026-12-03 | Profile: absent stream categories are zero observations; zero-total peers included in priors with a variance floor; category names normalised; shared `fintwin/rng.py` (01 §3, §4.2, §9) | M2 review: peer rent was added for people without rent; uploads with capitalised names were double-counted |
 | 2026-12-03 | Credit limit: cash floor `−credit_limit_chf` (placeholder 10,000); beyond it flexible spending is cut, the rest accumulates as an interest-free funding gap counted in debt/net worth; floor = min(−limit, starting cash) (03 §7.7) | M4: a student baseline compounded 12 % overdraft to −CHF 278k, which no bank allows and explains nothing |
 | 2026-12-03 | Engine review: a move rescales current pay by canton net-pay ratio; lifestyle ratio deflated and vs. total income; cohort-based expected benefits; start_month > as_of_month; thresholds wage-indexed; every cut traced (03 §3, §4.3, §7.2, §7.4, §7.5) | M4 review findings |
+| 2026-12-03 | Add `python-multipart` and `httpx` dependencies (00 §4) | Standard FastAPI upload parsing and test client instead of a hand-written multipart parser (robustness, security) |
 | 2026-12-03 | `income_tax` uses ESTV 2018 (latest published file) until a newer export exists | Later years only in the interactive ESTV tool |
