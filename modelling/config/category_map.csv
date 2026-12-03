@@ -1,0 +1,16 @@
+ledger_category,model_category,class,model,direction,flexible,reference_table
+salary_or_support,income_main,income,stream,in,false,
+annual_bonus,bonus,income,event,in,false,
+housing_rent,rent,context_cost,stream,out,false,rents
+health_insurance,health_insurance,context_cost,stream,out,false,health_insurance
+transport,transport,context_cost,stream,out,false,transport
+telecom,telecom,habit_cost,stream,out,false,
+utilities,utilities,habit_cost,stream,out,false,
+groceries,groceries,habit_cost,stream,out,false,
+pharmacy,pharmacy,habit_cost,stream,out,false,
+restaurants,restaurants,habit_cost,stream,out,true,
+retail,retail,habit_cost,stream,out,true,
+leisure,leisure,habit_cost,stream,out,true,
+travel,travel,habit_cost,event,out,true,
+unexpected_expense,unexpected_expense,shock,event,out,false,
+education,study_costs,decision_cost,event,out,false,

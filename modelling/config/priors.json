@@ -1,0 +1,83 @@
+{
+  "_comment": "Tunable numbers of the profile builder (plans/01-profile.md §4, §5, §7, §8). Every block has '_why'; consumers read the 'value' (or named) keys and ignore keys starting with '_'.",
+  "prior_alpha0": {
+    "_why": "Inverse-Gamma shape of the stream prior (plan 01 §4.2). 3 gives a prior with finite mean and variance of sigma^2 and about 4 pseudo-observations of the within-person variance.",
+    "value": 3
+  },
+  "event_prior_strength": {
+    "_why": "Pseudo-months s of the Beta prior on event occurrence (plan 01 §4.3): a0 = r*s + 0.5. 12 means peers weigh as one year of own data.",
+    "value": 12
+  },
+  "size_cap_z": {
+    "_why": "Event sizes are capped at the z-quantile of their predictive log-normal (plan 01 §5). 3.09 = 99.9th percentile; stops multi-million-CHF bonuses.",
+    "value": 3.09
+  },
+  "profile_seed": {
+    "_why": "Seed of the named random streams profile.factors and profile.confidence (plan 01 §8): a profile is deterministic.",
+    "value": 0
+  },
+  "planned_change_sd": {
+    "_why": "Per-path sd of the multiplier of a planned spending change by the user's stated confidence (plan 01 §7); applied by the engine.",
+    "high": 0.05,
+    "medium": 0.15,
+    "low": 0.30
+  },
+  "draws": {
+    "_why": "Number S of posterior draws for personal factors and the confidence variance split (plan 01 §6, §8). 4,000 keeps the Monte Carlo error of a ratio below about 1 %.",
+    "value": 4000
+  },
+  "peer_structure": {
+    "_why": "Plan 01 §4.1-4.2: a peer cell needs min_cell_size profiles, a category needs min_peers_with_category peers with min_peer_months complete months, kappa0 is clipped to kappa0_min..kappa0_max, the between-person variance is floored at (between_floor_rel * max(mu0, 1))^2.",
+    "min_cell_size": 30,
+    "min_peers_with_category": 10,
+    "min_peer_months": 6,
+    "kappa0_min": 0.001,
+    "kappa0_max": 5,
+    "between_floor_rel": 0.01
+  },
+  "min_within_variance_chf2": {
+    "_why": "Floor of the typical within-person variance of a stream (CHF^2) so beta0 > 0 also for a category that is constant in all peers (schema: beta > 0). 0.01 = (0.1 CHF)^2, below one rappen-rounding noise.",
+    "value": 0.01
+  },
+  "seasonality": {
+    "_why": "Plan 01 §4.3: if the top_months largest calendar-month shares of all occurrences sum to at least concentration, eligible months are those with share >= min_share; otherwise all 12.",
+    "top_months": 3,
+    "concentration": 0.8,
+    "min_share": 0.05
+  },
+  "event_size_prior": {
+    "_why": "Plan 01 §4.3: NIG prior on ln(size) with kappa0 and alpha0 fixed and beta0 = beta_per_var * var(z). Below min_occurrences peer occurrences the whole population is used; if even that has fewer than 2, default_mu0 = ln(100 CHF) and default_var_z = 1 apply (a weak prior). min_var_z floors var(z) so beta0 > 0.",
+    "kappa0": 2,
+    "alpha0": 3,
+    "beta_per_var": 2,
+    "min_occurrences": 10,
+    "min_var_z": 0.01,
+    "default_mu0": 4.605170185988092,
+    "default_var_z": 1.0
+  },
+  "unknown_category": {
+    "_why": "Weak priors for ledger categories outside the category map (plan 01 §3.2), which have no peers. Streams: mu0 = 0, kappa0 = 0.001 (almost flat), beta0 = (alpha0-1) * typical_sd_chf^2 with a typical month-to-month sd of 100 CHF. Events: Beta(0.5, 0.5) occurrence (Jeffreys) and the size prior of event_size_prior defaults with kappa0 = 0.001. stream_share = share of complete months with a non-zero total from which an unknown category is a stream.",
+    "stream_share": 0.75,
+    "stream_mu0": 0.0,
+    "stream_kappa0": 0.001,
+    "typical_sd_chf": 100,
+    "event_a0": 0.5,
+    "event_b0": 0.5,
+    "event_size_kappa0": 0.001
+  },
+  "complete_month": {
+    "_why": "Plan 01 §3.3: the first month is dropped if the earliest transaction day is above first_day_max, the last month if the latest transaction day is below last_day_min; partial months distort means.",
+    "first_day_max": 7,
+    "last_day_min": 24
+  },
+  "factor_clamp": {
+    "_why": "Plan 01 §6: personal factors are clamped to this range (FACTOR_CLAMPED warning), so one odd reference value cannot make the engine multiply costs by 20.",
+    "min": 0.25,
+    "max": 4
+  },
+  "confidence": {
+    "_why": "Plan 01 §8: horizon of the net flow in months and number of pseudo-months for the projected confidence.",
+    "horizon_months": 12,
+    "projection_months": 6
+  }
+}
