@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import numpy as np
 import pytest
+from fintwin.reference.catalog import ReferenceMissing
 from engine_helpers import codes, compile_tree, employed_profile, event, node
 
 
@@ -73,7 +74,17 @@ def test_health_insurance_follows_the_canton(profile):
     assert any(i.name.startswith("premium adult_26_plus") for i in second.inputs)
 
 
-def test_transport_missing_reference_keeps_own_amount_with_warning(profile):
+def test_transport_missing_reference_keeps_own_amount_with_warning(profile, monkeypatch):
+    # transport now has real data: make the reference genuinely unresolvable instead
+    import fintwin.engine.refs as engine_refs
+    real = engine_refs.lookup
+
+    def no_transport(table, *args, **kwargs):
+        if table == "transport":
+            raise ReferenceMissing("no transport reference (test)")
+        return real(table, *args, **kwargs)
+
+    monkeypatch.setattr(engine_refs, "lookup", no_transport)
     tl = moved(profile)
     assert np.isnan(tl.items["transport"].ref_series).all()
     assert "REFERENCE_MISSING" in codes(tl)

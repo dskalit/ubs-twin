@@ -3,7 +3,7 @@
   "request_id": "example-alexia-1",
   "profile_id": "P00001",
   "engine_version": "0.1.0",
-  "reference_data_hash": "94da2f496502184f",
+  "reference_data_hash": "0cfa1e391b64d3fe",
   "seed": 0,
   "n_paths": 2000,
   "start_month": "2027-01",
@@ -28,8 +28,8 @@
     "habits_share_by_branch": {
       "baseline": 0.5577,
       "root/work_now": 0.0,
-      "root/masters/job_lausanne": 0.0,
-      "root/masters/job_zurich": 0.0
+      "root/masters/job_lausanne": 0.029,
+      "root/masters/job_zurich": 0.025
     }
   },
   "baseline_branch_id": "baseline",
@@ -1499,39 +1499,39 @@
         ],
         "cash": {
           "p5": [
-            -5871.34,
-            8403.61,
-            23482.09,
-            40094.07,
-            53880.11
+            -9294.09,
+            396.73,
+            11351.56,
+            23466.67,
+            32195.24
           ],
           "p25": [
-            5248.45,
-            27942.02,
-            51529.25,
-            75516.07,
-            98958.7
+            979.28,
+            18863.05,
+            37659.63,
+            56136.93,
+            73557.95
           ],
           "p50": [
-            14843.34,
-            47827.77,
-            80698.64,
-            115328.26,
-            147007.03
+            10093.6,
+            37095.97,
+            64848.45,
+            92967.95,
+            119290.48
           ],
           "p75": [
-            25664.04,
-            69142.55,
-            113204.47,
-            158506.12,
-            202132.2
+            20911.31,
+            58357.85,
+            97333.98,
+            136811.36,
+            173881.37
           ],
           "p95": [
-            43381.56,
-            104392.1,
-            166658.75,
-            230992.14,
-            294801.7
+            38809.96,
+            94351.16,
+            151500.1,
+            208470.4,
+            262330.51
           ]
         },
         "investments": {
@@ -1610,97 +1610,97 @@
         },
         "net_worth": {
           "p5": [
-            -6446.11,
-            7464.3,
-            22473.98,
-            39622.94,
-            52258.63
+            -9719.85,
+            -1632.76,
+            9568.79,
+            21698.2,
+            30771.36
           ],
           "p25": [
-            5226.66,
-            27877.52,
-            51475.93,
-            75136.3,
-            98227.29
+            856.36,
+            18717.59,
+            37285.14,
+            55417.31,
+            72797.73
           ],
           "p50": [
-            14843.34,
-            47771.5,
-            80552.13,
-            115261.76,
-            146988.41
+            10083.33,
+            36964.3,
+            64787.73,
+            92658.63,
+            118891.9
           ],
           "p75": [
-            25664.04,
-            69142.55,
-            113149.53,
-            158482.33,
-            202132.2
+            20911.31,
+            58357.85,
+            97253.82,
+            136789.07,
+            173881.37
           ],
           "p95": [
-            43381.56,
-            104392.1,
-            166658.75,
-            230992.14,
-            294801.7
+            38809.96,
+            94351.16,
+            151500.1,
+            208470.4,
+            262330.51
           ]
         },
         "liquid": {
           "p5": [
-            -5871.34,
-            8403.61,
-            23482.09,
-            40094.07,
-            53880.11
+            -9294.09,
+            396.73,
+            11351.56,
+            23466.67,
+            32195.24
           ],
           "p25": [
-            5248.45,
-            27942.02,
-            51529.25,
-            75516.07,
-            98958.7
+            979.28,
+            18863.05,
+            37659.63,
+            56136.93,
+            73557.95
           ],
           "p50": [
-            14843.34,
-            47827.77,
-            80698.64,
-            115328.26,
-            147007.03
+            10093.6,
+            37095.97,
+            64848.45,
+            92967.95,
+            119290.48
           ],
           "p75": [
-            25664.04,
-            69142.55,
-            113204.47,
-            158506.12,
-            202132.2
+            20911.31,
+            58357.85,
+            97333.98,
+            136811.36,
+            173881.37
           ],
           "p95": [
-            43381.56,
-            104392.1,
-            166658.75,
-            230992.14,
-            294801.7
+            38809.96,
+            94351.16,
+            151500.1,
+            208470.4,
+            262330.51
           ]
         }
       },
       "summary": {
         "net_worth_end": {
-          "p5": 52258.63,
-          "p25": 98227.29,
-          "p50": 146988.41,
-          "p75": 202132.2,
-          "p95": 294801.7
+          "p5": 30771.36,
+          "p25": 72797.73,
+          "p50": 118891.9,
+          "p75": 173881.37,
+          "p95": 262330.51
         },
         "net_worth_end_real": {
-          "p5": 50595.94,
-          "p25": 95473.18,
-          "p50": 142701.99,
-          "p75": 196884.2,
-          "p95": 285871.46
+          "p5": 29549.18,
+          "p25": 70656.67,
+          "p50": 115487.57,
+          "p75": 168529.81,
+          "p95": 254223.07
         },
         "p_cash_negative_ever": 1.0,
-        "p_cash_negative_end": 0.0015,
-        "median_months_cash_negative": 6.0,
+        "p_cash_negative_end": 0.0035,
+        "median_months_cash_negative": 7.0,
         "cash_low_p5": -16899.96,
         "goals": [
           {
@@ -1709,8 +1709,8 @@
             "target_chf": 12800.0,
             "target_month": "2029-12",
             "in_horizon": true,
-            "probability": 0.9795,
-            "mc_standard_error": 0.00317
+            "probability": 0.945,
+            "mc_standard_error": 0.0051
           },
           {
             "goal_id": "G-P00001-02",
@@ -1723,12 +1723,12 @@
           }
         ],
         "delta_vs_baseline": {
-          "net_worth_end_median_difference": 219676.25,
+          "net_worth_end_median_difference": 191638.81,
           "p_better_than_baseline": 1.0,
           "goal_probability_differences": [
             {
               "goal_id": "G-P00001-01",
-              "difference": 0.9795
+              "difference": 0.945
             }
           ]
         }
@@ -1738,15 +1738,15 @@
           "shock": "job_loss",
           "label": "Job loss",
           "share_of_paths": 0.507,
-          "net_worth_end_median_with": 142696.01,
-          "net_worth_end_median_without": 153988.19
+          "net_worth_end_median_with": 114770.51,
+          "net_worth_end_median_without": 122993.05
         },
         {
           "shock": "high_unexpected_expenses",
           "label": "Many unexpected expenses",
           "share_of_paths": 0.25,
-          "net_worth_end_median_with": 139069.83,
-          "net_worth_end_median_without": 149460.15
+          "net_worth_end_median_with": 112081.61,
+          "net_worth_end_median_without": 121717.29
         }
       ],
       "worst_decile_drivers": [
@@ -1754,43 +1754,43 @@
           "driver": "months_unemployed",
           "label": "months without a job",
           "unit": "months",
-          "worst_10_mean": 4.095,
-          "other_90_mean": 2.273889
+          "worst_10_mean": 4.335,
+          "other_90_mean": 2.247222
         },
         {
           "driver": "job_loss_occurred",
           "label": "a job loss happening (share of futures)",
           "unit": "share",
-          "worst_10_mean": 0.62,
-          "other_90_mean": 0.494444
+          "worst_10_mean": 0.645,
+          "other_90_mean": 0.491667
         },
         {
           "driver": "unexpected_total_chf",
           "label": "unexpected expenses",
           "unit": "CHF",
-          "worst_10_mean": 7980.99,
-          "other_90_mean": 6996.85
+          "worst_10_mean": 8174.82,
+          "other_90_mean": 6975.31
         },
         {
           "driver": "avg_inflation",
           "label": "average yearly inflation",
           "unit": "fraction/year",
-          "worst_10_mean": 0.007015,
-          "other_90_mean": 0.006148
+          "worst_10_mean": 0.006986,
+          "other_90_mean": 0.006152
         },
         {
           "driver": "avg_investment_return",
           "label": "average yearly investment return",
           "unit": "fraction/year",
-          "worst_10_mean": 0.067822,
-          "other_90_mean": 0.062275
+          "worst_10_mean": 0.066849,
+          "other_90_mean": 0.062383
         },
         {
           "driver": "salary_z:job1",
           "label": "how well-paid your first job turns out (above 0 = better than typical)",
           "unit": "standard deviations",
-          "worst_10_mean": -1.729423,
-          "other_90_mean": 0.165292
+          "worst_10_mean": -1.625033,
+          "other_90_mean": 0.153693
         }
       ],
       "expected_path": {
@@ -1803,18 +1803,18 @@
         ],
         "balances": {
           "cash": [
-            14745.1,
-            47710.87,
-            81754.49,
-            116499.38,
-            149899.24
+            9941.19,
+            37369.09,
+            65817.3,
+            94908.77,
+            122596.75
           ],
           "net_worth": [
-            14745.1,
-            47710.87,
-            81754.49,
-            116499.38,
-            149899.24
+            9941.19,
+            37369.09,
+            65817.3,
+            94908.77,
+            122596.75
           ]
         },
         "line_items": [
@@ -1998,17 +1998,17 @@
             "class": "habit_cost",
             "direction": "out",
             "values": [
-              83.59,
-              84.1,
-              84.61,
-              85.13,
-              85.65
+              67.24,
+              67.65,
+              68.06,
+              68.48,
+              68.9
             ],
             "segments": [
               {
                 "from_month": "2027-01",
                 "to_month": "2031-12",
-                "formula": "your typical monthly amount (posterior mean) × price index × lifestyle factor (net income ratio ^ income elasticity × your lifestyle preference) × lifestyle factor 1.74 (new income ÷ your income = 4.00)",
+                "formula": "your typical monthly amount (posterior mean) × price index × lifestyle factor (net income ratio ^ income elasticity × your lifestyle preference) × lifestyle factor 1.40 (new income ÷ your income = 4.00)",
                 "inputs": [
                   {
                     "name": "your typical monthly amount (posterior mean)",
@@ -2038,13 +2038,13 @@
                     "quality": null
                   },
                   {
-                    "name": "income elasticity of mobile and internet (default, not sourced)",
-                    "value": 0.4,
+                    "name": "income elasticity of mobile and internet",
+                    "value": 0.243,
                     "unit": "ratio",
-                    "origin": "config",
-                    "source_id": null,
-                    "fallback_level": null,
-                    "quality": "placeholder"
+                    "origin": "reference",
+                    "source_id": "fso_habe_detailed_2015_2019",
+                    "fallback_level": "exact",
+                    "quality": "official_derived"
                   },
                   {
                     "name": "your lifestyle preference",
@@ -2066,7 +2066,7 @@
                   },
                   {
                     "name": "lifestyle factor applied",
-                    "value": 1.741101,
+                    "value": 1.400556,
                     "unit": "ratio",
                     "origin": "profile",
                     "source_id": null,
@@ -2092,17 +2092,17 @@
             "class": "habit_cost",
             "direction": "out",
             "values": [
-              165.35,
-              166.36,
-              167.37,
-              168.4,
-              169.43
+              147.17,
+              148.07,
+              148.98,
+              149.89,
+              150.8
             ],
             "segments": [
               {
                 "from_month": "2027-01",
                 "to_month": "2031-12",
-                "formula": "your typical monthly amount (posterior mean) × price index × lifestyle factor (net income ratio ^ income elasticity × your lifestyle preference) × lifestyle factor 1.74 (new income ÷ your income = 4.00)",
+                "formula": "your typical monthly amount (posterior mean) × price index × lifestyle factor (net income ratio ^ income elasticity × your lifestyle preference) × lifestyle factor 1.55 (new income ÷ your income = 4.00)",
                 "inputs": [
                   {
                     "name": "your typical monthly amount (posterior mean)",
@@ -2132,13 +2132,13 @@
                     "quality": null
                   },
                   {
-                    "name": "income elasticity of utilities (default, not sourced)",
-                    "value": 0.4,
+                    "name": "income elasticity of utilities",
+                    "value": 0.316,
                     "unit": "ratio",
-                    "origin": "config",
-                    "source_id": null,
-                    "fallback_level": null,
-                    "quality": "placeholder"
+                    "origin": "reference",
+                    "source_id": "fso_habe_detailed_2015_2019",
+                    "fallback_level": "exact",
+                    "quality": "official_derived"
                   },
                   {
                     "name": "your lifestyle preference",
@@ -2160,7 +2160,7 @@
                   },
                   {
                     "name": "lifestyle factor applied",
-                    "value": 1.741101,
+                    "value": 1.549712,
                     "unit": "ratio",
                     "origin": "profile",
                     "source_id": null,
@@ -2186,17 +2186,17 @@
             "class": "habit_cost",
             "direction": "out",
             "values": [
-              467.5,
-              470.36,
-              473.24,
-              476.13,
-              479.05
+              332.87,
+              334.91,
+              336.96,
+              339.02,
+              341.09
             ],
             "segments": [
               {
                 "from_month": "2027-01",
                 "to_month": "2031-12",
-                "formula": "your typical monthly amount (posterior mean) × price index × lifestyle factor (net income ratio ^ income elasticity × your lifestyle preference) × lifestyle factor 1.74 (new income ÷ your income = 4.00)",
+                "formula": "your typical monthly amount (posterior mean) × price index × lifestyle factor (net income ratio ^ income elasticity × your lifestyle preference) × lifestyle factor 1.24 (new income ÷ your income = 4.00)",
                 "inputs": [
                   {
                     "name": "your typical monthly amount (posterior mean)",
@@ -2226,13 +2226,13 @@
                     "quality": null
                   },
                   {
-                    "name": "income elasticity of groceries (default, not sourced)",
-                    "value": 0.4,
+                    "name": "income elasticity of groceries",
+                    "value": 0.155,
                     "unit": "ratio",
-                    "origin": "config",
-                    "source_id": null,
-                    "fallback_level": null,
-                    "quality": "placeholder"
+                    "origin": "reference",
+                    "source_id": "fso_habe_detailed_2015_2019",
+                    "fallback_level": "exact",
+                    "quality": "official_derived"
                   },
                   {
                     "name": "your lifestyle preference",
@@ -2254,7 +2254,7 @@
                   },
                   {
                     "name": "lifestyle factor applied",
-                    "value": 1.741101,
+                    "value": 1.239708,
                     "unit": "ratio",
                     "origin": "profile",
                     "source_id": null,
@@ -2280,17 +2280,17 @@
             "class": "habit_cost",
             "direction": "out",
             "values": [
-              47.48,
-              47.78,
-              48.07,
-              48.36,
-              48.66
+              51.68,
+              51.99,
+              52.31,
+              52.63,
+              52.95
             ],
             "segments": [
               {
                 "from_month": "2027-01",
                 "to_month": "2031-12",
-                "formula": "your typical monthly amount (posterior mean) × price index × lifestyle factor (net income ratio ^ income elasticity × your lifestyle preference) × lifestyle factor 1.74 (new income ÷ your income = 4.00)",
+                "formula": "your typical monthly amount (posterior mean) × price index × lifestyle factor (net income ratio ^ income elasticity × your lifestyle preference) × lifestyle factor 1.89 (new income ÷ your income = 4.00)",
                 "inputs": [
                   {
                     "name": "your typical monthly amount (posterior mean)",
@@ -2320,13 +2320,13 @@
                     "quality": null
                   },
                   {
-                    "name": "income elasticity of pharmacy (default, not sourced)",
-                    "value": 0.4,
+                    "name": "income elasticity of pharmacy",
+                    "value": 0.461,
                     "unit": "ratio",
-                    "origin": "config",
-                    "source_id": null,
-                    "fallback_level": null,
-                    "quality": "placeholder"
+                    "origin": "reference",
+                    "source_id": "fso_habe_detailed_2015_2019",
+                    "fallback_level": "exact",
+                    "quality": "official_derived"
                   },
                   {
                     "name": "your lifestyle preference",
@@ -2348,7 +2348,7 @@
                   },
                   {
                     "name": "lifestyle factor applied",
-                    "value": 1.741101,
+                    "value": 1.89474,
                     "unit": "ratio",
                     "origin": "profile",
                     "source_id": null,
@@ -2374,17 +2374,17 @@
             "class": "habit_cost",
             "direction": "out",
             "values": [
-              140.85,
-              150.47,
-              151.39,
-              152.32,
-              153.25
+              266.54,
+              289.89,
+              291.66,
+              293.45,
+              295.24
             ],
             "segments": [
               {
                 "from_month": "2027-01",
-                "to_month": "2027-07",
-                "formula": "your typical monthly amount (posterior mean) × price index × lifestyle factor (net income ratio ^ income elasticity × your lifestyle preference) × lifestyle factor 1.74 (new income ÷ your income = 4.00) × 0.90: your spending is cut by 10 % while cash is below your emergency buffer",
+                "to_month": "2027-09",
+                "formula": "your typical monthly amount (posterior mean) × price index × lifestyle factor (net income ratio ^ income elasticity × your lifestyle preference) × lifestyle factor 3.35 (new income ÷ your income = 4.00) × 0.90: your spending is cut by 10 % while cash is below your emergency buffer",
                 "inputs": [
                   {
                     "name": "your typical monthly amount (posterior mean)",
@@ -2414,13 +2414,13 @@
                     "quality": null
                   },
                   {
-                    "name": "income elasticity of restaurants (default, not sourced)",
-                    "value": 0.4,
+                    "name": "income elasticity of restaurants",
+                    "value": 0.873,
                     "unit": "ratio",
-                    "origin": "config",
-                    "source_id": null,
-                    "fallback_level": null,
-                    "quality": "placeholder"
+                    "origin": "reference",
+                    "source_id": "fso_habe_detailed_2015_2019",
+                    "fallback_level": "exact",
+                    "quality": "official_derived"
                   },
                   {
                     "name": "your lifestyle preference",
@@ -2442,7 +2442,7 @@
                   },
                   {
                     "name": "lifestyle factor applied",
-                    "value": 1.741101,
+                    "value": 3.354273,
                     "unit": "ratio",
                     "origin": "profile",
                     "source_id": null,
@@ -2479,9 +2479,9 @@
                 ]
               },
               {
-                "from_month": "2027-08",
+                "from_month": "2027-10",
                 "to_month": "2031-12",
-                "formula": "your typical monthly amount (posterior mean) × price index × lifestyle factor (net income ratio ^ income elasticity × your lifestyle preference) × lifestyle factor 1.74 (new income ÷ your income = 4.00)",
+                "formula": "your typical monthly amount (posterior mean) × price index × lifestyle factor (net income ratio ^ income elasticity × your lifestyle preference) × lifestyle factor 3.35 (new income ÷ your income = 4.00)",
                 "inputs": [
                   {
                     "name": "your typical monthly amount (posterior mean)",
@@ -2511,13 +2511,13 @@
                     "quality": null
                   },
                   {
-                    "name": "income elasticity of restaurants (default, not sourced)",
-                    "value": 0.4,
+                    "name": "income elasticity of restaurants",
+                    "value": 0.873,
                     "unit": "ratio",
-                    "origin": "config",
-                    "source_id": null,
-                    "fallback_level": null,
-                    "quality": "placeholder"
+                    "origin": "reference",
+                    "source_id": "fso_habe_detailed_2015_2019",
+                    "fallback_level": "exact",
+                    "quality": "official_derived"
                   },
                   {
                     "name": "your lifestyle preference",
@@ -2539,7 +2539,7 @@
                   },
                   {
                     "name": "lifestyle factor applied",
-                    "value": 1.741101,
+                    "value": 3.354273,
                     "unit": "ratio",
                     "origin": "profile",
                     "source_id": null,
@@ -2565,17 +2565,17 @@
             "class": "habit_cost",
             "direction": "out",
             "values": [
-              156.57,
-              167.27,
-              168.29,
-              169.32,
-              170.35
+              304.19,
+              330.85,
+              332.87,
+              334.9,
+              336.95
             ],
             "segments": [
               {
                 "from_month": "2027-01",
-                "to_month": "2027-07",
-                "formula": "your typical monthly amount (posterior mean) × price index × lifestyle factor (net income ratio ^ income elasticity × your lifestyle preference) × lifestyle factor 1.74 (new income ÷ your income = 4.00) × 0.90: your spending is cut by 10 % while cash is below your emergency buffer",
+                "to_month": "2027-09",
+                "formula": "your typical monthly amount (posterior mean) × price index × lifestyle factor (net income ratio ^ income elasticity × your lifestyle preference) × lifestyle factor 3.44 (new income ÷ your income = 4.00) × 0.90: your spending is cut by 10 % while cash is below your emergency buffer",
                 "inputs": [
                   {
                     "name": "your typical monthly amount (posterior mean)",
@@ -2605,13 +2605,13 @@
                     "quality": null
                   },
                   {
-                    "name": "income elasticity of shopping (default, not sourced)",
-                    "value": 0.4,
+                    "name": "income elasticity of shopping",
+                    "value": 0.892,
                     "unit": "ratio",
-                    "origin": "config",
-                    "source_id": null,
-                    "fallback_level": null,
-                    "quality": "placeholder"
+                    "origin": "reference",
+                    "source_id": "fso_habe_detailed_2015_2019",
+                    "fallback_level": "exact",
+                    "quality": "official_derived"
                   },
                   {
                     "name": "your lifestyle preference",
@@ -2633,7 +2633,7 @@
                   },
                   {
                     "name": "lifestyle factor applied",
-                    "value": 1.741101,
+                    "value": 3.443797,
                     "unit": "ratio",
                     "origin": "profile",
                     "source_id": null,
@@ -2670,9 +2670,9 @@
                 ]
               },
               {
-                "from_month": "2027-08",
+                "from_month": "2027-10",
                 "to_month": "2031-12",
-                "formula": "your typical monthly amount (posterior mean) × price index × lifestyle factor (net income ratio ^ income elasticity × your lifestyle preference) × lifestyle factor 1.74 (new income ÷ your income = 4.00)",
+                "formula": "your typical monthly amount (posterior mean) × price index × lifestyle factor (net income ratio ^ income elasticity × your lifestyle preference) × lifestyle factor 3.44 (new income ÷ your income = 4.00)",
                 "inputs": [
                   {
                     "name": "your typical monthly amount (posterior mean)",
@@ -2702,13 +2702,13 @@
                     "quality": null
                   },
                   {
-                    "name": "income elasticity of shopping (default, not sourced)",
-                    "value": 0.4,
+                    "name": "income elasticity of shopping",
+                    "value": 0.892,
                     "unit": "ratio",
-                    "origin": "config",
-                    "source_id": null,
-                    "fallback_level": null,
-                    "quality": "placeholder"
+                    "origin": "reference",
+                    "source_id": "fso_habe_detailed_2015_2019",
+                    "fallback_level": "exact",
+                    "quality": "official_derived"
                   },
                   {
                     "name": "your lifestyle preference",
@@ -2730,7 +2730,7 @@
                   },
                   {
                     "name": "lifestyle factor applied",
-                    "value": 1.741101,
+                    "value": 3.443797,
                     "unit": "ratio",
                     "origin": "profile",
                     "source_id": null,
@@ -2756,17 +2756,17 @@
             "class": "habit_cost",
             "direction": "out",
             "values": [
-              113.5,
-              121.26,
-              122.0,
-              122.74,
-              123.5
+              170.16,
+              185.07,
+              186.2,
+              187.34,
+              188.49
             ],
             "segments": [
               {
                 "from_month": "2027-01",
-                "to_month": "2027-07",
-                "formula": "your typical monthly amount (posterior mean) × price index × lifestyle factor (net income ratio ^ income elasticity × your lifestyle preference) × lifestyle factor 1.74 (new income ÷ your income = 4.00) × 0.90: your spending is cut by 10 % while cash is below your emergency buffer",
+                "to_month": "2027-09",
+                "formula": "your typical monthly amount (posterior mean) × price index × lifestyle factor (net income ratio ^ income elasticity × your lifestyle preference) × lifestyle factor 2.66 (new income ÷ your income = 4.00) × 0.90: your spending is cut by 10 % while cash is below your emergency buffer",
                 "inputs": [
                   {
                     "name": "your typical monthly amount (posterior mean)",
@@ -2796,13 +2796,13 @@
                     "quality": null
                   },
                   {
-                    "name": "income elasticity of leisure (default, not sourced)",
-                    "value": 0.4,
+                    "name": "income elasticity of leisure",
+                    "value": 0.705,
                     "unit": "ratio",
-                    "origin": "config",
-                    "source_id": null,
-                    "fallback_level": null,
-                    "quality": "placeholder"
+                    "origin": "reference",
+                    "source_id": "fso_habe_detailed_2015_2019",
+                    "fallback_level": "exact",
+                    "quality": "official_derived"
                   },
                   {
                     "name": "your lifestyle preference",
@@ -2824,7 +2824,7 @@
                   },
                   {
                     "name": "lifestyle factor applied",
-                    "value": 1.741101,
+                    "value": 2.657372,
                     "unit": "ratio",
                     "origin": "profile",
                     "source_id": null,
@@ -2861,9 +2861,9 @@
                 ]
               },
               {
-                "from_month": "2027-08",
+                "from_month": "2027-10",
                 "to_month": "2031-12",
-                "formula": "your typical monthly amount (posterior mean) × price index × lifestyle factor (net income ratio ^ income elasticity × your lifestyle preference) × lifestyle factor 1.74 (new income ÷ your income = 4.00)",
+                "formula": "your typical monthly amount (posterior mean) × price index × lifestyle factor (net income ratio ^ income elasticity × your lifestyle preference) × lifestyle factor 2.66 (new income ÷ your income = 4.00)",
                 "inputs": [
                   {
                     "name": "your typical monthly amount (posterior mean)",
@@ -2893,13 +2893,13 @@
                     "quality": null
                   },
                   {
-                    "name": "income elasticity of leisure (default, not sourced)",
-                    "value": 0.4,
+                    "name": "income elasticity of leisure",
+                    "value": 0.705,
                     "unit": "ratio",
-                    "origin": "config",
-                    "source_id": null,
-                    "fallback_level": null,
-                    "quality": "placeholder"
+                    "origin": "reference",
+                    "source_id": "fso_habe_detailed_2015_2019",
+                    "fallback_level": "exact",
+                    "quality": "official_derived"
                   },
                   {
                     "name": "your lifestyle preference",
@@ -2921,7 +2921,7 @@
                   },
                   {
                     "name": "lifestyle factor applied",
-                    "value": 1.741101,
+                    "value": 2.657372,
                     "unit": "ratio",
                     "origin": "profile",
                     "source_id": null,
@@ -2947,17 +2947,17 @@
             "class": "habit_cost",
             "direction": "out",
             "values": [
-              92.53,
-              97.99,
-              98.59,
-              99.19,
-              99.8
+              318.2,
+              355.72,
+              357.9,
+              360.09,
+              362.29
             ],
             "segments": [
               {
                 "from_month": "2027-01",
-                "to_month": "2027-07",
-                "formula": "chance per eligible month × typical size × price index × lifestyle factor (net income ratio ^ income elasticity × your lifestyle preference) × lifestyle factor 1.74 (new income ÷ your income = 4.00) × 0.90: your spending is cut by 10 % while cash is below your emergency buffer",
+                "to_month": "2027-09",
+                "formula": "chance per eligible month × typical size × price index × lifestyle factor (net income ratio ^ income elasticity × your lifestyle preference) × lifestyle factor 6.32 (new income ÷ your income = 4.00) × 0.90: your spending is cut by 10 % while cash is below your emergency buffer",
                 "inputs": [
                   {
                     "name": "chance per eligible month",
@@ -2987,13 +2987,13 @@
                     "quality": null
                   },
                   {
-                    "name": "income elasticity of travel (default, not sourced)",
-                    "value": 0.4,
+                    "name": "income elasticity of travel",
+                    "value": 1.33,
                     "unit": "ratio",
-                    "origin": "config",
-                    "source_id": null,
-                    "fallback_level": null,
-                    "quality": "placeholder"
+                    "origin": "reference",
+                    "source_id": "fso_habe_detailed_2015_2019",
+                    "fallback_level": "exact",
+                    "quality": "official_derived"
                   },
                   {
                     "name": "your lifestyle preference",
@@ -3015,7 +3015,7 @@
                   },
                   {
                     "name": "lifestyle factor applied",
-                    "value": 1.741101,
+                    "value": 6.32033,
                     "unit": "ratio",
                     "origin": "profile",
                     "source_id": null,
@@ -3052,9 +3052,9 @@
                 ]
               },
               {
-                "from_month": "2027-08",
+                "from_month": "2027-10",
                 "to_month": "2031-12",
-                "formula": "chance per eligible month × typical size × price index × lifestyle factor (net income ratio ^ income elasticity × your lifestyle preference) × lifestyle factor 1.74 (new income ÷ your income = 4.00)",
+                "formula": "chance per eligible month × typical size × price index × lifestyle factor (net income ratio ^ income elasticity × your lifestyle preference) × lifestyle factor 6.32 (new income ÷ your income = 4.00)",
                 "inputs": [
                   {
                     "name": "chance per eligible month",
@@ -3084,13 +3084,13 @@
                     "quality": null
                   },
                   {
-                    "name": "income elasticity of travel (default, not sourced)",
-                    "value": 0.4,
+                    "name": "income elasticity of travel",
+                    "value": 1.33,
                     "unit": "ratio",
-                    "origin": "config",
-                    "source_id": null,
-                    "fallback_level": null,
-                    "quality": "placeholder"
+                    "origin": "reference",
+                    "source_id": "fso_habe_detailed_2015_2019",
+                    "fallback_level": "exact",
+                    "quality": "official_derived"
                   },
                   {
                     "name": "your lifestyle preference",
@@ -3112,7 +3112,7 @@
                   },
                   {
                     "name": "lifestyle factor applied",
-                    "value": 1.741101,
+                    "value": 6.32033,
                     "unit": "ratio",
                     "origin": "profile",
                     "source_id": null,
@@ -4582,11 +4582,11 @@
             "class": "balance_flow",
             "direction": "in",
             "values": [
-              1.45,
-              11.54,
-              23.57,
-              35.87,
-              48.03
+              0.74,
+              8.61,
+              18.65,
+              28.94,
+              39.07
             ],
             "segments": [
               {
@@ -4622,7 +4622,7 @@
             "class": "balance_flow",
             "direction": "out",
             "values": [
-              35.58,
+              44.51,
               0.0,
               0.0,
               0.0,
@@ -4660,12 +4660,12 @@
       },
       "uncertainty_breakdown": {
         "metric": "net_worth_end",
-        "total_sd_chf": 75189.27,
+        "total_sd_chf": 73343.27,
         "sources": [
           {
             "group": "salary",
             "label": "how well-paid your future job will be",
-            "sd_reduction_chf": 59739.72,
+            "sd_reduction_chf": 53550.19,
             "share": 1.0
           },
           {
@@ -4687,22 +4687,22 @@
             "share": 0.0
           }
         ],
-        "interaction_share": 0.021
+        "interaction_share": 0.0455
       },
       "value_of_information": [
         {
           "id": "known_salary:job_now",
           "label": "Knowing the salary of 'Commercial employee in Lausanne'",
-          "description": "If the gross annual salary of 'Commercial employee in Lausanne' were known in advance, the spread of net worth in 2031-12 would shrink by about CHF 59,700. Low end (25th percentile): CHF 70,800; high end (75th percentile): CHF 99,300 (gross per year, CHF of 2027-01).",
+          "description": "If the gross annual salary of 'Commercial employee in Lausanne' were known in advance, the spread of net worth in 2031-12 would shrink by about CHF 53,600. Low end (25th percentile): CHF 70,800; high end (75th percentile): CHF 99,300 (gross per year, CHF of 2027-01).",
           "metric": "net_worth_end",
-          "sd_reduction_chf": 59739.72,
+          "sd_reduction_chf": 53550.19,
           "goal_probability_ranges": [
             {
               "goal_id": "G-P00001-01",
               "low_case_salary_chf": 70828.25,
-              "low_case_probability": 0.995,
+              "low_case_probability": 0.966,
               "high_case_salary_chf": 99261.84,
-              "high_case_probability": 0.998
+              "high_case_probability": 0.997
             }
           ]
         },
@@ -4716,12 +4716,12 @@
         }
       ],
       "text": {
-        "headline": "Median net worth in 2031-12: CHF 147,000 (90 % of simulated futures between CHF 52,300 and CHF 294,800). In 4 % of simulated futures some spending could not be financed within the credit limit (a funding gap, e.g. family support or a study loan, counted as debt): median CHF 4,680 among those futures.",
+        "headline": "Median net worth in 2031-12: CHF 118,900 (90 % of simulated futures between CHF 30,800 and CHF 262,300). In 5 % of simulated futures some spending could not be financed within the credit limit (a funding gap, e.g. family support or a study loan, counted as debt): median CHF 5,060 among those futures.",
         "goal_lines": [
-          "Chance of reaching 'Emergency savings' by 2029-12: 98 %.",
+          "Chance of reaching 'Emergency savings' by 2029-12: 95 %.",
           "'Career transition' (2032-12) is after the end of this simulation."
         ],
-        "comparison": "Compared with changing nothing: median difference CHF 219,700; better in >99 % of futures.",
+        "comparison": "Compared with changing nothing: median difference CHF 191,600; better in >99 % of futures.",
         "uncertainty": "Largest source of uncertainty: how well-paid your future job will be (>99 %)."
       }
     },
@@ -4765,37 +4765,37 @@
           "p5": [
             -16899.96,
             -16899.96,
-            -9742.76,
-            10151.37,
-            37995.94
+            -10427.24,
+            4309.21,
+            25365.05
           ],
           "p25": [
             -16899.96,
             -16899.96,
-            -6045.19,
-            26377.56,
-            61569.35
+            -6776.72,
+            19945.88,
+            49038.67
           ],
           "p50": [
             -16899.96,
             -16899.96,
-            -3387.03,
-            37555.85,
-            80742.69
+            -4130.51,
+            31217.14,
+            68513.7
           ],
           "p75": [
             -16899.96,
             -16899.96,
-            -871.82,
-            48543.73,
-            99997.36
+            -1593.29,
+            42221.11,
+            87304.16
           ],
           "p95": [
             -16899.96,
             -16899.96,
-            3565.26,
-            65748.26,
-            131446.81
+            2807.51,
+            59821.65,
+            119575.65
           ]
         },
         "investments": {
@@ -4840,130 +4840,130 @@
             8465.65,
             17501.44,
             23131.78,
-            23159.8,
-            23169.22
+            23203.12,
+            23203.12
           ],
           "p25": [
             9594.2,
             19415.29,
             25737.59,
-            25759.94,
-            25773.07
+            25782.78,
+            25826.33
           ],
           "p50": [
             10485.57,
             20898.97,
-            27711.71,
-            27752.38,
-            27784.81
+            27717.7,
+            27803.22,
+            27823.86
           ],
           "p75": [
             11635.91,
             22612.53,
             29747.04,
-            29837.27,
-            29862.99
+            29882.17,
+            29944.51
           ],
           "p95": [
             13766.31,
             25822.97,
-            33638.94,
-            33952.16,
-            34015.52
+            33631.33,
+            34026.02,
+            34166.06
           ]
         },
         "net_worth": {
           "p5": [
             -30666.27,
             -42718.85,
-            -40028.97,
-            -19037.76,
-            8283.01
+            -40684.81,
+            -24877.89,
+            -4054.2
           ],
           "p25": [
             -28530.55,
             -39493.01,
-            -34716.89,
-            -2015.17,
-            33651.03
+            -35505.53,
+            -8187.8,
+            20920.51
           ],
           "p50": [
             -27348.82,
             -37736.86,
-            -31334.61,
-            9704.52,
-            53022.28
+            -32078.44,
+            3289.37,
+            40369.35
           ],
           "p75": [
             -26413.91,
             -36234.14,
-            -27767.94,
-            20747.44,
-            72128.8
+            -28488.37,
+            14552.16,
+            60065.85
           ],
           "p95": [
             -25071.05,
             -34065.17,
-            -22643.8,
-            38192.82,
-            103599.58
+            -23490.51,
+            32933.89,
+            91774.02
           ]
         },
         "liquid": {
           "p5": [
             -16899.96,
             -16899.96,
-            -9742.76,
-            10151.37,
-            37995.94
+            -10427.24,
+            4309.21,
+            25365.05
           ],
           "p25": [
             -16899.96,
             -16899.96,
-            -6045.19,
-            26377.56,
-            61569.35
+            -6776.72,
+            19945.88,
+            49038.67
           ],
           "p50": [
             -16899.96,
             -16899.96,
-            -3387.03,
-            37555.85,
-            80742.69
+            -4130.51,
+            31217.14,
+            68513.7
           ],
           "p75": [
             -16899.96,
             -16899.96,
-            -871.82,
-            48543.73,
-            99997.36
+            -1593.29,
+            42221.11,
+            87304.16
           ],
           "p95": [
             -16899.96,
             -16899.96,
-            3565.26,
-            65748.26,
-            131446.81
+            2807.51,
+            59821.65,
+            119575.65
           ]
         }
       },
       "summary": {
         "net_worth_end": {
-          "p5": 8283.01,
-          "p25": 33651.03,
-          "p50": 53022.28,
-          "p75": 72128.8,
-          "p95": 103599.58
+          "p5": -4054.2,
+          "p25": 20920.51,
+          "p50": 40369.35,
+          "p75": 60065.85,
+          "p95": 91774.02
         },
         "net_worth_end_real": {
-          "p5": 8003.07,
-          "p25": 32777.03,
-          "p50": 51293.01,
-          "p75": 69893.08,
-          "p95": 101060.94
+          "p5": -3755.78,
+          "p25": 20285.01,
+          "p50": 39414.17,
+          "p75": 58127.99,
+          "p95": 89190.44
         },
         "p_cash_negative_ever": 1.0,
-        "p_cash_negative_end": 0.0015,
+        "p_cash_negative_end": 0.0025,
         "median_months_cash_negative": 37.0,
         "cash_low_p5": -16899.96,
         "goals": [
@@ -4987,7 +4987,7 @@
           }
         ],
         "delta_vs_baseline": {
-          "net_worth_end_median_difference": 124803.46,
+          "net_worth_end_median_difference": 112564.11,
           "p_better_than_baseline": 0.9995,
           "goal_probability_differences": [
             {
@@ -5002,15 +5002,15 @@
           "shock": "job_loss",
           "label": "Job loss",
           "share_of_paths": 0.2885,
-          "net_worth_end_median_with": 43078.03,
-          "net_worth_end_median_without": 56990.42
+          "net_worth_end_median_with": 30092.6,
+          "net_worth_end_median_without": 44894.82
         },
         {
           "shock": "high_unexpected_expenses",
           "label": "Many unexpected expenses",
           "share_of_paths": 0.25,
-          "net_worth_end_median_with": 45924.23,
-          "net_worth_end_median_without": 54701.11
+          "net_worth_end_median_with": 34300.78,
+          "net_worth_end_median_without": 42674.99
         }
       ],
       "worst_decile_drivers": [
@@ -5018,43 +5018,43 @@
           "driver": "months_unemployed",
           "label": "months without a job",
           "unit": "months",
-          "worst_10_mean": 3.365,
-          "other_90_mean": 0.842778
+          "worst_10_mean": 3.31,
+          "other_90_mean": 0.848889
         },
         {
           "driver": "job_loss_occurred",
           "label": "a job loss happening (share of futures)",
           "unit": "share",
-          "worst_10_mean": 0.535,
-          "other_90_mean": 0.261111
+          "worst_10_mean": 0.53,
+          "other_90_mean": 0.261667
         },
         {
           "driver": "unexpected_total_chf",
           "label": "unexpected expenses",
           "unit": "CHF",
-          "worst_10_mean": 8230.85,
-          "other_90_mean": 6969.09
+          "worst_10_mean": 8398.94,
+          "other_90_mean": 6950.41
         },
         {
           "driver": "avg_inflation",
           "label": "average yearly inflation",
           "unit": "fraction/year",
-          "worst_10_mean": 0.006917,
-          "other_90_mean": 0.006159
+          "worst_10_mean": 0.006799,
+          "other_90_mean": 0.006172
         },
         {
           "driver": "avg_investment_return",
           "label": "average yearly investment return",
           "unit": "fraction/year",
-          "worst_10_mean": 0.062738,
-          "other_90_mean": 0.06284
+          "worst_10_mean": 0.059705,
+          "other_90_mean": 0.063177
         },
         {
           "driver": "salary_z:job1",
           "label": "how well-paid your first job turns out (above 0 = better than typical)",
           "unit": "standard deviations",
-          "worst_10_mean": -1.50122,
-          "other_90_mean": 0.139936
+          "worst_10_mean": -1.373018,
+          "other_90_mean": 0.125691
         }
       ],
       "expected_path": {
@@ -5069,16 +5069,16 @@
           "cash": [
             -16899.96,
             -16899.96,
-            -3602.0,
-            36987.63,
-            81021.49
+            -4279.82,
+            30945.54,
+            69334.37
           ],
           "net_worth": [
             -27473.18,
             -37864.18,
-            -31387.62,
-            9202.0,
-            53235.87
+            -32065.44,
+            3159.92,
+            41548.75
           ]
         },
         "line_items": [
@@ -5380,9 +5380,9 @@
             "values": [
               48.01,
               48.3,
-              60.63,
-              85.13,
-              85.65
+              55.1,
+              68.48,
+              68.9
             ],
             "segments": [
               {
@@ -5431,7 +5431,7 @@
               {
                 "from_month": "2029-09",
                 "to_month": "2031-12",
-                "formula": "your typical monthly amount (posterior mean) × price index × lifestyle factor (net income ratio ^ income elasticity × your lifestyle preference) × lifestyle factor 1.74 (new income ÷ your income = 4.00)",
+                "formula": "your typical monthly amount (posterior mean) × price index × lifestyle factor (net income ratio ^ income elasticity × your lifestyle preference) × lifestyle factor 1.40 (new income ÷ your income = 4.00)",
                 "inputs": [
                   {
                     "name": "your typical monthly amount (posterior mean)",
@@ -5461,13 +5461,13 @@
                     "quality": null
                   },
                   {
-                    "name": "income elasticity of mobile and internet (default, not sourced)",
-                    "value": 0.4,
+                    "name": "income elasticity of mobile and internet",
+                    "value": 0.243,
                     "unit": "ratio",
-                    "origin": "config",
-                    "source_id": null,
-                    "fallback_level": null,
-                    "quality": "placeholder"
+                    "origin": "reference",
+                    "source_id": "fso_habe_detailed_2015_2019",
+                    "fallback_level": "exact",
+                    "quality": "official_derived"
                   },
                   {
                     "name": "your lifestyle preference",
@@ -5489,7 +5489,7 @@
                   },
                   {
                     "name": "lifestyle factor applied",
-                    "value": 1.741101,
+                    "value": 1.400556,
                     "unit": "ratio",
                     "origin": "profile",
                     "source_id": null,
@@ -5517,9 +5517,9 @@
             "values": [
               94.97,
               95.55,
-              119.93,
-              168.4,
-              169.43
+              113.78,
+              149.89,
+              150.8
             ],
             "segments": [
               {
@@ -5568,7 +5568,7 @@
               {
                 "from_month": "2029-09",
                 "to_month": "2031-12",
-                "formula": "your typical monthly amount (posterior mean) × price index × lifestyle factor (net income ratio ^ income elasticity × your lifestyle preference) × lifestyle factor 1.74 (new income ÷ your income = 4.00)",
+                "formula": "your typical monthly amount (posterior mean) × price index × lifestyle factor (net income ratio ^ income elasticity × your lifestyle preference) × lifestyle factor 1.55 (new income ÷ your income = 4.00)",
                 "inputs": [
                   {
                     "name": "your typical monthly amount (posterior mean)",
@@ -5598,13 +5598,13 @@
                     "quality": null
                   },
                   {
-                    "name": "income elasticity of utilities (default, not sourced)",
-                    "value": 0.4,
+                    "name": "income elasticity of utilities",
+                    "value": 0.316,
                     "unit": "ratio",
-                    "origin": "config",
-                    "source_id": null,
-                    "fallback_level": null,
-                    "quality": "placeholder"
+                    "origin": "reference",
+                    "source_id": "fso_habe_detailed_2015_2019",
+                    "fallback_level": "exact",
+                    "quality": "official_derived"
                   },
                   {
                     "name": "your lifestyle preference",
@@ -5626,7 +5626,7 @@
                   },
                   {
                     "name": "lifestyle factor applied",
-                    "value": 1.741101,
+                    "value": 1.549712,
                     "unit": "ratio",
                     "origin": "profile",
                     "source_id": null,
@@ -5654,9 +5654,9 @@
             "values": [
               268.51,
               270.15,
-              339.09,
-              476.13,
-              479.05
+              293.57,
+              339.02,
+              341.09
             ],
             "segments": [
               {
@@ -5705,7 +5705,7 @@
               {
                 "from_month": "2029-09",
                 "to_month": "2031-12",
-                "formula": "your typical monthly amount (posterior mean) × price index × lifestyle factor (net income ratio ^ income elasticity × your lifestyle preference) × lifestyle factor 1.74 (new income ÷ your income = 4.00)",
+                "formula": "your typical monthly amount (posterior mean) × price index × lifestyle factor (net income ratio ^ income elasticity × your lifestyle preference) × lifestyle factor 1.24 (new income ÷ your income = 4.00)",
                 "inputs": [
                   {
                     "name": "your typical monthly amount (posterior mean)",
@@ -5735,13 +5735,13 @@
                     "quality": null
                   },
                   {
-                    "name": "income elasticity of groceries (default, not sourced)",
-                    "value": 0.4,
+                    "name": "income elasticity of groceries",
+                    "value": 0.155,
                     "unit": "ratio",
-                    "origin": "config",
-                    "source_id": null,
-                    "fallback_level": null,
-                    "quality": "placeholder"
+                    "origin": "reference",
+                    "source_id": "fso_habe_detailed_2015_2019",
+                    "fallback_level": "exact",
+                    "quality": "official_derived"
                   },
                   {
                     "name": "your lifestyle preference",
@@ -5763,7 +5763,7 @@
                   },
                   {
                     "name": "lifestyle factor applied",
-                    "value": 1.741101,
+                    "value": 1.239708,
                     "unit": "ratio",
                     "origin": "profile",
                     "source_id": null,
@@ -5791,9 +5791,9 @@
             "values": [
               27.27,
               27.44,
-              34.44,
-              48.36,
-              48.66
+              35.86,
+              52.63,
+              52.95
             ],
             "segments": [
               {
@@ -5842,7 +5842,7 @@
               {
                 "from_month": "2029-09",
                 "to_month": "2031-12",
-                "formula": "your typical monthly amount (posterior mean) × price index × lifestyle factor (net income ratio ^ income elasticity × your lifestyle preference) × lifestyle factor 1.74 (new income ÷ your income = 4.00)",
+                "formula": "your typical monthly amount (posterior mean) × price index × lifestyle factor (net income ratio ^ income elasticity × your lifestyle preference) × lifestyle factor 1.89 (new income ÷ your income = 4.00)",
                 "inputs": [
                   {
                     "name": "your typical monthly amount (posterior mean)",
@@ -5872,13 +5872,13 @@
                     "quality": null
                   },
                   {
-                    "name": "income elasticity of pharmacy (default, not sourced)",
-                    "value": 0.4,
+                    "name": "income elasticity of pharmacy",
+                    "value": 0.461,
                     "unit": "ratio",
-                    "origin": "config",
-                    "source_id": null,
-                    "fallback_level": null,
-                    "quality": "placeholder"
+                    "origin": "reference",
+                    "source_id": "fso_habe_detailed_2015_2019",
+                    "fallback_level": "exact",
+                    "quality": "official_derived"
                   },
                   {
                     "name": "your lifestyle preference",
@@ -5900,7 +5900,7 @@
                   },
                   {
                     "name": "lifestyle factor applied",
-                    "value": 1.741101,
+                    "value": 1.89474,
                     "unit": "ratio",
                     "origin": "profile",
                     "source_id": null,
@@ -5928,9 +5928,9 @@
             "values": [
               0.0,
               0.0,
-              45.51,
-              149.79,
-              153.25
+              87.68,
+              288.57,
+              295.24
             ],
             "segments": [
               {
@@ -6015,7 +6015,7 @@
               {
                 "from_month": "2029-09",
                 "to_month": "2030-02",
-                "formula": "your typical monthly amount (posterior mean) × price index × lifestyle factor (net income ratio ^ income elasticity × your lifestyle preference) × lifestyle factor 1.74 (new income ÷ your income = 4.00) × 0.90: your spending is cut by 10 % while cash is below your emergency buffer",
+                "formula": "your typical monthly amount (posterior mean) × price index × lifestyle factor (net income ratio ^ income elasticity × your lifestyle preference) × lifestyle factor 3.35 (new income ÷ your income = 4.00) × 0.90: your spending is cut by 10 % while cash is below your emergency buffer",
                 "inputs": [
                   {
                     "name": "your typical monthly amount (posterior mean)",
@@ -6045,13 +6045,13 @@
                     "quality": null
                   },
                   {
-                    "name": "income elasticity of restaurants (default, not sourced)",
-                    "value": 0.4,
+                    "name": "income elasticity of restaurants",
+                    "value": 0.873,
                     "unit": "ratio",
-                    "origin": "config",
-                    "source_id": null,
-                    "fallback_level": null,
-                    "quality": "placeholder"
+                    "origin": "reference",
+                    "source_id": "fso_habe_detailed_2015_2019",
+                    "fallback_level": "exact",
+                    "quality": "official_derived"
                   },
                   {
                     "name": "your lifestyle preference",
@@ -6073,7 +6073,7 @@
                   },
                   {
                     "name": "lifestyle factor applied",
-                    "value": 1.741101,
+                    "value": 3.354273,
                     "unit": "ratio",
                     "origin": "profile",
                     "source_id": null,
@@ -6112,7 +6112,7 @@
               {
                 "from_month": "2030-03",
                 "to_month": "2031-12",
-                "formula": "your typical monthly amount (posterior mean) × price index × lifestyle factor (net income ratio ^ income elasticity × your lifestyle preference) × lifestyle factor 1.74 (new income ÷ your income = 4.00)",
+                "formula": "your typical monthly amount (posterior mean) × price index × lifestyle factor (net income ratio ^ income elasticity × your lifestyle preference) × lifestyle factor 3.35 (new income ÷ your income = 4.00)",
                 "inputs": [
                   {
                     "name": "your typical monthly amount (posterior mean)",
@@ -6142,13 +6142,13 @@
                     "quality": null
                   },
                   {
-                    "name": "income elasticity of restaurants (default, not sourced)",
-                    "value": 0.4,
+                    "name": "income elasticity of restaurants",
+                    "value": 0.873,
                     "unit": "ratio",
-                    "origin": "config",
-                    "source_id": null,
-                    "fallback_level": null,
-                    "quality": "placeholder"
+                    "origin": "reference",
+                    "source_id": "fso_habe_detailed_2015_2019",
+                    "fallback_level": "exact",
+                    "quality": "official_derived"
                   },
                   {
                     "name": "your lifestyle preference",
@@ -6170,7 +6170,7 @@
                   },
                   {
                     "name": "lifestyle factor applied",
-                    "value": 1.741101,
+                    "value": 3.354273,
                     "unit": "ratio",
                     "origin": "profile",
                     "source_id": null,
@@ -6198,9 +6198,9 @@
             "values": [
               0.0,
               0.0,
-              50.59,
-              166.5,
-              170.35
+              100.06,
+              329.34,
+              336.95
             ],
             "segments": [
               {
@@ -6285,7 +6285,7 @@
               {
                 "from_month": "2029-09",
                 "to_month": "2030-02",
-                "formula": "your typical monthly amount (posterior mean) × price index × lifestyle factor (net income ratio ^ income elasticity × your lifestyle preference) × lifestyle factor 1.74 (new income ÷ your income = 4.00) × 0.90: your spending is cut by 10 % while cash is below your emergency buffer",
+                "formula": "your typical monthly amount (posterior mean) × price index × lifestyle factor (net income ratio ^ income elasticity × your lifestyle preference) × lifestyle factor 3.44 (new income ÷ your income = 4.00) × 0.90: your spending is cut by 10 % while cash is below your emergency buffer",
                 "inputs": [
                   {
                     "name": "your typical monthly amount (posterior mean)",
@@ -6315,13 +6315,13 @@
                     "quality": null
                   },
                   {
-                    "name": "income elasticity of shopping (default, not sourced)",
-                    "value": 0.4,
+                    "name": "income elasticity of shopping",
+                    "value": 0.892,
                     "unit": "ratio",
-                    "origin": "config",
-                    "source_id": null,
-                    "fallback_level": null,
-                    "quality": "placeholder"
+                    "origin": "reference",
+                    "source_id": "fso_habe_detailed_2015_2019",
+                    "fallback_level": "exact",
+                    "quality": "official_derived"
                   },
                   {
                     "name": "your lifestyle preference",
@@ -6343,7 +6343,7 @@
                   },
                   {
                     "name": "lifestyle factor applied",
-                    "value": 1.741101,
+                    "value": 3.443797,
                     "unit": "ratio",
                     "origin": "profile",
                     "source_id": null,
@@ -6382,7 +6382,7 @@
               {
                 "from_month": "2030-03",
                 "to_month": "2031-12",
-                "formula": "your typical monthly amount (posterior mean) × price index × lifestyle factor (net income ratio ^ income elasticity × your lifestyle preference) × lifestyle factor 1.74 (new income ÷ your income = 4.00)",
+                "formula": "your typical monthly amount (posterior mean) × price index × lifestyle factor (net income ratio ^ income elasticity × your lifestyle preference) × lifestyle factor 3.44 (new income ÷ your income = 4.00)",
                 "inputs": [
                   {
                     "name": "your typical monthly amount (posterior mean)",
@@ -6412,13 +6412,13 @@
                     "quality": null
                   },
                   {
-                    "name": "income elasticity of shopping (default, not sourced)",
-                    "value": 0.4,
+                    "name": "income elasticity of shopping",
+                    "value": 0.892,
                     "unit": "ratio",
-                    "origin": "config",
-                    "source_id": null,
-                    "fallback_level": null,
-                    "quality": "placeholder"
+                    "origin": "reference",
+                    "source_id": "fso_habe_detailed_2015_2019",
+                    "fallback_level": "exact",
+                    "quality": "official_derived"
                   },
                   {
                     "name": "your lifestyle preference",
@@ -6440,7 +6440,7 @@
                   },
                   {
                     "name": "lifestyle factor applied",
-                    "value": 1.741101,
+                    "value": 3.443797,
                     "unit": "ratio",
                     "origin": "profile",
                     "source_id": null,
@@ -6468,9 +6468,9 @@
             "values": [
               0.0,
               0.0,
-              36.67,
-              120.7,
-              123.5
+              55.97,
+              184.23,
+              188.49
             ],
             "segments": [
               {
@@ -6555,7 +6555,7 @@
               {
                 "from_month": "2029-09",
                 "to_month": "2030-02",
-                "formula": "your typical monthly amount (posterior mean) × price index × lifestyle factor (net income ratio ^ income elasticity × your lifestyle preference) × lifestyle factor 1.74 (new income ÷ your income = 4.00) × 0.90: your spending is cut by 10 % while cash is below your emergency buffer",
+                "formula": "your typical monthly amount (posterior mean) × price index × lifestyle factor (net income ratio ^ income elasticity × your lifestyle preference) × lifestyle factor 2.66 (new income ÷ your income = 4.00) × 0.90: your spending is cut by 10 % while cash is below your emergency buffer",
                 "inputs": [
                   {
                     "name": "your typical monthly amount (posterior mean)",
@@ -6585,13 +6585,13 @@
                     "quality": null
                   },
                   {
-                    "name": "income elasticity of leisure (default, not sourced)",
-                    "value": 0.4,
+                    "name": "income elasticity of leisure",
+                    "value": 0.705,
                     "unit": "ratio",
-                    "origin": "config",
-                    "source_id": null,
-                    "fallback_level": null,
-                    "quality": "placeholder"
+                    "origin": "reference",
+                    "source_id": "fso_habe_detailed_2015_2019",
+                    "fallback_level": "exact",
+                    "quality": "official_derived"
                   },
                   {
                     "name": "your lifestyle preference",
@@ -6613,7 +6613,7 @@
                   },
                   {
                     "name": "lifestyle factor applied",
-                    "value": 1.741101,
+                    "value": 2.657372,
                     "unit": "ratio",
                     "origin": "profile",
                     "source_id": null,
@@ -6652,7 +6652,7 @@
               {
                 "from_month": "2030-03",
                 "to_month": "2031-12",
-                "formula": "your typical monthly amount (posterior mean) × price index × lifestyle factor (net income ratio ^ income elasticity × your lifestyle preference) × lifestyle factor 1.74 (new income ÷ your income = 4.00)",
+                "formula": "your typical monthly amount (posterior mean) × price index × lifestyle factor (net income ratio ^ income elasticity × your lifestyle preference) × lifestyle factor 2.66 (new income ÷ your income = 4.00)",
                 "inputs": [
                   {
                     "name": "your typical monthly amount (posterior mean)",
@@ -6682,13 +6682,13 @@
                     "quality": null
                   },
                   {
-                    "name": "income elasticity of leisure (default, not sourced)",
-                    "value": 0.4,
+                    "name": "income elasticity of leisure",
+                    "value": 0.705,
                     "unit": "ratio",
-                    "origin": "config",
-                    "source_id": null,
-                    "fallback_level": null,
-                    "quality": "placeholder"
+                    "origin": "reference",
+                    "source_id": "fso_habe_detailed_2015_2019",
+                    "fallback_level": "exact",
+                    "quality": "official_derived"
                   },
                   {
                     "name": "your lifestyle preference",
@@ -6710,7 +6710,7 @@
                   },
                   {
                     "name": "lifestyle factor applied",
-                    "value": 1.741101,
+                    "value": 2.657372,
                     "unit": "ratio",
                     "origin": "profile",
                     "source_id": null,
@@ -6739,8 +6739,8 @@
               0.0,
               0.0,
               0.0,
-              94.24,
-              99.8
+              342.11,
+              362.29
             ],
             "segments": [
               {
@@ -6825,7 +6825,7 @@
               {
                 "from_month": "2029-09",
                 "to_month": "2030-02",
-                "formula": "chance per eligible month × typical size × price index × lifestyle factor (net income ratio ^ income elasticity × your lifestyle preference) × lifestyle factor 1.74 (new income ÷ your income = 4.00) × 0.90: your spending is cut by 10 % while cash is below your emergency buffer",
+                "formula": "chance per eligible month × typical size × price index × lifestyle factor (net income ratio ^ income elasticity × your lifestyle preference) × lifestyle factor 6.32 (new income ÷ your income = 4.00) × 0.90: your spending is cut by 10 % while cash is below your emergency buffer",
                 "inputs": [
                   {
                     "name": "chance per eligible month",
@@ -6855,13 +6855,13 @@
                     "quality": null
                   },
                   {
-                    "name": "income elasticity of travel (default, not sourced)",
-                    "value": 0.4,
+                    "name": "income elasticity of travel",
+                    "value": 1.33,
                     "unit": "ratio",
-                    "origin": "config",
-                    "source_id": null,
-                    "fallback_level": null,
-                    "quality": "placeholder"
+                    "origin": "reference",
+                    "source_id": "fso_habe_detailed_2015_2019",
+                    "fallback_level": "exact",
+                    "quality": "official_derived"
                   },
                   {
                     "name": "your lifestyle preference",
@@ -6883,7 +6883,7 @@
                   },
                   {
                     "name": "lifestyle factor applied",
-                    "value": 1.741101,
+                    "value": 6.32033,
                     "unit": "ratio",
                     "origin": "profile",
                     "source_id": null,
@@ -6922,7 +6922,7 @@
               {
                 "from_month": "2030-03",
                 "to_month": "2031-12",
-                "formula": "chance per eligible month × typical size × price index × lifestyle factor (net income ratio ^ income elasticity × your lifestyle preference) × lifestyle factor 1.74 (new income ÷ your income = 4.00)",
+                "formula": "chance per eligible month × typical size × price index × lifestyle factor (net income ratio ^ income elasticity × your lifestyle preference) × lifestyle factor 6.32 (new income ÷ your income = 4.00)",
                 "inputs": [
                   {
                     "name": "chance per eligible month",
@@ -6952,13 +6952,13 @@
                     "quality": null
                   },
                   {
-                    "name": "income elasticity of travel (default, not sourced)",
-                    "value": 0.4,
+                    "name": "income elasticity of travel",
+                    "value": 1.33,
                     "unit": "ratio",
-                    "origin": "config",
-                    "source_id": null,
-                    "fallback_level": null,
-                    "quality": "placeholder"
+                    "origin": "reference",
+                    "source_id": "fso_habe_detailed_2015_2019",
+                    "fallback_level": "exact",
+                    "quality": "official_derived"
                   },
                   {
                     "name": "your lifestyle preference",
@@ -6980,7 +6980,7 @@
                   },
                   {
                     "name": "lifestyle factor applied",
-                    "value": 1.741101,
+                    "value": 6.32033,
                     "unit": "ratio",
                     "origin": "profile",
                     "source_id": null,
@@ -8168,8 +8168,8 @@
               0.0,
               0.0,
               0.0,
-              6.4,
-              21.55
+              5.03,
+              18.16
             ],
             "segments": [
               {
@@ -8207,8 +8207,8 @@
             "values": [
               158.85,
               158.85,
-              132.84,
-              0.18,
+              134.16,
+              0.85,
               0.0
             ],
             "segments": [
@@ -8274,42 +8274,42 @@
       },
       "uncertainty_breakdown": {
         "metric": "net_worth_end",
-        "total_sd_chf": 29407.44,
+        "total_sd_chf": 29524.96,
         "sources": [
           {
             "group": "salary",
             "label": "how well-paid your future job will be",
-            "sd_reduction_chf": 15316.2,
-            "share": 0.8002
+            "sd_reduction_chf": 14301.5,
+            "share": 0.7563
           },
           {
             "group": "shocks",
             "label": "unexpected events and month-to-month ups and downs",
-            "sd_reduction_chf": 2708.43,
-            "share": 0.1825
-          },
-          {
-            "group": "macro",
-            "label": "inflation, wages and markets",
-            "sd_reduction_chf": 245.69,
-            "share": 0.0173
+            "sd_reduction_chf": 3006.16,
+            "share": 0.1991
           },
           {
             "group": "habits",
             "label": "what we don't know yet about your spending and income habits",
-            "sd_reduction_chf": 0.0,
-            "share": 0.0
+            "sd_reduction_chf": 418.13,
+            "share": 0.029
+          },
+          {
+            "group": "macro",
+            "label": "inflation, wages and markets",
+            "sd_reduction_chf": 224.56,
+            "share": 0.0156
           }
         ],
-        "interaction_share": 0.0259
+        "interaction_share": 0.0293
       },
       "value_of_information": [
         {
           "id": "known_salary:grad_job_lsn",
           "label": "Knowing the salary of 'Graduate job in Lausanne'",
-          "description": "If the gross annual salary of 'Graduate job in Lausanne' were known in advance, the spread of net worth in 2031-12 would shrink by about CHF 15,300. Low end (25th percentile): CHF 81,200; high end (75th percentile): CHF 101,500 (gross per year, CHF of 2027-01).",
+          "description": "If the gross annual salary of 'Graduate job in Lausanne' were known in advance, the spread of net worth in 2031-12 would shrink by about CHF 14,300. Low end (25th percentile): CHF 81,200; high end (75th percentile): CHF 101,500 (gross per year, CHF of 2027-01).",
           "metric": "net_worth_end",
-          "sd_reduction_chf": 15316.2,
+          "sd_reduction_chf": 14301.5,
           "goal_probability_ranges": []
         },
         {
@@ -8322,13 +8322,13 @@
         }
       ],
       "text": {
-        "headline": "Median net worth in 2031-12: CHF 53,000 (90 % of simulated futures between CHF 8,280 and CHF 103,600). In >99 % of simulated futures some spending could not be financed within the credit limit (a funding gap, e.g. family support or a study loan, counted as debt): median CHF 27,800 among those futures.",
+        "headline": "Median net worth in 2031-12: CHF 40,400 (90 % of simulated futures between CHF -4,050 and CHF 91,800). In >99 % of simulated futures some spending could not be financed within the credit limit (a funding gap, e.g. family support or a study loan, counted as debt): median CHF 27,800 among those futures.",
         "goal_lines": [
           "Chance of reaching 'Emergency savings' by 2029-12: <1 %.",
           "'Career transition' (2032-12) is after the end of this simulation."
         ],
-        "comparison": "Compared with changing nothing: median difference CHF 124,800; better in >99 % of futures.",
-        "uncertainty": "Largest source of uncertainty: how well-paid your future job will be (80 %)."
+        "comparison": "Compared with changing nothing: median difference CHF 112,600; better in >99 % of futures.",
+        "uncertainty": "Largest source of uncertainty: how well-paid your future job will be (76 %)."
       }
     },
     {
@@ -8378,37 +8378,37 @@
           "p5": [
             -16899.96,
             -16899.96,
-            -10902.66,
-            12502.14,
-            40007.11
+            -11782.33,
+            4837.29,
+            26600.26
           ],
           "p25": [
             -16899.96,
             -16899.96,
-            -7005.9,
-            28815.46,
-            66383.73
+            -7850.25,
+            21509.56,
+            53015.53
           ],
           "p50": [
             -16899.96,
             -16899.96,
-            -4026.61,
-            40320.63,
-            87096.96
+            -4895.65,
+            34052.69,
+            74265.49
           ],
           "p75": [
             -16899.96,
             -16899.96,
-            -1167.86,
-            52201.74,
-            108881.49
+            -2065.98,
+            45337.16,
+            95652.12
           ],
           "p95": [
             -16899.96,
             -16899.96,
-            3725.54,
-            71824.93,
-            144252.94
+            2895.91,
+            65272.56,
+            131335.52
           ]
         },
         "investments": {
@@ -8452,131 +8452,131 @@
           "p5": [
             8465.65,
             17501.44,
-            23137.07,
-            23137.07,
+            23131.78,
+            23159.8,
             23159.8
           ],
           "p25": [
             9594.2,
             19415.29,
             25741.31,
-            25759.22,
-            25762.9
+            25773.07,
+            25773.62
           ],
           "p50": [
             10485.57,
             20898.97,
-            27721.16,
-            27761.13,
-            27784.81
+            27717.7,
+            27787.66,
+            27803.22
           ],
           "p75": [
             11635.91,
             22612.53,
-            29780.1,
-            29837.27,
-            29862.99
+            29762.75,
+            29866.0,
+            29889.69
           ],
           "p95": [
             13766.31,
             25822.97,
-            33686.74,
-            33764.73,
-            33802.64
+            33649.78,
+            33842.87,
+            33984.99
           ]
         },
         "net_worth": {
           "p5": [
             -30666.27,
             -42718.85,
-            -40949.33,
-            -16333.86,
-            12174.1
+            -41568.05,
+            -24364.3,
+            -3139.65
           ],
           "p25": [
             -28530.55,
             -39493.01,
-            -35601.16,
-            219.92,
-            38513.46
+            -36436.37,
+            -6416.18,
+            25530.06
           ],
           "p50": [
             -27348.82,
             -37736.86,
-            -32005.03,
-            12668.29,
-            59668.53
+            -32821.43,
+            5774.75,
+            46758.05
           ],
           "p75": [
             -26413.91,
             -36234.14,
-            -28138.2,
-            24554.11,
-            80621.07
+            -28952.43,
+            17984.35,
+            68167.63
           ],
           "p95": [
             -25071.05,
             -34065.17,
-            -22649.67,
-            44275.37,
-            115967.91
+            -23510.24,
+            38176.89,
+            103731.59
           ]
         },
         "liquid": {
           "p5": [
             -16899.96,
             -16899.96,
-            -10902.66,
-            12502.14,
-            40007.11
+            -11782.33,
+            4837.29,
+            26600.26
           ],
           "p25": [
             -16899.96,
             -16899.96,
-            -7005.9,
-            28815.46,
-            66383.73
+            -7850.25,
+            21509.56,
+            53015.53
           ],
           "p50": [
             -16899.96,
             -16899.96,
-            -4026.61,
-            40320.63,
-            87096.96
+            -4895.65,
+            34052.69,
+            74265.49
           ],
           "p75": [
             -16899.96,
             -16899.96,
-            -1167.86,
-            52201.74,
-            108881.49
+            -2065.98,
+            45337.16,
+            95652.12
           ],
           "p95": [
             -16899.96,
             -16899.96,
-            3725.54,
-            71824.93,
-            144252.94
+            2895.91,
+            65272.56,
+            131335.52
           ]
         }
       },
       "summary": {
         "net_worth_end": {
-          "p5": 12174.1,
-          "p25": 38513.46,
-          "p50": 59668.53,
-          "p75": 80621.07,
-          "p95": 115967.91
+          "p5": -3139.65,
+          "p25": 25530.06,
+          "p50": 46758.05,
+          "p75": 68167.63,
+          "p95": 103731.59
         },
         "net_worth_end_real": {
-          "p5": 11695.0,
-          "p25": 37106.83,
-          "p50": 58007.63,
-          "p75": 78609.52,
-          "p95": 113704.68
+          "p5": -2975.36,
+          "p25": 24657.32,
+          "p50": 45202.58,
+          "p75": 65957.95,
+          "p95": 100919.06
         },
         "p_cash_negative_ever": 1.0,
-        "p_cash_negative_end": 0.0005,
+        "p_cash_negative_end": 0.0025,
         "median_months_cash_negative": 37.0,
         "cash_low_p5": -16899.96,
         "goals": [
@@ -8600,7 +8600,7 @@
           }
         ],
         "delta_vs_baseline": {
-          "net_worth_end_median_difference": 131317.63,
+          "net_worth_end_median_difference": 118301.49,
           "p_better_than_baseline": 0.9995,
           "goal_probability_differences": [
             {
@@ -8615,15 +8615,15 @@
           "shock": "job_loss",
           "label": "Job loss",
           "share_of_paths": 0.1745,
-          "net_worth_end_median_with": 48985.66,
-          "net_worth_end_median_without": 62340.79
+          "net_worth_end_median_with": 35579.76,
+          "net_worth_end_median_without": 49667.55
         },
         {
           "shock": "high_unexpected_expenses",
           "label": "Many unexpected expenses",
           "share_of_paths": 0.25,
-          "net_worth_end_median_with": 52823.41,
-          "net_worth_end_median_without": 61486.75
+          "net_worth_end_median_with": 40137.11,
+          "net_worth_end_median_without": 48851.98
         }
       ],
       "worst_decile_drivers": [
@@ -8631,8 +8631,8 @@
           "driver": "months_unemployed",
           "label": "months without a job",
           "unit": "months",
-          "worst_10_mean": 1.89,
-          "other_90_mean": 0.496111
+          "worst_10_mean": 1.845,
+          "other_90_mean": 0.501111
         },
         {
           "driver": "job_loss_occurred",
@@ -8645,29 +8645,29 @@
           "driver": "unexpected_total_chf",
           "label": "unexpected expenses",
           "unit": "CHF",
-          "worst_10_mean": 8262.58,
-          "other_90_mean": 6965.56
+          "worst_10_mean": 8334.56,
+          "other_90_mean": 6957.57
         },
         {
           "driver": "avg_inflation",
           "label": "average yearly inflation",
           "unit": "fraction/year",
-          "worst_10_mean": 0.006978,
-          "other_90_mean": 0.006153
+          "worst_10_mean": 0.006869,
+          "other_90_mean": 0.006165
         },
         {
           "driver": "avg_investment_return",
           "label": "average yearly investment return",
           "unit": "fraction/year",
-          "worst_10_mean": 0.063816,
-          "other_90_mean": 0.06272
+          "worst_10_mean": 0.061953,
+          "other_90_mean": 0.062927
         },
         {
           "driver": "salary_z:job1",
           "label": "how well-paid your first job turns out (above 0 = better than typical)",
           "unit": "standard deviations",
-          "worst_10_mean": -1.622267,
-          "other_90_mean": 0.153385
+          "worst_10_mean": -1.541887,
+          "other_90_mean": 0.144454
         }
       ],
       "expected_path": {
@@ -8682,16 +8682,16 @@
           "cash": [
             -16899.96,
             -16899.96,
-            -4185.93,
-            40144.87,
-            87854.98
+            -4950.84,
+            33757.53,
+            75562.75
           ],
           "net_worth": [
             -27473.18,
             -37864.18,
-            -31971.55,
-            12359.25,
-            60069.36
+            -32736.47,
+            5971.91,
+            47777.13
           ]
         },
         "line_items": [
@@ -9048,14 +9048,14 @@
             "values": [
               76.36,
               76.82,
-              77.29,
-              77.76,
-              78.24
+              84.38,
+              99.11,
+              99.72
             ],
             "segments": [
               {
                 "from_month": "2027-01",
-                "to_month": "2031-12",
+                "to_month": "2029-08",
                 "formula": "your own typical monthly amount × price index (your place and housing are unchanged)",
                 "inputs": [
                   {
@@ -9095,6 +9095,40 @@
                     "quality": "official_derived"
                   }
                 ]
+              },
+              {
+                "from_month": "2029-09",
+                "to_month": "2031-12",
+                "formula": "reference transport price for the new context × your personal factor × price index",
+                "inputs": [
+                  {
+                    "name": "reference local transport pass (zurich)",
+                    "value": 90.72302,
+                    "unit": "CHF/month",
+                    "origin": "reference",
+                    "source_id": "zvv_tarif_2026",
+                    "fallback_level": "city",
+                    "quality": "estimate"
+                  },
+                  {
+                    "name": "your personal factor (own level ÷ reference level)",
+                    "value": 1.07044,
+                    "unit": "ratio",
+                    "origin": "profile",
+                    "source_id": null,
+                    "fallback_level": null,
+                    "quality": null
+                  },
+                  {
+                    "name": "long-run inflation (mean)",
+                    "value": 0.006115,
+                    "unit": "fraction/year",
+                    "origin": "reference",
+                    "source_id": "fso_cpi_2025",
+                    "fallback_level": "exact",
+                    "quality": "official_derived"
+                  }
+                ]
               }
             ]
           },
@@ -9106,9 +9140,9 @@
             "values": [
               48.01,
               48.3,
-              60.63,
-              85.13,
-              85.65
+              55.1,
+              68.48,
+              68.9
             ],
             "segments": [
               {
@@ -9157,7 +9191,7 @@
               {
                 "from_month": "2029-09",
                 "to_month": "2031-12",
-                "formula": "your typical monthly amount (posterior mean) × price index × lifestyle factor (net income ratio ^ income elasticity × your lifestyle preference) × lifestyle factor 1.74 (new income ÷ your income = 4.00)",
+                "formula": "your typical monthly amount (posterior mean) × price index × lifestyle factor (net income ratio ^ income elasticity × your lifestyle preference) × lifestyle factor 1.40 (new income ÷ your income = 4.00)",
                 "inputs": [
                   {
                     "name": "your typical monthly amount (posterior mean)",
@@ -9187,13 +9221,13 @@
                     "quality": null
                   },
                   {
-                    "name": "income elasticity of mobile and internet (default, not sourced)",
-                    "value": 0.4,
+                    "name": "income elasticity of mobile and internet",
+                    "value": 0.243,
                     "unit": "ratio",
-                    "origin": "config",
-                    "source_id": null,
-                    "fallback_level": null,
-                    "quality": "placeholder"
+                    "origin": "reference",
+                    "source_id": "fso_habe_detailed_2015_2019",
+                    "fallback_level": "exact",
+                    "quality": "official_derived"
                   },
                   {
                     "name": "your lifestyle preference",
@@ -9215,7 +9249,7 @@
                   },
                   {
                     "name": "lifestyle factor applied",
-                    "value": 1.741101,
+                    "value": 1.400556,
                     "unit": "ratio",
                     "origin": "profile",
                     "source_id": null,
@@ -9243,9 +9277,9 @@
             "values": [
               94.97,
               95.55,
-              119.93,
-              168.4,
-              169.43
+              113.78,
+              149.89,
+              150.8
             ],
             "segments": [
               {
@@ -9294,7 +9328,7 @@
               {
                 "from_month": "2029-09",
                 "to_month": "2031-12",
-                "formula": "your typical monthly amount (posterior mean) × price index × lifestyle factor (net income ratio ^ income elasticity × your lifestyle preference) × lifestyle factor 1.74 (new income ÷ your income = 4.00)",
+                "formula": "your typical monthly amount (posterior mean) × price index × lifestyle factor (net income ratio ^ income elasticity × your lifestyle preference) × lifestyle factor 1.55 (new income ÷ your income = 4.00)",
                 "inputs": [
                   {
                     "name": "your typical monthly amount (posterior mean)",
@@ -9324,13 +9358,13 @@
                     "quality": null
                   },
                   {
-                    "name": "income elasticity of utilities (default, not sourced)",
-                    "value": 0.4,
+                    "name": "income elasticity of utilities",
+                    "value": 0.316,
                     "unit": "ratio",
-                    "origin": "config",
-                    "source_id": null,
-                    "fallback_level": null,
-                    "quality": "placeholder"
+                    "origin": "reference",
+                    "source_id": "fso_habe_detailed_2015_2019",
+                    "fallback_level": "exact",
+                    "quality": "official_derived"
                   },
                   {
                     "name": "your lifestyle preference",
@@ -9352,7 +9386,7 @@
                   },
                   {
                     "name": "lifestyle factor applied",
-                    "value": 1.741101,
+                    "value": 1.549712,
                     "unit": "ratio",
                     "origin": "profile",
                     "source_id": null,
@@ -9380,9 +9414,9 @@
             "values": [
               268.51,
               270.15,
-              339.09,
-              476.13,
-              479.05
+              293.57,
+              339.02,
+              341.09
             ],
             "segments": [
               {
@@ -9431,7 +9465,7 @@
               {
                 "from_month": "2029-09",
                 "to_month": "2031-12",
-                "formula": "your typical monthly amount (posterior mean) × price index × lifestyle factor (net income ratio ^ income elasticity × your lifestyle preference) × lifestyle factor 1.74 (new income ÷ your income = 4.00)",
+                "formula": "your typical monthly amount (posterior mean) × price index × lifestyle factor (net income ratio ^ income elasticity × your lifestyle preference) × lifestyle factor 1.24 (new income ÷ your income = 4.00)",
                 "inputs": [
                   {
                     "name": "your typical monthly amount (posterior mean)",
@@ -9461,13 +9495,13 @@
                     "quality": null
                   },
                   {
-                    "name": "income elasticity of groceries (default, not sourced)",
-                    "value": 0.4,
+                    "name": "income elasticity of groceries",
+                    "value": 0.155,
                     "unit": "ratio",
-                    "origin": "config",
-                    "source_id": null,
-                    "fallback_level": null,
-                    "quality": "placeholder"
+                    "origin": "reference",
+                    "source_id": "fso_habe_detailed_2015_2019",
+                    "fallback_level": "exact",
+                    "quality": "official_derived"
                   },
                   {
                     "name": "your lifestyle preference",
@@ -9489,7 +9523,7 @@
                   },
                   {
                     "name": "lifestyle factor applied",
-                    "value": 1.741101,
+                    "value": 1.239708,
                     "unit": "ratio",
                     "origin": "profile",
                     "source_id": null,
@@ -9517,9 +9551,9 @@
             "values": [
               27.27,
               27.44,
-              34.44,
-              48.36,
-              48.66
+              35.86,
+              52.63,
+              52.95
             ],
             "segments": [
               {
@@ -9568,7 +9602,7 @@
               {
                 "from_month": "2029-09",
                 "to_month": "2031-12",
-                "formula": "your typical monthly amount (posterior mean) × price index × lifestyle factor (net income ratio ^ income elasticity × your lifestyle preference) × lifestyle factor 1.74 (new income ÷ your income = 4.00)",
+                "formula": "your typical monthly amount (posterior mean) × price index × lifestyle factor (net income ratio ^ income elasticity × your lifestyle preference) × lifestyle factor 1.89 (new income ÷ your income = 4.00)",
                 "inputs": [
                   {
                     "name": "your typical monthly amount (posterior mean)",
@@ -9598,13 +9632,13 @@
                     "quality": null
                   },
                   {
-                    "name": "income elasticity of pharmacy (default, not sourced)",
-                    "value": 0.4,
+                    "name": "income elasticity of pharmacy",
+                    "value": 0.461,
                     "unit": "ratio",
-                    "origin": "config",
-                    "source_id": null,
-                    "fallback_level": null,
-                    "quality": "placeholder"
+                    "origin": "reference",
+                    "source_id": "fso_habe_detailed_2015_2019",
+                    "fallback_level": "exact",
+                    "quality": "official_derived"
                   },
                   {
                     "name": "your lifestyle preference",
@@ -9626,7 +9660,7 @@
                   },
                   {
                     "name": "lifestyle factor applied",
-                    "value": 1.741101,
+                    "value": 1.89474,
                     "unit": "ratio",
                     "origin": "profile",
                     "source_id": null,
@@ -9654,9 +9688,9 @@
             "values": [
               0.0,
               0.0,
-              45.51,
-              149.79,
-              153.25
+              87.68,
+              288.57,
+              295.24
             ],
             "segments": [
               {
@@ -9741,7 +9775,7 @@
               {
                 "from_month": "2029-09",
                 "to_month": "2030-02",
-                "formula": "your typical monthly amount (posterior mean) × price index × lifestyle factor (net income ratio ^ income elasticity × your lifestyle preference) × lifestyle factor 1.74 (new income ÷ your income = 4.00) × 0.90: your spending is cut by 10 % while cash is below your emergency buffer",
+                "formula": "your typical monthly amount (posterior mean) × price index × lifestyle factor (net income ratio ^ income elasticity × your lifestyle preference) × lifestyle factor 3.35 (new income ÷ your income = 4.00) × 0.90: your spending is cut by 10 % while cash is below your emergency buffer",
                 "inputs": [
                   {
                     "name": "your typical monthly amount (posterior mean)",
@@ -9771,13 +9805,13 @@
                     "quality": null
                   },
                   {
-                    "name": "income elasticity of restaurants (default, not sourced)",
-                    "value": 0.4,
+                    "name": "income elasticity of restaurants",
+                    "value": 0.873,
                     "unit": "ratio",
-                    "origin": "config",
-                    "source_id": null,
-                    "fallback_level": null,
-                    "quality": "placeholder"
+                    "origin": "reference",
+                    "source_id": "fso_habe_detailed_2015_2019",
+                    "fallback_level": "exact",
+                    "quality": "official_derived"
                   },
                   {
                     "name": "your lifestyle preference",
@@ -9799,7 +9833,7 @@
                   },
                   {
                     "name": "lifestyle factor applied",
-                    "value": 1.741101,
+                    "value": 3.354273,
                     "unit": "ratio",
                     "origin": "profile",
                     "source_id": null,
@@ -9838,7 +9872,7 @@
               {
                 "from_month": "2030-03",
                 "to_month": "2031-12",
-                "formula": "your typical monthly amount (posterior mean) × price index × lifestyle factor (net income ratio ^ income elasticity × your lifestyle preference) × lifestyle factor 1.74 (new income ÷ your income = 4.00)",
+                "formula": "your typical monthly amount (posterior mean) × price index × lifestyle factor (net income ratio ^ income elasticity × your lifestyle preference) × lifestyle factor 3.35 (new income ÷ your income = 4.00)",
                 "inputs": [
                   {
                     "name": "your typical monthly amount (posterior mean)",
@@ -9868,13 +9902,13 @@
                     "quality": null
                   },
                   {
-                    "name": "income elasticity of restaurants (default, not sourced)",
-                    "value": 0.4,
+                    "name": "income elasticity of restaurants",
+                    "value": 0.873,
                     "unit": "ratio",
-                    "origin": "config",
-                    "source_id": null,
-                    "fallback_level": null,
-                    "quality": "placeholder"
+                    "origin": "reference",
+                    "source_id": "fso_habe_detailed_2015_2019",
+                    "fallback_level": "exact",
+                    "quality": "official_derived"
                   },
                   {
                     "name": "your lifestyle preference",
@@ -9896,7 +9930,7 @@
                   },
                   {
                     "name": "lifestyle factor applied",
-                    "value": 1.741101,
+                    "value": 3.354273,
                     "unit": "ratio",
                     "origin": "profile",
                     "source_id": null,
@@ -9924,9 +9958,9 @@
             "values": [
               0.0,
               0.0,
-              50.59,
-              166.5,
-              170.35
+              100.06,
+              329.34,
+              336.95
             ],
             "segments": [
               {
@@ -10011,7 +10045,7 @@
               {
                 "from_month": "2029-09",
                 "to_month": "2030-02",
-                "formula": "your typical monthly amount (posterior mean) × price index × lifestyle factor (net income ratio ^ income elasticity × your lifestyle preference) × lifestyle factor 1.74 (new income ÷ your income = 4.00) × 0.90: your spending is cut by 10 % while cash is below your emergency buffer",
+                "formula": "your typical monthly amount (posterior mean) × price index × lifestyle factor (net income ratio ^ income elasticity × your lifestyle preference) × lifestyle factor 3.44 (new income ÷ your income = 4.00) × 0.90: your spending is cut by 10 % while cash is below your emergency buffer",
                 "inputs": [
                   {
                     "name": "your typical monthly amount (posterior mean)",
@@ -10041,13 +10075,13 @@
                     "quality": null
                   },
                   {
-                    "name": "income elasticity of shopping (default, not sourced)",
-                    "value": 0.4,
+                    "name": "income elasticity of shopping",
+                    "value": 0.892,
                     "unit": "ratio",
-                    "origin": "config",
-                    "source_id": null,
-                    "fallback_level": null,
-                    "quality": "placeholder"
+                    "origin": "reference",
+                    "source_id": "fso_habe_detailed_2015_2019",
+                    "fallback_level": "exact",
+                    "quality": "official_derived"
                   },
                   {
                     "name": "your lifestyle preference",
@@ -10069,7 +10103,7 @@
                   },
                   {
                     "name": "lifestyle factor applied",
-                    "value": 1.741101,
+                    "value": 3.443797,
                     "unit": "ratio",
                     "origin": "profile",
                     "source_id": null,
@@ -10108,7 +10142,7 @@
               {
                 "from_month": "2030-03",
                 "to_month": "2031-12",
-                "formula": "your typical monthly amount (posterior mean) × price index × lifestyle factor (net income ratio ^ income elasticity × your lifestyle preference) × lifestyle factor 1.74 (new income ÷ your income = 4.00)",
+                "formula": "your typical monthly amount (posterior mean) × price index × lifestyle factor (net income ratio ^ income elasticity × your lifestyle preference) × lifestyle factor 3.44 (new income ÷ your income = 4.00)",
                 "inputs": [
                   {
                     "name": "your typical monthly amount (posterior mean)",
@@ -10138,13 +10172,13 @@
                     "quality": null
                   },
                   {
-                    "name": "income elasticity of shopping (default, not sourced)",
-                    "value": 0.4,
+                    "name": "income elasticity of shopping",
+                    "value": 0.892,
                     "unit": "ratio",
-                    "origin": "config",
-                    "source_id": null,
-                    "fallback_level": null,
-                    "quality": "placeholder"
+                    "origin": "reference",
+                    "source_id": "fso_habe_detailed_2015_2019",
+                    "fallback_level": "exact",
+                    "quality": "official_derived"
                   },
                   {
                     "name": "your lifestyle preference",
@@ -10166,7 +10200,7 @@
                   },
                   {
                     "name": "lifestyle factor applied",
-                    "value": 1.741101,
+                    "value": 3.443797,
                     "unit": "ratio",
                     "origin": "profile",
                     "source_id": null,
@@ -10194,9 +10228,9 @@
             "values": [
               0.0,
               0.0,
-              36.67,
-              120.7,
-              123.5
+              55.97,
+              184.23,
+              188.49
             ],
             "segments": [
               {
@@ -10281,7 +10315,7 @@
               {
                 "from_month": "2029-09",
                 "to_month": "2030-02",
-                "formula": "your typical monthly amount (posterior mean) × price index × lifestyle factor (net income ratio ^ income elasticity × your lifestyle preference) × lifestyle factor 1.74 (new income ÷ your income = 4.00) × 0.90: your spending is cut by 10 % while cash is below your emergency buffer",
+                "formula": "your typical monthly amount (posterior mean) × price index × lifestyle factor (net income ratio ^ income elasticity × your lifestyle preference) × lifestyle factor 2.66 (new income ÷ your income = 4.00) × 0.90: your spending is cut by 10 % while cash is below your emergency buffer",
                 "inputs": [
                   {
                     "name": "your typical monthly amount (posterior mean)",
@@ -10311,13 +10345,13 @@
                     "quality": null
                   },
                   {
-                    "name": "income elasticity of leisure (default, not sourced)",
-                    "value": 0.4,
+                    "name": "income elasticity of leisure",
+                    "value": 0.705,
                     "unit": "ratio",
-                    "origin": "config",
-                    "source_id": null,
-                    "fallback_level": null,
-                    "quality": "placeholder"
+                    "origin": "reference",
+                    "source_id": "fso_habe_detailed_2015_2019",
+                    "fallback_level": "exact",
+                    "quality": "official_derived"
                   },
                   {
                     "name": "your lifestyle preference",
@@ -10339,7 +10373,7 @@
                   },
                   {
                     "name": "lifestyle factor applied",
-                    "value": 1.741101,
+                    "value": 2.657372,
                     "unit": "ratio",
                     "origin": "profile",
                     "source_id": null,
@@ -10378,7 +10412,7 @@
               {
                 "from_month": "2030-03",
                 "to_month": "2031-12",
-                "formula": "your typical monthly amount (posterior mean) × price index × lifestyle factor (net income ratio ^ income elasticity × your lifestyle preference) × lifestyle factor 1.74 (new income ÷ your income = 4.00)",
+                "formula": "your typical monthly amount (posterior mean) × price index × lifestyle factor (net income ratio ^ income elasticity × your lifestyle preference) × lifestyle factor 2.66 (new income ÷ your income = 4.00)",
                 "inputs": [
                   {
                     "name": "your typical monthly amount (posterior mean)",
@@ -10408,13 +10442,13 @@
                     "quality": null
                   },
                   {
-                    "name": "income elasticity of leisure (default, not sourced)",
-                    "value": 0.4,
+                    "name": "income elasticity of leisure",
+                    "value": 0.705,
                     "unit": "ratio",
-                    "origin": "config",
-                    "source_id": null,
-                    "fallback_level": null,
-                    "quality": "placeholder"
+                    "origin": "reference",
+                    "source_id": "fso_habe_detailed_2015_2019",
+                    "fallback_level": "exact",
+                    "quality": "official_derived"
                   },
                   {
                     "name": "your lifestyle preference",
@@ -10436,7 +10470,7 @@
                   },
                   {
                     "name": "lifestyle factor applied",
-                    "value": 1.741101,
+                    "value": 2.657372,
                     "unit": "ratio",
                     "origin": "profile",
                     "source_id": null,
@@ -10465,8 +10499,8 @@
               0.0,
               0.0,
               0.0,
-              94.24,
-              99.8
+              342.11,
+              362.29
             ],
             "segments": [
               {
@@ -10551,7 +10585,7 @@
               {
                 "from_month": "2029-09",
                 "to_month": "2030-02",
-                "formula": "chance per eligible month × typical size × price index × lifestyle factor (net income ratio ^ income elasticity × your lifestyle preference) × lifestyle factor 1.74 (new income ÷ your income = 4.00) × 0.90: your spending is cut by 10 % while cash is below your emergency buffer",
+                "formula": "chance per eligible month × typical size × price index × lifestyle factor (net income ratio ^ income elasticity × your lifestyle preference) × lifestyle factor 6.32 (new income ÷ your income = 4.00) × 0.90: your spending is cut by 10 % while cash is below your emergency buffer",
                 "inputs": [
                   {
                     "name": "chance per eligible month",
@@ -10581,13 +10615,13 @@
                     "quality": null
                   },
                   {
-                    "name": "income elasticity of travel (default, not sourced)",
-                    "value": 0.4,
+                    "name": "income elasticity of travel",
+                    "value": 1.33,
                     "unit": "ratio",
-                    "origin": "config",
-                    "source_id": null,
-                    "fallback_level": null,
-                    "quality": "placeholder"
+                    "origin": "reference",
+                    "source_id": "fso_habe_detailed_2015_2019",
+                    "fallback_level": "exact",
+                    "quality": "official_derived"
                   },
                   {
                     "name": "your lifestyle preference",
@@ -10609,7 +10643,7 @@
                   },
                   {
                     "name": "lifestyle factor applied",
-                    "value": 1.741101,
+                    "value": 6.32033,
                     "unit": "ratio",
                     "origin": "profile",
                     "source_id": null,
@@ -10648,7 +10682,7 @@
               {
                 "from_month": "2030-03",
                 "to_month": "2031-12",
-                "formula": "chance per eligible month × typical size × price index × lifestyle factor (net income ratio ^ income elasticity × your lifestyle preference) × lifestyle factor 1.74 (new income ÷ your income = 4.00)",
+                "formula": "chance per eligible month × typical size × price index × lifestyle factor (net income ratio ^ income elasticity × your lifestyle preference) × lifestyle factor 6.32 (new income ÷ your income = 4.00)",
                 "inputs": [
                   {
                     "name": "chance per eligible month",
@@ -10678,13 +10712,13 @@
                     "quality": null
                   },
                   {
-                    "name": "income elasticity of travel (default, not sourced)",
-                    "value": 0.4,
+                    "name": "income elasticity of travel",
+                    "value": 1.33,
                     "unit": "ratio",
-                    "origin": "config",
-                    "source_id": null,
-                    "fallback_level": null,
-                    "quality": "placeholder"
+                    "origin": "reference",
+                    "source_id": "fso_habe_detailed_2015_2019",
+                    "fallback_level": "exact",
+                    "quality": "official_derived"
                   },
                   {
                     "name": "your lifestyle preference",
@@ -10706,7 +10740,7 @@
                   },
                   {
                     "name": "lifestyle factor applied",
-                    "value": 1.741101,
+                    "value": 6.32033,
                     "unit": "ratio",
                     "origin": "profile",
                     "source_id": null,
@@ -11934,8 +11968,8 @@
               0.0,
               0.0,
               0.0,
-              6.91,
-              23.38
+              5.47,
+              19.81
             ],
             "segments": [
               {
@@ -11973,8 +12007,8 @@
             "values": [
               158.85,
               158.85,
-              135.87,
-              0.41,
+              137.36,
+              1.17,
               0.0
             ],
             "segments": [
@@ -12040,42 +12074,42 @@
       },
       "uncertainty_breakdown": {
         "metric": "net_worth_end",
-        "total_sd_chf": 32975.19,
+        "total_sd_chf": 33134.77,
         "sources": [
           {
             "group": "salary",
             "label": "how well-paid your future job will be",
-            "sd_reduction_chf": 19002.55,
-            "share": 0.8439
+            "sd_reduction_chf": 18024.46,
+            "share": 0.8102
           },
           {
             "group": "shocks",
             "label": "unexpected events and month-to-month ups and downs",
-            "sd_reduction_chf": 2327.18,
-            "share": 0.1401
-          },
-          {
-            "group": "macro",
-            "label": "inflation, wages and markets",
-            "sd_reduction_chf": 258.98,
-            "share": 0.0161
+            "sd_reduction_chf": 2531.81,
+            "share": 0.1503
           },
           {
             "group": "habits",
             "label": "what we don't know yet about your spending and income habits",
-            "sd_reduction_chf": 0.0,
-            "share": 0.0
+            "sd_reduction_chf": 407.21,
+            "share": 0.025
+          },
+          {
+            "group": "macro",
+            "label": "inflation, wages and markets",
+            "sd_reduction_chf": 235.41,
+            "share": 0.0145
           }
         ],
-        "interaction_share": 0.0163
+        "interaction_share": 0.0224
       },
       "value_of_information": [
         {
           "id": "known_salary:grad_job_zh",
           "label": "Knowing the salary of 'Graduate job in Zurich'",
-          "description": "If the gross annual salary of 'Graduate job in Zurich' were known in advance, the spread of net worth in 2031-12 would shrink by about CHF 19,000. Low end (25th percentile): CHF 86,400; high end (75th percentile): CHF 108,000 (gross per year, CHF of 2027-01).",
+          "description": "If the gross annual salary of 'Graduate job in Zurich' were known in advance, the spread of net worth in 2031-12 would shrink by about CHF 18,000. Low end (25th percentile): CHF 86,400; high end (75th percentile): CHF 108,000 (gross per year, CHF of 2027-01).",
           "metric": "net_worth_end",
-          "sd_reduction_chf": 19002.55,
+          "sd_reduction_chf": 18024.46,
           "goal_probability_ranges": []
         },
         {
@@ -12088,13 +12122,13 @@
         }
       ],
       "text": {
-        "headline": "Median net worth in 2031-12: CHF 59,700 (90 % of simulated futures between CHF 12,200 and CHF 116,000). In >99 % of simulated futures some spending could not be financed within the credit limit (a funding gap, e.g. family support or a study loan, counted as debt): median CHF 27,800 among those futures.",
+        "headline": "Median net worth in 2031-12: CHF 46,800 (90 % of simulated futures between CHF -3,140 and CHF 103,700). In >99 % of simulated futures some spending could not be financed within the credit limit (a funding gap, e.g. family support or a study loan, counted as debt): median CHF 27,800 among those futures.",
         "goal_lines": [
           "Chance of reaching 'Emergency savings' by 2029-12: <1 %.",
           "'Career transition' (2032-12) is after the end of this simulation."
         ],
-        "comparison": "Compared with changing nothing: median difference CHF 131,300; better in >99 % of futures.",
-        "uncertainty": "Largest source of uncertainty: how well-paid your future job will be (84 %)."
+        "comparison": "Compared with changing nothing: median difference CHF 118,300; better in >99 % of futures.",
+        "uncertainty": "Largest source of uncertainty: how well-paid your future job will be (81 %)."
       }
     }
   ],
@@ -12198,6 +12232,13 @@
       "license": "FSO terms of use (https://www.bfs.admin.ch/de/nutzungsbedingungen): free use, source attribution required (author, title, link), commercial use permitted"
     },
     {
+      "source_id": "fso_habe_detailed_2015_2019",
+      "citation": "Federal Statistical Office (FSO/BFS) — Household Budget Survey (HABE): detailed household expenditure by income class (all tables 2015-2019; sheets 12 all households and 22 single-person households under 65, tables T20.02.01.02.12 and T20.02.01.02.22) (je-d-20.02.01.02_2015-19) — CH — 2015-2017 (income-class tables, revised weighting model), published 2021-11-23 — Retrieved 2026-12-03 — https://www.bfs.admin.ch/bfs/en/home/statistics/catalogues-databases.assetdetail.20024451.html — FSO terms of use (https://www.bfs.admin.ch/de/nutzungsbedingungen): free use, source attribution required (author, title, link), commercial use permitted",
+      "url": "https://www.bfs.admin.ch/bfs/en/home/statistics/catalogues-databases.assetdetail.20024451.html",
+      "quality": "official_derived",
+      "license": "FSO terms of use (https://www.bfs.admin.ch/de/nutzungsbedingungen): free use, source attribution required (author, title, link), commercial use permitted"
+    },
+    {
       "source_id": "fso_lse_monthly_wage_2024",
       "citation": "Federal Statistical Office (FSO/BFS) — Swiss Earnings Structure Survey (LSE): monthly gross wage by great region, occupational group, age and sex, median and other percentiles (px-x-0304010000_205) — Switzerland and 7 great regions — 2024 — Retrieved 2026-12-03 — https://www.bfs.admin.ch/asset/de/px-x-0304010000_205 — FSO terms of use (https://www.bfs.admin.ch/de/nutzungsbedingungen): free use, source attribution required (author, title, link), commercial use permitted",
       "url": "https://www.bfs.admin.ch/asset/de/px-x-0304010000_205",
@@ -12259,6 +12300,13 @@
       "url": "https://www.bilanz.ch/invest/immobilien/mietpreise-schweiz-2026-umzug-kann-bis-zu-50-teurer-werden/zfw7m94",
       "quality": "estimate",
       "license": "Press article, copyright Bilanz; only figures cited"
+    },
+    {
+      "source_id": "zvv_tarif_2026",
+      "citation": "Zuercher Verkehrsverbund (ZVV) — NetzPass Monats- und Jahresabo; Preise ab 13.12.2026 (Verbundtarif) — Canton of Zurich (zones 110 Zurich, 120 Winterthur) — until 2026-12-12 and from 2026-12-13 — Retrieved 2026-12-03 — https://www.zvv.ch/de/abos-und-tickets/abos/monats-und-jahresabo.html — Operator tariff publication, no licence stated; only prices are cited, raw page not stored",
+      "url": "https://www.zvv.ch/de/abos-und-tickets/abos/monats-und-jahresabo.html",
+      "quality": "estimate",
+      "license": "Operator tariff publication, no licence stated; only prices are cited, raw page not stored"
     }
   ],
   "assumptions": [
@@ -12332,94 +12380,6 @@
       "source_id": null,
       "used_in": [
         "Health insurance"
-      ]
-    },
-    {
-      "name": "income elasticity of groceries (default, not sourced)",
-      "value": 0.4,
-      "unit": "ratio",
-      "quality": "placeholder",
-      "origin": "config",
-      "source_id": null,
-      "used_in": [
-        "Groceries"
-      ]
-    },
-    {
-      "name": "income elasticity of leisure (default, not sourced)",
-      "value": 0.4,
-      "unit": "ratio",
-      "quality": "placeholder",
-      "origin": "config",
-      "source_id": null,
-      "used_in": [
-        "Leisure"
-      ]
-    },
-    {
-      "name": "income elasticity of mobile and internet (default, not sourced)",
-      "value": 0.4,
-      "unit": "ratio",
-      "quality": "placeholder",
-      "origin": "config",
-      "source_id": null,
-      "used_in": [
-        "Mobile and internet"
-      ]
-    },
-    {
-      "name": "income elasticity of pharmacy (default, not sourced)",
-      "value": 0.4,
-      "unit": "ratio",
-      "quality": "placeholder",
-      "origin": "config",
-      "source_id": null,
-      "used_in": [
-        "Pharmacy"
-      ]
-    },
-    {
-      "name": "income elasticity of restaurants (default, not sourced)",
-      "value": 0.4,
-      "unit": "ratio",
-      "quality": "placeholder",
-      "origin": "config",
-      "source_id": null,
-      "used_in": [
-        "Restaurants"
-      ]
-    },
-    {
-      "name": "income elasticity of shopping (default, not sourced)",
-      "value": 0.4,
-      "unit": "ratio",
-      "quality": "placeholder",
-      "origin": "config",
-      "source_id": null,
-      "used_in": [
-        "Shopping"
-      ]
-    },
-    {
-      "name": "income elasticity of travel (default, not sourced)",
-      "value": 0.4,
-      "unit": "ratio",
-      "quality": "placeholder",
-      "origin": "config",
-      "source_id": null,
-      "used_in": [
-        "Travel"
-      ]
-    },
-    {
-      "name": "income elasticity of utilities (default, not sourced)",
-      "value": 0.4,
-      "unit": "ratio",
-      "quality": "placeholder",
-      "origin": "config",
-      "source_id": null,
-      "used_in": [
-        "Utilities"
       ]
     },
     {
@@ -12506,6 +12466,17 @@
       ]
     },
     {
+      "name": "reference local transport pass (zurich)",
+      "value": 90.72302,
+      "unit": "CHF/month",
+      "quality": "estimate",
+      "origin": "reference",
+      "source_id": "zvv_tarif_2026",
+      "used_in": [
+        "Transport"
+      ]
+    },
+    {
       "name": "study materials not included",
       "value": "not included",
       "unit": "",
@@ -12552,31 +12523,6 @@
       "code": "REFERENCE_FALLBACK",
       "message": "salaries_occupations.gross_monthly_salary_fte: no value for city lausanne; used region CH01",
       "branch_id": "root/work_now"
-    },
-    {
-      "code": "REFERENCE_MISSING",
-      "message": "table file spending_elasticities.csv does not exist; default income elasticity 0.4 used (placeholder)",
-      "branch_id": "root/masters/job_lausanne"
-    },
-    {
-      "code": "REFERENCE_MISSING",
-      "message": "table file spending_elasticities.csv does not exist; default income elasticity 0.4 used (placeholder)",
-      "branch_id": "root/masters/job_zurich"
-    },
-    {
-      "code": "REFERENCE_MISSING",
-      "message": "table file spending_elasticities.csv does not exist; default income elasticity 0.4 used (placeholder)",
-      "branch_id": "root/work_now"
-    },
-    {
-      "code": "REFERENCE_MISSING",
-      "message": "table file transport.csv does not exist",
-      "branch_id": "root/masters/job_zurich"
-    },
-    {
-      "code": "REFERENCE_MISSING",
-      "message": "transport: no reference value after the context change in month 2029-09; your own amount is kept",
-      "branch_id": "root/masters/job_zurich"
     }
   ]
 }

@@ -20,3 +20,11 @@ tuition,study_material_monthly,CHF/month,0,1000
 labour_market,unemployment_rate,fraction,0,0.5
 labour_market,monthly_job_loss_hazard,fraction/month,0,0.1
 labour_market,mean_unemployment_duration,months,0,48
+mortgage_rates,rate,fraction/year,0,0.15
+spending_elasticities,income_elasticity,fraction,-1,3
+abroad,price_level_index,index,20,300
+abroad,net_earnings_monthly,CHF/month,500,12000
+abroad,tax_wedge_average,fraction,0,0.7
+abroad,health_insurance_monthly,CHF/month,0,800
+abroad,fx_chf_per_unit,CHF,0.01,3
+property_prices,price_per_m2,CHF,1000,40000

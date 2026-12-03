@@ -8,8 +8,8 @@ import numpy as np
 import pytest
 from engine_helpers import codes, compile_tree, employed_profile, event, node, student_profile
 
-from fintwin.reference.catalog import GeoKey
-from fintwin.reference.lookup import distribution, value_at
+from fintwin.reference.catalog import GeoKey, ReferenceMissing
+from fintwin.reference.lookup import distribution, lookup, value_at
 
 
 def job_tl(profile, offset=6, **params):
@@ -99,16 +99,40 @@ def test_netpay_functions_follow_the_context(worker):
     assert spec.netpays[spec.netpay_idx[10]].year == 2027 and spec.netpays[spec.netpay_idx[40]].year == 2030
 
 
+def elasticity(category):
+    return lookup("spending_elasticities", "income_elasticity", ("value", "mean"), {"model_category": category})
+
+
 def test_lifestyle_change_and_job_group(worker):
     tl = job_tl(worker, occupation_id="cook")
     assert [(lc.from_t, lc.salary_item, lc.keep_current) for lc in tl.lifestyle] == [(6, "salary:j", False)]
-    assert set(tl.elasticities) >= {"groceries", "restaurants"} and tl.elasticities["groceries"] == 0.4
-    assert "REFERENCE_MISSING" in codes(tl)  # spending_elasticities.csv not collected yet
+    assert set(tl.elasticities) >= {"groceries", "restaurants"}
+    for category in ("groceries", "restaurants"):  # real HABE-derived values, not the 0.4 default
+        assert tl.elasticities[category] == elasticity(category).value != 0.4
+    assert "REFERENCE_MISSING" not in codes(tl)
     layer = [s for s in tl.items["groceries"].trace_segments() if "lifestyle factor" in s.formula]
-    assert layer and any(i.origin == "config" and i.quality == "placeholder" for i in layer[0].inputs)
+    assert layer and any(i.origin == "reference" and i.source_id == elasticity("groceries").source_id
+                         for i in layer[0].inputs)
     job = next(g for g in tl.groups if g.group_id == "job1")
     assert job.active[6:].all() and not job.active[:6].any() and (job.hazard[6:] > 0).all()
     assert job.salary_item == "salary:j" and "benefit:job1" in tl.items
+
+
+def test_lifestyle_uses_default_elasticity_when_the_table_is_missing(worker, monkeypatch):
+    import fintwin.reference.lookup as lookup_module
+    real = lookup_module.lookup
+
+    def no_elasticities(table, *args, **kwargs):
+        if table == "spending_elasticities":
+            raise ReferenceMissing("no spending_elasticities (test)")
+        return real(table, *args, **kwargs)
+
+    monkeypatch.setattr(lookup_module, "lookup", no_elasticities)
+    tl = job_tl(worker, occupation_id="cook")
+    assert set(tl.elasticities) >= {"groceries", "restaurants"} and tl.elasticities["groceries"] == 0.4
+    assert "REFERENCE_MISSING" in codes(tl)
+    layer = [s for s in tl.items["groceries"].trace_segments() if "lifestyle factor" in s.formula]
+    assert layer and any(i.origin == "config" and i.quality == "placeholder" for i in layer[0].inputs)
 
 
 class TestGraduate:

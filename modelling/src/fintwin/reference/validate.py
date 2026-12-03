@@ -265,11 +265,13 @@ def _valid_ids(loaded: dict[str, pd.DataFrame]) -> dict[str, set[str] | None]:
         return set(loaded[name][CATALOGUE_ID_COLUMN[name]]) if name in loaded else None
     regions = set(loaded["cantons"]["great_region"]) if "cantons" in loaded else None
     countries = ids("countries")
-    return {
+    valid: dict[str, set[str] | None] = {
         "city": ids("geo"), "canton": ids("cantons"), "region": regions,
-        "country": (countries | {"CH"}) if countries is not None else None,
         **{col: ids(name) for col, name in KEY_CATALOGUE.items()},
     }
+    # set last: KEY_CATALOGUE also has a "country" entry, which would otherwise drop CH
+    valid["country"] = (countries | {"CH"}) if countries is not None else None
+    return valid
 
 
 def _check_value_table(root: Path, table_id: str, keys: list[str], sources: set[str],

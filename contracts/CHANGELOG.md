@@ -13,3 +13,7 @@
 ## 1.0.0 — 2026-12-03 (example update, rent carry-over)
 
 - `examples/scenario-result.example.json` regenerated after the partial carry-over of the rent and health-insurance levels (plan 03 §7.3); no schema change.
+
+## 1.0.0 — 2026-12-03 (example update 2)
+
+- `examples/scenario-result.example.json` regenerated from engine output after the transport and spending-elasticity reference data were added; no schema change.
