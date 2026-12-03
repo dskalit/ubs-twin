@@ -7,9 +7,9 @@ import json
 from pathlib import Path
 
 import pytest
+from fastapi.testclient import TestClient
 from jsonschema import Draft202012Validator
 
-from asgi_client import Client
 from fintwin.api import cli
 from fintwin.api.app import create_app
 
@@ -109,7 +109,7 @@ def test_run_writes_a_valid_result_identical_to_the_api(tmp_path, cache, fake_ru
     assert cli.main([*cache, "run", "--request", str(request), "--out", str(again)]) == 0
     assert again.read_bytes() == out.read_bytes() and fake_runner == ["P00001"]  # served from the cache
     # same cache folder, same bytes as the API
-    api = Client(create_app(cache[1]))
+    api = TestClient(create_app(cache[1]))
     served = api.post("/scenarios/run", content=request.read_bytes())
     assert served.headers["x-cache"] == "hit" and served.content == out.read_bytes()
 

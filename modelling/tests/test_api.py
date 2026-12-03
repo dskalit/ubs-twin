@@ -6,13 +6,14 @@ uses the real function."""
 from __future__ import annotations
 
 import copy
+import hashlib
 import json
 from pathlib import Path
 
 import pytest
+from fastapi.testclient import TestClient
 from jsonschema import Draft202012Validator
 
-from asgi_client import Client, multipart
 from fintwin.api import hashing
 from fintwin.api.app import create_app
 from fintwin.api.service import get_scenario_runner
@@ -68,10 +69,10 @@ def runner() -> FakeRunner:
 
 
 @pytest.fixture(scope="module")
-def client(tmp_path_factory, runner) -> Client:
+def client(tmp_path_factory, runner) -> TestClient:
     app = create_app(tmp_path_factory.mktemp("cache"))
     app.dependency_overrides[get_scenario_runner] = lambda: runner
-    return Client(app)
+    return TestClient(app)
 
 
 @pytest.fixture(scope="module")
@@ -87,7 +88,7 @@ def request_doc() -> dict:
     return _json("examples/scenario-request.example.json")
 
 
-def post_json(client: Client, path: str, doc) -> object:
+def post_json(client: TestClient, path: str, doc) -> object:
     return client.post(path, content=json.dumps(doc).encode(), headers={"content-type": "application/json"})
 
 
@@ -192,11 +193,10 @@ def test_unknown_profile_is_404(client):
     assert_error(client.get("/profiles/..%2Fetc"), 404, "NOT_FOUND")
 
 
-def _upload(client: Client, ledger: bytes, answers: dict | bytes, filename: str = "tx.csv", **extra):
+def _upload(client: TestClient, ledger: bytes, answers: dict | bytes, filename: str = "tx.csv", **extra):
     answers_bytes = answers if isinstance(answers, bytes) else json.dumps(answers).encode()
-    fields = {"transactions": (filename, ledger), "answers": ("answers.json", answers_bytes), **extra}
-    body, headers = multipart(fields)
-    return client.post("/profiles/upload", content=body, headers=headers)
+    files = {"transactions": (filename, ledger), "answers": ("answers.json", answers_bytes)}
+    return client.post("/profiles/upload", files=files, data=extra)
 
 
 def test_upload_csv_profile_id_is_a_content_hash(client, ledger_small, answers_small):
@@ -205,7 +205,7 @@ def test_upload_csv_profile_id_is_a_content_hash(client, ledger_small, answers_s
     assert response.status_code == 200, response.content[:300]
     profile = response.json()
     assert_valid("profile.schema.json", profile)
-    expected = hashing.hashlib.sha256(ledger + hashing.canonical_json(answers_small).encode()).hexdigest()[:8]
+    expected = hashlib.sha256(ledger + hashing.canonical_json(answers_small).encode()).hexdigest()[:8]
     assert profile["profile_id"] == "U-" + expected and profile["source"] == "upload"
     assert client.get(f"/profiles/{profile['profile_id']}").json() == profile
     assert _upload(client, ledger, answers_small).json() == profile  # same input, same profile
@@ -221,6 +221,23 @@ def test_upload_json_rows(client, ledger_small, answers_small):
     assert_valid("profile.schema.json", response.json())
 
 
+def test_upload_accepts_answers_as_a_plain_form_field_and_as_of_date(client, ledger_small, answers_small):
+    response = client.post("/profiles/upload", files={"transactions": ("tx.csv", ledger_small.read_bytes())},
+                           data={"answers": json.dumps(answers_small), "as_of_date": "2025-08-31"})
+    assert response.status_code == 200, response.content[:300]
+    assert_valid("profile.schema.json", response.json())
+
+
+def test_upload_size_limit(tmp_path, answers_small, monkeypatch):
+    from dataclasses import replace
+
+    from fintwin.api import app as app_module
+    real = app_module.load_settings
+    monkeypatch.setattr(app_module, "load_settings", lambda d=None: replace(real(d), max_upload_bytes=10))
+    small = TestClient(create_app(tmp_path))
+    assert_error(_upload(small, b"x" * 50, answers_small), 413, "INVALID_REQUEST")
+
+
 def test_upload_errors(client, ledger_small, answers_small):
     ledger = ledger_small.read_bytes()
     assert_error(_upload(client, ledger, b"{not json"), 400, "BAD_JSON")
@@ -230,8 +247,7 @@ def test_upload_errors(client, ledger_small, answers_small):
     assert_error(_upload(client, b"[1, 2]", answers_small, filename="x.json"), 422, "PROFILE_INPUT_ERROR")
     eur = ledger.replace(b",CHF,", b",EUR,")
     assert_error(_upload(client, eur, answers_small), 422, "PROFILE_INPUT_ERROR")
-    body, headers = multipart({"answers": ("a.json", b"{}")})
-    assert_error(client.post("/profiles/upload", content=body, headers=headers), 422, "INVALID_REQUEST")
+    assert_error(client.post("/profiles/upload", files={"answers": ("a.json", b"{}")}), 422, "INVALID_REQUEST")
     assert_error(client.post("/profiles/upload", content=b"x"), 422, "INVALID_REQUEST")
 
 
@@ -358,6 +374,17 @@ def test_engine_value_errors_become_422(client, runner, alexia, request_doc):
     assert error["details"]["node_id"] == "masters"
 
 
+def test_engine_codes_outside_the_error_enum_become_invalid_request(client, runner, alexia, request_doc):
+    from fintwin.engine.errors import RequestError
+    request_doc["seed"] = 4244
+    runner.fail = RequestError("something new", "SOME_FUTURE_CODE")
+    try:
+        error = assert_error(post_json(client, "/scenarios/run", request_doc), 422, "INVALID_REQUEST")
+    finally:
+        runner.fail = None
+    assert error["details"]["reason"] == "SOME_FUTURE_CODE"
+
+
 # ---- transport ----------------------------------------------------------------------------------
 
 def test_unknown_endpoint_and_method(client):
@@ -389,7 +416,7 @@ def test_cors_headers_are_also_on_errors(client):
 @pytest.mark.integration
 def test_run_with_the_real_scenario_result(tmp_path, example_request):
     pytest.importorskip("fintwin.analysis.assemble", reason="plan 04 is not on this branch")
-    client = Client(create_app(tmp_path))  # no override: the real function
+    client = TestClient(create_app(tmp_path))  # no override: the real function
     assert client.post("/profiles/dataset/P00001").status_code == 200
     first = post_json(client, "/scenarios/run", example_request)
     assert first.status_code == 200, first.content[:500]
