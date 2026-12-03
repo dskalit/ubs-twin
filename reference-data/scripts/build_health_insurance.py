@@ -47,15 +47,15 @@ def regional(year: int) -> list[list]:
             continue
         canton = t[0]
         if t[1] == "-":
-            region, nums, label = "all", t[2:6], f"{canton} -"
-            extra = "canton has a single premium region"
+            region, nums, label = "0", t[2:6], f"{canton} -"
+            extra = "canton has a single premium region (stored as premium_region 0, as in geo.csv)"
         elif t[1] == "Alle":
             region, nums, label = "all", t[3:7], f"{canton} Alle Regionen"
             extra = "row 'Alle Regionen' = whole canton"
         else:
             region, nums, label = t[1], t[2:6], f"{canton} {t[1]}"
             extra = f"premium region {t[1]}"
-        assert region in ("all", "1", "2", "3") and len(nums) == 4, ln
+        assert region in ("0", "all", "1", "2", "3") and len(nums) == 4, ln
         adult, young, child, _all_ages = (float(x) for x in nums)
         assert 0 < child < young < adult < 1000, ln
         key = (canton, region)

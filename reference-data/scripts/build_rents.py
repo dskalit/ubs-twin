@@ -19,7 +19,7 @@ Mapping decisions (see notes column):
     rental-dwelling counts to weight them). This understates the average for 6+ room dwellings.
   - 'X' (fewer than 5 observations, suppressed) -> row left out. Values in parentheses (< 50 observations)
     are kept and flagged in notes.
-  - City table is pooled over 2022-2024; period = 2024 (end of pooling window), stated in notes.
+  - City table is pooled over 2022-2024; period = 2023 (midpoint of the pooling window), stated in notes.
 """
 
 from __future__ import annotations
@@ -100,12 +100,12 @@ def read_sheet(path: Path, sheet: str, names: dict[str, tuple[str, str]], source
                     f"rent excl. ancillary and heating costs, tenant and cooperative dwellings, existing leases; "
                     f"95% CI +/- {str(ci).strip()} CHF")
             if rooms == "5_plus":
-                note += "; FSO 5-room average used for 5_plus (6+ rooms published separately, not blended)"
+                note += "; FSO 5-room average used for 5+ (6+ rooms published separately, not blended)"
             if few:
                 note += "; FEWER THAN 50 OBSERVATIONS (FSO: interpret with great caution)"
             rows.append(dict(geo_level=geo_level, geo_code=geo_code, rooms=rooms, metric="net_rent_monthly",
                              stat="mean", value=value, unit="CHF/month", period=period, source_id=source_id,
-                             quality="official", notes=note))
+                             quality="official_derived" if rooms == "5_plus" else "official", notes=note))
     return rows
 
 
@@ -115,10 +115,10 @@ def build_fso_rows() -> list[dict]:
     rows = read_sheet(RAW / f"{CANTON_SRC}/je-d-09.03.03.01.xlsx", "2024", cantons, CANTON_SRC, "2024",
                       "FSO T 09.03.03.01 sheet 2024")
     cities = {k: ("city", v) for k, v in CITIES.items()}
-    city_rows = read_sheet(RAW / f"{CITY_SRC}/je-d-09.03.03.42.xlsx", "2022-2024", cities, CITY_SRC, "2024",
+    city_rows = read_sheet(RAW / f"{CITY_SRC}/je-d-09.03.03.42.xlsx", "2022-2024", cities, CITY_SRC, "2023",
                            "FSO T 09.03.03.42 sheet 2022-2024")
     for r in city_rows:
-        r["notes"] += "; pooled 2022-2024 (three structural surveys), period set to 2024 = end of pooling window"
+        r["notes"] += "; pooled 2022-2024 (three structural surveys), period set to 2023 = midpoint of the pooling window"
     return rows + city_rows + shared_room_rows()
 
 
