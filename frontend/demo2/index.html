@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Life Path · goals and choices</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+/* Art direction follows the UBS editorial line art: thin even black outlines, white fills,
+   flat light greys, one red accent, faceless calm scenes, lots of white space.
+   Motion: lines draw themselves in, then fills settle; gentle ease-out, no bounce. */
+:root{--ink:#111;--paper:#fff;--grey:#e6e6e6;--panel:#f4f4f4;--mid:#9b9b9b;--soft:#6b6b6b;--line:#e0e0e0;--red:#E60000;--ease:cubic-bezier(.2,.7,.2,1)}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;background:#f4f4f4;font-family:"Source Sans 3","Segoe UI",system-ui,sans-serif;color:var(--ink)}
+button{font:inherit;color:inherit;cursor:pointer}
+.phone{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:390px;height:844px;background:var(--paper);border:1.5px solid var(--ink);border-radius:40px;overflow:hidden;overflow:clip;display:flex;flex-direction:column}
+.scene{position:relative;flex:1;overflow:clip}
+#head{position:absolute;left:0;top:112px;width:390px;height:66px}
+.map{position:absolute;left:0;right:0;top:178px;bottom:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin}
+.map>svg{display:block}
+.todayl{font-size:12px;font-weight:600}
+.top{position:absolute;inset:0 0 auto 0;height:112px;padding:16px 22px 0;background:#fff;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}
+.top b{display:block;font-weight:600;font-size:17px}
+.top span{font-size:13px;color:var(--soft)}
+.top .r{text-align:right}
+/* goal badges: one calm row of rings. Inside: the chance (keep) or the price (spend).
+   The arc fills as money builds up at the fox's date. */
+.hud{position:absolute;left:22px;right:22px;top:60px;display:flex;gap:18px;align-items:center;transition:opacity .3s var(--ease),transform .3s var(--ease)}
+.hud.off{opacity:0;transform:translateY(-6px);pointer-events:none}
+.gb{position:relative;flex:none;width:44px;height:44px;border:0;background:none;padding:0;border-radius:50%}
+.gb:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
+.gb .rg{position:absolute;inset:0;width:44px;height:44px;transform:rotate(-90deg);overflow:visible}
+.gb .tr{fill:#fff;stroke:var(--line);stroke-width:3}
+.gb .ar{fill:none;stroke:var(--ink);stroke-width:3;transition:stroke-dasharray .45s var(--ease)}
+.gb.spend .ar{stroke:var(--red)}
+.gb.locked .tr{stroke:var(--mid);stroke-width:1.2;stroke-dasharray:2 3}
+.gb .v{position:absolute;inset:0;display:grid;place-items:center;font-size:12px;font-weight:600;letter-spacing:-.2px}
+.gb.spend .v{color:var(--red)}
+.gb.locked .v{color:var(--mid)}
+.gb .ic{position:absolute;right:-7px;bottom:-6px;width:21px;height:21px;border-radius:50%;background:#fff;border:1px solid var(--ink);display:grid;place-items:center}
+.gb .ic svg{width:17px;height:17px}
+.gb.placed .ic{border-color:var(--red)}
+.gb.pop{animation:pop .6s var(--ease)}
+@keyframes pop{30%{transform:scale(1.15)}}
+.hl{margin-left:auto;display:flex;flex-direction:column;gap:3px;font-size:11px;color:var(--soft);pointer-events:none}
+.hl i{display:inline-block;width:14px;height:0;border-top:3px solid var(--ink);vertical-align:middle;margin-right:5px}
+.hl i.r{border-color:var(--red)}
+/* money leaving: the header number counts down and the amount floats off */
+.fly{position:absolute;right:18px;top:58px;background:#fff;padding:1px 4px;color:var(--red);font-weight:600;font-size:13px;opacity:0;pointer-events:none;white-space:nowrap;z-index:3}
+.fly.go{animation:fly 1.8s var(--ease)}
+@keyframes fly{0%{opacity:0;transform:translateY(-6px)}12%{opacity:1;transform:none}70%{opacity:1}100%{opacity:0;transform:translateY(10px)}}
+#cash{transition:color .3s}#cash.down{color:var(--red)}
+/* the twin: a small pill while it answers; a persistent disclaimer line (display rules) */
+.busy{position:absolute;left:50%;top:186px;transform:translate(-50%,-4px);background:#111;color:#fff;font-size:12px;font-weight:600;padding:4px 11px;border-radius:12px;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:6;white-space:nowrap}
+.busy.on{opacity:1;transform:translate(-50%,0)}.busy.off{background:var(--red)}
+.disc{position:absolute;left:14px;right:84px;bottom:4px;border:0;background:rgba(255,255,255,.92);font-size:10px;line-height:1.25;color:var(--soft);text-align:left;padding:2px 4px;z-index:4}
+.disc u{color:var(--ink)}
+.wait{color:var(--soft);font-style:italic}
+.wn{display:block;margin-top:6px;font-size:12px;color:var(--soft)}.wn2{font-size:13px;color:var(--soft)}
+/* compare cards */
+.cmp{position:absolute;left:12px;right:12px;top:60px;display:none;gap:10px;justify-content:space-between;z-index:2}
+.cmp.on{display:flex}
+.cc{width:calc(50% - 5px);background:#fff;border:1px solid var(--ink);border-radius:2px;padding:6px 8px;text-align:left;animation:slide .45s var(--ease) both}
+.cc:last-child{animation-delay:.08s}
+.cc i{display:block;height:3px;width:28px;margin-bottom:4px}
+.cc b{display:block;font-size:13px;font-weight:600;line-height:1.15}.cc small{display:block;font-size:11px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cc em{display:block;font-style:normal;font-size:11px;font-weight:600;margin-top:3px;text-decoration:underline;text-underline-offset:2px}
+@keyframes slide{from{opacity:0;transform:translateY(-8px)}}
+/* + button and the first-run hint */
+.fab{position:absolute;right:20px;bottom:18px;width:54px;height:54px;border-radius:50%;background:#fff;border:1.4px solid var(--ink);display:grid;place-items:center}
+.fab svg{width:22px;height:22px}
+.fab:hover{background:var(--panel)}
+.hint{position:absolute;right:16px;bottom:78px;font-size:13px;text-align:right;line-height:1.15;pointer-events:none;transition:opacity .4s}
+.hint.off{opacity:0}
+.rays{position:absolute;right:8px;bottom:6px;width:78px;height:78px;pointer-events:none}
+.rays path{stroke:var(--ink);stroke-width:1.3;stroke-linecap:round;animation:ray 1.6s ease-in-out infinite}
+.rays.off{display:none}
+@keyframes ray{50%{opacity:.15}}
+/* compare bar and "back to today", floating over the road */
+.cbar{position:absolute;left:12px;right:12px;bottom:14px;background:#fff;border:1px solid var(--ink);border-radius:2px;padding:10px 12px;display:none;flex-direction:column;gap:8px;z-index:5;animation:slide .4s var(--ease) both}
+.cbar.on{display:flex}
+.cbar p{font-size:13px;color:var(--soft);line-height:1.3}.cbar p b{color:var(--ink);font-weight:600}
+.cbar .btn{min-height:38px;padding:6px 10px}
+.backt{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);background:#fff;border:1px solid var(--ink);border-radius:20px;padding:7px 14px;font-weight:600;font-size:13px;opacity:0;pointer-events:none;transition:opacity .25s}
+.backt.on{opacity:1;pointer-events:auto}
+.scene.cmpmode #mtn,.scene.cmpmode #sky{opacity:0;transition:opacity .3s}
+.scene.cmpmode .fab,.scene.cmpmode .backt,.scene.cmpmode .hint,.scene.cmpmode .rays{display:none}
+/* info boxes beside the road (as in the first demo) */
+.boxes{position:absolute;left:0;top:0;width:390px;height:0;pointer-events:none}
+.bx{position:absolute;width:150px;min-height:48px;display:flex;align-items:center;gap:7px;background:#fff;border:1px solid var(--ink);border-radius:2px;padding:5px 6px;text-align:left;pointer-events:auto}
+.bx .ti{flex:none;width:36px;height:36px;background:var(--panel);display:grid;place-items:center}
+.bx .ti svg{width:30px;height:30px}
+.bx b{display:block;font-size:12px;font-weight:600;line-height:1.15}
+.bx small{display:block;font-size:11px;color:var(--soft);line-height:1.2}
+.bx:hover{background:var(--panel)}
+.bx.past{background:var(--panel);border-color:var(--mid)}.bx.past .ti{background:#fff}
+.bx.c1{box-shadow:inset 0 0 0 1px var(--ink)}
+.bx.c2{border-color:var(--red);box-shadow:inset 0 0 0 1px var(--red)}
+.bx.goal{border-color:var(--red)}.bx.goal small{color:var(--red)}
+.bx.habit{border-color:var(--mid)}
+.bx .lk{position:absolute;top:-9px;right:-8px;width:20px;height:20px;border-radius:50%;border:1px solid var(--ink);background:#fff;display:grid;place-items:center}
+.bx .lk svg{width:15px;height:15px}
+.bx .tag{position:absolute;top:-8px;left:6px;font-size:10px;font-weight:600;background:#fff;padding:0 4px;line-height:14px}
+.bx.pop{animation:fade .7s var(--ease) both}
+.slot{position:absolute;width:74px;height:28px;border:1px dashed var(--mid);border-radius:2px;background:rgba(255,255,255,.92);color:var(--soft);font-size:12px;font-weight:600;pointer-events:auto}
+.flab{position:absolute;width:118px;background:#fff;border:1px solid var(--ink);border-radius:2px;padding:3px 8px;font-size:11px;line-height:1.3;pointer-events:none;z-index:3}
+.flab b{display:block;font-weight:600}.flab span{color:var(--soft)}
+.slot:hover{border-color:var(--ink);color:var(--ink)}
+.btn{border:1px solid var(--ink);background:#fff;border-radius:2px;padding:9px 14px;font-weight:600;font-size:14px;min-height:42px}
+.btn:hover{background:var(--panel)}
+.btn.pri{background:var(--red);border-color:var(--red);color:#fff}.btn.pri:hover{background:#bd0000}
+.btn:disabled{opacity:.4;cursor:default}
+.btns{display:flex;gap:8px}.btns .btn{flex:1}
+/* svg marks */
+.ms{cursor:pointer;outline:none}
+.ms:focus-visible .hit{stroke:var(--red);stroke-width:1.5;stroke-dasharray:3 3}
+.lbl{font-size:11px;font-weight:600;paint-order:stroke;stroke:#fff;stroke-width:3.5px;stroke-linejoin:round}
+.lbl.s{font-weight:400;fill:var(--soft)}
+#foxbob{transform-box:fill-box}
+@media (prefers-reduced-motion:no-preference){
+  #foxbob{animation:bob 2.6s ease-in-out infinite}
+  #clouds{animation:drift 40s ease-in-out infinite alternate}
+}
+@keyframes bob{50%{transform:translateY(-1.4px)}}
+@keyframes drift{to{transform:translateX(14px)}}
+/* line-drawing reveal, UBS motion style: strokes first, fills after */
+.ink, .ink *{stroke-dasharray:1;stroke-dashoffset:0}
+.drawing .ink, .drawing.ink, .drawing .ink *, .drawing.ink *{animation:inkdraw var(--dur,1s) var(--ease) var(--delay,0s) both}
+@keyframes inkdraw{0%{stroke-dashoffset:1;fill-opacity:0}70%{stroke-dashoffset:0;fill-opacity:0}100%{stroke-dashoffset:0;fill-opacity:1}}
+.fadein{animation:fade .6s var(--ease) both}
+@keyframes fade{from{opacity:0}}
+/* bottom sheet: the mountains stay visible above it */
+.scrim{position:absolute;inset:0;background:rgba(255,255,255,.55);opacity:0;pointer-events:none;transition:opacity .3s;z-index:8}
+.scrim.on{opacity:1;pointer-events:auto}
+.sheet{position:absolute;left:0;right:0;bottom:0;top:178px;background:#fff;border-top:1.4px solid var(--ink);border-radius:26px 26px 0 0;transform:translateY(103%);transition:transform .38s var(--ease);z-index:9;overflow-y:auto;padding:18px 20px 26px}
+.sheet.on{transform:none}
+.sheet .x{position:absolute;right:16px;top:14px;width:36px;height:36px;border:1px solid var(--ink);background:#fff;border-radius:50%;font-size:18px;line-height:1}
+.sheet h2{font-weight:300;font-size:27px;line-height:1.08;margin:2px 44px 10px 0}
+.sheet h2 em{font-style:normal;color:var(--red)}
+.sheet .lead{font-size:14px;color:var(--soft);margin:-4px 0 12px}
+.sheet h4{font-size:13px;font-weight:600;margin:16px 0 6px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.tile{position:relative;aspect-ratio:1/.9;background:#fff;border:1.2px solid var(--ink);border-radius:2px;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;padding:8px;text-align:left;transition:opacity .25s,background .2s}
+.tile svg{width:42px;height:42px;align-self:center;margin-top:4px}
+.tile b{font-size:13px;font-weight:600;line-height:1.1}
+.tile small{display:block;font-size:11px;color:var(--soft);font-weight:400}
+.tile:hover{background:var(--panel)}
+.tile.mine{background:var(--panel)}
+.tile .on{position:absolute;top:5px;left:5px;font-size:10px;font-weight:600;background:var(--ink);color:#fff;padding:0 4px}
+.wide{width:100%;margin-top:12px}
+.tile .tk{position:absolute;top:4px;right:4px;display:flex;align-items:center;gap:3px;font-size:10px;font-weight:600;background:#fff;padding:1px 4px 1px 2px;border:1px solid var(--line);cursor:pointer}
+.tile .tk input{margin:0;width:14px;height:14px;accent-color:#111;cursor:pointer}
+.tile.ticked{box-shadow:inset 0 0 0 1px var(--ink);background:#fff}
+.tile.ticked.t2{border-color:var(--red);box-shadow:inset 0 0 0 1px var(--red)}
+.cmpbar{position:sticky;bottom:-26px;margin:12px -20px -26px;padding:10px 20px 18px;background:#fff;border-top:1px solid var(--line)}
+.cmpbar p{font-size:13px;color:var(--soft);text-align:center;padding:9px 0}
+.f{display:grid;gap:4px;margin:10px 0;font-size:13px;font-weight:600}
+.f em{font-style:normal;font-weight:400;color:var(--soft)}
+.f input,.f select{width:100%;font:400 16px "Source Sans 3",sans-serif;border:1px solid #8c8c8c;border-radius:2px;padding:7px 9px;background:#fff;color:var(--ink)}
+.f input:focus,.f select:focus{outline:2px solid var(--ink);outline-offset:-1px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.big{font-weight:300;font-size:46px;line-height:1}
+.note{font-size:12px;color:var(--soft);margin-top:10px;line-height:1.35}
+.para{font-size:14px;line-height:1.45;margin:8px 0}
+.fig{border:1px solid var(--line);padding:6px 4px 2px;margin-top:6px;position:relative}
+.fig svg{display:block;width:100%}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--soft);margin:6px 2px}
+.legend i{display:inline-block;width:16px;height:0;border-top:2px solid;vertical-align:middle;margin-right:4px}
+.readout{font-size:12px;color:var(--soft);min-height:18px;margin:2px 2px 0}
+.readout b{color:var(--ink)}
+.tog{display:flex;align-items:center;gap:6px;font-size:13px;margin:8px 2px 0}
+table.sb{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}
+table.sb th{font-size:11px;font-weight:600;color:var(--soft);text-align:right;padding:4px 2px}
+table.sb th:first-child,table.sb td:first-child{text-align:left}
+table.sb td{border-top:1px solid var(--line);padding:7px 2px;text-align:right}
+table.sb td b{font-weight:600}
+.dl{font-size:11px;color:var(--soft);display:block}
+.outc{display:grid;grid-template-columns:1fr auto;gap:2px 10px;border-top:1px solid var(--line);padding:8px 0;font-size:13px}
+.outc b{font-weight:600}.outc span{color:var(--soft)}
+/* plain-language sentence, options lists */
+.plain{background:var(--panel);border-left:3px solid var(--red);padding:10px 12px;font-size:14px;line-height:1.45;margin:6px 0 10px}
+.plain b{font-weight:600}
+.opt{display:grid;grid-template-columns:1fr auto;gap:2px 10px;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:2px;padding:9px 10px;margin-top:8px;font-size:14px}
+.opt b{font-weight:600}.opt span{color:var(--soft)}.opt small{grid-column:1/-1;color:var(--soft);font-size:12px}
+.opt.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.opt:hover{background:var(--panel)}
+/* survey */
+.survey{position:absolute;inset:0;background:#fff;z-index:20;padding:30px 24px 24px;overflow-y:auto;display:flex;flex-direction:column}
+.survey h2{font-weight:300;font-size:34px;line-height:1.05;margin:8px 0 6px}
+.survey>p{color:var(--soft);font-size:14px;margin-bottom:4px}
+.steps{display:flex;gap:6px;margin-bottom:6px}.steps i{flex:1;height:3px;background:var(--line)}.steps i.on{background:var(--red)}
+.chips{display:flex;gap:8px}.chips button{flex:1;background:#fff;border:1px solid #cfcfcf;border-radius:2px;padding:8px 4px;font-size:12px;font-weight:600}
+.chips button.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.chips button small{display:block;font-weight:400;color:var(--soft);font-size:11px;margin-top:2px}
+.gbox{border:1px solid var(--line);padding:8px 10px;margin-top:8px}
+.gbox label.t{display:flex;gap:8px;align-items:center;font-weight:600;font-size:14px}
+.gbox label.t svg{width:26px;height:26px}
+.gbox .two .f{margin:6px 0 0}
+.grow{flex:1;min-height:14px}
+.toast{position:absolute;left:16px;right:16px;bottom:84px;background:#111;color:#fff;border-radius:2px;padding:10px 12px;font-size:13px;line-height:1.35;z-index:30;opacity:0;transform:translateY(8px);transition:.3s var(--ease);pointer-events:none}
+.toast.on{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.sheet,.scrim,.toast,.hud{transition:none}.drawing .ink,.drawing .ink *,.drawing.ink,.drawing.ink *,.cc,.fadein,.gb.pop,.fly.go,.rays path{animation:none}}
+</style>
+</head>
+<body>
+<div class="phone" id="phone">
+  <div class="scene">
+    <svg id="head" viewBox="0 0 390 66" aria-hidden="true">
+      <g id="sky" fill="none" stroke="#111" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
+        <circle class="ink" cx="322" cy="22" r="13" fill="#fff"/>
+        <g id="clouds"><path class="ink" d="M36 26q3-9 12-7q4-7 12-3q9-1 9 8q6 1 6 5H34q-3-3 2-3z" fill="#fff"/><path class="ink" d="M92 16q3-3 5 0q2-3 5 0M104 10q2-2 4 0q2-2 4 0" stroke-width="1"/></g>
+      </g>
+      <g id="mtn" fill="none" stroke="#111" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M-10 66L46 26l18 12 34-30 58 58z" fill="#fff" stroke="none"/>
+        <path d="M98 8l58 58h-34l-14-36z" fill="#d8d8d8" stroke="none" class="fadein"/>
+        <path class="ink" d="M-10 66L46 26l18 12 34-30 58 58M90 15l4 4 4-3 4 4 3-3"/>
+        <path d="M140 66l84-56 26 20 18-12 132 48z" fill="#fff" stroke="none"/>
+        <path d="M224 10l26 20-6 36h-30l6-30z" fill="#d8d8d8" stroke="none" class="fadein"/>
+        <path class="ink" d="M140 66l84-56 26 20 18-12 132 48M216 16l4 4 4-3 4 4 3-3"/>
+        <path class="ink" d="M0 65.5H390"/>
+      </g>
+    </svg>
+    <div class="map" id="map"><svg id="svg" width="390" aria-label="Your life path, past above and future below">
+      <g id="deco"></g>
+      <g id="ground"></g>
+      <g id="dyn"></g>
+      <g id="years"></g>
+      <g id="world"></g>
+      <g id="fox"><g id="foxbob">
+        <g fill="none" stroke="#111" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round">
+          <path d="M30 41c10 2 16-6 12-15-1 6-6 9-12 8z" fill="#E60000"/><path d="M42 26c0 3-2 5.5-4.5 6.5 3 0 5-2.5 4.5-6.5z" fill="#fff"/>
+          <path d="M16 46c-1-10 2-17 8-17s9 7 8 17z" fill="#E60000"/><path d="M20.5 46c0-7 1.5-12 3.5-12s3.5 5 3.5 12z" fill="#fff"/>
+          <path d="M11 14l4-8 5 6q4-1.5 8 0l5-6 4 8q0 8-13 14Q11 22 11 14z" fill="#E60000"/>
+          <path d="M15 8.5l2 4-1.6.6zM33 8.5l-2 4 1.6.6z" fill="#111"/>
+          <path d="M12 16q4 4.5 12 5 8-.5 12-5-2 6.5-12 11.5Q14 22.5 12 16z" fill="#fff"/>
+          <circle cx="24" cy="26.3" r="1.2" fill="#111"/><circle cx="19.6" cy="16" r=".9" fill="#111" stroke="none"/><circle cx="28.4" cy="16" r=".9" fill="#111" stroke="none"/>
+          <path id="scarf" d="M17 29q7 3.5 14 0l.5 2.5q-7.5 3.5-15 0z" fill="#111"/><path id="scarf2" d="M27 32.5l2 5.5 2.5-1-2-5" fill="#111"/>
+        </g>
+      </g></g>
+    </svg><div class="boxes" id="boxes"></div><div class="flab" id="foxlab" hidden></div></div>
+    <div class="top">
+      <div><b id="nm">Aline</b><span id="who">21 · Zurich</span></div>
+      <div class="r"><b id="cash">CHF –</b><span id="cashL">net worth today</span></div>
+    </div>
+    <div class="hud" id="hud" aria-label="Your goals"></div>
+    <div class="fly" id="fly" aria-hidden="true"></div>
+    <div class="busy" id="busy" role="status"></div>
+    <button class="disc" id="disc"><span id="discT">Simulations under stated assumptions, not forecasts or financial advice.</span> <u>About these numbers</u></button>
+    <div class="cmp" id="cmp"></div>
+    <div class="hint" id="hint">Click here<br>to add a choice</div>
+    <svg class="rays" id="rays" viewBox="0 0 78 78" aria-hidden="true"><path d="M6 30l-6-3M8 18l-5-5M18 8l-4-6M70 52l6 3M66 64l5 4"/></svg>
+    <button class="backt" id="back">Back to today</button>
+    <div class="cbar" id="cbar">
+      <p id="cbarTxt"></p>
+      <div class="btns"><button class="btn" id="cExit">Stop comparing</button><button class="btn pri" id="cChart">Open the chart</button></div>
+    </div>
+    <button class="fab" id="fab" aria-label="Add an event or goal to your life path"><svg viewBox="0 0 22 22" fill="none" stroke="#111" stroke-width="1.5" stroke-linecap="round"><path d="M11 3v16M3 11h16"/></svg></button>
+  </div>
+  <div class="scrim" id="scrim"></div>
+  <div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
+  <div class="toast" id="toast" role="status"></div>
+  <div class="survey" id="survey"></div>
+</div>
+
+<script>
+{
+const NS='http://www.w3.org/2000/svg', $=id=>document.getElementById(id);
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ================= line-art icons (UBS style: thin black line, white, light grey, one red) ================= */
+const IC={
+ study:`<path d="M3 14l17-8 17 8-17 8z" fill="#fff"/><path d="M10 18v8c0 4 20 4 20 0v-8" fill="#e6e6e6"/><path d="M33 16v10" stroke="#E60000" stroke-width="2"/><circle cx="33" cy="27.5" r="1.8" fill="#E60000" stroke="#E60000"/>`,
+ home:`<path d="M5 19L20 7l15 12"/><path d="M9 16v18h22V16" fill="#fff"/><rect x="17.5" y="24" width="6" height="10" fill="#E60000"/><rect x="11.5" y="20" width="4" height="4" fill="#e6e6e6"/><path d="M27 10v4"/>`,
+ career:`<circle cx="12" cy="21" r="6" fill="#fff"/><circle cx="28" cy="21" r="6" fill="#fff"/><path d="M18 20q2-2 4 0M6 19l-3-4M34 19l3-4"/><path d="M9 19.5q1.5-2 3.5-1.6" stroke="#E60000"/>`,
+ car:`<path d="M4 27v-6l5-8h19l6 8h2v6z" fill="#fff"/><path d="M11 13.5l-2.5 6.5h21l-4.5-6.5z" fill="#e6e6e6"/><path d="M4 23.5h32" stroke="#E60000" stroke-width="2"/><circle cx="11.5" cy="28" r="3.5" fill="#111"/><circle cx="28" cy="28" r="3.5" fill="#111"/>`,
+ invest:`<path d="M15 9h10l-2 5h-6z" fill="#fff"/><path d="M17 14C8 18 6 34 20 34s12-16 3-20z" fill="#fff"/><path d="M16.5 26q0 2.6 3.5 2.6t3.5-2.4-3.5-2.4-3.5-2.4 3.5-2.4 3.5 2.4M20 17.5v13" stroke="#E60000"/>`,
+ plus:`<circle cx="20" cy="20" r="13" fill="#fff"/><path d="M20 13v14M13 20h14"/>`,
+ room:`<rect x="5" y="13" width="30" height="12" fill="#fff"/><rect x="8" y="16" width="5" height="5" fill="#e6e6e6"/><rect x="15" y="16" width="5" height="5" fill="#e6e6e6"/><rect x="22" y="16" width="5" height="5" fill="#E60000"/><rect x="29" y="16" width="3" height="5" fill="#e6e6e6"/><path d="M3 25h34"/>`,
+ key:`<circle cx="13" cy="20" r="6.5" fill="#fff"/><circle cx="13" cy="20" r="2.2" fill="#E60000"/><path d="M19.5 20H35l-2.5 3M29 20v4"/>`,
+ phd:`<rect x="7" y="27" width="26" height="6" fill="#fff"/><rect x="9" y="21" width="23" height="6" fill="#E60000"/><rect x="8" y="15" width="22" height="6" fill="#e6e6e6"/><path d="M12 15V9l4 2 4-2v6"/>`,
+ course:`<rect x="8" y="8" width="24" height="24" fill="#fff"/><path d="M13 15h14M13 20h14M13 25h8"/><path d="M27 25l2 2 4-5" stroke="#E60000"/>`,
+ job:`<rect x="6" y="14" width="28" height="18" fill="#fff"/><path d="M15 14v-4h10v4M6 22h28"/><rect x="17.5" y="20" width="5" height="5" fill="#E60000"/>`,
+ shop:`<path d="M6 11h28l2 7H4z" fill="#E60000"/><path d="M8 18v15h24V18" fill="#fff"/><rect x="21" y="23" width="6" height="10" fill="#e6e6e6"/>`,
+ plane:`<path d="M4 25l31-11c2.5-.7 3.2 1.6 1.2 2.7L26 21l-5 11h-4l2-9-7.5 2.7-1.2 3.7H7l.6-4.6z" fill="#fff"/><path d="M15 21l7.5-2.7" stroke="#E60000" stroke-width="2"/>`,
+ shield:`<path d="M20 5l12 5v8c0 8-5 13-12 17C13 31 8 26 8 18v-8z" fill="#fff"/><path d="M14 19l4 4 8-9" stroke="#E60000" stroke-width="2"/>`,
+ flag:`<path d="M12 5v30"/><path d="M12 6h18l-5 5 5 5H12z" fill="#E60000"/><path d="M8 35h8"/>`,
+ lock:`<rect x="11" y="18" width="18" height="14" fill="#fff"/><path d="M14 18v-4a6 6 0 0 1 12 0v4"/><circle cx="20" cy="25" r="2" fill="#E60000" stroke="#E60000"/>`,
+ food:`<circle cx="21" cy="21" r="11" fill="#fff"/><circle cx="21" cy="21" r="6" fill="#e6e6e6"/><path d="M18 21h6" stroke="#E60000" stroke-width="2"/><path d="M4 8v7q0 3 2.5 3v15M9 8v7q0 3-2.5 3M36 8c-3 2-3 8 0 11v14"/>`,
+ sub:`<rect x="12" y="5" width="16" height="30" rx="2" fill="#fff"/><rect x="15" y="9" width="10" height="18" fill="#e6e6e6"/><path d="M18.5 15l5 3-5 3z" fill="#E60000" stroke="#E60000"/>`,
+ bill:`<path d="M10 5h20v30l-3-2-3 2-4-2-4 2-3-2-3 2z" fill="#fff"/><path d="M14 12h12M14 17h12M14 22h7"/><path d="M21 28h5" stroke="#E60000" stroke-width="2"/>`,
+ globe:`<circle cx="20" cy="20" r="13" fill="#fff"/><path d="M7 20h26M20 7c-6 7-6 19 0 26M20 7c6 7 6 19 0 26"/><path d="M10 13.5h20" stroke="#E60000"/>`,
+ award:`<path d="M14 22l-3 12 5-3 3 4 1-11zM26 22l3 12-5-3-3 4-1-11z" fill="#e6e6e6"/><circle cx="20" cy="15" r="9" fill="#fff"/><circle cx="20" cy="15" r="4" fill="#E60000"/>`,
+ flat:`<rect x="9" y="7" width="22" height="27" fill="#fff"/><path d="M13 12h4M23 12h4M13 18h4M23 18h4M13 24h4"/><rect x="22" y="23" width="5" height="11" fill="#E60000"/><path d="M5 34h30"/>`,
+ move:`<path d="M5 13h19v15H5z" fill="#fff"/><path d="M24 18h6l5 5v5H24z" fill="#e6e6e6"/><circle cx="11" cy="29" r="3" fill="#111"/><circle cx="29" cy="29" r="3" fill="#111"/><path d="M9 18h11" stroke="#E60000" stroke-width="2"/>`,
+ pause:`<circle cx="20" cy="20" r="13" fill="#fff"/><path d="M16 14v12M24 14v12" stroke="#E60000" stroke-width="2.4"/>`,
+};
+function icon(name,cls=''){return `<svg viewBox="0 0 40 40" class="${cls}" fill="none" stroke="#111" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[name]||IC.plus}</svg>`}
+function inkify(root){root.querySelectorAll('.ink, .ink *').forEach(e=>{if(e.tagName!=='g'&&e.tagName!=='svg')e.setAttribute('pathLength','1')})}
+function drawIn(el,delay=0,dur=1){if(reduce||!el)return;el.style.setProperty('--delay',delay+'s');el.style.setProperty('--dur',dur+'s');inkify(el);el.classList.remove('drawing');void el.getBoundingClientRect();el.classList.add('drawing')}
+
+/* ================= time and number formats ================= */
+const MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const N=120;                                   // months simulated: Jan 2027 … Dec 2036
+const lab=m=>MN[((m%12)+12)%12]+' '+(2027+Math.floor(m/12));
+const yOfM=m=>2027+m/12;                       // month index → year on the path
+const decOf=y=>(y-2027)*12+11;                 // December of a year → month index
+const mOf=s=>{const[y,mm]=s.split('-').map(Number);return(y-2027)*12+mm-1};   // 'YYYY-MM' → month index
+const ym=m=>`${2027+Math.floor(m/12)}-${String(((m%12)+12)%12+1).padStart(2,'0')}`;
+// display rules (contracts/guide/06): amounts ≥ 10k to the nearest 100, else to 10; whole percent with < 1 % and > 99 %
+const rnd=n=>Math.abs(n)>=10000?Math.round(n/100)*100:Math.round(n/10)*10;
+const fmt=n=>(n<-.5?'CHF −':'CHF ')+Math.abs(rnd(n)).toLocaleString('de-CH');
+const pc=x=>x==null?'–':x<.005?'<1%':x>.995?'>99%':Math.round(x*100)+'%';
+const kf=n=>{const a=Math.abs(n),s=n<-.5?'−':'';return s+(a>=1000?(Math.round(a/100)/10)+'k':String(Math.round(a)))};
+const R=v=>v;
+
+/* ================= state ================= */
+// The person comes from the bank data through the twin's API (profile P00911, Aline). These are only the shapes.
+const API='http://localhost:8000',PID='P00911';
+const P={name:'Aline',scarf:0,age:21,city:'Zurich',nw0:0,liq0:0,inv0:0,rent:0,income:0,spend:0,
+ past:[{name:'Matura',y:2024.3,ic:'study',det:'Done'},{name:'Bachelor at university',y:2024.8,ic:'study',det:'In progress'}],
+ habits:[]};
+let PROF=null,OPTS={},online=null;
+const META={disclaimer:'Simulations under stated assumptions, not forecasts or financial advice.',assumptions:[],sources:{},confidence:null};
+const goals=[
+ {id:'em',name:'Emergency savings',ic:'shield',kind:'save',type:'emergency_fund',target:3000,due:decOf(2028),on:true,placed:null,bank:true},
+ {id:'lap',name:'New laptop',ic:'course',kind:'spend',type:'other',target:2000,due:mOf('2027-08'),on:true,placed:null},
+ {id:'trip',name:'Travel',ic:'plane',kind:'spend',type:'travel',target:3000,due:mOf('2028-06'),on:false,placed:null},
+];
+// choices: the categories are friendly presets on top of the twin's event catalogue (GET /catalog/events)
+const CATS=[
+ {id:'education',name:'Education',ic:'study',tpl:['msc','epfl','phd','sch']},
+ {id:'housing',name:'Housing',ic:'home',tpl:['room','flat','move']},
+ {id:'career',name:'Career',ic:'career',tpl:['job','work','side']},
+ {id:'life',name:'Life',ic:'bill',tpl:['bill','ins','save']},
+ {id:'invest',name:'Invest',ic:'invest',tpl:['etf']},
+ {id:'goal',name:'Goal',ic:'flag',goal:true},
+];
+const FIELDS={inst:['University','institutions'],field:['Field','fields_of_study'],city:['City','cities'],occ:['Job','occupations'],
+ rent:['Rent','CHF / month'],amt:['Amount','CHF / month'],once:['Amount','CHF'],dur:['Duration','months, optional'],pct:['Change','%'],
+ sal:['Salary offer','CHF gross / year, optional'],wl:['Workload','%'],move:['Moving cost','CHF, optional']};
+const SEL={inst:1,field:1,city:1,occ:1};
+// After a short sublet the next rent is unknown. Three outcomes; the weights and rents are illustrative placeholders.
+const MKT=[{name:'Cheaper room',rent:700,p:.20},{name:'Typical room',rent:950,p:.45},{name:'Pricier room',rent:1250,p:.35}];
+const pctTo=v=>Math.round((v/(P.rent||1800)-1)*1000)/10;   // a new rent as a % change of today's rent
+const rc=(label,target,value,o={})=>({template:'recurring_change',params:{label,target,mode:o.mode||'amount',value,...(o.dir?{direction:o.dir}:{}),...(o.dur?{duration_months:o.dur}:{})}});
+const TPL={
+ msc:{name:'Master’s degree',ic:'study',start:20,f:{inst:'uzh',field:'business_economics'},
+  ev:f=>[{template:'start_studies',params:{level:'master',institution_id:f.inst,field_id:f.field}}]},
+ epfl:{name:'Master in another city',ic:'globe',start:20,f:{inst:'epfl',field:'engineering'},note:'You move to the university’s city and rent a room in a shared flat there.',
+  ev:f=>[{template:'start_studies',params:{level:'master',institution_id:f.inst,field_id:f.field,relocate:true,housing_rooms:'room_in_shared_flat'}}]},
+ phd:{name:'PhD',ic:'phd',start:20,f:{inst:'eth_zurich',field:'computer_science',amt:4000},note:'A PhD is usually a paid position. The amount is your own estimate of the monthly pay, not a reference value.',
+  ev:f=>[{template:'start_studies',params:{level:'phd',institution_id:f.inst,field_id:f.field,side_income_mode:'fixed',side_income_monthly_chf:f.amt||0}}]},
+ sch:{name:'Scholarship',ic:'award',start:8,f:{amt:500,dur:12},ev:f=>[rc('Scholarship','new_item',f.amt,{dir:'in',dur:f.dur})]},
+ room:{name:'Sublet a room',ic:'room',start:1,f:{rent:300,dur:3},fork:true,note:'A short sublet ends. The twin then runs three possible rents for your next room.',
+  ev:(f,k)=>f.dur?[{...rc('Sublet','rent',pctTo(f.rent),{mode:'percent',dur:f.dur})},{...rc('Next room','rent',pctTo(MKT[k].rent),{mode:'percent'}),off:f.dur}]
+              :[rc('Room','rent',pctTo(f.rent),{mode:'percent'})]},
+ flat:{name:'Flatshare',ic:'flat',start:1,f:{city:'zurich'},note:'The twin uses typical rents for a room in a shared flat in that city.',
+  ev:f=>[{template:'move',params:{city_id:f.city,housing_rooms:'room_in_shared_flat'}}]},
+ move:{name:'Move to another city',ic:'move',start:1,f:{city:'bern',move:1500},
+  ev:f=>[{template:'move',params:{city_id:f.city,housing_rooms:'room_in_shared_flat',...(f.move?{moving_cost_chf:f.move}:{})}}]},
+ job:{name:'First job after studies',ic:'job',start:20,f:{occ:'graduate',sal:0},note:'Have an offer? Enter the gross salary. Otherwise the twin uses typical Swiss pay for the job.',
+  ev:f=>[{template:'start_job',params:{occupation_id:f.occ,...(f.sal?{known_gross_annual_salary_chf:f.sal}:{})}}]},
+ work:{name:'Work alongside studies',ic:'career',start:1,f:{occ:'retail_sales_assistant',wl:40},
+  ev:f=>[{template:'start_job',params:{occupation_id:f.occ,workload_pct:Math.max(10,Math.min(100,f.wl||40)),keep_current_income:true}}]},
+ side:{name:'Side job',ic:'shop',start:1,f:{amt:800,dur:0},ev:f=>[rc('Side job','new_item',f.amt,{dir:'in',dur:f.dur})]},
+ bill:{name:'Surprise bill',ic:'bill',start:6,f:{once:1500},ev:f=>[{template:'one_off',params:{label:'Surprise bill',amount_chf:f.once||1,direction:'out'}}]},
+ ins:{name:'Health insurance goes up',ic:'shield',start:0,f:{pct:10},ev:f=>[rc('Health insurance','health_insurance',f.pct,{mode:'percent'})]},
+ save:{name:'Save more',ic:'invest',start:0,f:{amt:150},ev:f=>[rc('Save more','new_item',f.amt,{dir:'in'})]},
+ etf:{name:'ETF savings plan',ic:'invest',start:1,f:{amt:100},ev:f=>[{template:'invest_monthly',params:{amount_chf:f.amt||1,risk_tolerance:'medium'}}]},
+ own:{name:'Your own',ic:'plus',start:1,f:{amt:100,dur:0},ev:f=>[rc('Your own','new_item',f.amt,{dir:'out',dur:f.dur})]},
+};
+const choices=[];          // saved options: {id,cat,tpl,title,ic,f,start}
+let committed={};          // slot → choice id that is on the path
+let compare=null;          // [id1,id2]
+let hintOn=true, uid=1;
+const C=id=>choices.find(c=>c.id===id);
+const G=id=>goals.find(g=>g.id===id);
+const slot=c=>c.cat==='life'?'life:'+c.id:c.cat;   // life events stack up; other categories hold one choice each
+const activeGoals=()=>goals.filter(g=>g.on);
+const placeAt=g=>Math.min(N-1,g.due+1);             // a purchase happens the month after its goal date, so the goal is still scored on time
+const optLabel=(src,v)=>{const o=(OPTS[src]||[]).find(o=>o.value===v);return o?o.label.replace(/\s*\(.*\)$/,''):String(v).replace(/_/g,' ')};
+
+/* ================= the twin: API client, cache, offline fallback ================= */
+async function api(path,body){
+ const r=await fetch(API+path,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{});
+ let d=null;try{d=await r.json()}catch(e){}
+ if(!r.ok)throw new Error((d&&(d.message||JSON.stringify(d.detail||d)))||('HTTP '+r.status));
+ return d}
+const LSK='lp-twin-v1';
+let LS={};try{LS=JSON.parse(localStorage.getItem(LSK)||'{}')}catch(e){LS={}}
+LS.runs=LS.runs||{};
+function saveLS(){const k=Object.keys(LS.runs);k.slice(0,Math.max(0,k.length-80)).forEach(x=>delete LS.runs[x]);
+ try{localStorage.setItem(LSK,JSON.stringify(LS))}catch(e){LS.runs={}}}
+function goalList(){return activeGoals().map(g=>({name:g.name,type:g.type||'other',target_chf:Math.max(1,Math.round(g.target)),target_month:ym(g.due),priority:g.bank?'high':'medium'}))}
+let builtSig=null;
+// the profile is rebuilt from the bank data plus the answers in this one call, so the goal list is always sent whole
+async function ensureProfile(){const sig=JSON.stringify(goalList());if(sig===builtSig)return;
+ const p=await api('/profiles/dataset/'+PID,{schema_version:'1.0.0',answers:{'goals.list':goalList()}});
+ activeGoals().forEach((g,i)=>g.gid=(p.goals[i]||{}).goal_id);builtSig=sig}
+const cache=new Map();
+const clean=o=>Object.fromEntries(Object.entries(o).filter(([k,v])=>v!=null&&v!==''&&!(typeof v==='number'&&isNaN(v))));
+const keyOf=evs=>JSON.stringify([goalList(),evs.map(e=>[e.template,e.start,e.params])]);
+const r0=a=>a.map(v=>Math.round(v));
+function mapBranch(b,res){if(!b)return null;const s=b.series,q=k=>({q10:r0(s[k].p5),q25:r0(s[k].p25),q50:r0(s[k].p50),q75:r0(s[k].p75),q90:r0(s[k].p95)});
+ const g={};(b.summary.goals||[]).forEach(x=>g[x.goal_id]=x.probability);
+ return{nw:q('net_worth'),liq:q('liquid'),inv:q('investments'),g,status:b.status,msgs:b.messages||[],text:b.text||{},
+  warn:(res.warnings||[]).filter(w=>w.branch_id===b.branch_id).map(w=>({code:w.code,message:w.message})),
+  endReal:b.summary.net_worth_end_real}}
+// one request for many scenarios: each list of events becomes a child of the root; "Nothing changes" is added by the twin
+async function runMany(list){
+ const keys=list.map(keyOf),need=[];
+ keys.forEach((k,i)=>{if(!cache.has(k)&&!need.some(n=>n.k===k))need.push({k,evs:list[i]})});
+ if(need.length){
+  try{await ensureProfile();
+   for(let s=0;s<need.length;s+=12){const part=need.slice(s,s+12),kids=[];
+    part.forEach(p=>{if(!p.evs.length)return;const i=kids.length;
+     kids.push({id:'b'+i,label:'Scenario '+(i+1),children:[],events:p.evs.map((e,j)=>({id:`b${i}e${j}`,template:e.template,...(e.label?{label:e.label.slice(0,60)}:{}),
+      start_month_offset:Math.max(0,Math.min(N-1,Math.round(e.start))),params:clean(e.params)}))})});
+    const res=await api('/scenarios/run',{schema_version:'1.0.0',profile_id:PID,horizon_months:N,n_paths:1000,
+     options:{output_resolution:'month',include_expected_path:false,include_uncertainty_breakdown:false,include_value_of_information:false},
+     tree:{id:'root',label:'Today',events:[],children:kids}});
+    META.disclaimer=res.disclaimer||META.disclaimer;META.confidence=res.confidence||META.confidence;
+    (res.sources||[]).forEach(x=>META.sources[x.source_id]=x);if(res.assumptions)META.assumptions=res.assumptions;
+    const by=Object.fromEntries(res.branches.map(b=>[b.branch_id,b]));let ki=0;
+    part.forEach(p=>{const b=p.evs.length?by['root/b'+(ki++)]:by[res.baseline_branch_id];const r=mapBranch(b,res);if(r){cache.set(p.k,r);LS.runs[p.k]=r}})}
+   online=true;LS.meta={disclaimer:META.disclaimer,confidence:META.confidence,assumptions:META.assumptions,sources:META.sources};saveLS()
+  }catch(e){console.warn('twin:',e);if(String(e.message).match(/fetch|network|Failed/i))online=false;else toast('The twin couldn’t run this: '+e.message);
+   need.forEach(p=>{if(LS.runs[p.k])cache.set(p.k,LS.runs[p.k])})}
+  netState()}
+ return keys.map(k=>cache.get(k)||null)}
+function blank(){const f=Array(N).fill(P.nw0),l=Array(N).fill(P.liq0),z=Array(N).fill(0),q=a=>({q10:a,q25:a,q50:a,q75:a,q90:a});
+ return{nw:q(f),liq:q(l),inv:q(z),g:{},status:'offline',msgs:[],text:{},warn:[],blank:true}}
+const gp=(r,g)=>r&&g.gid&&r.g[g.gid]!=null?r.g[g.gid]:null;    // the twin's chance for one goal in one scenario
+
+// the person, from the twin's profile
+function applyProfile(p){PROF=p;const cx=p.context||{},st=p.state||{},cats=p.categories||[];
+ P.name=p.display_name||P.name;P.age=cx.age||P.age;P.city=optLabel('cities',cx.city_id||'zurich');
+ const debt=(st.debts||[]).reduce((s,d)=>s+(d.balance_chf||d.amount_chf||0),0);
+ P.inv0=st.investments_chf||0;P.liq0=(st.cash_chf||0)+P.inv0;P.nw0=P.liq0-debt;
+ const mean=c=>(c.stream&&c.stream.mean_chf)||0;
+ P.income=cats.filter(c=>c.class==='income'&&c.model==='stream').reduce((s,c)=>s+mean(c),0);
+ P.rent=mean(cats.find(c=>c.category==='rent')||{});
+ P.spend=cats.filter(c=>c.direction==='out'&&c.model==='stream').reduce((s,c)=>s+mean(c),0);
+ const ICH={restaurants:'food',retail:'shop',leisure:'sub',travel:'plane',groceries:'food',telecom:'sub'},YS=[2025.35,2025.8,2026.25];
+ const keep=Object.fromEntries(P.habits.map(h=>[h.cat,h.cut]));
+ P.habits=cats.filter(c=>c.flexible&&c.model==='stream'&&mean(c)>0).sort((a,b)=>mean(b)-mean(a)).slice(0,3)
+  .map((c,i)=>({id:'h'+i,cat:c.category,name:c.label,ic:ICH[c.category]||'bill',amt:mean(c),cut:keep[c.category]||0,y:YS[i]}));
+ const bg=(p.goals||[])[0],em=G('em');
+ if(bg&&!em._seen){em.name=bg.name;em.type=bg.type;em.target=bg.target_chf;em.due=Math.max(0,Math.min(N-1,mOf(bg.target_month)));em._seen=true}}
+async function boot(){busy(true,'Connecting to your twin…');
+ try{const[p,...o]=await Promise.all([api('/profiles/dataset/'+PID,{schema_version:'1.0.0',answers:{}}),...['institutions','fields_of_study','cities','occupations'].map(k=>api('/catalog/options/'+k))]);
+  ['institutions','fields_of_study','cities','occupations'].forEach((k,i)=>OPTS[k]=o[i]);
+  if(!OPTS.occupations.some(x=>x.value==='graduate'))OPTS.occupations.unshift({value:'graduate',label:'Graduate job (any field)'});
+  online=true;LS.prof=p;LS.opts=OPTS;saveLS();applyProfile(p)}
+ catch(e){console.warn('twin offline:',e);online=false;if(LS.opts)OPTS=LS.opts;if(LS.meta)Object.assign(META,LS.meta);if(LS.prof)applyProfile(LS.prof)}
+ busy(false);netState()}
+
+// scenarios: what is on the path, as the twin's events
+function evOf(c,k){const t=TPL[c.tpl];return t.ev(c.f,k??c.force??1).map(e=>({...e,label:e.params.label||c.title,start:c.start+(e.off||0)}))}
+function baseEvs(skip){const e=[];for(const k in committed){if(k===skip)continue;const c=C(committed[k]);if(c)e.push(...evOf(c))}
+ P.habits.forEach(h=>{if(h.cut)e.push({...rc('Less '+h.name.toLowerCase(),h.cat,-h.cut*100,{mode:'percent'}),start:0})});
+ activeGoals().forEach(g=>{if(g.kind==='spend'&&g.placed!=null)e.push({template:'one_off',start:g.placed,label:g.name,params:{label:g.name,amount_chf:Math.round(g.target),direction:'out'}})});return e}
+const evsWith=c=>[...baseEvs(slot(c)),...evOf(c)];
+// money that leaves in one go: placed purchases and one-off costs of choices on the path
+function spends(){const s=[];activeGoals().forEach(g=>{if(g.kind==='spend'&&g.placed!=null)s.push({m:g.placed,amt:g.target,name:g.name})});
+ Object.values(committed).forEach(id=>{const c=C(id);const a=c&&(c.f.once||c.f.move);if(a)s.push({m:c.start,amt:a,name:c.title})});return s}
+/* ================= the road: past above, future below ================= */
+const TODAY=2026.92, BORN=()=>P.birth+.5;
+// the road runs top to bottom: the past above, the future below (scroll down to go forward)
+const W=390,YH=170,Y0=2022.6,TOPY=40,HW=19,K=.3;   // K: the fox sits 30% down the visible road
+const yOf=y=>TOPY+(y-Y0)*YH;                          // year → pixels down the map
+const MAPH=yOf(2037)+470;                            // room at the end so the fox can reach 2036
+const px=yy=>W/2+48*Math.sin(yy/150)+14*Math.sin(yy/57);   // the road's gentle sway
+const el=(tag,attrs,parent)=>{const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);parent&&parent.appendChild(e);return e};
+const posY=y=>{const yy=yOf(y);return{x:px(yy),y:yy,nx:1,ny:0,hw:HW}};
+const scale=()=>1;
+const ys=(a,b)=>{const o=[];for(let y=a;y<b;y+=6)o.push(y);o.push(b);return o};
+const line=(L,dx)=>L.map((y,i)=>(i?'L':'M')+(px(y)+dx).toFixed(1)+' '+y.toFixed(1)).join('');
+const band=(a,b)=>{const L=ys(a,b);return line(L,-HW)+line(L.slice().reverse(),HW).replace('M','L')+'Z'};
+$('svg').setAttribute('height',MAPH);$('svg').setAttribute('viewBox',`0 0 ${W} ${MAPH}`);
+el('path',{d:band(0,MAPH),fill:'#fff'},$('ground'));
+const walked=el('path',{fill:'#e6e6e6',d:band(0,yOf(TODAY))},$('dyn'));
+const ahead=el('path',{fill:'none',stroke:'#E60000','stroke-width':1.5,'stroke-dasharray':'1 7','stroke-linecap':'round',d:line(ys(yOf(TODAY),MAPH),0)},$('dyn'));
+const edgeG=el('g',{class:'ink',fill:'none',stroke:'#111','stroke-width':1.5,'stroke-linecap':'round'},$('dyn'));
+el('path',{d:line(ys(0,MAPH),-HW)},edgeG);el('path',{d:line(ys(0,MAPH),HW)},edgeG);
+// today line
+{const ty=yOf(TODAY);el('line',{x1:0,x2:W,y1:ty,y2:ty,stroke:'#111','stroke-width':1},$('years'));
+ el('rect',{x:W-124,y:ty-20,width:116,height:18,fill:'#E60000'},$('years'));
+ const t=el('text',{x:W-66,y:ty-7,'text-anchor':'middle','font-size':12,'font-weight':600,fill:'#fff'},$('years'));t.textContent='Today · Dec 2026'}
+// year boards on the road
+function drawYears(){$('years').querySelectorAll('.yb').forEach(e=>e.remove());
+ for(let y=2023;y<=2036;y++){const p=posY(y),g=el('g',{class:'yb'},$('years'));
+  el('rect',{x:p.x-22,y:p.y-9,width:44,height:18,fill:'#fff',stroke:'#111','stroke-width':1},g);
+  const t=el('text',{x:p.x,y:p.y+4,'text-anchor':'middle','font-size':11,'font-weight':600,fill:'#111'},g);t.textContent=y}}
+// scenery beside the road, in the UBS line style
+const DECO=[
+ (x,y)=>`<path d="M${x-46} ${y+24}l26-38 12 14 10-10 24 34z" fill="#fff"/><path d="M${x-20} ${y-14}l12 14 10-10 24 34H${x+4}z" fill="#d9d9d9" stroke="none"/><path d="M${x-46} ${y+24}l26-38 12 14 10-10 24 34z"/><path d="M${x-26} ${y-5}l6-9 5 6"/><path d="M${x-60} ${y+24}h112" stroke-width="1"/>`,
+ (x,y)=>`<path d="M${x} ${y+26}v-14"/><circle cx="${x}" cy="${y}" r="13" fill="#fff"/><path d="M${x-12} ${y+26}h24" stroke-width="1"/>`,
+ (x,y)=>`<path d="M${x-26} ${y+6}c0-7 8-9 12-5 2-8 14-8 16 0 6-3 12 1 10 7z" fill="#fff"/><path d="M${x+8} ${y-14}q3-3 5 0q2-3 5 0M${x-12} ${y-20}q3-3 5 0q2-3 5 0" stroke-width="1"/>`,
+ (x,y)=>`<path d="M${x} ${y+22}c-1-10-9-14-12-22 7 1 12 8 12 14 0-9 3-18 9-22 1 9-4 16-8 21"/><path d="M${x-8} ${y+22}h16v8h-16z" fill="#E60000"/>`,
+ (x,y)=>`<path d="M${x-14} ${y+22}v-20h28v20z" fill="#fff"/><path d="M${x-18} ${y+3}l18-14 18 14" fill="#e6e6e6"/><rect x="${x-4}" y="${y+10}" width="8" height="12" fill="#fff"/><path d="M${x-22} ${y+22}h44" stroke-width="1"/>`,
+ (x,y)=>`<path d="M${x} ${y+26}v-14"/><path d="M${x} ${y-16}l11 26h-22z" fill="#fff"/><path d="M${x-12} ${y+26}h24" stroke-width="1"/>`];
+{let h='',n=0;for(let y=TOPY+90;y<yOf(2037);y+=150){const side=n%2?1:-1,c=px(y),x=side<0?Math.max(40,c-118):Math.min(W-40,c+118);
+  h+=`<g class="ink" stroke="#111" stroke-width="1.3" fill="none" stroke-linejoin="round" stroke-linecap="round">${DECO[n%DECO.length](x,y)}</g>`;n++}
+ $('deco').innerHTML=h}
+// empty slots beside the road: dashed "+ add" boxes
+const SLOTS=[[2027.35,1],[2027.9,-1],[2028.55,1],[2029.3,-1],[2030.4,1],[2031.6,-1],[2033.2,1],[2034.8,-1],[2035.9,1]];
+
+/* ================= derived numbers for the whole screen ================= */
+let V={};   // view model
+async function compute(){
+ const list=[baseEvs()];if(compare)compare.forEach(id=>list.push(evsWith(C(id))));
+ const r=await runMany(list);
+ V.base=r[0]||(V.base&&!compare?V.base:null)||blank();V.bq=V.base.nw;
+ V.g={};activeGoals().forEach(g=>V.g[g.id]={p:gp(V.base,g)});
+ V.c=compare?compare.map((id,i)=>{const o=r[i+1]||blank();return{c:C(id),o,q:o.nw,g:Object.fromEntries(activeGoals().map(g=>[g.id,gp(o,g)]))}}):null}
+const ok=p=>p!=null&&p>=.6;
+function goalState(g){const p=V.g[g.id]&&V.g[g.id].p;if(g.kind==='spend'&&g.placed!=null)return['placed','On your path · '+lab(g.placed)];
+ if(ok(p))return['reach',(g.kind==='spend'?'In reach · ':'On track · ')+pc(p)];
+ return['locked',(g.kind==='spend'?'Not in reach yet · ':'At risk · ')+pc(p)]}
+
+/* ================= render: HUD, world marks, compare cards, panel ================= */
+let prevState={};
+function renderHUD(){const h=$('hud'),gs=activeGoals();
+ h.innerHTML=gs.map(g=>{const[st,txt]=goalState(g);
+  return `<button class="gb ${g.kind} ${st}" data-g="${g.id}" title="${g.name}: ${txt}" aria-label="${g.name}, ${g.kind==='save'?'save and keep':'save then buy'}: ${txt}"><svg class="rg" viewBox="0 0 44 44" aria-hidden="true"><circle class="tr" cx="22" cy="22" r="20"/><circle class="ar" cx="22" cy="22" r="20" pathLength="100" stroke-dasharray="0 100"/></svg><span class="v"></span><span class="ic">${icon(g.ic)}</span></button>`}).join('')
+  +(gs.length<=4?`<span class="hl"><span><i></i>keep</span><span><i class="r"></i>spend</span></span>`:'');
+ h.style.gap=gs.length>4?'12px':'18px';
+ h.querySelectorAll('.gb').forEach(b=>{const id=b.dataset.g,st=b.classList[2];if(prevState[id]&&prevState[id]!==st)b.classList.add('pop');prevState[id]=st;b.onclick=()=>openGoal(id)});
+ h.classList.toggle('off',!!compare)}
+// rings follow the fox: they fill with your cash and investments (what the twin scores goals on); a purchase shows a tick once bought
+function paintRings(fm){const liq=fm<0||!V.base?P.liq0:V.base.liq.q50[fm];
+ $('hud').querySelectorAll('.gb').forEach(b=>{const g=G(b.dataset.g);if(!g||!V.g[g.id])return;let p,val;
+  if(g.kind==='save'){p=liq/g.target;val=pc(V.g[g.id].p)}
+  else{const bought=g.placed!=null&&fm>=g.placed;p=bought?1:liq/g.target;val=bought?'✓':'−'+kf(g.target)}
+  p=Math.max(0,Math.min(1,p));b.querySelector('.ar').setAttribute('stroke-dasharray',`${(p*100).toFixed(1)} 100`);b.querySelector('.v').textContent=val})}
+
+let justPlaced=null;
+function renderWorld(){const w=$('world'),bx=$('boxes');w.innerHTML='';bx.innerHTML='';
+ // goal markers sit on the road, just above the month the goal is due
+ const gl=activeGoals().map(g=>{const m=g.kind==='spend'&&g.placed!=null?g.placed:g.due,yy=yOf(yOfM(m)-1.3/12);return{g,yy,x:px(yy)}});
+ const items=[];
+ P.past.forEach(e=>items.push({kind:'past',y:e.y,ic:e.ic,name:e.name,det:e.det}));
+ P.habits.forEach(h=>items.push({kind:'habit',id:h.id,y:h.y,ic:h.ic,name:h.name,det:h.cut?`${fmt(h.amt)} → ${fmt(h.amt*(1-h.cut))}/mo`:`${fmt(h.amt)} a month`}));
+ Object.values(committed).forEach(id=>{const c=C(id);if(c&&!(compare&&compare.includes(id)))items.push({kind:'choice',id:c.id,y:yOfM(c.start),ic:c.ic,name:c.title,det:summ(c)})});
+ activeGoals().forEach(g=>{if(g.kind==='spend'&&g.placed!=null)items.push({kind:'goal',id:g.id,y:yOfM(g.placed),ic:g.ic,name:g.name,det:'−'+fmt(g.target)+' · '+lab(g.placed)})});
+ if(compare)compare.forEach((id,i)=>{const c=C(id);items.push({kind:'cmp',i,id,y:yOfM(c.start),ic:c.ic,name:c.title,det:summ(c)})});
+ items.sort((a,b)=>(a.kind==='cmp'?0:1)-(b.kind==='cmp'?0:1)||a.y-b.y||(a.i||0)-(b.i||0));   // the two compared choices get their spot first
+ const occ=gl.map(o=>({l:o.x-115,r:o.x+115,t:o.yy-30,b:o.yy+22}));     // keep goal labels readable
+ {const ty=yOf(TODAY);occ.push({l:W-130,r:W,t:ty-24,b:ty+2})}
+ for(let y=2023;y<=2036;y++){const yy=yOf(y),x=px(yy);occ.push({l:x-24,r:x+24,t:yy-11,b:yy+11})}   // year boards
+ const hit=a=>occ.some(o=>a.l<o.r&&o.l<a.r&&a.t<o.b&&o.t<a.b);
+ let alt=0;
+ items.forEach(it=>{const yy=yOf(it.y),x=px(yy),bw=150;let side=it.kind==='cmp'?(it.i?1:-1):(alt++%2?1:-1);
+  const at=sd=>sd<0?x-HW-24-bw:x+HW+24,fits=sd=>at(sd)>=6&&at(sd)+bw<=W-10;
+  if(it.kind!=='cmp'&&!fits(side)&&fits(-side))side=-side;   // never let a box cover the road
+  const l=Math.max(6,Math.min(W-bw-10,at(side)));
+  const b=document.createElement('button');
+  b.className='bx '+(it.kind==='past'?'past':it.kind==='habit'?'habit':it.kind==='goal'?'goal':it.kind==='cmp'?'c'+(it.i+1):'');
+  b.style.left=l+'px';
+  b.innerHTML=`${it.kind==='cmp'?`<span class="tag" style="color:${it.i?'#E60000':'#111'}">Choice ${it.i+1}</span>`:it.kind==='habit'?'<span class="tag" style="color:#6b6b6b">Your spending</span>':''}<span class="ti">${icon(it.ic)}</span><span><b>${it.name}</b><small>${it.det}</small></span>${it.kind==='past'?`<span class="lk">${icon('lock')}</span>`:it.kind==='goal'?`<span class="lk" style="border-color:#E60000">${icon('flag')}</span>`:''}`;
+  b.onclick=()=>it.kind==='past'?toast('This already happened. The past is locked.'):it.kind==='habit'?openHabit(it.id):it.kind==='goal'?openGoal(it.id):openChoice(it.id);
+  bx.appendChild(b);
+  const bh=b.offsetHeight||48;let t=yy-bh/2,n=0;          // measure the real height, then find free space
+  while(hit({l,r:l+bw,t:t-4,b:t+bh+4})&&n++<50)t+=8;
+  b.style.top=t+'px';occ.push({l,r:l+bw,t:t-4,b:t+bh+4});
+  const cx=side<0?l+bw:l,cy=t+bh/2,ex=x+(side<0?-HW:HW),col=it.kind==='cmp'&&it.i?'#E60000':it.kind==='past'||it.kind==='habit'?'#9b9b9b':'#111';
+  el('path',{d:`M${cx} ${cy}C${(cx+ex)/2} ${cy} ${(cx+ex)/2} ${yy} ${ex} ${yy}`,fill:'none',stroke:col,'stroke-width':1},w);
+  el('circle',{cx:ex,cy:yy,r:2.6,fill:'#fff',stroke:col,'stroke-width':1},w);
+  if(justPlaced&&justPlaced===it.id){const sv=b.querySelector('.ti svg');sv.classList.add('ink');drawIn(sv,.2,1.1);b.classList.add('pop')}});
+ // empty slots: tap one to add something at that date
+ SLOTS.forEach(([y,side])=>{const yy=yOf(y),x=px(yy),l=Math.max(6,Math.min(W-90,side<0?x-HW-20-74:x+HW+20)),r={l,r:l+74,t:yy-14,b:yy+14};
+  if(hit(r))return;occ.push(r);const m=Math.max(0,Math.round((y-2027)*12));
+  const s=document.createElement('button');s.className='slot';s.style.left=l+'px';s.style.top=(yy-14)+'px';s.textContent='+ add';
+  s.setAttribute('aria-label','Add something in '+lab(m));s.onclick=()=>openAdd(m);bx.appendChild(s)});
+ // goal markers, drawn on top of the road
+ gl.forEach(({g,yy,x})=>{const v=V.g[g.id]||{},rx=12,ry=4.5;
+  const grp=el('g',{class:'ms',tabindex:0,role:'button','aria-label':g.name+' goal'},w);
+  el('ellipse',{class:'hit',cx:x,cy:yy,rx:rx+14,ry:ry+12,fill:'transparent',stroke:'none'},grp);
+  el('ellipse',{cx:x,cy:yy,rx,ry,fill:compare?'#fff':ok(v.p)?'#E60000':'#fff',stroke:'#E60000','stroke-width':1.6},grp);
+  const name=el('text',{class:'lbl',x,y:yy-ry-6,'text-anchor':'middle',fill:'#111'},grp);name.textContent=g.name;
+  const lx=x-HW-8,rx2=x+HW+8;
+  if(compare){[0,1].forEach(i=>{const pv=V.c[i].g[g.id],d=pv!=null&&v.p!=null?Math.round((pv-v.p)*100):0;
+    const t=el('text',{class:'lbl',x:i?rx2:lx,y:yy+1,'text-anchor':i?'start':'end',fill:i?'#E60000':'#111'},grp);t.textContent=pc(pv)+' chance';
+    const t2=el('text',{class:'lbl s',x:i?rx2:lx,y:yy+13,'text-anchor':i?'start':'end'},grp);t2.textContent=d===0?'same as now':(d>0?'▲ '+d+' pts':'▼ '+(-d)+' pts')+' vs now'})}
+  else{const t=el('text',{class:'lbl',x:rx2,y:yy+4,'text-anchor':'start',fill:'#111'},grp);t.textContent=pc(v.p)}
+  const go=()=>compare?openCompare(g.id):openGoal(g.id);grp.onclick=go;grp.onkeydown=e=>{if(e.key==='Enter')go()}});
+ justPlaced=null}
+
+function renderCompare(){const box=$('cmp');box.classList.toggle('on',!!compare);$('cbar').classList.toggle('on',!!compare);document.querySelector('.scene').classList.toggle('cmpmode',!!compare);
+ if(!compare){box.innerHTML='';return}
+ box.innerHTML=V.c.map((x,i)=>`<button class="cc" data-i="${i}"><i style="background:${i?'#E60000':'#111'}"></i><b>${x.c.title}</b><small>${summ(x.c)}</small><em>Choose this</em></button>`).join('');
+ box.querySelectorAll('.cc').forEach(b=>b.onclick=()=>commit(V.c[+b.dataset.i].c.id,true));
+ const[a,b]=V.c,mm=N-1,d=a.q.q50[mm]-b.q.q50[mm];
+ let best=null;activeGoals().forEach(g=>{const pa=a.g[g.id],pb=b.g[g.id];if(pa==null||pb==null)return;const x=pa-pb;if(!best||Math.abs(x)>Math.abs(best.x))best={g,x}});
+ $('cbarTxt').innerHTML=`By ${lab(mm)}, <b>${a.c.title}</b> typically leaves your net worth <b>${fmt(Math.abs(d))} ${d>=0?'higher':'lower'}</b> than <b style="color:#E60000">${b.c.title}</b>.${best&&Math.round(best.x*100)?` Biggest goal gap: ${best.g.name}, ${pc(a.g[best.g.id])} vs <b style="color:#E60000">${pc(b.g[best.g.id])}</b>.`:''}`}
+
+// the twin is asked: show a small pill; when it can't be reached, say so and use saved answers
+let busyN=0,busyT='';
+function busy(on,txt){busyN=Math.max(0,busyN+(on?1:-1));if(txt)busyT=txt;if(!busyN)busyT='';netState()}
+function netState(){const b=$('busy');if(!b)return;
+ if(busyN){b.textContent=busyT||'Asking your twin…';b.className='busy on'}
+ else if(online===false){b.textContent='Twin offline · showing saved results';b.className='busy on off'}
+ else b.className='busy'}
+let upSeq=0;
+async function update(){const my=++upSeq;busy(true);try{await compute()}finally{busy(false)}
+ if(my!==upSeq)return;   // a newer update is on its way
+ drawYears();renderHUD();renderWorld();renderCompare();
+ $('nm').textContent=P.name;$('who').textContent=`${P.age} · ${P.city}`;$('discT').textContent=META.disclaimer;draw()}
+
+/* ================= the fox walks as you scroll ================= */
+let cur=TODAY;
+const yearAt=py=>Y0+(py-TOPY)/YH;
+let prevM=null,cashS=null,cashT=0,cashUntil=0,ck=null;
+function draw(){const yy=yOf(cur),x=px(yy),d=cur-TODAY,m=Math.max(0,Math.min(N-1,Math.round((cur-2027)*12)));
+ $('fox').setAttribute('transform',`translate(${(x-26).toFixed(1)} ${(yy-50).toFixed(1)}) scale(1.08)`);
+ const q=V.bq,fm=d<.05||!q?-1:m,bal=fm<0?P.nw0:q.q50[fm],sp=spends();
+ const fl=$('foxlab');
+ fl.hidden=Math.abs(d)<.1;
+ if(!fl.hidden){const here=fm>=0?sp.filter(s=>s.m===fm):[];
+  const l1=cur<TODAY?String(Math.floor(cur)):lab(m),l2=cur<TODAY?'In the past':!q?'':here.length&&fm>0?fmt(q.q50[fm-1])+' → '+fmt(bal):fmt(bal)+' typical';
+  const l3=cur>=TODAY&&q&&fm>=0&&!V.base.blank?`<span style="display:block">90%: ${kf(q.q10[fm])} to ${kf(q.q90[fm])}</span>`:'';
+  fl.style.left=(x<W-170?x+28:x-28-118)+'px';fl.style.top=(yy-48)+'px';
+  fl.innerHTML=`<b>${l1}</b><span>${l2}</span>${l3}${here.map(s=>`<span style="display:block;color:#E60000">−${fmt(s.amt)} · ${s.name}</span>`).join('')}`}
+ // walking forward past a purchase: the number counts down and the amount floats off
+ const cross=prevM!=null&&fm>prevM?sp.filter(s=>s.m>prevM&&s.m<=fm):[];
+ setCash(bal,cross.length>0);if(cross.length)flyOff(cross);
+ $('cashL').textContent=fm<0?'net worth today':'typical net worth · '+lab(fm);
+ prevM=fm;paintRings(fm);
+ $('back').classList.toggle('on',Math.abs(d)>.15)}
+function setCash(v,anim){const e=$('cash');cashT=v;
+ if(cashS==null||reduce){cashS=v;e.textContent=fmt(v);return}
+ if(anim){cashUntil=performance.now()+900;e.classList.add('down');setTimeout(()=>e.classList.remove('down'),1200);if(!ck)ck=requestAnimationFrame(cashTick)}
+ if(!ck){cashS=v;e.textContent=fmt(v)}}
+function cashTick(){cashS+=(cashT-cashS)*.1;if(performance.now()>cashUntil||Math.abs(cashT-cashS)<5)cashS=cashT;
+ $('cash').textContent=fmt(cashS);ck=cashS!==cashT?requestAnimationFrame(cashTick):null}
+function flyOff(list){const f=$('fly');f.textContent=list.map(s=>`−${fmt(s.amt)} · ${s.name}`).join('   ');f.classList.remove('go');void f.offsetWidth;f.classList.add('go')}
+function onScroll(){const m=$('map');cur=Math.max(yearAt(0)+.05,Math.min(2036.95,yearAt(m.scrollTop+m.clientHeight*K)));draw()}
+let sraf=0;$('map').addEventListener('scroll',()=>{if(!sraf)sraf=requestAnimationFrame(()=>{sraf=0;onScroll()})});
+function follow(y,smooth){const m=$('map');m.scrollTo({top:Math.max(0,yOf(y)-m.clientHeight*K),behavior:smooth&&!reduce?'smooth':'auto'});if(!smooth)onScroll()}
+const walkTo=y=>follow(y,true);
+$('back').onclick=()=>follow(TODAY,true);
+
+/* ================= sheets ================= */
+const sheet=$('sheet');let sheetSeq=0;
+function openSheet(html,after){sheetSeq++;sheet.innerHTML=`<button class="x" aria-label="Close">×</button>`+html;sheet.querySelector('.x').onclick=closeSheet;
+ sheet.classList.add('on');$('scrim').classList.add('on');sheet.scrollTop=0;
+ sheet.querySelectorAll('.tile svg, .drawme').forEach((s,i)=>{s.classList.add('ink');drawIn(s,.12+i*.05,.8)});after&&after()}
+function closeSheet(){sheetSeq++;sheet.classList.remove('on');$('scrim').classList.remove('on')}
+$('scrim').onclick=closeSheet;
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sheet.classList.contains('on'))closeSheet()});
+let tt;function toast(s){const t=$('toast');t.innerHTML=s;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),4200)}
+const WAIT='<span class="wait">Asking your twin…</span>';
+// run something for an open sheet; drop the answer if the sheet was closed or replaced in the meantime
+async function forSheet(list,paint){const my=sheetSeq;busy(true);let r;try{r=await runMany(list)}finally{busy(false)}if(my===sheetSeq)paint(r)}
+
+function summ(c){const f=c.f,b=[],plus=['side','sch','save'].includes(c.tpl);
+ if(f.inst)b.push(optLabel('institutions',f.inst));if(f.occ)b.push(optLabel('occupations',f.occ));if(f.city)b.push(optLabel('cities',f.city));
+ if(f.rent)b.push(fmt(f.rent)+'/mo');if(f.amt)b.push((plus?'+':'')+fmt(f.amt)+'/mo');if(f.once)b.push(fmt(f.once)+' once');if(f.move)b.push(fmt(f.move)+' to move');
+ if(f.pct)b.push((f.pct>0?'+':'')+f.pct+'%');if(f.sal)b.push(fmt(f.sal)+'/yr');if(f.wl)b.push(f.wl+'%');if(f.dur)b.push(f.dur+' mo');
+ return b.filter(Boolean).join(' · ')}
+
+// 1 · Add event or goal
+let presetStart=null;
+function openAdd(m){presetStart=typeof m==='number'?m:null;if(hintOn){hintOn=false;$('hint').classList.add('off');$('rays').classList.add('off')}
+ openSheet(`<h2>Add an event or goal to your life path</h2>${presetStart!=null?`<p class="lead">Starting ${lab(presetStart)}</p>`:''}
+ <div class="grid">${CATS.map(c=>`<button class="tile" data-c="${c.id}">${icon(c.ic)}<b>${c.name}</b></button>`).join('')}</div>
+ <p class="note">Events are things you might do (a master’s, a flatshare). Goals are money you want: you either keep it (an emergency fund) or spend it (a laptop).</p>`,
+ ()=>sheet.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>openCat(b.dataset.c)))}
+
+// 2 · a category: presets, your saved choices; tick two to compare
+let ticked=[];
+function openCat(cid){const cat=CATS.find(c=>c.id===cid);if(cat.goal)return openGoalForm(cid);
+ const mine=choices.filter(c=>c.cat===cid);ticked=ticked.filter(id=>mine.some(c=>c.id===id));
+ openSheet(`<h2>Add ${/^[aeiou]/i.test(cat.name)?'an':'a'} <em>${cat.name.toLowerCase()}</em> choice</h2>
+ <div class="grid">
+  ${cat.tpl.map(id=>`<button class="tile" data-t="${id}">${icon(TPL[id].ic)}<b>${TPL[id].name}</b></button>`).join('')}
+  ${mine.map(c=>`<div class="tile mine" role="button" tabindex="0" data-m="${c.id}">${committed[slot(c)]===c.id?'<span class="on">ON PATH</span>':''}${mine.length>1?`<label class="tk"><input type="checkbox" data-x="${c.id}" ${ticked.includes(c.id)?'checked':''}>compare</label>`:''}${icon(c.ic)}<b>${c.title}<small>${summ(c)}</small></b></div>`).join('')}
+  <button class="tile" data-t="own">${icon('plus')}<b>Your own</b></button>
+ </div>
+ ${mine.length===1?`<p class="note">Add a second ${cat.name.toLowerCase()} choice to compare the two.</p>`:''}
+ ${mine.length>1?'<div class="cmpbar" id="cmpbar"></div>':''}`,()=>{
+ sheet.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>openForm(cid,b.dataset.t));
+ sheet.querySelectorAll('[data-m]').forEach(b=>{const go=()=>openChoice(b.dataset.m);b.onclick=go;b.onkeydown=e=>{if(e.key==='Enter')go()}});
+ sheet.querySelectorAll('.tk').forEach(l=>l.onclick=e=>e.stopPropagation());
+ sheet.querySelectorAll('[data-x]').forEach(i=>i.onchange=()=>{const id=i.dataset.x;
+  if(i.checked){ticked.push(id);if(ticked.length>2){const old=ticked.shift(),o=sheet.querySelector(`[data-x="${old}"]`);if(o)o.checked=false}}
+  else ticked=ticked.filter(x=>x!==id);
+  paintTicks()});
+ paintTicks()})}
+function paintTicks(){sheet.querySelectorAll('.tile.mine').forEach(t=>{const i=ticked.indexOf(t.dataset.m);t.classList.toggle('ticked',i>=0);t.classList.toggle('t2',i===1)});
+ const b=$('cmpbar');if(!b)return;
+ b.innerHTML=ticked.length===2?'<button class="btn pri" style="width:100%" id="goCmp">Compare these 2</button>':`<p>${ticked.length?'Tick one more to compare':'Tick two choices to compare them'}</p>`;
+ if($('goCmp'))$('goCmp').onclick=()=>startCompare(ticked.slice())}
+
+// 3 · the short form: only what's needed; lists come from the twin's catalogue
+const monthOpts=sel=>{let s='';for(let m=0;m<N;m++)s+=`<option value="${m}" ${m===sel?'selected':''}>${lab(m)}</option>`;return s};
+const optHTML=(src,v)=>(OPTS[src]||[{value:v,label:optLabel(src,v)}]).map(o=>`<option value="${o.value}" ${o.value===v?'selected':''}>${o.label.replace(/\s*\(.*\)$/,'')}</option>`).join('');
+function openForm(cid,tid,editId){const cat=CATS.find(c=>c.id===cid),ex=editId?C(editId):null,t=TPL[tid];
+ const n=choices.filter(c=>c.tpl===tid).length+1;
+ // second room offer in the pitch story: a secure open lease at CHF 1,000
+ const f=ex?ex.f:(tid==='room'&&n>1?{rent:1000,dur:0}:{...t.f}),title=ex?ex.title:t.name+(n>1?' '+n:'');
+ const inp=k=>SEL[k]?`<div class="f">${FIELDS[k][0]}<select data-k="${k}" data-s="1">${optHTML(FIELDS[k][1],f[k])}</select></div>`
+  :`<div class="f">${FIELDS[k][0]} <em>${FIELDS[k][1]}</em><input type="number" step="${['dur','pct','wl'].includes(k)?1:50}" data-k="${k}" value="${f[k]||''}" placeholder="${k==='dur'?'open-ended':['sal','move'].includes(k)?'optional':'0'}"></div>`;
+ openSheet(`<h2>${ex?'Edit':'Add'} ${/^[aeiou]/i.test(cat.name)?'an':'a'} <em>${cat.name.toLowerCase()}</em> choice</h2>
+ <div class="f">Title<input id="fT" value="${title}"></div>
+ <div class="two">${Object.keys(t.f).map(inp).join('')}
+ <div class="f">Starts<select id="fS">${monthOpts(ex?ex.start:(presetStart??t.start))}</select></div></div>
+ ${t.note?`<p class="note">${t.note}</p>`:''}
+ <div class="btns" style="margin-top:14px"><button class="btn" id="fSave">Save</button><button class="btn pri" id="fPut">Put on my path</button></div>`,()=>{
+ const read=()=>{const o={};sheet.querySelectorAll('[data-k]').forEach(i=>{if(i.dataset.s)o[i.dataset.k]=i.value;else{const v=parseFloat(i.value);o[i.dataset.k]=isNaN(v)?0:v}});return o};
+ const save=()=>{const c=ex||{id:'c'+uid++,cat:cid,tpl:tid,ic:t.ic};c.title=$('fT').value.trim()||title;c.f=read();c.start=+$('fS').value;if(!ex)choices.push(c);return c};
+ $('fSave').onclick=()=>{save();update();openCat(cid)};
+ $('fPut').onclick=()=>{const c=save();commit(c.id)}})}
+
+// 4 · a choice on the path (or saved): what the twin says, and the "what happens after?" fork
+function openChoice(id){const c=C(id),on=committed[slot(c)]===id,t=TPL[c.tpl];
+ const fork=t.fork&&c.f.dur>0,inv=c.tpl==='etf';
+ openSheet(`<h2>${c.title}</h2><p class="lead">${summ(c)} · from ${lab(c.start)}</p>
+ <div class="plain" id="pl">${WAIT}</div>
+ ${t.note?`<p class="note">${t.note}</p>`:''}
+ ${inv?invHTML(c):''}
+ ${fork?forkHTML(c):''}
+ <div class="btns" style="margin-top:14px">${on?`<button class="btn" id="oOff">Take off my path</button>`:`<button class="btn pri" id="oOn">Put on my path</button>`}<button class="btn" id="oEd">Edit</button></div>`,()=>{
+ if($('oOn'))$('oOn').onclick=()=>commit(id);
+ if($('oOff'))$('oOff').onclick=()=>{delete committed[slot(c)];closeSheet();update();toast(`${c.title} is off your path.`)};
+ $('oEd').onclick=()=>openForm(c.cat,c.tpl,id);
+ const list=[baseEvs(slot(c)),evsWith(c)];if(fork)MKT.forEach((k,i)=>list.push([...baseEvs(slot(c)),...evOf(c,i)]));
+ forSheet(list,r=>{$('pl').innerHTML=plain(c,r[0],r[1]);if(fork)paintFork(c,r.slice(2));if(inv)drawInv(c,r[1])})})}
+// in plain words: net worth with vs without, the biggest goal change, and anything new the twin warns about
+function plain(c,wo,w){if(!wo||!w)return'Your twin can’t be reached, and there’s no saved answer for this choice yet.';
+ const m=Math.min(N-1,c.start+(c.f.dur||12)),d=w.nw.q50[m]-wo.nw.q50[m],e=w.nw.q50[N-1]-wo.nw.q50[N-1];
+ let s=`With <b>${c.title}</b> your net worth is typically <b>${fmt(Math.abs(d))} ${d>=0?'higher':'lower'}</b> by ${lab(m)} than without it, and ${fmt(Math.abs(e))} ${e>=0?'higher':'lower'} by ${lab(N-1)}.`;
+ let best=null;activeGoals().forEach(g=>{const a=gp(wo,g),b=gp(w,g);if(a==null||b==null)return;if(!best||Math.abs(b-a)>Math.abs(best.b-best.a))best={g,a,b}});
+ if(best&&Math.round((best.b-best.a)*100))s+=` ${best.g.name}: ${pc(best.a)} → ${pc(best.b)}.`;
+ if(TPL[c.tpl].fork&&c.f.dur)s+=` After the sublet there’s a ${pc(MKT[2].p)} chance your next room costs ${fmt(MKT[2].rent)}.`;
+ const seen=new Set(wo.warn.map(x=>x.code)),nw=w.warn.filter(x=>!seen.has(x.code));
+ if(w.status&&w.status!=='ok')s+=`<small class="wn">${w.msgs.map(x=>x.message||x).join(' ')||'The twin flagged this scenario: '+w.status}</small>`;
+ if(nw.length)s+=[...new Set(nw.map(say))].map(x=>`<small class="wn">${x}</small>`).join('');
+ return s}
+// the twin's warning codes in plain words; anything unknown is shown as the twin wrote it
+const SAY={REFERENCE_FALLBACK:'Some figures aren’t available for your city or canton, so the twin uses Swiss averages.',
+ CREDIT_LIMIT_REACHED:'Your cash reaches your CHF 10,000 credit limit. The twin counts any extra spending as a funding gap (like family support or a study loan).'};
+const say=w=>SAY[w.code]||w.message;
+function invHTML(c){return `<h4>Your ${fmt(c.f.amt)} a month: invested vs kept as cash</h4>
+ <div class="legend"><span><i style="border-color:#9b9b9b;border-top-style:dashed"></i>Paid in</span><span><i style="border-color:#E60000"></i>Invested (90% of futures shaded)</span></div>
+ <div class="fig"><svg id="ich" viewBox="0 0 330 170"></svg></div><p class="para" id="itx">${WAIT}</p>
+ <p class="note">Returns use the twin’s stated assumptions (see “About these numbers”). Not investment advice.</p>`}
+function drawInv(c,w){if(!w||!$('ich'))return;const L=N-1,b0=V.base.inv.q50,sub=a=>a.map((v,m)=>v-b0[m]);
+ const inv={q10:sub(w.inv.q10),q50:sub(w.inv.q50),q90:sub(w.inv.q90)},paid=Array.from({length:N},(_,m)=>m>=c.start?(m-c.start+1)*c.f.amt:0);
+ chart($('ich'),[{q:{q10:paid,q50:paid,q90:paid},col:'#9b9b9b',dash:'4 3',name:'Paid in',thin:true},{q:inv,col:'#E60000',name:'Invested'}],[],{band:true,last:L});
+ $('itx').innerHTML=`By ${lab(L)} you’ve put in <b>${fmt(paid[L])}</b>. Invested, it’s typically worth <b>${fmt(inv.q50[L])}</b>. In a bad case (1 in 20): ${fmt(inv.q10[L])}.`}
+function forkHTML(c){const end=c.start+c.f.dur;
+ return `<h4>What happens after ${lab(end)}?</h4>
+ <p class="para">The sublet ends after ${c.f.dur} months. Then your next room could cost:</p>
+ <div class="fig"><svg viewBox="0 0 330 140" id="fork" fill="none" stroke-linecap="round"></svg></div>
+ <div id="fkRows">${MKT.map(k=>`<div class="outc"><b>${k.name} · ${pc(k.p)}</b><span>${fmt(k.rent)}/mo</span><span style="grid-column:1/-1">${WAIT}</span></div>`).join('')}</div>
+ <p class="note">Line width shows how likely each outcome is. The twin simulates each outcome separately. The three rents and their chances are illustrative placeholders until Zurich room-market statistics are in the reference data.</p>`}
+function paintFork(c,rs){drawFork();const box=$('fkRows');if(!box)return;
+ box.innerHTML=MKT.map((k,i)=>{const r=rs[i];return `<div class="outc"><b>${k.name} · ${pc(k.p)}</b><span>${fmt(k.rent)}/mo</span><span style="grid-column:1/-1">${r?`Net worth ${lab(N-1)}: ${fmt(r.nw.q50[N-1])}${activeGoals().map(g=>' · '+g.name+' '+pc(gp(r,g))).join('')}`:'No answer from the twin'}</span></div>`}).join('')}
+function drawFork(){const s=$('fork');if(!s)return;const ys=[28,70,112];
+ let h=`<path class="ink" d="M10 70H110" stroke="#111" stroke-width="3"/><text x="10" y="58" font-size="11" fill="#6b6b6b">sublet</text>`;
+ MKT.forEach((k,i)=>{h+=`<path class="ink" d="M110 70C150 70 150 ${ys[i]} 200 ${ys[i]}" stroke="${i===2?'#E60000':i===0?'#111':'#9b9b9b'}" stroke-width="${2+k.p*18}"/>
+  <text x="210" y="${ys[i]-2}" font-size="12" font-weight="600" fill="#111">${k.name}</text><text x="210" y="${ys[i]+12}" font-size="11" fill="#6b6b6b">${pc(k.p)} · ${fmt(k.rent)}</text>`});
+ s.innerHTML=h;s.querySelectorAll('.ink').forEach((p,i)=>{p.setAttribute('pathLength','1');if(!reduce){p.style.setProperty('--delay',(.15+i*.18)+'s');p.parentNode.classList.add('drawing')}})}
+
+// 5 · goals: edit, place on the path, see what it costs the others
+function openGoalForm(cid,editId){const g=editId?G(editId):null;
+ const presets=[['New laptop','course',2000,2027,'spend','other'],['Travel','plane',3000,2028,'spend','travel'],['Car','car',15000,2030,'spend','car'],['Emergency savings','shield',3000,2028,'save','emergency_fund'],['Something else','flag',2000,2028,'spend','other']];
+ const pr=presets[0].slice();if(presetStart!=null)pr[3]=2027+Math.floor(presetStart/12);
+ let ic=g?g.ic:pr[1],kind=g?g.kind:pr[4],ty=g?g.type:pr[5];
+ openSheet(`<h2>${g?'Edit goal':'Add a <em>goal</em>'}</h2>
+ ${g?'':`<div class="grid" style="margin-bottom:6px">${presets.map((p,i)=>`<button class="tile ${i?'':'mine'}" data-p="${i}">${icon(p[1])}<b>${p[0]}</b></button>`).join('')}</div>`}
+ <div class="f">What happens to the money?<div class="chips"><button data-kd="save">Save and keep<small>like an emergency fund</small></button><button data-kd="spend">Save then buy<small>the money gets spent</small></button></div></div>
+ <div class="f">Name<input id="gN" value="${g?g.name:pr[0]}"></div>
+ <div class="two"><div class="f">Amount <em>CHF</em><input id="gA" type="number" step="500" value="${g?Math.round(g.target):pr[2]}"></div>
+ <div class="f">By<select id="gY">${Array.from({length:10},(_,i)=>2027+i).map(y=>`<option ${y===(g?2027+Math.floor(g.due/12):pr[3])?'selected':''}>${y}</option>`).join('')}</select></div></div>
+ <p class="note" id="gNote"></p>
+ <button class="btn pri wide" id="gSave">Save goal</button>`,()=>{
+ const paint=()=>{sheet.querySelectorAll('[data-kd]').forEach(b=>b.classList.toggle('on',b.dataset.kd===kind));
+  $('gNote').textContent=kind==='spend'?'You save up first, then spend it. Place it on your path and your money drops the month after.':'The money stays yours. The twin checks how likely you are to have it in cash and investments by then.'};
+ sheet.querySelectorAll('[data-kd]').forEach(b=>b.onclick=()=>{kind=b.dataset.kd;paint()});
+ sheet.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const p=presets[+b.dataset.p];ic=p[1];kind=p[4];ty=p[5];$('gN').value=p[0];$('gA').value=p[2];$('gY').value=p[3];sheet.querySelectorAll('[data-p]').forEach(x=>x.classList.toggle('mine',x===b));paint()});
+ paint();
+ $('gSave').onclick=()=>{const name=$('gN').value.trim()||'Goal',amt=+$('gA').value||1000,due=decOf(+$('gY').value);
+  if(g){g.name=name;g.target=amt;g.due=due;if(g.kind!==kind){g.kind=kind;g.placed=null}if(g.placed!=null)g.placed=placeAt(g)}
+  else{const ex=goals.find(x=>x.name===name&&!x.on);if(ex){ex.on=true;ex.target=amt;ex.due=due;ex.kind=kind;ex.placed=null}else goals.push({id:'g'+uid++,name,ic,kind,type:ty,target:amt,due,on:true,placed:null})}
+  closeSheet();update();toast(`Goal saved: ${name}, ${fmt(amt)} by ${$('gY').value} (${kind==='save'?'save and keep':'save then buy'}).`)}})}
+
+// what it takes: the smallest extra monthly amount (from a short list) that lifts a goal to 60%; one request, eight scenarios
+const AMTS=[100,200,300,500,800,1200,1600,2000];
+const extraEvs=a=>[...baseEvs(),{...rc('Save more','new_item',a,{dir:'in'}),start:0}];
+
+function openGoal(id){const g=G(id),v=V.g[id]||{},[st,txt]=goalState(g),spend=g.kind==='spend';
+ const others=activeGoals().filter(x=>x!==g),placing=spend&&g.placed==null,helping=!ok(v.p)&&!(spend&&g.placed!=null);
+ const months=!spend&&g.type==='emergency_fund'&&P.spend?` It covers <b>${(g.target/P.spend).toFixed(1)} months</b> of your usual spending if your income stops.`:'';
+ openSheet(`<h2>${g.name}</h2><p class="lead">${spend?`Save up ${fmt(g.target)}, then spend it ${g.placed!=null?'in '+lab(g.placed):'after '+lab(g.due)}`:`Have ${fmt(g.target)} by ${lab(g.due)} and keep it`}.${months}</p>
+ <div class="row" style="align-items:center;justify-content:flex-start;gap:14px"><span class="big">${pc(v.p)}</span><span class="para" style="margin:0">chance to ${spend?'afford it':'have it'} on time<br><b>${txt}</b></span></div>
+ <p class="note">The twin counts your cash and investments (today ${fmt(P.liq0)}).</p>
+ ${helping?`<div class="plain" id="gHelp">${WAIT}</div>`:''}
+ <div class="fig"><svg id="gch" viewBox="0 0 330 170"></svg></div>
+ <p class="note">Cash and investments across 1,000 simulated futures; the grey band holds 90% of them. Conditional outcomes, not a forecast.</p>
+ ${placing&&others.length?`<h4>If you buy it in ${lab(placeAt(g))}</h4><div id="gPrev">${WAIT}</div>`:''}
+ <div class="btns" style="margin-top:14px">${spend?(g.placed==null?`<button class="btn pri" id="gPl">${ok(v.p)?'Place on my path':'Place it anyway'}</button>`:`<button class="btn" id="gUn">Take off my path</button>`):''}<button class="btn" id="gEd">Edit goal</button></div>`,()=>{
+ if(V.base)chart($('gch'),[{q:V.base.liq,col:'#111',dash:'4 3',name:'Cash and investments'}],[g],{band:true});
+ if($('gPl'))$('gPl').onclick=()=>placeGoal(id);
+ if($('gUn'))$('gUn').onclick=()=>{g.placed=null;closeSheet();update();toast(`${g.name} is a goal again, not on your path.`)};
+ $('gEd').onclick=()=>openGoalForm(null,id);
+ const list=[];if(placing&&others.length)list.push([...baseEvs(),{template:'one_off',start:placeAt(g),label:g.name,params:{label:g.name,amount_chf:Math.round(g.target),direction:'out'}}]);
+ if(helping)AMTS.forEach(a=>list.push(extraEvs(a)));
+ if(list.length)forSheet(list,r=>{let i=0;
+  if(placing&&others.length){const o=r[i++];$('gPrev').innerHTML=others.map(x=>{const a=V.g[x.id].p,b=gp(o,x);const d=a!=null&&b!=null?Math.round((b-a)*100):0;return `<div class="outc"><b>${x.name}</b><span>${pc(a)} → ${pc(b)}${d?` (${d>0?'+':''}${d})`:''}</span></div>`}).join('')}
+  if(helping){const rs=r.slice(i),k=rs.findIndex(x=>ok(gp(x,g)));
+   $('gHelp').innerHTML=k>=0?`To get to 60%: save <b>${fmt(AMTS[k])} more a month</b> from ${lab(0)}.<button class="btn wide" id="gSm" style="margin-top:8px">Add “Save ${fmt(AMTS[k])} more” to my path</button>`
+    :`Even ${fmt(AMTS[AMTS.length-1])} more a month doesn’t get this to 60% by ${lab(g.due)} (${pc(gp(rs[rs.length-1],g))}). Try a later date, a smaller amount, or a bigger change like a job.`;
+   if($('gSm'))$('gSm').onclick=()=>{const s=AMTS[k],c={id:'c'+uid++,cat:'life',tpl:'save',ic:'invest',title:`Save ${fmt(s)} more`,f:{amt:s},start:0};choices.push(c);commit(c.id)}}})})}
+
+// a spending habit from the bank data: what if you cut it?
+function openHabit(id){const h=P.habits.find(x=>x.id===id),keep=h.cut,opts=[0,.25,.5];
+ const list=opts.map(x=>{h.cut=x;const e=baseEvs();return e});h.cut=keep;
+ openSheet(`<h2>${h.name}</h2><p class="lead">${fmt(h.amt)} a month on average, from your account.</p>
+ <p class="para">What if you spent less on this from ${lab(0)}?</p><div id="hOpts">${WAIT}</div>
+ <p class="note">From your own transactions over the last ${(PROF&&PROF.history&&PROF.history.months_used)||24} months.</p>`,()=>
+ forSheet(list,res=>{const end=r=>r?r.nw.q50[N-1]:null,e0=end(res[0]);
+  $('hOpts').innerHTML=opts.map((x,i)=>{const r=res[i],de=r&&e0!=null?end(r)-e0:0;
+   return `<button class="opt ${keep===x?'on':''}" data-cut="${x}"><b>${x?'Cut by '+x*100+'%':'Keep as is'}</b><span>${x?'save '+fmt(h.amt*x)+'/mo':fmt(h.amt)+'/mo'}</span><small>${x&&r?`Net worth ${lab(N-1)} ${de>=0?'+':'−'}${fmt(Math.abs(de)).replace('CHF ','CHF ')} · `:''}${activeGoals().map(g=>{const a=gp(res[0],g),b=gp(r,g);return g.name+' '+(x&&a!=null&&b!=null&&Math.round((b-a)*100)?pc(a)+' → '+pc(b):pc(b))}).join(' · ')}</small></button>`}).join('');
+  sheet.querySelectorAll('[data-cut]').forEach(b=>b.onclick=()=>{h.cut=+b.dataset.cut;closeSheet();update();
+   toast(h.cut?`<b>${h.name}</b>: cutting ${h.cut*100}% saves ${fmt(h.amt*h.cut)} a month.`:`<b>${h.name}</b> is back as it was.`)});
+  // the twin may already cut flexible spending (for example once cash reaches the credit limit): then say so instead of showing no change
+  if(res[2]&&e0!=null&&Math.abs(end(res[2])-e0)<h.amt*.5*12)$('hOpts').insertAdjacentHTML('beforeend',`<p class="plain">Cutting this barely changes your numbers: your twin already expects you to spend much less on ${h.name.toLowerCase()} once your cash reaches your credit limit.</p>`)}))}
+
+const endNW=()=>V.base?V.base.nw.q50[N-1]:null;
+function changeText(before,e0){const ch=activeGoals().map(x=>{const a=before[x.id],b=V.g[x.id]&&V.g[x.id].p;if(a==null||b==null)return null;const d=Math.round((b-a)*100);return d?`${x.name} ${pc(a)} → ${pc(b)}`:null}).filter(Boolean);
+ const e1=endNW();if(e0!=null&&e1!=null&&Math.abs(e1-e0)>=100)ch.unshift(`Net worth ${lab(N-1)}: ${kf(e0)} → ${kf(e1)}`);return ch.length?' '+ch.join(' · ')+'.':''}
+async function placeGoal(id){const g=G(id),before=Object.fromEntries(activeGoals().map(x=>[x.id,V.g[x.id]&&V.g[x.id].p])),e0=endNW();
+ g.placed=placeAt(g);justPlaced=g.id;closeSheet();await update();
+ walkTo(yOfM(g.placed));toast(`<b>${g.name}</b> placed in ${lab(g.placed)}.${changeText(before,e0)}`)}
+async function commit(id,fromCompare){const c=C(id),before=Object.fromEntries(activeGoals().map(x=>[x.id,V.g[x.id]&&V.g[x.id].p])),e0=endNW();
+ committed[slot(c)]=id;if(fromCompare)compare=null;justPlaced=id;closeSheet();await update();walkTo(yOfM(c.start)+.05);
+ toast(`<b>${c.title}</b> is on your path.${changeText(before,e0)}`)}
+
+// 6 · compare mode
+function startCompare(ids){compare=ids;ticked=[];closeSheet();update();follow(TODAY,true)}
+$('cExit').onclick=()=>{compare=null;update()};
+$('cChart').onclick=()=>openCompare();
+function openCompare(gid){if(!V.c)return;const[a,b]=V.c,gs=activeGoals();
+ const focus=gid?G(gid):null;
+ const sentence=g=>{const pa=a.g[g.id],pb=b.g[g.id];if(pa==null||pb==null)return `${g.name}: no answer from the twin.`;const d=Math.round((pa-pb)*100);
+  return d===0?`${g.name}: about the same with both (${pc(pa)}).`:`${g.name}: ${pc(Math.max(pa,pb))} with ${d>0?a.c.title:b.c.title}, ${Math.abs(d)} points more than with ${d>0?b.c.title:a.c.title}.`};
+ const e=(x)=>x.q.q50[N-1],de=e(a)-e(b);
+ openSheet(`<h2>${focus?focus.name+': why the numbers differ':'Your two choices'}</h2>
+ <div class="legend"><span><i style="border-color:#111"></i>${a.c.title}</span><span><i style="border-color:#E60000"></i>${b.c.title}</span><span><i style="border-color:#9b9b9b;border-top-style:dashed"></i>Now</span></div>
+ <div class="fig"><svg id="cch" viewBox="0 0 330 190"></svg></div>
+ <div class="readout" id="ro">Move over the chart to read the months.</div>
+ <label class="tog"><input type="checkbox" id="band"> Show the range of possible futures</label>
+ <h4>Net worth by ${lab(N-1)}</h4>
+ <table class="sb"><tr><th></th><th>Now</th><th>${a.c.title}</th><th style="color:#E60000">${b.c.title}</th></tr>
+ <tr><td><b>Typical</b><span class="dl">90% of futures in between</span></td><td>${kf(V.bq.q50[N-1])}<span class="dl">${kf(V.bq.q10[N-1])} to ${kf(V.bq.q90[N-1])}</span></td><td><b>${kf(a.q.q50[N-1])}</b><span class="dl">${kf(a.q.q10[N-1])} to ${kf(a.q.q90[N-1])}</span></td><td style="color:#E60000"><b>${kf(b.q.q50[N-1])}</b><span class="dl">${kf(b.q.q10[N-1])} to ${kf(b.q.q90[N-1])}</span></td></tr></table>
+ <h4>Chance to reach each goal on time</h4>
+ <table class="sb"><tr><th>Goal</th><th>Now</th><th>${a.c.title}</th><th style="color:#E60000">${b.c.title}</th></tr>
+ ${gs.map(g=>`<tr${focus===g?' style="background:#f4f4f4"':''}><td><b>${g.name}</b><span class="dl">${fmt(g.target)} by ${lab(g.due)}</span></td><td>${pc(V.g[g.id].p)}</td><td><b>${pc(a.g[g.id])}</b></td><td style="color:#E60000"><b>${pc(b.g[g.id])}</b></td></tr>`).join('')}</table>
+ <h4>In plain words</h4><p class="para">By ${lab(N-1)}, ${de>=0?a.c.title:b.c.title} typically leaves your net worth ${fmt(Math.abs(de))} higher.</p>${(focus?[focus]:gs).map(g=>`<p class="para">${sentence(g)}</p>`).join('')}
+ ${[a,b].map(x=>TPL[x.c.tpl].fork&&x.c.f.dur?`<p class="para">${x.c.title} is a ${x.c.f.dur}-month sublet; this line assumes a typical next room. <a href="#" data-fk="${x.c.id}">What happens after?</a></p>`:'').join('')}
+ ${[a,b].filter(x=>x.o.text&&x.o.text.headline).map(x=>`<p class="note"><b>${x.c.title}:</b> ${x.o.text.headline}</p>`).join('')}
+ <p class="note">Each line is the typical (median) net worth across 1,000 simulated futures from your twin. Conditional outcomes, not a forecast.</p>
+ <div class="btns" style="margin-top:12px"><button class="btn" data-pick="0">Choose ${a.c.title}</button><button class="btn" data-pick="1" style="border-color:#E60000;color:#E60000">Choose ${b.c.title}</button></div>`,()=>{
+ const paint=()=>chart($('cch'),[{q:V.bq,col:'#9b9b9b',dash:'4 3',name:'Now',thin:true},{q:a.q,col:'#111',name:a.c.title},{q:b.q,col:'#E60000',name:b.c.title}],[],{band:$('band').checked,ro:$('ro'),last:N-1});
+ paint();$('band').onchange=paint;
+ sheet.querySelectorAll('[data-pick]').forEach(x=>x.onclick=()=>commit(V.c[+x.dataset.pick].c.id,true));
+ sheet.querySelectorAll('[data-fk]').forEach(x=>x.onclick=e=>{e.preventDefault();openChoice(x.dataset.fk)})})}
+
+// about these numbers: confidence, warnings, assumptions and sources, as the twin reports them
+function openAbout(){const cf=META.confidence||(PROF&&PROF.confidence),h=PROF&&PROF.history,ws=[...(PROF&&PROF.warnings||[]),...(V.base?V.base.warn:[])];
+ const src=Object.values(META.sources),seen=new Set();
+ openSheet(`<h2>About these numbers</h2><p class="plain">${META.disclaimer}</p>
+ ${cf?`<h4>How well your twin knows you</h4><p class="para"><b>${pc(cf.overall)}</b> confidence${h?`, from ${h.transactions_used} transactions over ${h.months_used} months`:''}.${cf.net_flow_mean_chf!=null?` A usual month leaves you ${fmt(cf.net_flow_mean_chf)} (90% between ${fmt(cf.net_flow_ci90_chf[0])} and ${fmt(cf.net_flow_ci90_chf[1])}).`:''}${cf.projected_overall_after_6_more_months?` With 6 more months of data: ${pc(cf.projected_overall_after_6_more_months)}.`:''}</p>`:''}
+ ${ws.length?`<h4>What the twin flags</h4>${ws.filter(w=>{const k=say(w);if(seen.has(k))return false;seen.add(k);return true}).map(w=>`<p class="para wn2">${say(w)}${SAY[w.code]?`<small class="wn">${w.message}</small>`:''}</p>`).join('')}`:''}
+ ${META.assumptions.length?`<h4>Assumptions</h4><table class="sb">${META.assumptions.slice(0,14).map(a=>`<tr><td><b>${a.name}</b><span class="dl">${a.quality||''}${a.source_id&&META.sources[a.source_id]&&META.sources[a.source_id].url?` · <a href="${META.sources[a.source_id].url}" target="_blank" rel="noopener">source</a>`:''}</span></td><td>${typeof a.value==='number'?(String(a.unit).startsWith('fraction')?(Math.round(a.value*1000)/10)+'%'+String(a.unit).slice(8).replace('/',' a '):a.value.toLocaleString('de-CH')+(a.unit&&a.unit!=='ratio'?' '+a.unit:'')):a.value}</td></tr>`).join('')}</table>`:''}
+ ${src.length?`<h4>Sources</h4>${src.map(s=>`<p class="note">${s.url?`<a href="${s.url}" target="_blank" rel="noopener">`:''}${s.citation.split(' — ').slice(0,2).join(' — ')}${s.url?'</a>':''}${s.quality?` · ${s.quality}`:''}</p>`).join('')}`:''}
+ <p class="note">Profile ${PID} from the challenge data set. ${online===false?'The twin is offline: these are saved results.':''}</p>`)}
+
+// one chart for everything: lines, optional range bands, goal targets as flags
+function chart(svg,series,gs,opt={}){const W=330,H=+svg.getAttribute('viewBox').split(' ')[3],pl=42,pr=10,pt=12,pb=22;
+ const gm=g=>g.kind==='spend'&&g.placed!=null?g.placed-1:g.due,gv=g=>g.target;
+ const last=opt.last??Math.min(N-1,Math.max(36,...gs.map(g=>gm(g)+12))),iw=W-pl-pr,ih=H-pt-pb;
+ let lo=0,hi=0;series.forEach(s=>{for(let m=0;m<=last;m++){hi=Math.max(hi,opt.band?s.q.q90[m]:s.q.q50[m]);lo=Math.min(lo,opt.band?s.q.q10[m]:s.q.q50[m])}});
+ gs.forEach(g=>hi=Math.max(hi,gv(g)));const pad=(hi-lo||1000)*.07;hi+=pad;if(lo<0)lo-=pad;
+ const X=m=>pl+iw*m/last,Y=v=>pt+ih*(1-(v-lo)/(hi-lo||1));
+ let h='';const step=[500,1000,2000,5000,10000,20000,50000,100000,200000].find(s=>(hi-lo)/s<=6)||500000;
+ for(let v=Math.ceil(lo/step)*step;v<=hi;v+=step)h+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="${v===0?'#111':'#e0e0e0'}" stroke-width="${v===0?.8:1}"/><text x="${pl-5}" y="${Y(v)+4}" font-size="10" text-anchor="end" fill="#6b6b6b">${v===0?'0':kf(v)}</text>`;
+ for(let m=0;m<=last;m+=last>60?24:12)h+=`<text x="${X(m)}" y="${H-6}" font-size="10" text-anchor="middle" fill="#6b6b6b">${2027+m/12}</text>`;
+ if(opt.band)series.filter(s=>!s.thin).forEach(s=>{let d='';for(let m=0;m<=last;m++)d+=(m?'L':'M')+X(m).toFixed(1)+' '+Y(s.q.q90[m]).toFixed(1);for(let m=last;m>=0;m--)d+='L'+X(m).toFixed(1)+' '+Y(s.q.q10[m]).toFixed(1);
+  h+=`<path d="${d}Z" fill="${s.col==='#E60000'?'rgba(230,0,0,.10)':'rgba(17,17,17,.09)'}" stroke="none"/>`});
+ series.forEach(s=>{let d='';for(let m=0;m<=last;m++)d+=(m?'L':'M')+X(m).toFixed(1)+' '+Y(s.q.q50[m]).toFixed(1);
+  h+=`<path ${s.dash?'':'class="ink" pathLength="1"'} d="${d}" fill="none" stroke="${s.col}" stroke-width="${s.thin?1.2:2}" ${s.dash?`stroke-dasharray="${s.dash}"`:''} stroke-linejoin="round"/>`});
+ gs.forEach(g=>{const m=gm(g),x=X(Math.min(m,last)),y=Y(gv(g));
+  h+=`<g stroke="#E60000" stroke-width="1.4" fill="none"><path d="M${x} ${y}v-18"/><path d="M${x} ${y-18}h11l-3 3.5 3 3.5h-11z" fill="#E60000"/><circle cx="${x}" cy="${y}" r="3" fill="#fff"/></g>
+  <text x="${x-4}" y="${y-8}" font-size="10" font-weight="600" text-anchor="end" fill="#111" style="paint-order:stroke;stroke:#fff;stroke-width:3px">${g.name}</text>`});
+ h+=`<line id="cur" y1="${pt}" y2="${H-pb}" stroke="#111" stroke-width=".8" stroke-dasharray="2 3" visibility="hidden"/><rect x="${pl}" y="${pt}" width="${iw}" height="${ih}" fill="transparent" id="hov"/>`;
+ svg.innerHTML=h;
+ if(!reduce){svg.querySelectorAll('path.ink').forEach((p,i)=>{p.style.setProperty('--delay',(.1+i*.15)+'s');p.style.setProperty('--dur','1.1s')});svg.classList.remove('drawing');void svg.getBoundingClientRect();svg.classList.add('drawing')}
+ if(opt.ro){const hov=svg.querySelector('#hov'),cl=svg.querySelector('#cur');
+  hov.onpointermove=e=>{const r=svg.getBoundingClientRect(),xx=(e.clientX-r.left)*W/r.width,m=Math.max(0,Math.min(last,Math.round((xx-pl)/iw*last)));
+   cl.setAttribute('x1',X(m));cl.setAttribute('x2',X(m));cl.setAttribute('visibility','visible');
+   opt.ro.innerHTML=`<b>${lab(m)}</b> · `+series.map(s=>`<span style="color:${s.col}">${s.name} ${fmt(s.q.q50[m])}</span>`).join(' · ')};
+  hov.onpointerleave=()=>cl.setAttribute('visibility','hidden')}}
+
+/* ================= survey: three short steps; the money part comes from the bank data ================= */
+const SCARF=['#111111','#9b9b9b','#ffffff'],SCN=['Black','Grey','White'];
+function survey(stp){const s=$('survey');s.style.display='flex';
+ const dots=`<div class="steps">${[0,1,2].map(i=>`<i class="${i<=stp?'on':''}"></i>`).join('')}</div>`;
+ if(stp===0){s.innerHTML=`${dots}<h2>Hi ${P.name}! Meet your fox.</h2><p>Your fox walks your life path. Pick a scarf for it.</p>
+  <svg viewBox="0 0 48 48" width="130" height="130" style="align-self:center;margin:8px 0" class="ink" id="svFox">${$('foxbob').innerHTML}</svg>
+  <div class="f">Scarf<div class="chips">${SCARF.map((c,i)=>`<button data-s="${i}" class="${P.scarf===i?'on':''}"><span style="display:block;height:12px;border:1px solid #111;background:${c};margin:0 10px 4px"></span>${SCN[i]}</button>`).join('')}</div></div>
+  <div class="grow"></div><div class="btns"><button class="btn" id="svSkip">Skip</button><button class="btn pri" id="svNext">Next</button></div>`;
+  const fx=$('svFox');fx.querySelectorAll('#scarf,#scarf2').forEach(p=>{p.removeAttribute('id');p.setAttribute('fill',SCARF[P.scarf])});drawIn(fx,.1,1.4);
+  s.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{P.scarf=+b.dataset.s;survey(0)});
+  $('svNext').onclick=()=>survey(1);$('svSkip').onclick=()=>finish()}
+ if(stp===1){const cf=PROF&&PROF.confidence,h=PROF&&PROF.history;
+  s.innerHTML=`${dots}<h2>What your twin learned</h2><p>${PROF?`From ${h?h.transactions_used+' transactions over '+h.months_used+' months':'your account'}. Nothing to type.`:'Your twin can’t be reached right now.'}</p>
+  ${PROF?`<table class="sb"><tr><td><b>Coming in</b><span class="dl">salary or support</span></td><td>${fmt(P.income)}/mo</td></tr>
+  <tr><td><b>Rent</b></td><td>${fmt(P.rent)}/mo</td></tr><tr><td><b>All regular spending</b><span class="dl">rent included</span></td><td>${fmt(P.spend)}/mo</td></tr>
+  ${cf?`<tr><td><b>A usual month</b><span class="dl">90%: ${fmt(cf.net_flow_ci90_chf[0])} to ${fmt(cf.net_flow_ci90_chf[1])}</span></td><td><b>${fmt(cf.net_flow_mean_chf)}</b></td></tr>`:''}
+  <tr><td><b>Net worth today</b><span class="dl">cash and investments minus debts</span></td><td>${fmt(P.nw0)}</td></tr></table>
+  <p class="note">Studying: ${P.past.map(x=>x.name+' ('+x.det.toLowerCase()+')').join(', ')}. ${cf?`Your twin is ${pc(cf.overall)} sure about these numbers.`:''}</p>`
+  :`<button class="btn wide" id="svRetry">Try again</button>`}
+  <div class="grow"></div><div class="btns"><button class="btn" id="svBack">Back</button><button class="btn pri" id="svNext">Next</button></div>`;
+  if($('svRetry'))$('svRetry').onclick=async()=>{await boot();survey(1)};
+  $('svBack').onclick=()=>survey(0);$('svNext').onclick=()=>survey(2)}
+ if(stp===2){s.innerHTML=`${dots}<h2>What do you want?</h2><p>Your goals become badges. Every choice you try is checked against them.</p>
+  ${goals.slice(0,4).map(g=>`<div class="gbox"><label class="t"><input type="checkbox" data-g="${g.id}" ${g.on?'checked':''}>${icon(g.ic)} ${g.name}${g.bank?' <em style="font-style:normal;color:#6b6b6b;font-size:12px">from your bank profile</em>':''}</label><div class="two"><div class="f">Amount <em>CHF</em><input type="number" step="500" data-gt="${g.id}" value="${Math.round(g.target)}"></div><div class="f">By<select data-gd="${g.id}">${Array.from({length:10},(_,i)=>2027+i).map(y=>`<option ${y===2027+Math.floor(g.due/12)?'selected':''}>${y}</option>`).join('')}</select></div></div></div>`).join('')}
+  <div class="grow"></div><div class="btns"><button class="btn" id="svBack">Back</button><button class="btn pri" id="svGo">Start my path</button></div>`;
+  const keep=()=>goals.slice(0,4).forEach(g=>{g.on=s.querySelector(`[data-g="${g.id}"]`).checked;const v=parseFloat(s.querySelector(`[data-gt="${g.id}"]`).value);if(!isNaN(v))g.target=v;
+   const y=+s.querySelector(`[data-gd="${g.id}"]`).value;if(y!==2027+Math.floor(g.due/12))g.due=decOf(y)});
+  $('svBack').onclick=()=>{keep();survey(1)};$('svGo').onclick=()=>{keep();finish()}}}
+function finish(){$('survey').style.display='none';
+ ['scarf','scarf2'].forEach(i=>$(i).setAttribute('fill',SCARF[P.scarf]));
+ update();
+ // opening: the landscape draws itself, then the road, then the badges
+ drawIn($('sky'),0,1.2);drawIn($('mtn'),.15,1.4);drawIn($('dyn'),.5,1.4);drawIn($('deco'),.8,1.4);follow(TODAY,false);
+ if(!reduce){[$('years'),$('world'),$('boxes'),$('fox'),$('hud')].forEach((e,i)=>{e.classList.remove('fadein');void e.getBoundingClientRect();e.style.animationDelay=(1+i*.25)+'s';e.classList.add('fadein')})}}
+
+$('fab').onclick=()=>openAdd();
+$('disc').onclick=()=>openAbout();
+const fit=()=>$('phone').style.transform=`translate(-50%,-50%) scale(${Math.min(1,(innerHeight-24)/846,(innerWidth-24)/392)})`;
+addEventListener('resize',fit);fit();
+inkify(document);
+drawYears();follow(TODAY,false);
+(async()=>{await boot();survey(0);update()})();
+// debug hook for testing
+window.__lp={P,goals,choices,committed:()=>committed,V:()=>V,update,runMany,baseEvs,cache,META};
+}
+</script>
+</body>
+</html>
