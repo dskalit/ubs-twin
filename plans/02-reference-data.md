@@ -224,7 +224,7 @@ Priority P1 = needed for milestone M3/M4; P2 = needed for phase-2 templates; P3 
 |---|---|---|---|
 | `transport.csv` | geo, `product` (`local_monthly`, `ga_youth_annual`, `ga_adult_annual`, `half_fare_annual`) | `price` (CHF/month or CHF/year) | SBB, regional fare networks |
 | `spending_elasticities.csv` | `model_category` | `income_elasticity` (fraction) | derived from FSO Household Budget Survey (HABE) spending by income class; derivation script required |
-| `abroad.csv` | `country` | `price_level_index` (index, CH comparable), `median_net_earnings_monthly`, `tax_wedge_average`, `health_insurance_monthly`, `fx_chf_per_unit` | Eurostat (price levels, earnings), OECD Taxing Wages, SNB exchange rates |
+| `abroad.csv` | `country` | `price_level_index` (index, CH comparable), `net_earnings_monthly` (stat `mean`: OECD average worker; no median source covers all countries), `tax_wedge_average`, `health_insurance_monthly` (only where health is a separate premium, e.g. NL, US; elsewhere it is part of social contributions in the tax wedge and has no row), `fx_chf_per_unit` | Eurostat (price levels, earnings), OECD Taxing Wages, SNB exchange rates |
 | `mortgage_rates.csv` | `product` (`saron`, `fixed_5y`, `fixed_10y`) | `rate` (fraction/year, monthly periods) | SNB data portal |
 | `property_prices.csv` | geo, `property_type` (`apartment`, `house`) | `price_per_m2` (CHF) | cantonal statistics, FSO residential property price index (index only; levels need another source) |
 
