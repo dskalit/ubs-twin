@@ -57,6 +57,31 @@ can come later. It only saves repeating the shared first choices and gives nicer
 Choices on the **root** apply to every branch (e.g. "I will buy a car for CHF 20,000 in 2028" in all
 scenarios).
 
+### Aspects and routes (Life Path design)
+
+The design shows **aspects** (study, career, housing, investing), each with several **routes**, and lets the user
+combine one route per aspect. The backend has no "aspect" object; build it from the tree like this:
+
+1. **The chosen path = one leaf.** Put the chosen route of every aspect into one chain: one child of the root
+   whose `events` are all the chosen choices, each with its own `start_month_offset` (order does not matter; the
+   engine sorts by month). At most **12 choices** per leaf.
+2. **Preview a route = a second leaf in the same request.** To show "current path vs this route", send one request
+   with two children of the root: the current chain, and the same chain with the one aspect swapped. Both are run
+   on the **same simulated futures** (paired), so their difference is precise. With `options.compare_to` set to the
+   current chain's branch id (result 1.3.0, see [05](05-reading-the-result.md)), every other branch also gets
+   `delta_vs_reference` and conflict lines against it.
+3. **Several previews at once:** add one leaf per alternative route (at most **16 leaves** per request,
+   `TOO_MANY_BRANCHES` above). 4 study × 3 housing × 3 career routes = 36 combinations is too many: preview
+   one aspect at a time, keeping the others at their chosen route.
+4. **Fast previews:** `n_paths` 500–1000 and `include_expected_path`, `include_uncertainty_breakdown`,
+   `include_value_of_information` set to `false`; when the user picks a route, run the full request (2,000 paths,
+   everything on). Identical requests are cached (`X-Cache: hit`), so going back is instant.
+5. **Separate requests** (e.g. one per screen) with the same `seed` are reproducible, but their differences are
+   **not paired**: subtracting medians of two requests is noisier. Prefer one request per comparison.
+
+Route names, blurbs and presets ("PhD at EPFL", "Cheaper flat") are frontend content; the backend only sees the
+choices and their params.
+
 ## The request (`POST /scenarios/run`)
 
 | Field | Required | Default | Allowed | Recommendation |

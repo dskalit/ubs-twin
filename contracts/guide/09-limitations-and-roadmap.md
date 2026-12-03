@@ -9,7 +9,7 @@ model and data improvements, with evidence, is in [plans/backlog.md](../../plans
 |---|---|---|
 | Accounts and login | none; profiles are stored under their id on the backend machine | keep the chosen `profile_id` in local storage |
 | Raw bank exports | uploads need our category per row | demo with dataset people, or with a demo person's exported rows |
-| Start without transactions (questionnaire only) | not supported | use dataset people |
+| Start without transactions (questionnaire only) | works with a header-only CSV and `as_of_date`; the twin then uses typical values of similar people; the income and rent answers are not used yet | see [03](03-profile-and-questionnaire.md#start-without-transactions-questionnaire-only) |
 | PhD at a university without a published scale in the data (e.g. UNIGE, UNIBE) | the national SNSF reference (CHF 50,000/year) is used, warning `REFERENCE_FALLBACK` | show the warning text; the trace names the SNSF scale |
 | Moving abroad | catalogue has `countries`, but the template is not enabled | hide it |
 | Have a child, scholarship (phase 3) | listed in `contracts/event-catalog.json`, hidden by the API | nothing to do: they appear when enabled |
