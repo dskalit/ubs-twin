@@ -21,7 +21,7 @@ from fintwin.analysis.breakdown import Breakdown, uncertainty_breakdown
 from fintwin.analysis.goals import GoalResult, goal_results, paired_delta
 from fintwin.analysis.runs import AnalysisRuns
 from fintwin.analysis.splits import shock_splits, worst_decile_drivers
-from fintwin.analysis.summary import output_points, series_block, summary_metrics
+from fintwin.analysis.summary import output_points, quantile_mc_se, series_block, summary_metrics
 from fintwin.analysis.voi import value_of_information
 from fintwin.engine.config import load_engine_config
 from fintwin.engine.run import BranchOutcome, RunOutput, run_request
@@ -32,7 +32,7 @@ from fintwin.explain.trace import expected_path_json
 from fintwin.profile.models import Profile
 from fintwin.reference import catalog
 
-SCHEMA_VERSION = "1.0.0"
+SCHEMA_VERSION = "1.1.0"  # result schema: 1.1.0 added summary.net_worth_end_mc_se (requests stay 1.0.0)
 BASELINE_LABEL = "Nothing changes"
 
 
@@ -65,7 +65,8 @@ def _funding_gap_sentence(outcome: BranchOutcome) -> str | None:
 def _text_block(outcome: BranchOutcome, goals: list[GoalResult], delta: dict | None,
                 breakdown: Breakdown | None) -> dict[str, Any]:
     p5, p50, p95 = _end_quantiles(outcome)
-    headline = text.headline(outcome.run.months[-1], p50, p5, p95)
+    median_se = quantile_mc_se(outcome.run.net_worth[:, -1], (50,))["p50"]
+    headline = text.headline(outcome.run.months[-1], p50, p5, p95, median_se)
     gap = _funding_gap_sentence(outcome)
     if gap:
         headline = f"{headline} {gap}"

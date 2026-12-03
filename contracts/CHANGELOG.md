@@ -1,5 +1,14 @@
 # Contracts changelog
 
+## 1.1.0 — 2026-12-03 (scenario result only)
+
+- `scenario-result.schema.json`: `schema_version` of a result is now `1.1.0`. New optional `summary.net_worth_end_mc_se`
+  (same quantile keys as `net_worth_end`): Monte Carlo standard error of each end-net-worth quantile, from order
+  statistics (plan 04 §2). The engine always emits it; consumers that do not know it can ignore it (additive, minor).
+  Headline sentences now round the net-worth quantiles to the median's standard error when that is coarser than the
+  usual step (plan 04 §7.3). `examples/scenario-result.example.json` regenerated. Requests, profiles, questionnaire
+  and the event catalogue stay at `1.0.0`.
+
 ## 1.0.0 — 2026-12-03
 
 - First version: profile, questionnaire, questionnaire answers, event catalogue (phases 1–3), scenario

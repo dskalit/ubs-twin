@@ -100,9 +100,16 @@ def _check_examples(root: Path, schemas: dict[str, dict], errors: list[str]) -> 
         errors.append(f"{name}.schema.json: no example examples/{name}.example.json")
 
 
+# The scenario result is versioned on its own (1.1.0: additive field, plan 05 section 1.1); its example is
+# checked against the schema's ``const`` by the example validation, everything else shares one version.
+SEPARATELY_VERSIONED = ("scenario-result.schema.json", "scenario-result.example.json")
+
+
 def _check_versions(root: Path, errors: list[str]) -> None:
     versions = {}
     for path in [*root.glob("*.json"), *(root / "examples").glob("*.json")]:
+        if path.name in SEPARATELY_VERSIONED:
+            continue
         data = _load(path)
         if isinstance(data, dict) and "schema_version" in data:
             versions[path.name] = data["schema_version"]

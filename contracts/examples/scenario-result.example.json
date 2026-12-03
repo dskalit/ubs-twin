@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.0.0",
+  "schema_version": "1.1.0",
   "request_id": "example-alexia-1",
   "profile_id": "P00001",
   "engine_version": "0.1.0",
@@ -246,6 +246,13 @@
           "p50": -71704.78,
           "p75": -67903.05,
           "p95": -62550.38
+        },
+        "net_worth_end_mc_se": {
+          "p5": 284.04,
+          "p25": 213.0,
+          "p50": 132.75,
+          "p75": 138.17,
+          "p95": 289.84
         },
         "net_worth_end_real": {
           "p5": -80164.83,
@@ -1690,6 +1697,13 @@
           "p50": 118891.9,
           "p75": 173881.37,
           "p95": 262330.51
+        },
+        "net_worth_end_mc_se": {
+          "p5": 1778.21,
+          "p25": 1653.56,
+          "p50": 1844.18,
+          "p75": 2683.07,
+          "p95": 6869.33
         },
         "net_worth_end_real": {
           "p5": 29549.18,
@@ -4716,7 +4730,7 @@
         }
       ],
       "text": {
-        "headline": "Median net worth in 2031-12: CHF 118,900 (90 % of simulated futures between CHF 30,800 and CHF 262,300). In 5 % of simulated futures some spending could not be financed within the credit limit (a funding gap, e.g. family support or a study loan, counted as debt): median CHF 5,060 among those futures.",
+        "headline": "Median net worth in 2031-12: CHF 119,000 (90 % of simulated futures between CHF 31,000 and CHF 262,000). In 5 % of simulated futures some spending could not be financed within the credit limit (a funding gap, e.g. family support or a study loan, counted as debt): median CHF 5,060 among those futures.",
         "goal_lines": [
           "Chance of reaching 'Emergency savings' by 2029-12: 95 %.",
           "'Career transition' (2032-12) is after the end of this simulation."
@@ -4954,6 +4968,13 @@
           "p50": 40369.35,
           "p75": 60065.85,
           "p95": 91774.02
+        },
+        "net_worth_end_mc_se": {
+          "p5": 1312.29,
+          "p25": 809.96,
+          "p50": 969.86,
+          "p75": 809.54,
+          "p95": 2031.54
         },
         "net_worth_end_real": {
           "p5": -3755.78,
@@ -8322,7 +8343,7 @@
         }
       ],
       "text": {
-        "headline": "Median net worth in 2031-12: CHF 40,400 (90 % of simulated futures between CHF -4,050 and CHF 91,800). In >99 % of simulated futures some spending could not be financed within the credit limit (a funding gap, e.g. family support or a study loan, counted as debt): median CHF 27,800 among those futures.",
+        "headline": "Median net worth in 2031-12: CHF 40,400 (90 % of simulated futures between CHF -4,100 and CHF 91,800). In >99 % of simulated futures some spending could not be financed within the credit limit (a funding gap, e.g. family support or a study loan, counted as debt): median CHF 27,800 among those futures.",
         "goal_lines": [
           "Chance of reaching 'Emergency savings' by 2029-12: <1 %.",
           "'Career transition' (2032-12) is after the end of this simulation."
@@ -8567,6 +8588,13 @@
           "p50": 46758.05,
           "p75": 68167.63,
           "p95": 103731.59
+        },
+        "net_worth_end_mc_se": {
+          "p5": 1660.98,
+          "p25": 860.78,
+          "p50": 1004.75,
+          "p75": 964.68,
+          "p95": 2324.02
         },
         "net_worth_end_real": {
           "p5": -2975.36,
@@ -12122,7 +12150,7 @@
         }
       ],
       "text": {
-        "headline": "Median net worth in 2031-12: CHF 46,800 (90 % of simulated futures between CHF -3,140 and CHF 103,700). In >99 % of simulated futures some spending could not be financed within the credit limit (a funding gap, e.g. family support or a study loan, counted as debt): median CHF 27,800 among those futures.",
+        "headline": "Median net worth in 2031-12: CHF 47,000 (90 % of simulated futures between CHF -3,000 and CHF 104,000). In >99 % of simulated futures some spending could not be financed within the credit limit (a funding gap, e.g. family support or a study loan, counted as debt): median CHF 27,800 among those futures.",
         "goal_lines": [
           "Chance of reaching 'Emergency savings' by 2029-12: <1 %.",
           "'Career transition' (2032-12) is after the end of this simulation."
