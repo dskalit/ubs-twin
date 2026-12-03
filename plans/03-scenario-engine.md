@@ -102,7 +102,8 @@ At `s`:
   - occupation: `salaries_occupations` for the job city's great region, the person's age band (re-looked
     up when the age band changes; the table currently has `all` ages only, so the wildcard is used and
     no warning is raised for it). Monthly values include 1/12 of annual bonuses: `G = 12 × monthly`.
-  - `known_gross_annual_salary_chf` given → degenerate distribution (no salary uncertainty).
+  - `known_gross_annual_salary_chf` given → degenerate distribution (no salary uncertainty); it is the actual
+    salary at the chosen workload, so it is not scaled again.
   - Workload scales gross linearly.
 - Employment mode → `employed`; job-loss process on (§7.5).
 - Habit costs rescale by lifestyle (§7.4) using the ratio of the new expected net income to the current
@@ -307,7 +308,10 @@ Order of operations in month `t` (fixed; tests rely on it):
 2. Employment process (§7.5).
 3. Income items → `inflow_t`; cost items (incl. flexibility from `cash_{t−1}`) → `outflow_t`; debt
    payments are cost items.
-4. `cash = cash + inflow_t − outflow_t`.
+4. `cash = cash + inflow_t − outflow_t`. **Credit limit**: cash never goes below `−credit_limit_chf`
+   (engine.json, placeholder, listed under assumptions). If it would, flexible categories are cut first (up to
+   100 %), then the remaining gap is recorded as `unfunded_t` (spending that cannot be financed) and cash is
+   set to `−credit_limit_chf`. Unfunded spending is not debt; it is reported.
 5. Saving: if `cash > emergency_buffer + saving_amount` move `saving_amount` to investments.
 6. Interest: `cash < 0` → `cash · (1 + r_od)^(1/12)` with `r_od` = rule `overdraft_interest_annual`;
    `cash > 0` → savings rate from `macro.csv`. Debts: `principal · (1 + r)^(1/12) − payment_principal_part`.
@@ -316,7 +320,8 @@ Order of operations in month `t` (fixed; tests rely on it):
 8. Record balances and tallies.
 
 Accounting identity (tested on every path and month):
-`cash_t − cash_{t−1} = inflow_t − outflow_t − saving_t + interest_t`.
+`cash_t − cash_{t−1} = inflow_t − outflow_t + unfunded_t − saving_t + interest_t` (`outflow_t` before the
+unfunded part is removed).
 
 ### 7.8 What the baseline contains
 
@@ -343,7 +348,7 @@ per timeline segment, never per month or per path.
 - arrays `(N, T)`: `cash`, `investments`, `debt`, `home_value`, `price_index`;
   derived `liquid = cash + investments`, `net_worth = cash + investments + home_value − debt`;
 - per-item monthly mean over paths `(n_items, T)` (for the line-item chart);
-- per-path tallies `(N,)`: `months_unemployed`, `job_loss_occurred`, `unexpected_total_chf`,
+- per-path tallies `(N,)`: `months_at_credit_limit`, `unfunded_total_chf`, `months_unemployed`, `job_loss_occurred`, `unexpected_total_chf`,
   `salary_z[job<k>]`, `avg_inflation`, `avg_investment_return`, `months_cash_negative`;
 - `status` (`ok|infeasible|error`), `messages`, the resolved event list (start/end months), the timeline's
   trace segments.
@@ -368,7 +373,8 @@ timeline segment, never inside the month loop.
 ## 11. Configuration `modelling/config/engine.json`
 
 `default_n_paths` 2000, `analysis_n_paths` 1000, `max_n_paths` 20000, `max_branches` 16, `max_events_per_branch` 12,
-`default_income_elasticity` 0.4 (placeholder, shown as such), `salary_monthly_cv` 0,
+`default_income_elasticity` 0.4 (placeholder, shown as such), `credit_limit_chf` 10000 (placeholder: a
+typical account overdraft plus credit card limit; warning `CREDIT_LIMIT_REACHED` when > 5 % of paths reach it), `salary_monthly_cv` 0,
 `factor_clip` [0.25, 4], `lifestyle_ratio_clip` [0.25, 4]. Each entry has a `"_why"` text.
 
 ## 12. Module layout
