@@ -193,8 +193,9 @@ of their current context (plan 02). The engine uses it when the context changes 
   → store mean and 90 % interval.
 - Reference values are first uprated from their `period` to `as_of_month` (plan 02 §6.2).
 - Clamp to `[0.25, 4]`; if clamped: warning `FACTOR_CLAMPED`.
-- If the reference value cannot be resolved (table not yet collected): `personal_factor = null`, warning
-  `REFERENCE_MISSING`. The engine then keeps the person's own amount while context is unchanged and uses
+- `RefValue.warnings` are copied into the profile's `warnings` (de-duplicated, sorted by code then message).
+- If the reference value cannot be resolved (table not yet collected, e.g. `transport` is phase 2):
+  `personal_factor = null`, warning `REFERENCE_MISSING`. The engine then keeps the person's own amount while context is unchanged and uses
   reference × 1.0 after a context change (plan 03 §7.3).
 - The synthetic ledger is not calibrated to real Swiss prices, so factors for synthetic users may be far
   from 1. That is expected and shown, not corrected.

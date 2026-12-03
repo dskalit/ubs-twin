@@ -72,7 +72,8 @@ At start month `s`, end `e = s + 6 · duration_semesters`:
 - Income: `keep_current` keeps the profile `income_main` item; `fixed` replaces it by a fixed item;
   `none` removes it.
 - Profile `study_costs` item off; new schedule item `tuition`: `fee_per_semester` at months
-  `s, s+6, …` (< e), plus `study_material_monthly` if available.
+  `s, s+6, …` (< e), plus `study_material_monthly` if available (not collected yet: then omitted and listed
+  under assumptions as "study materials not included").
 - If `relocate`: apply the `move` modifiers (§4.3) to the institution's city at `s` with the domestic
   moving cost.
 - At `e`: context `education` = completed `{degree_level, field_id}` where `degree_level` = `<level>_uas`
@@ -94,8 +95,13 @@ At `s`:
     after; if `field_id` unresolved → `all` (fallback shown). Degree level = `education.highest_completed` if
     tertiary; otherwise the degree `in_progress` or started by a `start_studies` event earlier in the
     branch (assumed completed by `s`, trace says so); otherwise `all` with warning `DEGREE_ASSUMED`.
+    **Regional wage level**: the graduate survey has no geography, so the graduate salary is multiplied by
+    `regional_wage_factor(great region of the job city)` = median over all occupations of
+    (`salaries_occupations` median in that region ÷ CH median), computed once per request and shown in the
+    trace ("wage level in Lake Geneva region vs. Switzerland").
   - occupation: `salaries_occupations` for the job city's great region, the person's age band (re-looked
-    up when the age band changes).
+    up when the age band changes; the table currently has `all` ages only, so the wildcard is used and
+    no warning is raised for it). Monthly values include 1/12 of annual bonuses: `G = 12 × monthly`.
   - `known_gross_annual_salary_chf` given → degenerate distribution (no salary uncertainty).
   - Workload scales gross linearly.
 - Employment mode → `employed`; job-loss process on (§7.5).
@@ -215,11 +221,13 @@ social  = G · rate_ahv_iv_eo + min(G, alv_ceiling) · rate_alv
         + bvg_employee_rate(age) · max(min(G, bvg_upper_limit) − coordination_deduction,
                                        bvg_min_coordinated_salary)          if G ≥ bvg_entry_threshold
         + min(G, nbu_ceiling) · rate_nbu
-tax     = G · effective_tax_rate(G, canton, household)          (interpolated, plan 02 §5.4)
+tax     = G · effective_tax_rate(G / W_tab, canton, household)  (interpolated, plan 02 §5.4)
 net_monthly = (G − social − tax) / 12
 ```
 
-`bvg_employee_rate` is 0 under 25. `gross_from_net(net_monthly, canton, household, age)` inverts this
+`W_tab` = wage-index growth from the tax table's `period` to month t (plan 02 §6.2): the rate is read at the
+income deflated to the table year, because cantons compensate cold progression; this keeps the 2018 ESTV
+rates usable for later years (trace shows it). `bvg_employee_rate` is 0 under 25. `gross_from_net(net_monthly, canton, household, age)` inverts this
 function numerically (bisection on G ∈ [0, 2,000,000], tolerance CHF 1/year); used for the current job
 (§7.5). Salary distributions are uprated to `start_month` by the wage index (plan 02 §6.2) before `W_t`.
 
@@ -234,7 +242,8 @@ When context changes at `s`, for each context item: `base_t = reference(context_
 μ_p. Reference values are uprated to `start_month` (plan 02 §6.2), then follow `P_t`. Health premiums are
 looked up again when a household member changes age group (e.g. turns 26). If the profile factor is `null` (reference missing at as_of): before the change keep the person's own
 amount; after the change use `factor = 1` and warning `FACTOR_DEFAULTED`. Rent after a move with
-`new_lease = true` is multiplied by `1 + new_lease_premium` (rules table) until an `asking_rent_monthly`
+`new_lease = true` is multiplied by `1 + new_lease_premium` (rules table; rules with a `scope` key resolve
+canton → CH) until an `asking_rent_monthly`
 row exists.
 
 ### 7.4 Habit costs and lifestyle
@@ -257,7 +266,11 @@ Per path state: `employed`, `unemployed_left` (months), `months_insured` ring bu
 
 Each month in employment mode `employed`:
 1. If `unemployed_left = 0`: job lost with probability `h` = `monthly_job_loss_hazard` (labour_market,
-   canton, age band). Duration ~ Geometric with mean `D` = `mean_unemployment_duration`.
+   canton, age band, falling back to CH) × relative risks `clip(u_canton / u_CH, 0.25, 4)` ×
+   `clip(u_ageband / u_CH, 0.25, 4)` from `unemployment_rate` rows (labour_market's own age bands; a risk is
+   1 when its row is missing). Relative risks are shown in the trace ("unemployment in Vaud is 1.6× the
+   Swiss rate"), so moves and age change job-loss risk. Duration ~ Geometric with mean `D` =
+   `mean_unemployment_duration`.
    Eligible for benefits if `sum(months_insured) ≥ alv_min_contribution_months`.
 2. If unemployed: income = `replacement × last_gross_monthly × (1 − effective_tax_rate)` while eligible
    and `benefit_months_used < max_benefit_months`, else 0. `max_benefit_months`: age < 25 →
@@ -317,6 +330,12 @@ Internal option `mode = "ledger"` of `simulate_branch` (not in the public reques
 calibration backtest (plan 06 §6): inflation and wage growth 0, no interest, no investment returns, no
 job loss, no saving transfers, no flexibility cuts. Only the profile's streams and events move cash,
 like the synthetic ledger.
+
+### 7.10 Warnings from reference data
+
+`RefValue.warnings` (plan 02 §7) of every lookup made while compiling a timeline are collected into the
+branch's warning list, de-duplicated and sorted by (code, message) for deterministic output. Lookups happen
+per timeline segment, never per month or per path.
 
 ## 8. Outputs of one branch run (`engine/simulate.py`)
 
