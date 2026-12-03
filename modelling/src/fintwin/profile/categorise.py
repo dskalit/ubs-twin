@@ -37,6 +37,15 @@ class CategorySpec:
         return 1 if self.direction == "in" else -1
 
 
+def normalise_category(series: pd.Series) -> pd.Series:
+    """Ledger category names before the map lookup: lower case, trimmed, runs of spaces and ``-`` -> ``_``
+    (plan 01 §3.2), so ``Groceries`` and ``housing rent`` match ``groceries`` and ``housing_rent``.
+    Blank names become ``uncategorised``."""
+    clean = (series.astype("string").str.strip().str.lower().str.replace(r"[\s\-]+", "_", regex=True)
+             .fillna("").replace("", UNCATEGORISED))
+    return clean.astype(str)
+
+
 @functools.lru_cache(maxsize=1)
 def _labels() -> dict[str, str]:
     with (CONFIG_DIR / "category_labels.json").open(encoding="utf-8") as fh:

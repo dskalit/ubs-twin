@@ -86,6 +86,18 @@ def test_unknown_blank_category_is_labelled():
     assert result.frame["category"].tolist() == ["uncategorised"]
 
 
+def test_category_names_are_normalised_before_the_map_lookup():
+    from fintwin.profile.categorise import assign_model_categories
+
+    names = ["Groceries", "housing rent", " Health-Insurance ", "SALARY_OR_SUPPORT", "Gym  Membership"]
+    result = clean_transactions(raw([row(category=n, amount=-5) for n in names]), "2025-03-31")
+    assert result.frame["category"].tolist() == ["groceries", "housing_rent", "health_insurance",
+                                                 "salary_or_support", "gym_membership"]
+    ledger, warnings, other = assign_model_categories(result.frame)
+    assert ledger["model_category"].tolist()[:4] == ["groceries", "rent", "health_insurance", "income_main"]
+    assert [w.code for w in warnings] == ["UNKNOWN_CATEGORY"] and other == {"other_expense": ["gym_membership"]}
+
+
 def test_invalid_as_of_date_is_rejected(ledger_small):
     with pytest.raises(ProfileInputError, match="as_of_date"):
         ProfileInputs.from_upload(ledger_small, {"about.age": 30, "about.canton": "ZH",

@@ -17,7 +17,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-from fintwin.profile.categorise import UNCATEGORISED
+from fintwin.profile.categorise import normalise_category
 from fintwin.profile.errors import ProfileInputError
 from fintwin.profile.models import Warning_
 from fintwin.profile.questionnaire import validate_answers
@@ -85,8 +85,7 @@ def clean_transactions(raw: pd.DataFrame, as_of_date: str | None = None,
         warnings.append(Warning_(code="ROWS_DROPPED_INVALID", message=(
             f"{n_invalid} row(s) dropped: unparseable date or amount, or amount 0")))
     frame = pd.DataFrame({"date": date[valid], "amount": amount[valid],
-                          "category": raw.loc[valid.to_numpy(), "category"].astype("string").str.strip()
-                          .fillna("").replace("", UNCATEGORISED).astype(str)})
+                          "category": normalise_category(raw.loc[valid.to_numpy(), "category"])})
     for column in ("transaction_id", "transaction_type"):
         if column in raw.columns:
             frame[column] = raw.loc[valid.to_numpy(), column].astype("string")
