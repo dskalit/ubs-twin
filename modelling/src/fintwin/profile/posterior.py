@@ -7,18 +7,11 @@ caller passes in (named streams, :func:`named_stream`).
 from __future__ import annotations
 
 import math
-import zlib
 from dataclasses import dataclass
 
 import numpy as np
 from scipy import stats
 from scipy.special import ndtr
-
-
-def named_stream(seed: int, name: str) -> np.random.Generator:
-    """Named random stream of plan 03 §6: ``default_rng(SeedSequence(seed, spawn_key=(crc32(name),)))``."""
-    sequence = np.random.SeedSequence(entropy=seed, spawn_key=(zlib.crc32(name.encode()),))
-    return np.random.default_rng(sequence)
 
 
 @dataclass(frozen=True)

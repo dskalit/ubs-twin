@@ -29,7 +29,7 @@ from fintwin.profile.models import (
     Warning_,
 )
 from fintwin.profile.monthly import MonthlyData, Prepared, month_index, prepare_ledger
-from fintwin.profile.posterior import NIG, BetaBernoulli, CategoryPosterior, named_stream
+from fintwin.profile.posterior import NIG, BetaBernoulli, CategoryPosterior
 from fintwin.profile.priors import (
     PeerGroupPriors,
     PeerPriors,
@@ -40,6 +40,7 @@ from fintwin.profile.priors import (
 )
 from fintwin.profile.questionnaire import resolve
 from fintwin.reference import catalog
+from fintwin.rng import named_stream
 
 STRICT_ENV = "FINTWIN_PROFILE_STRICT"
 

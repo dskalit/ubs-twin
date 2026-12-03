@@ -6,9 +6,10 @@ import pytest
 
 from fintwin.profile.factors import age_group, compute_factors
 from fintwin.profile.models import Context, Education, Employment, Household
-from fintwin.profile.posterior import NIG, named_stream
+from fintwin.profile.posterior import NIG
 from fintwin.reference.catalog import GeoKey
 from fintwin.reference.lookup import lookup, value_at
+from fintwin.rng import named_stream
 
 
 def context(**kw) -> Context:

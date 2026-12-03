@@ -8,12 +8,12 @@ import numpy as np
 import pytest
 from scipy import stats
 
+from fintwin.rng import named_stream
 from fintwin.profile.posterior import (
     NIG,
     BetaBernoulli,
     CategoryPosterior,
     capped_lognormal_moments,
-    named_stream,
 )
 
 
@@ -107,10 +107,3 @@ def test_after_more_months_for_events_uses_eligible_share():
     later = post.after_more_months(6)
     assert later.occurrence.strength == pytest.approx(12.0 + 0.5)  # 6 * 1/12 pseudo-months
     assert later.occurrence.mean == pytest.approx(post.occurrence.mean)
-
-
-def test_named_streams_are_deterministic_and_distinct():
-    a = named_stream(0, "profile.factors").standard_normal(5)
-    assert (a == named_stream(0, "profile.factors").standard_normal(5)).all()
-    assert not (a == named_stream(0, "profile.confidence").standard_normal(5)).all()
-    assert not (a == named_stream(1, "profile.factors").standard_normal(5)).all()

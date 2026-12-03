@@ -12,7 +12,8 @@ from dataclasses import dataclass
 import numpy as np
 
 from fintwin.profile.models import Confidence
-from fintwin.profile.posterior import CategoryPosterior, capped_lognormal_moments, named_stream
+from fintwin.profile.posterior import CategoryPosterior, capped_lognormal_moments
+from fintwin.rng import named_stream
 
 STREAM_NAME = "profile.confidence"
 

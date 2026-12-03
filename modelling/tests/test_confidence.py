@@ -6,7 +6,8 @@ import numpy as np
 import pytest
 
 from fintwin.profile.confidence import category_moments, compute_confidence, variance_split
-from fintwin.profile.posterior import NIG, BetaBernoulli, CategoryPosterior, named_stream
+from fintwin.profile.posterior import NIG, BetaBernoulli, CategoryPosterior
+from fintwin.rng import named_stream
 
 WEAK = NIG(mu=0.0, kappa=1e-6, alpha=3.0, beta=2 * 100.0**2)
 
