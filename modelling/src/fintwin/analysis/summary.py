@@ -1,0 +1,70 @@
+"""Series and summary metrics of one branch (plan 04 §2).
+
+All quantiles use ``numpy.percentile(..., method="linear")`` over paths; keys are ``p<q>``.
+"""
+
+from __future__ import annotations
+
+from typing import Any
+
+import numpy as np
+
+from fintwin.engine.simulate import BranchRun
+from fintwin.explain.trace import r2
+
+BALANCES = ("cash", "investments", "debt", "net_worth", "liquid")
+
+
+def qkey(q: int) -> str:
+    return f"p{q}"
+
+
+def quantile_values(x: np.ndarray, qs: tuple[int, ...]) -> dict[str, float]:
+    """Quantiles of a ``(N,)`` array, rounded to 2 decimals."""
+    pct = np.percentile(x, list(qs), method="linear")
+    return {qkey(q): r2(v) for q, v in zip(qs, pct, strict=True)}
+
+
+def quantile_series(x: np.ndarray, points: list[int], qs: tuple[int, ...]) -> dict[str, list[float]]:
+    """Quantiles over paths of a ``(N, T)`` array at the month indices ``points``."""
+    pct = np.percentile(x[:, points], list(qs), axis=0, method="linear")
+    return {qkey(q): [r2(v) for v in row] for q, row in zip(qs, pct, strict=True)}
+
+
+def output_points(T: int, resolution: str) -> list[int]:
+    """Month indices of the output: every month, or (``year``) months with ``t % 12 == 11`` plus the last."""
+    if resolution == "month":
+        return list(range(T))
+    points = [t for t in range(T) if t % 12 == 11]
+    if not points or points[-1] != T - 1:
+        points.append(T - 1)
+    return points
+
+
+def series_block(run: BranchRun, qs: tuple[int, ...], resolution: str) -> dict[str, Any]:
+    points = output_points(run.cash.shape[1], resolution)
+    arrays = {"cash": run.cash, "investments": run.investments, "debt": run.debt, "net_worth": run.net_worth,
+              "liquid": run.liquid}
+    return {"months": [run.months[p] for p in points],
+            **{name: quantile_series(arrays[name], points, qs) for name in BALANCES}}
+
+
+def net_worth_end(run: BranchRun) -> np.ndarray:
+    """Net worth in the last month, ``(N,)``, nominal CHF."""
+    return run.net_worth[:, -1]
+
+
+def summary_metrics(run: BranchRun, qs: tuple[int, ...]) -> dict[str, Any]:
+    """Everything of ``summary`` except ``goals`` and ``delta_vs_baseline``."""
+    nw_end = net_worth_end(run)
+    real = nw_end / run.price_index[:, -1]
+    negative = run.cash < 0
+    path_min = run.cash.min(axis=1)
+    return {
+        "net_worth_end": quantile_values(nw_end, qs),
+        "net_worth_end_real": quantile_values(real, qs),
+        "p_cash_negative_ever": round(float(negative.any(axis=1).mean()), 4),
+        "p_cash_negative_end": round(float(negative[:, -1].mean()), 4),
+        "median_months_cash_negative": float(np.median(run.tallies["months_cash_negative"])),
+        "cash_low_p5": r2(np.percentile(path_min, 5, method="linear")),
+    }
