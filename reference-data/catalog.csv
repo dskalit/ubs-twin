@@ -7,7 +7,7 @@ institutions,tables/institutions.csv,P1,institution_id,catalogue,planned,19 univ
 salaries_graduates,tables/salaries_graduates.csv,P1,degree_level;field_id;years_after,gross_annual_salary_fte;unemployment_rate_ilo;share_employed_in_field,planned,FSO graduate survey
 salaries_occupations,tables/salaries_occupations.csv,P1,occupation_id;geo_level;geo_code;age_band,gross_monthly_salary_fte;apprentice_monthly_wage,planned,FSO earnings structure survey
 social_contributions,tables/social_contributions.csv,P1,contribution;age_band,employee_rate;ceiling_chf_year;entry_threshold_chf_year;coordination_deduction_chf_year,done,"AHV/IV/EO, ALV (no solidarity row, abolished 2023), BVG limits 2026+2027 and age credits, NBU typical rate (estimate)"
-income_tax,tables/income_tax.csv,P1,geo_level;geo_code;household;gross_income_chf_year,effective_tax_rate,planned,ESTV tax burden in cantonal capitals
+income_tax,tables/income_tax.csv,P1,geo_level;geo_code;household;gross_income_chf_year,effective_tax_rate,done,"ESTV tax burden in cantonal capitals, tax year 2018 (latest natural-person file; 2026 export pending, see notes). Rows by canton = capital; 12,500-1,000,000 grid"
 rents,tables/rents.csv,P1,geo_level;geo_code;rooms,net_rent_monthly;asking_rent_monthly,planned,FSO structural survey; shared rooms estimate
 health_insurance,tables/health_insurance.csv,P1,canton;premium_region;age_group;deductible_chf;insurance_model,premium_monthly,planned,FOPH premium statistics
 tuition,tables/tuition.csv,P1,institution_id;level;student_origin,fee_per_semester;typical_duration;study_material_monthly,planned,institution fee pages
