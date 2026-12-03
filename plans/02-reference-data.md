@@ -205,7 +205,8 @@ Priority P1 = needed for milestone M3/M4; P2 = needed for phase-2 templates; P3 
   - Unemployment insurance: `alv_replacement_rate_standard`, `alv_replacement_rate_reduced_conditions`
     (text in notes), `alv_replacement_rate_with_dependants`, `alv_low_income_threshold_monthly` (insured
     monthly earnings up to which the 80 % rate applies, AVIG Art. 22 para. 2), `alv_min_contribution_months`,
-    `alv_framework_period_months`, `alv_max_benefit_months_under_25`, `alv_max_benefit_months_standard`,
+    `alv_framework_period_months`, `alv_max_benefit_months_under_25`, `alv_max_benefit_months_short`
+    (260 allowances), `alv_contribution_months_standard` (18), `alv_max_benefit_months_standard`,
     `alv_waiting_days`.
   - Finance: `overdraft_interest_annual` (consumer-credit ceiling), `pillar3a_max_employed`.
   - Housing: `new_lease_premium` (`estimate`), `rent_ancillary_share` (`estimate`),
@@ -237,7 +238,8 @@ Priority P1 = needed for milestone M3/M4; P2 = needed for phase-2 templates; P3 
 ## 6. Fallbacks and lookups
 
 Lookup order for geography: `city → canton → region → country (CH)`. For other keys: exact value, then
-`all`. For `period`: the latest period ≤ the requested one (default: latest available).
+`all`. For `period`: the latest period ≤ the requested one (default: latest available); if none exists, the
+earliest later period, flagged in `RefValue.resolved_keys["period"]` and warned as `REFERENCE_FALLBACK`.
 Every resolved value carries `fallback_level` (`exact`, `city`, `canton`, `region`, `country`, `wildcard`:
 the contract enum), shown in traces and counted in warnings (`REFERENCE_FALLBACK`). Tables without
 geography resolve as `exact` (or `wildcard` when a key fell back to `all`). `stat` may be an ordered
@@ -277,22 +279,36 @@ reference/
 API (all functions pure, data cached on first load):
 
 ```python
-@dataclass(frozen=True)
+@dataclass(frozen=True)          # immutable and hashable
 class RefValue:
     value: float; unit: str; table: str; metric: str; stat: str; period: str
-    source_id: str; quality: str; fallback_level: str; resolved_keys: dict[str, str]
+    source_id: str; quality: str; fallback_level: str
+    resolved_keys: tuple[tuple[str, str], ...]          # sorted pairs; .keys_dict() returns a dict copy
     uprating_factor: float = 1.0
+    warnings: tuple[tuple[str, str], ...] = ()          # (code, message), e.g. REFERENCE_FALLBACK
+
+@dataclass(frozen=True)
+class LogNormalRef:
+    mu: float; sigma: float; refs: tuple[RefValue, ...]; quality: str; spread_sourced: bool
 
 def lookup(table: str, metric: str, stat: str | Sequence[str], keys: dict[str, str],
            geo: GeoKey | None = None, period: str | None = None) -> RefValue
-def distribution(table: str, metric: str, keys: dict[str, str], geo: GeoKey | None = None
-                 ) -> LogNormalRef          # μ, σ, the RefValues used, quality
+def distribution(table: str, metric: str, keys: dict[str, str], geo: GeoKey | None = None,
+                 period: str | None = None) -> LogNormalRef   # quantiles from the SAME resolved row set
 def interpolate(table: str, metric: str, x_key: str, x: float, keys: dict[str, str],
-                geo: GeoKey | None = None) -> RefValue   # e.g. income_tax over gross income
+                geo: GeoKey | None = None, period: str | None = None) -> RefValue  # e.g. income_tax
 def value_at(ref: RefValue, target_month: str, index: str | None) -> RefValue   # §6.2
 def citation(source_id: str) -> str
-def resolve_city(name: str) -> GeoKey      # matches aliases, case/diacritics-insensitive
+def resolve_city(name: str, canton: str | None = None) -> GeoKey   # aliases, case/diacritics-insensitive
 ```
+
+- Import from the module: `from fintwin.reference.lookup import lookup, distribution, interpolate, value_at`
+  (not re-exported from the package, to avoid shadowing the module name).
+- **Warnings travel with the value** (`RefValue.warnings`), never through Python's global `warnings`
+  module: callers (profile, engine) collect them into their own per-run warning list, which keeps results
+  deterministic and thread-safe in the API. `ReferenceMissing` is still raised when nothing resolves.
+- Tables are loaded once and cached read-only (no per-call copies); resolution results may be memoised.
+  Target: 1,000 lookups < 0.5 s.
 
 ## 8. Collection workflow (one table at a time)
 
