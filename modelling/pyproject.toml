@@ -29,5 +29,8 @@ where = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-markers = ["slow: slow tests, run with -m slow"]
+markers = [
+    "slow: slow tests, run with -m slow",
+    "integration: needs the real scenario engine and analysis (skipped when fintwin.analysis is not importable)",
+]
 addopts = "-m 'not slow'"

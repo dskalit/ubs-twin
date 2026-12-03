@@ -1,0 +1,23 @@
+{
+  "_comment": "API settings (plans/05-interfaces-and-api.md §2). Every entry is an object with a 'value' and a '_why'.",
+  "cors_origins": {
+    "_why": "Plan 05 §2: the origins of the frontend dev servers (Next/CRA on 3000, Vite on 5173); the browser only lets these call the API.",
+    "value": ["http://localhost:3000", "http://localhost:5173"]
+  },
+  "enabled_phase": {
+    "_why": "Plan 05 §2: GET /catalog/events omits templates with a higher phase. Phase 1 = the MVP templates the engine implements today; raise it when phase 2 templates land (plan 00 §6, M7).",
+    "value": 1
+  },
+  "cache_dir": {
+    "_why": "Plan 05 §2: JSON files under modelling/.cache/ (git-ignored); a relative path is relative to modelling/. FINTWIN_CACHE_DIR overrides it (tests, deployments).",
+    "value": ".cache"
+  },
+  "validate_results": {
+    "_why": "A ScenarioResult that violates scenario-result.schema.json is a bug: it is answered with INTERNAL_ERROR and never cached, so the frontend can rely on the contract. Costs well under a second for a 2 MB result.",
+    "value": true
+  },
+  "max_upload_bytes": {
+    "_why": "Protects the service from huge uploads: 20 MB holds about 200,000 transaction rows, far more than 24 months of one person.",
+    "value": 20000000
+  }
+}
