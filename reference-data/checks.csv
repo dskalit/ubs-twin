@@ -21,3 +21,4 @@ labour_market,unemployment_rate,fraction,0,0.5
 labour_market,monthly_job_loss_hazard,fraction/month,0,0.1
 labour_market,mean_unemployment_duration,months,0,48
 mortgage_rates,rate,fraction/year,0,0.15
+spending_elasticities,income_elasticity,fraction,-1,3

@@ -173,5 +173,6 @@ Summary: country 30
 | salaries_graduates | 0 | 0 |
 | salaries_occupations | 0 | 0 |
 | social_contributions | 0 | 1 |
+| spending_elasticities | 0 | 0 |
 | tuition | 0 | 19 |
 
