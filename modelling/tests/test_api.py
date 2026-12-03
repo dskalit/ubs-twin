@@ -1,0 +1,398 @@
+"""Every endpoint of the API (plan 05 §2, §5): success bodies validate against their schema, every error
+code, the result cache and its key. The scenario computation is replaced by a fake that returns
+``contracts/examples/scenario-result.example.json`` (plan 04 is built in parallel); one ``integration`` test
+uses the real function."""
+
+from __future__ import annotations
+
+import copy
+import json
+from pathlib import Path
+
+import pytest
+from jsonschema import Draft202012Validator
+
+from asgi_client import Client, multipart
+from fintwin.api import hashing
+from fintwin.api.app import create_app
+from fintwin.api.service import get_scenario_runner
+
+CONTRACTS = Path(__file__).resolve().parents[2] / "contracts"
+
+
+def _json(name: str) -> dict:
+    return json.loads((CONTRACTS / name).read_text(encoding="utf-8"))
+
+
+def _validator(schema: str) -> Draft202012Validator:
+    return Draft202012Validator(_json(schema))
+
+
+def assert_valid(schema: str, document) -> None:
+    errors = [e.message[:150] for e in _validator(schema).iter_errors(document)]
+    assert not errors, errors[:3]
+
+
+def assert_error(response, status: int, code: str) -> dict:
+    """Error body valid against ``error.schema.json`` with the expected status and code."""
+    assert response.status_code == status, response.content[:300]
+    body = response.json()
+    assert_valid("error.schema.json", body)
+    assert body["error"]["code"] == code, body
+    assert "Traceback" not in body["error"]["message"]
+    return body["error"]
+
+
+class FakeRunner:
+    """Stands in for ``fintwin.analysis.assemble.scenario_result``; counts the calls."""
+
+    def __init__(self) -> None:
+        self.calls = 0
+        self.fail: Exception | None = None
+        self.break_result = False
+
+    def __call__(self, profile, request):
+        self.calls += 1
+        if self.fail:
+            raise self.fail
+        result = _json("examples/scenario-result.example.json")
+        result["profile_id"] = profile.profile_id
+        if self.break_result:
+            del result["disclaimer"]
+        return result
+
+
+@pytest.fixture(scope="module")
+def runner() -> FakeRunner:
+    return FakeRunner()
+
+
+@pytest.fixture(scope="module")
+def client(tmp_path_factory, runner) -> Client:
+    app = create_app(tmp_path_factory.mktemp("cache"))
+    app.dependency_overrides[get_scenario_runner] = lambda: runner
+    return Client(app)
+
+
+@pytest.fixture(scope="module")
+def alexia(client) -> dict:
+    """P00001 built through the API (a few seconds)."""
+    response = client.post("/profiles/dataset/P00001")
+    assert response.status_code == 200
+    return response.json()
+
+
+@pytest.fixture
+def request_doc() -> dict:
+    return _json("examples/scenario-request.example.json")
+
+
+def post_json(client: Client, path: str, doc) -> object:
+    return client.post(path, content=json.dumps(doc).encode(), headers={"content-type": "application/json"})
+
+
+# ---- documents ----------------------------------------------------------------------------------
+
+def test_health(client):
+    body = client.get("/health").json()
+    assert set(body) == {"status", "engine_version", "contracts_version", "reference_data_hash"}
+    assert body["status"] == "ok" and body["contracts_version"] == "1.0.0"
+    assert len(body["reference_data_hash"]) == 64
+
+
+def test_questionnaire_is_the_contract_file(client):
+    assert client.get("/questionnaire").json() == _json("questionnaire.json")
+
+
+def test_event_catalog_hides_templates_of_disabled_phases(client):
+    templates = client.get("/catalog/events").json()["templates"]
+    ids = [t["id"] for t in templates]
+    assert ids == ["start_studies", "start_job", "move", "one_off", "recurring_change"]
+    assert all(t["phase"] <= 1 for t in templates)
+
+
+@pytest.mark.parametrize("kind, value", [
+    ("cantons", "ZH"), ("cities", "zurich"), ("fields_of_study", "business_economics"),
+    ("occupations", "software_developer"), ("institutions", "eth_zurich")])
+def test_catalog_options(client, kind, value):
+    options = client.get(f"/catalog/options/{kind}").json()
+    assert {o["value"] for o in options} >= {value}
+    assert all(set(o) <= {"value", "label", "group", "extra"} and o["label"] for o in options)
+
+
+def test_city_options_carry_their_canton_for_the_dependent_dropdown(client):
+    city = next(o for o in client.get("/catalog/options/cities").json() if o["value"] == "lausanne")
+    assert city["extra"]["canton"] == "VD" and city["group"] == "VD"
+
+
+def test_countries_options_are_a_list_even_without_table(client):
+    assert isinstance(client.get("/catalog/options/countries").json(), list)
+
+
+def test_profile_categories_options_need_a_built_profile(client, alexia):
+    options = client.get("/catalog/options/profile_categories", params={"profile_id": "P00001"}).json()
+    assert {o["value"] for o in options} == {c["category"] for c in alexia["categories"]}
+    assert_error(client.get("/catalog/options/profile_categories"), 422, "INVALID_REQUEST")
+    assert_error(client.get("/catalog/options/profile_categories", params={"profile_id": "P99999"}), 404,
+                 "NOT_FOUND")
+
+
+def test_unknown_option_kind_is_404(client):
+    assert_error(client.get("/catalog/options/planets"), 404, "NOT_FOUND")
+
+
+def test_source(client):
+    body = client.get("/sources/placeholder").json()
+    assert body["source_id"] == "placeholder" and body["citation"].startswith("Project team")
+    assert_error(client.get("/sources/nope"), 404, "NOT_FOUND")
+
+
+# ---- profiles -----------------------------------------------------------------------------------
+
+def test_dataset_list(client):
+    rows = client.get("/profiles/dataset").json()
+    assert len(rows) == 1200
+    first = rows[0]
+    assert set(first) == {"profile_id", "display_name", "age", "employment_status", "city"}
+    assert first == {"profile_id": "P00001", "display_name": "Alexia", "age": 20,
+                     "employment_status": "student", "city": "Lausanne"}
+
+
+def test_dataset_profile_validates_and_is_served_back(client, alexia):
+    assert_valid("profile.schema.json", alexia)
+    assert alexia["profile_id"] == "P00001" and alexia["source"] == "dataset"
+    assert client.get("/profiles/P00001").json() == alexia
+
+
+def test_dataset_profile_with_answers_keeps_its_id(client, alexia):
+    answers = {"schema_version": "1.0.0", "answers": {"about.household_adults": 2}}
+    try:
+        rebuilt = post_json(client, "/profiles/dataset/P00001", answers).json()
+        assert_valid("profile.schema.json", rebuilt)
+        assert rebuilt["profile_id"] == "P00001" and rebuilt != alexia
+    finally:
+        client.post("/profiles/dataset/P00001")
+
+
+def test_unknown_dataset_profile_is_404(client):
+    assert_error(client.post("/profiles/dataset/P99999"), 404, "NOT_FOUND")
+
+
+def test_dataset_profile_with_bad_json_or_answers(client):
+    bad = client.post("/profiles/dataset/P00001", content=b"{nope")
+    assert_error(bad, 400, "BAD_JSON")
+    unknown = post_json(client, "/profiles/dataset/P00001", {"schema_version": "1.0.0",
+                                                              "answers": {"about.nonsense": 1}})
+    assert_error(unknown, 422, "PROFILE_INPUT_ERROR")
+    assert_error(post_json(client, "/profiles/dataset/P00001", [1, 2]), 422, "INVALID_REQUEST")
+
+
+def test_unknown_profile_is_404(client):
+    assert_error(client.get("/profiles/U-00000000"), 404, "NOT_FOUND")
+    assert_error(client.get("/profiles/..%2Fetc"), 404, "NOT_FOUND")
+
+
+def _upload(client: Client, ledger: bytes, answers: dict | bytes, filename: str = "tx.csv", **extra):
+    answers_bytes = answers if isinstance(answers, bytes) else json.dumps(answers).encode()
+    fields = {"transactions": (filename, ledger), "answers": ("answers.json", answers_bytes), **extra}
+    body, headers = multipart(fields)
+    return client.post("/profiles/upload", content=body, headers=headers)
+
+
+def test_upload_csv_profile_id_is_a_content_hash(client, ledger_small, answers_small):
+    ledger = ledger_small.read_bytes()
+    response = _upload(client, ledger, answers_small)
+    assert response.status_code == 200, response.content[:300]
+    profile = response.json()
+    assert_valid("profile.schema.json", profile)
+    expected = hashing.hashlib.sha256(ledger + hashing.canonical_json(answers_small).encode()).hexdigest()[:8]
+    assert profile["profile_id"] == "U-" + expected and profile["source"] == "upload"
+    assert client.get(f"/profiles/{profile['profile_id']}").json() == profile
+    assert _upload(client, ledger, answers_small).json() == profile  # same input, same profile
+    other = _upload(client, ledger + b"\n", answers_small).json()
+    assert other["profile_id"] != profile["profile_id"]
+
+
+def test_upload_json_rows(client, ledger_small, answers_small):
+    import csv
+    rows = list(csv.DictReader(ledger_small.read_text(encoding="utf-8").splitlines()))
+    response = _upload(client, json.dumps(rows).encode(), answers_small, filename="tx.json")
+    assert response.status_code == 200, response.content[:300]
+    assert_valid("profile.schema.json", response.json())
+
+
+def test_upload_errors(client, ledger_small, answers_small):
+    ledger = ledger_small.read_bytes()
+    assert_error(_upload(client, ledger, b"{not json"), 400, "BAD_JSON")
+    assert_error(_upload(client, ledger, {"about.age": 30}), 422, "PROFILE_INPUT_ERROR")  # no cash_today
+    no_category = b"date,amount_chf\n2025-01-01,10\n"
+    assert_error(_upload(client, no_category, answers_small), 422, "PROFILE_INPUT_ERROR")
+    assert_error(_upload(client, b"[1, 2]", answers_small, filename="x.json"), 422, "PROFILE_INPUT_ERROR")
+    eur = ledger.replace(b",CHF,", b",EUR,")
+    assert_error(_upload(client, eur, answers_small), 422, "PROFILE_INPUT_ERROR")
+    body, headers = multipart({"answers": ("a.json", b"{}")})
+    assert_error(client.post("/profiles/upload", content=body, headers=headers), 422, "INVALID_REQUEST")
+    assert_error(client.post("/profiles/upload", content=b"x"), 422, "INVALID_REQUEST")
+
+
+# ---- scenarios ----------------------------------------------------------------------------------
+
+def test_run_returns_a_valid_result_and_caches_it(client, runner, alexia, request_doc):
+    calls = runner.calls
+    first = post_json(client, "/scenarios/run", request_doc)
+    assert first.status_code == 200, first.content[:300]
+    assert_valid("scenario-result.schema.json", first.json())
+    assert first.headers["x-cache"] == "miss"
+    second = post_json(client, "/scenarios/run", request_doc)
+    assert second.headers["x-cache"] == "hit"
+    assert second.content == first.content and second.headers["x-cache-key"] == first.headers["x-cache-key"]
+    assert runner.calls == calls + 1
+    # key order and whitespace of the request do not matter
+    reordered = json.dumps(dict(reversed(list(request_doc.items()))), indent=3).encode()
+    third = client.post("/scenarios/run", content=reordered)
+    assert third.headers["x-cache"] == "hit" and third.content == first.content
+
+
+def test_a_different_request_is_a_different_key(client, runner, alexia, request_doc):
+    first = post_json(client, "/scenarios/run", request_doc)
+    changed = copy.deepcopy(request_doc)
+    changed["seed"] = request_doc["seed"] + 1
+    second = post_json(client, "/scenarios/run", changed)
+    assert second.headers["x-cache-key"] != first.headers["x-cache-key"] and second.headers["x-cache"] == "miss"
+
+
+def test_rebuilt_profile_changes_the_cache_key(client, runner, alexia, request_doc):
+    first = post_json(client, "/scenarios/run", request_doc)
+    answers = {"schema_version": "1.0.0", "answers": {"about.household_adults": 2}}
+    try:
+        post_json(client, "/profiles/dataset/P00001", answers)
+        calls = runner.calls
+        second = post_json(client, "/scenarios/run", request_doc)
+        assert second.headers["x-cache"] == "miss" and runner.calls == calls + 1
+        assert second.headers["x-cache-key"] != first.headers["x-cache-key"]
+    finally:
+        client.post("/profiles/dataset/P00001")
+    again = post_json(client, "/scenarios/run", request_doc)  # profile restored: the first result is valid again
+    assert again.headers["x-cache"] == "hit" and again.headers["x-cache-key"] == first.headers["x-cache-key"]
+
+
+def test_cache_key_depends_on_every_ingredient(monkeypatch):
+    base = hashing.cache_key({"a": 1}, "p")
+    assert hashing.cache_key({"a": 1}, "p") == hashing.cache_key({"a": 1}, "p")
+    assert hashing.cache_key({"a": 2}, "p") != base and hashing.cache_key({"a": 1}, "q") != base
+    monkeypatch.setattr(hashing.fintwin, "__version__", "9.9.9")
+    assert hashing.cache_key({"a": 1}, "p") != base
+    monkeypatch.undo()
+    monkeypatch.setattr(hashing, "reference_data_hash", lambda: "changed")
+    assert hashing.cache_key({"a": 1}, "p") != base
+    monkeypatch.undo()
+    monkeypatch.setattr(hashing, "config_hash", lambda: "changed")
+    assert hashing.cache_key({"a": 1}, "p") != base
+
+
+def test_run_errors_of_the_request(client, runner, alexia, request_doc):
+    calls = runner.calls
+    assert_error(client.post("/scenarios/run", content=b"{broken"), 400, "BAD_JSON")
+    assert_error(post_json(client, "/scenarios/run", [1]), 422, "INVALID_REQUEST")
+    assert_error(post_json(client, "/scenarios/run", {"tree": {}}), 422, "INVALID_REQUEST")
+    unknown = copy.deepcopy(request_doc)
+    unknown["profile_id"] = "P99999"
+    assert_error(post_json(client, "/scenarios/run", unknown), 404, "NOT_FOUND")
+    missing = {k: v for k, v in request_doc.items() if k != "tree"}
+    assert_error(post_json(client, "/scenarios/run", missing), 422, "INVALID_REQUEST")
+    early = copy.deepcopy(request_doc)
+    early["start_month"] = "2020-01"
+    error = assert_error(post_json(client, "/scenarios/run", early), 422, "INVALID_REQUEST")
+    assert error["details"]["reason"] == "START_BEFORE_PROFILE"
+    assert runner.calls == calls  # invalid requests never reach the engine
+
+
+def _event(doc: dict) -> dict:
+    return next(e for n in doc["tree"]["children"] for e in n["events"] if e["template"] == "start_studies")
+
+
+def test_invalid_params_names_node_event_and_param(client, alexia, request_doc):
+    _event(request_doc)["params"]["level"] = "doctorate"
+    error = assert_error(post_json(client, "/scenarios/run", request_doc), 422, "INVALID_PARAMS")
+    assert error["details"] == {"node_id": "masters", "event_id": "msc_unil", "param": "level"}
+
+
+def test_unknown_template(client, alexia, request_doc):
+    _event(request_doc)["template"] = "teleport"
+    error = assert_error(post_json(client, "/scenarios/run", request_doc), 422, "UNKNOWN_TEMPLATE")
+    assert error["details"]["template"] == "teleport"
+
+
+def test_too_many_branches(client, alexia, request_doc):
+    request_doc["tree"]["children"] = [{"id": f"leaf_{i}", "label": f"Leaf {i}", "events": [], "children": []}
+                                       for i in range(17)]
+    assert_error(post_json(client, "/scenarios/run", request_doc), 422, "TOO_MANY_BRANCHES")
+
+
+def test_internal_errors_are_hidden(client, runner, alexia, request_doc, caplog):
+    request_doc["seed"] = 4242
+    runner.fail = RuntimeError("secret /path/to/file.py line 3")
+    try:
+        error = assert_error(post_json(client, "/scenarios/run", request_doc), 500, "INTERNAL_ERROR")
+    finally:
+        runner.fail = None
+    assert "secret" not in json.dumps(error) and error["details"]["request_id"]
+    runner.break_result = True
+    try:
+        error = assert_error(post_json(client, "/scenarios/run", request_doc), 500, "INTERNAL_ERROR")
+        assert "contract" in error["message"]
+    finally:
+        runner.break_result = False
+    assert post_json(client, "/scenarios/run", request_doc).headers["x-cache"] == "miss"  # nothing was cached
+
+
+def test_engine_value_errors_become_422(client, runner, alexia, request_doc):
+    from fintwin.engine.errors import RequestError
+    request_doc["seed"] = 4243
+    runner.fail = RequestError("node 'masters', event 'msc_unil': something the schema cannot see",
+                               "INVALID_PARAMS")
+    try:
+        error = assert_error(post_json(client, "/scenarios/run", request_doc), 422, "INVALID_PARAMS")
+    finally:
+        runner.fail = None
+    assert error["details"]["node_id"] == "masters"
+
+
+# ---- transport ----------------------------------------------------------------------------------
+
+def test_unknown_endpoint_and_method(client):
+    assert_error(client.get("/nope"), 404, "NOT_FOUND")
+    assert_error(client.post("/health"), 405, "INVALID_REQUEST")
+
+
+def test_cors_allows_the_frontend_origins(client):
+    for origin in ("http://localhost:3000", "http://localhost:5173"):
+        response = client.get("/health", headers={"origin": origin})
+        assert response.headers["access-control-allow-origin"] == origin
+    other = client.get("/health", headers={"origin": "http://evil.example"})
+    assert "access-control-allow-origin" not in other.headers
+    preflight = client.options("/scenarios/run", headers={"origin": "http://localhost:5173",
+                                                          "access-control-request-method": "POST",
+                                                          "access-control-request-headers": "content-type"})
+    assert preflight.status_code == 200
+    assert preflight.headers["access-control-allow-origin"] == "http://localhost:5173"
+
+
+def test_cors_headers_are_also_on_errors(client):
+    response = client.get("/sources/nope", headers={"origin": "http://localhost:3000"})
+    assert response.status_code == 404
+    assert response.headers["access-control-allow-origin"] == "http://localhost:3000"
+
+
+# ---- real engine --------------------------------------------------------------------------------
+
+@pytest.mark.integration
+def test_run_with_the_real_scenario_result(tmp_path, example_request):
+    pytest.importorskip("fintwin.analysis.assemble", reason="plan 04 is not on this branch")
+    client = Client(create_app(tmp_path))  # no override: the real function
+    assert client.post("/profiles/dataset/P00001").status_code == 200
+    first = post_json(client, "/scenarios/run", example_request)
+    assert first.status_code == 200, first.content[:500]
+    assert_valid("scenario-result.schema.json", first.json())
+    second = post_json(client, "/scenarios/run", example_request)
+    assert second.headers["x-cache"] == "hit" and second.content == first.content
