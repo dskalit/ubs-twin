@@ -271,9 +271,9 @@ class EmploymentRuntime:
         union = np.zeros(T, dtype=bool)
         for g in groups:
             union |= g.active
-        employed_months = np.cumsum(union) + (framework_months if initial_insured else 0)
-        self.frozen_eligible = employed_months > 0
-        self._employed_months = employed_months
+        self._union = union
+        self._initially_insured = initial_insured
+        self._cohorts: dict[str, _Cohorts] = {}
         for g in groups:
             self.state[g.group_id] = _GroupState(
                 left=np.zeros(n_paths), benefit=np.zeros(n_paths), eligible=np.zeros(n_paths, dtype=bool),
@@ -351,15 +351,59 @@ class EmploymentRuntime:
 
     def _month_frozen(self, t: int, gross: dict[str, np.ndarray], wage_index: np.ndarray
                       ) -> dict[str, GroupMonth]:
+        """Expected-value month (shocks frozen): income weight ``1 − u_t`` and the cohort-based expected benefit."""
         out: dict[str, GroupMonth] = {}
-        eligible = bool(self._employed_months[t] >= self.groups[0].rules.min_contribution_months) \
-            if self.groups and self.groups[0].rules is not None else False
         for g in self.groups:
             if not g.active[t]:
                 continue
             u = float(self.state[g.group_id].expected_u[t])
             level = self.benefit_monthly(g, t, gross[g.group_id], wage_index)
-            out[g.group_id] = GroupMonth(np.full(self.N, 1.0 - u), u * level * eligible)
+            out[g.group_id] = GroupMonth(np.full(self.N, 1.0 - u), self._expected_benefit(g, t, level))
             self.months_unemployed += u
             self.job_loss_occurred = 1.0 - (1.0 - self.job_loss_occurred) * (1.0 - g.hazard[t])
         return out
+
+    def _insured_months(self, t: int) -> int:
+        """Insured months in the framework window ending in month ``t`` (employed months, plus the assumed
+        full history of a person who starts insured)."""
+        k = self.ring.shape[0]
+        history = max(0, k - (t + 1)) if self._initially_insured else 0
+        return int(self._union[max(0, t - k + 1):t + 1].sum()) + history
+
+    def _expected_benefit(self, g: JobGroup, t: int, level: np.ndarray) -> np.ndarray:
+        """Expected benefit paid in month ``t`` (plan 03 §7.5): the sum over loss cohorts ``k < t``: mass
+        ``(1 − u_k) h_k`` entering unemployment in ``k + 1``, surviving ``(1 − 1/D)^(t−k−1)``, counted only if
+        eligible at ``k`` and ``t − k − 1`` is below the cohort's maximum benefit months; paid at the level of
+        month ``k``. Cohorts do not cross an inactive gap of the group (its job ended)."""
+        r = g.rules
+        if r is None:
+            return np.zeros(self.N)
+        c = self._cohorts.setdefault(g.group_id, _Cohorts(self.T, self.N))
+        if t == 0 or not g.active[t - 1]:
+            c.run_start = t
+        u = self.state[g.group_id].expected_u[t]
+        insured = self._insured_months(t)
+        c.mass[t] = (1.0 - u) * g.hazard[t]
+        c.level[t] = level
+        c.eligible[t] = insured >= r.min_contribution_months
+        c.max_months[t] = (r.max_months_under_25 if g.age[t] < 25 else
+                           r.max_months_standard if insured >= r.contribution_months_standard
+                           else r.max_months_short)
+        k = np.arange(c.run_start, t)
+        if k.size == 0:
+            return np.zeros(self.N)
+        j = t - 1 - k
+        stay = 1.0 - 1.0 / max(g.mean_duration, 1.0)
+        weight = c.mass[k] * stay ** j * c.eligible[k] * (j < c.max_months[k])
+        return weight @ c.level[k]
+
+
+class _Cohorts:
+    """Loss cohorts of one group in the expected-value run (month of loss -> mass, benefit level, rules)."""
+
+    def __init__(self, T: int, N: int) -> None:
+        self.mass = np.zeros(T)
+        self.level = np.zeros((T, N))
+        self.eligible = np.zeros(T, dtype=bool)
+        self.max_months = np.zeros(T)
+        self.run_start = 0

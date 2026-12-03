@@ -142,3 +142,45 @@ def test_move_without_a_current_job_leaves_income_unchanged():
     k = out.baseline.run.item_ids.index("income_main")
     a, b = out.baseline.run.item_means[k], out.by_id("root/zh").run.item_means[k]
     assert np.allclose(a, b, rtol=0.02)
+
+
+def test_expected_benefits_follow_the_loss_cohorts_and_match_the_monte_carlo_mean():
+    """Plan 03 §7.5: cohort formula (eligibility, benefit months) vs the mean of the per-path process."""
+    from fintwin.engine.request import enumerate_branches
+    from fintwin.engine.streams import GROUPS
+    from fintwin.engine.timeline import compile_branch
+
+    profile = employed_profile()
+    request = request_for(profile, node("root"), n_paths=200, horizon=48)
+    timeline = compile_branch(profile, enumerate_branches(request)[0], request)
+    k_mc = {"habits", "salary", "macro"}  # random shocks only; everything else at its central value
+    mc = simulate_branch(profile, timeline, request, freeze=k_mc, n_paths=40_000)
+    ex = simulate_branch(profile, timeline, request, freeze=GROUPS, n_paths=1)
+    k = mc.item_ids.index("benefit:current")
+    assert mc.item_means[k, 0] == 0.0 and ex.item_means[k, 0] == 0.0  # nobody is unemployed in month 0
+    for t in (12, 40):
+        assert ex.item_means[k, t] > 0
+        assert ex.item_means[k, t] == pytest.approx(mc.item_means[k, t], rel=0.08), t
+    inc = mc.item_ids.index("income_main")
+    for t in (12, 40):
+        assert ex.item_means[inc, t] == pytest.approx(mc.item_means[inc, t], rel=0.01)
+
+
+def test_expected_benefits_stop_after_the_maximum_benefit_months():
+    from fintwin.engine.request import enumerate_branches
+    from fintwin.engine.streams import GROUPS
+    from fintwin.engine.timeline import compile_branch
+
+    profile = employed_profile()
+    request = request_for(profile, node("root"), n_paths=200, horizon=60)
+    timeline = compile_branch(profile, enumerate_branches(request)[0], request)
+    group = timeline.groups[0]
+    group.hazard[:] = 0.0
+    group.hazard[0] = 1.0  # everybody loses the job at the end of month 0 (cohort k = 0)
+    ex = simulate_branch(profile, timeline, request, freeze=GROUPS, n_paths=1)
+    k = ex.item_ids.index("benefit:current")
+    paid = ex.item_means[k] > 0
+    assert not paid[0] and paid[1]
+    months = int(paid.sum())
+    assert months == 19  # max 18.4332 benefit months: months j = 0..18 after the loss
+    assert np.flatnonzero(paid).tolist() == list(range(1, 20))
