@@ -58,7 +58,8 @@ class Simulator:
         self.freeze, self.ledger = freeze, ledger
         self.N, self.T = factory.n_paths, timeline.T
         cfg = load_engine_config()
-        self.floor = -np.inf if ledger else -float(cfg["credit_limit_chf"])
+        self.floor = (-np.inf if ledger else
+                      min(-float(cfg["credit_limit_chf"]), float(profile.state.cash_chf)))
         self.factor_clip = tuple(cfg["factor_clip"])
         self.ratio_clip = tuple(cfg["lifestyle_ratio_clip"])
         self.cv = float(cfg["salary_monthly_cv"])

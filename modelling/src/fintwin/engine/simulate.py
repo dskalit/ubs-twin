@@ -68,6 +68,11 @@ class BranchRun:
     initial_cash: float = 0.0
 
     @property
+    def funding_gap(self) -> np.ndarray:
+        """Cumulative unfunded spending (interest-free, included in ``debt`` and so in net worth)."""
+        return np.cumsum(self.unfunded, axis=1)
+
+    @property
     def liquid(self) -> np.ndarray:
         return self.cash + self.investments
 
@@ -85,7 +90,7 @@ def _meta(timeline: Timeline, item_ids: list[str]) -> list[ItemMeta]:
         elif iid == "saving":
             meta.append(ItemMeta(iid, "Saving moved to investments", "balance_flow", "out"))
         elif iid == "unfunded":
-            meta.append(ItemMeta(iid, "Spending that cannot be financed (credit limit reached)", "balance_flow", "in"))
+            meta.append(ItemMeta(iid, "Funding gap (spending that could not be financed)", "balance_flow", "in"))
         elif iid == "interest":
             meta.append(ItemMeta(iid, "Interest on cash", "balance_flow", "in"))
         else:
@@ -122,8 +127,9 @@ def simulate_branch(profile: Profile, timeline: Timeline, request: ScenarioReque
     share = float((res.tallies["months_at_credit_limit"] > 0).mean())
     if share > 0.05:
         warnings.append(("CREDIT_LIMIT_REACHED", f"{share:.0%} of simulated paths reach the credit limit of "
-                         f"CHF {float(cfg['credit_limit_chf']):,.0f}; spending beyond it is reported as unfunded"))
-    debt = np.broadcast_to(timeline.debt_balance if not ledger else
+                         f"CHF {float(cfg['credit_limit_chf']):,.0f}; spending beyond it accumulates as an interest-free funding gap"))
+    gap = np.cumsum(res.unfunded, axis=1)  # interest-free funding gap, never repaid automatically
+    debt = gap + np.broadcast_to(timeline.debt_balance if not ledger else
                            np.full(timeline.T, sum(d.principal_chf for d in profile.state.debts)),
                            (n, timeline.T)).copy()
     return BranchRun(

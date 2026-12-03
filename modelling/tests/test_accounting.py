@@ -136,3 +136,27 @@ def test_expected_path_applies_the_same_limit():
     many = simulate_branch(profile, timeline, request, freeze=GROUPS, n_paths=5)
     assert np.allclose(many.cash, ep.cash[None, :], atol=1e-9)
     assert "CREDIT_LIMIT_REACHED" in {c for c, _ in ep.run.warnings}
+
+
+def test_net_worth_includes_the_funding_gap_and_liquid_does_not():
+    profile, run = deficit_run()
+    gap = np.cumsum(run.unfunded, axis=1)
+    assert np.allclose(run.funding_gap, gap) and gap[:, -1].min() > 10_000
+    assert np.allclose(run.debt, run.timeline.debt_balance[None, :] + gap)
+    assert np.allclose(run.net_worth, run.cash + run.investments - run.debt)
+    assert np.allclose(run.liquid, run.cash + run.investments)
+    assert np.all(np.diff(run.funding_gap, axis=1) >= -1e-12)  # never repaid automatically
+
+
+def test_existing_overdraft_beyond_the_limit_books_nothing_in_month_zero():
+    profile = employed_profile(income=5_200.0, cash=-16_000.0)
+    run = run_request(make_request(profile, node("root"), n_paths=200, horizon=12), profile).baseline.run
+    assert run.unfunded[:, 0].max() == 0 and run.tallies["months_at_credit_limit"].max() == 0
+    assert run.funding_gap.max() == 0
+
+
+def test_deficit_start_below_the_limit_keeps_its_floor_at_the_starting_cash():
+    profile = employed_profile(income=600.0, cash=-16_000.0)
+    run = run_request(make_request(profile, node("root"), n_paths=200, horizon=24), profile).baseline.run
+    assert run.unfunded[:, 0].max() > 0  # month 0 already spends more than comes in; the floor is -16,000
+    assert run.cash[:, 0].min() >= -16_000.0 - 16_000.0 * 0.3 / 12
