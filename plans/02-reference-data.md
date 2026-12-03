@@ -238,7 +238,8 @@ Priority P1 = needed for milestone M3/M4; P2 = needed for phase-2 templates; P3 
 ## 6. Fallbacks and lookups
 
 Lookup order for geography: `city → canton → region → country (CH)`. For other keys: exact value, then
-`all`. For `period`: the latest period ≤ the requested one (default: latest available).
+`all`. For `period`: the latest period ≤ the requested one (default: latest available); if none exists, the
+earliest later period, flagged in `RefValue.resolved_keys["period"]` and warned as `REFERENCE_FALLBACK`.
 Every resolved value carries `fallback_level` (`exact`, `city`, `canton`, `region`, `country`, `wildcard`:
 the contract enum), shown in traces and counted in warnings (`REFERENCE_FALLBACK`). Tables without
 geography resolve as `exact` (or `wildcard` when a key fell back to `all`). `stat` may be an ordered
