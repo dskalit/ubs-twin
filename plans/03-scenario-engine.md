@@ -19,7 +19,8 @@ part of the spread; plan 04 separates it from pure randomness.
 
 - `Profile` (plan 01), loaded from the cache by `profile_id`.
 - `ScenarioRequest` (contract): `start_month`, `horizon_months`, `n_paths`, `seed`, `options`, `tree`.
-  Defaults: `start_month` = profile `as_of_month` + 1, `horizon_months` = 120, `n_paths` = 2000,
+  `start_month` must be after `as_of_month` (error `START_BEFORE_PROFILE`). Defaults: `start_month` = profile
+  `as_of_month` + 1, `horizon_months` = 120, `n_paths` = 2000,
   `seed` = 0.
 - Reference lookups (plan 02 §7) and config `modelling/config/engine.json` (§11).
 
@@ -116,7 +117,9 @@ Params: `city_id` (or `country` in P2), `housing_rooms` (default unchanged), `mo
 (default rule `moving_cost_domestic` / `moving_cost_abroad`), `new_lease` (default true).
 
 At `s`: context city/canton (country) changes; context items are recomputed (§7.3): `rent`,
-`health_insurance`, `transport`; tax and the job's great region follow the new canton; one-off
+`health_insurance`, `transport`; tax and the job's great region follow the new canton (for the profile's
+current job, `income_main` is scaled per path by `net_pay(G_p, new canton) / net_pay(G_p, old canton)` with
+`G_p = gross_from_net(μ_p(income_main))`, shown in the trace); one-off
 `moving_cost` at `s`. P2 abroad: habit items × `price_level_index(country) / price_level_index(CH)`,
 rent ≈ Swiss rent of the current canton × the same ratio (stated approximation), health insurance from
 `abroad.csv`, salary of a job started abroad from `abroad.csv` median net earnings (σ = `default_log_sd`)
@@ -231,6 +234,8 @@ income deflated to the table year, because cantons compensate cold progression; 
 rates usable for later years (trace shows it). `bvg_employee_rate` is 0 under 25. `gross_from_net(net_monthly, canton, household, age)` inverts this
 function numerically (bisection on G ∈ [0, 2,000,000], tolerance CHF 1/year); used for the current job
 (§7.5). Salary distributions are uprated to `start_month` by the wage index (plan 02 §6.2) before `W_t`.
+Contribution thresholds and ceilings (BVG, ALV, NBU) beyond the last table year grow with the path's wage
+index (stated approximation).
 
 Household for tax: `single` if 1 adult; `married_no_children` if 2 adults and no children;
 `married_2_children` otherwise (stated approximation). Pension assets from BVG savings are not tracked in
@@ -252,13 +257,16 @@ row exists.
 Habit items are carried into every branch. Multipliers at month `t`:
 `P_t × lifestyle_t × location_t × planned_t × flex_t` where
 - `lifestyle_t = clip(r, 0.25, 4) ^ (ε_c · preferences.lifestyle_multiplier)` after a job start, with
-  `r = expected net monthly income of the job for this path / μ_p(income_main)` and `ε_c` from
+  `r = (expected net monthly income of the job for this path / W_t) / μ_p(total income)` (deflated to
+  `start_month` wages; total income = all income streams + events prorated per month) and `ε_c` from
   `spending_elasticities.csv` (fallback: `modelling/config/engine.json` `default_income_elasticity`, shown as
   placeholder); 1 before any income change. Unemployment does not reduce habits (sticky); flexibility does.
 - `location_t` = price-level ratio abroad (P2), else 1.
 - `planned_t` = planned-change multiplier (plan 01 §7) from its month.
 - `flex_t = 1 − spending_flexibility_pct/100` for `flexible` categories in months where the previous
   month's closing cash < `emergency_buffer_chf`, else 1.
+- Every multiplier and cut (lifestyle ratio, flexibility %, credit-limit cut) appears as its own layer in the
+  item's trace with its value, so a reduced or zero amount is always explained.
 
 ### 7.5 Employment, job loss and unemployment benefits (`engine/employment.py`)
 
@@ -289,9 +297,10 @@ replaced by benefits. `self_employed` people are not insured by ALV: no job-loss
 students' and other incomes (support, side jobs) have none either.
 
 Expected-unemployment formula (frozen `shocks` and expected path): `u_0 = 0`,
-`u_{t+1} = u_t (1 − 1/D) + (1 − u_t) h`; expected income = `(1 − u_t) · net + u_t · benefit` with benefit
-eligibility assumed once 12 months of employment have passed in the branch (from t = 0 for the current
-job).
+`u_{t+1} = u_t (1 − 1/D) + (1 − u_t) h`; expected income = `(1 − u_t) · net + benefit_t`, where
+`benefit_t` sums over loss cohorts k ≤ t: inflow `(1 − u_k) h` × survival `(1 − 1/D)^(t−k)` × benefit,
+counted only if the cohort was eligible at month k (contribution months at k) and `t − k` < its maximum
+benefit months (§7.5). Deterministic, and matches the Monte Carlo mean.
 
 ### 7.6 Events and shocks
 
@@ -375,7 +384,8 @@ timeline segment, never inside the month loop.
 
 ## 11. Configuration `modelling/config/engine.json`
 
-`default_n_paths` 2000, `analysis_n_paths` 1000, `max_n_paths` 20000, `max_branches` 16, `max_events_per_branch` 12,
+Further model constants (tax ladder household mapping, status modes, band lists) may live in `engine.json`
+when each has a `_why`. `default_n_paths` 2000, `analysis_n_paths` 1000, `max_n_paths` 20000, `max_branches` 16, `max_events_per_branch` 12,
 `default_income_elasticity` 0.4 (placeholder, shown as such), `credit_limit_chf` 10000 (placeholder: a
 typical account overdraft plus credit card limit; warning `CREDIT_LIMIT_REACHED` when > 5 % of paths reach it), `salary_monthly_cv` 0,
 `factor_clip` [0.25, 4], `lifestyle_ratio_clip` [0.25, 4]. Each entry has a `"_why"` text.

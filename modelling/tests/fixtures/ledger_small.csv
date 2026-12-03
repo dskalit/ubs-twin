@@ -1,0 +1,59 @@
+transaction_id,date,transaction_type,category,amount_chf,currency,description
+T-S-0001,2025-01-25,income,salary_or_support,4000.00,CHF,Salary
+T-S-0002,2025-01-01,expense,housing_rent,-1500.00,CHF,Rent
+T-S-0003,2025-01-03,expense,health_insurance,-380.00,CHF,Health insurance
+T-S-0004,2025-01-05,expense,groceries,-200.00,CHF,Groceries
+T-S-0005,2025-01-18,expense,groceries,-180.00,CHF,Groceries
+T-S-0006,2025-01-12,expense,restaurants,-80.00,CHF,Restaurant
+T-S-0007,2025-01-10,expense,gym_membership,-50.00,CHF,Gym (not in the category map)
+T-S-0008,2025-02-25,income,salary_or_support,4050.00,CHF,Salary
+T-S-0009,2025-02-01,expense,housing_rent,-1500.00,CHF,Rent
+T-S-0010,2025-02-03,expense,health_insurance,-380.00,CHF,Health insurance
+T-S-0011,2025-02-05,expense,groceries,-210.00,CHF,Groceries
+T-S-0012,2025-02-18,expense,groceries,-175.00,CHF,Groceries
+T-S-0013,2025-02-12,expense,restaurants,-90.00,CHF,Restaurant
+T-S-0014,2025-02-10,expense,gym_membership,-50.00,CHF,Gym (not in the category map)
+T-S-0015,2025-03-25,income,salary_or_support,4100.00,CHF,Salary
+T-S-0016,2025-03-01,expense,housing_rent,-1500.00,CHF,Rent
+T-S-0017,2025-03-03,expense,health_insurance,-380.00,CHF,Health insurance
+T-S-0018,2025-03-05,expense,groceries,-220.00,CHF,Groceries
+T-S-0019,2025-03-18,expense,groceries,-170.00,CHF,Groceries
+T-S-0020,2025-03-12,expense,restaurants,-100.00,CHF,Restaurant
+T-S-0021,2025-03-10,expense,gym_membership,-50.00,CHF,Gym (not in the category map)
+T-S-0022,2025-03-15,expense,unexpected_expense,-500.00,CHF,Repair
+T-S-0023,2025-04-25,income,salary_or_support,4000.00,CHF,Salary
+T-S-0024,2025-04-01,expense,housing_rent,-1500.00,CHF,Rent
+T-S-0025,2025-04-03,expense,health_insurance,-380.00,CHF,Health insurance
+T-S-0026,2025-04-05,expense,groceries,-230.00,CHF,Groceries
+T-S-0027,2025-04-18,expense,groceries,-165.00,CHF,Groceries
+T-S-0028,2025-04-12,expense,restaurants,-110.00,CHF,Restaurant
+T-S-0029,2025-04-10,expense,gym_membership,-50.00,CHF,Gym (not in the category map)
+T-S-0030,2025-05-25,income,salary_or_support,4050.00,CHF,Salary
+T-S-0031,2025-05-01,expense,housing_rent,-1500.00,CHF,Rent
+T-S-0032,2025-05-03,expense,health_insurance,-380.00,CHF,Health insurance
+T-S-0033,2025-05-05,expense,groceries,-240.00,CHF,Groceries
+T-S-0034,2025-05-18,expense,groceries,-160.00,CHF,Groceries
+T-S-0035,2025-05-12,expense,restaurants,-120.00,CHF,Restaurant
+T-S-0036,2025-05-10,expense,gym_membership,-50.00,CHF,Gym (not in the category map)
+T-S-0037,2025-06-25,income,salary_or_support,4100.00,CHF,Salary
+T-S-0038,2025-06-01,expense,housing_rent,-1500.00,CHF,Rent
+T-S-0039,2025-06-03,expense,health_insurance,-380.00,CHF,Health insurance
+T-S-0040,2025-06-05,expense,groceries,-250.00,CHF,Groceries
+T-S-0041,2025-06-18,expense,groceries,-155.00,CHF,Groceries
+T-S-0042,2025-06-12,expense,restaurants,-130.00,CHF,Restaurant
+T-S-0043,2025-06-10,expense,gym_membership,-50.00,CHF,Gym (not in the category map)
+T-S-0044,2025-07-25,income,salary_or_support,4000.00,CHF,Salary
+T-S-0045,2025-07-01,expense,housing_rent,-1500.00,CHF,Rent
+T-S-0046,2025-07-03,expense,health_insurance,-380.00,CHF,Health insurance
+T-S-0047,2025-07-05,expense,groceries,-260.00,CHF,Groceries
+T-S-0048,2025-07-18,expense,groceries,-150.00,CHF,Groceries
+T-S-0049,2025-07-12,expense,restaurants,-140.00,CHF,Restaurant
+T-S-0050,2025-07-10,expense,gym_membership,-50.00,CHF,Gym (not in the category map)
+T-S-0051,2025-07-15,expense,unexpected_expense,-900.00,CHF,Repair
+T-S-0052,2025-08-25,income,salary_or_support,4050.00,CHF,Salary
+T-S-0053,2025-08-01,expense,housing_rent,-1500.00,CHF,Rent
+T-S-0054,2025-08-03,expense,health_insurance,-380.00,CHF,Health insurance
+T-S-0055,2025-08-05,expense,groceries,-270.00,CHF,Groceries
+T-S-0056,2025-08-18,expense,groceries,-145.00,CHF,Groceries
+T-S-0057,2025-08-12,expense,restaurants,-150.00,CHF,Restaurant
+T-S-0058,2025-08-10,expense,gym_membership,-50.00,CHF,Gym (not in the category map)
