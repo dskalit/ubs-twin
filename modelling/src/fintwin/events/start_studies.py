@@ -50,7 +50,8 @@ class StartStudiesTemplate:
             Modifier("set_context", None, s, None, {"changes": {
                 "employment_mode": "student", "education_in_progress": degree, "workload_pct": 0.0}},
                      event_id=event.id)]
-        mods += [Modifier("remove", i.item_id, s, None, event_id=event.id) for i in ctx.active_items(s, kind="salary")]
+        mods += [Modifier("remove", i.item_id, s, None, event_id=event.id)
+                 for i in ctx.active_items(s, kind="salary", include_paused=True)]
         mods += self._income(event, ctx, s, e)
         mods += [Modifier("remove", i.item_id, s, None, event_id=event.id)
                  for i in ctx.active_items(s, class_="decision_cost") if i.category is not None]
@@ -92,7 +93,7 @@ class StartStudiesTemplate:
         if mode == "keep_current":
             return []
         mods = [Modifier("remove", i.item_id, s, None, event_id=event.id)
-                for i in ctx.active_items(s) if i.group == "current"]
+                for i in ctx.active_items(s, include_paused=True) if i.group == "current"]
         if mode == "fixed":
             amount = float(p["side_income_monthly_chf"])
             item = ctx.new_item(f"side_income:{event.id}", "Income while studying", "income", "in", "fixed",

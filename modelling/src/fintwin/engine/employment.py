@@ -194,6 +194,7 @@ def build_groups(b: TimelineBuilder, contexts: list[Context]) -> tuple[list[JobG
             children=np.array([c.children for c in contexts]), rules=rules, base_item=base,
             salary_item=salary_item, initially_insured=initial and gid == CURRENT, inputs=inputs,
             start_t=int(np.argmax(active)),
+            workload_factor=b.workload_factor if gid == CURRENT and (b.workload_factor != 1.0).any() else None,
             **(relocation or {}),
         ))
         _add_group_traces(b, groups[-1])

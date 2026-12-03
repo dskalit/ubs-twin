@@ -8,6 +8,7 @@ from dataclasses import dataclass, field
 import numpy as np
 
 from fintwin.engine.config import load_engine_config
+from fintwin.engine.home import home_cash_message
 from fintwin.engine.items import ResolvedEvent
 from fintwin.engine.params import draw_params
 from fintwin.engine.request import ScenarioRequest
@@ -69,6 +70,9 @@ class BranchRun:
     #: ``(item_id, kind)`` -> (T,) mean multiplier (kind: lifestyle | flex | credit_cut); only months != 1 matter
     multipliers: dict = field(default_factory=dict)
     lifestyle_ratio: list = field(default_factory=list)  # (from_t, mean income ratio, event_id)
+    #: only with ``buy_home``: ``gross_income`` (T,) annual gross household income (mean over paths) and
+    #: ``home_cash_start`` (N,) cash before the purchase month's flows
+    extra: dict = field(default_factory=dict)
 
     @property
     def funding_gap(self) -> np.ndarray:
@@ -131,6 +135,8 @@ def simulate_branch(profile: Profile, timeline: Timeline, request: ScenarioReque
     if share > 0.05:
         warnings.append(("CREDIT_LIMIT_REACHED", f"{share:.0%} of simulated paths reach the credit limit of "
                          f"CHF {float(cfg['credit_limit_chf']):,.0f}; spending beyond it accumulates as an interest-free funding gap"))
+    if timeline.home is not None:
+        messages.append(home_cash_message(timeline.home, res.extra["home_cash_start"], warnings))
     gap = np.cumsum(res.unfunded, axis=1)  # interest-free funding gap, never repaid automatically
     debt = gap + np.broadcast_to(timeline.debt_balance if not ledger else
                            np.full(timeline.T, sum(d.principal_chf for d in profile.state.debts)),
@@ -138,10 +144,11 @@ def simulate_branch(profile: Profile, timeline: Timeline, request: ScenarioReque
     return BranchRun(
         branch_id=timeline.branch_id, label_path=timeline.label_path, status=timeline.status, messages=messages,
         events=list(timeline.events), timeline=timeline, n_paths=n, months=timeline.months, freeze=freeze_set,
-        mode=mode, cash=res.cash, investments=res.investments, debt=debt, home_value=np.zeros((n, timeline.T)),
+        mode=mode, cash=res.cash, investments=res.investments, debt=debt, home_value=res.home,
         price_index=res.price_index, inflow=res.inflow, outflow=res.outflow, saving=res.saving,
         interest=res.interest, unfunded=res.unfunded, item_ids=res.item_ids, item_meta=_meta(timeline, res.item_ids),
         item_means=res.item_means, tallies=res.tallies, capped_share=res.capped_share,
         warnings=sorted(warnings), initial_cash=profile.state.cash_chf,
         multipliers=res.extra.get("multipliers", {}), lifestyle_ratio=res.extra.get("lifestyle_ratio", []),
+        extra={k: v for k, v in res.extra.items() if k not in ("multipliers", "lifestyle_ratio")},
     )

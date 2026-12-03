@@ -10,14 +10,15 @@ their warnings are collected into ``Timeline.warnings`` (plan 03 §7.10).
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 import numpy as np
 
 from fintwin.engine.config import carryover_factor, load_engine_config
 from fintwin.engine.context import CONTEXT_REFS, Context, ContextChange, age_group  # noqa: F401
 from fintwin.engine.employment import build_groups
-from fintwin.engine.items import Assumption, Item, LifestyleChange, MacroSpec, PlannedSpec, ResolvedEvent
+from fintwin.engine.items import (Assumption, HomeSpec, InvestSpec, Item, LifestyleChange, MacroSpec, PlannedSpec,
+                                   ResolvedEvent)
 from fintwin.engine.months import month_index, month_list, months_between
 from fintwin.engine.netpay import NetPay, build_netpay, bvg_band, household_kind
 from fintwin.engine.refs import Refs, canton_region, city_info
@@ -53,8 +54,10 @@ class Timeline:
     messages: list[str]
     job_slots: list[str]
     initial_insured: bool
-    debt_balance: np.ndarray = None  # type: ignore[assignment]  # (T,) closing principal of the profile's debts
+    debt_balance: np.ndarray = None  # type: ignore[assignment]  # (T,) closing principal of the profile's debts + mortgage
     status: str = "ok"
+    invest: InvestSpec = None  # type: ignore[assignment]  # saving and returns per month (plan 03 §7.7)
+    home: HomeSpec | None = None  # the home bought in this branch (buy_home), if any
 
     def trace_segments(self) -> list[TraceSegment]:
         """All trace segments of all items, ordered by item then month."""
@@ -89,6 +92,13 @@ class TimelineBuilder:
         self._region_factor: dict[str, tuple[float, tuple[TraceInput, ...]] | None] = {}
         self.planned_specs: list[PlannedSpec] = []
         self.elasticities: dict[str, float] = {}
+        #: item id -> (from_t, to_t) months in which the item is paused by a career break (plan 03 §4.6)
+        self.paused: dict[str, tuple[int, int]] = {}
+        #: (from_t, amount, risk tolerance, event id) of ``invest_monthly`` events, in order of application
+        self.invest_changes: list[tuple[int, float, str, str]] = []
+        #: (T,) workload multiplier of the profile's current job (``change_workload``)
+        self.workload_factor = np.ones(self.T)
+        self.home: HomeSpec | None = None
 
     # -- time and context ---------------------------------------------------------------------------
     def age_at(self, t: int) -> int:
@@ -133,11 +143,17 @@ class TimelineBuilder:
         hi = self.T if to_t is None else min(self.T, to_t)
         return lo, max(lo, hi)
 
+    def is_paused(self, item_id: str, t: int) -> bool:
+        window = self.paused.get(item_id)
+        return window is not None and window[0] <= t < window[1]
+
     def active_items(self, t: int, *, class_: str | None = None, kind: str | None = None,
-                     prefix: str | None = None) -> list[Item]:
+                     prefix: str | None = None, include_paused: bool = False) -> list[Item]:
+        """Items active in month ``t``; with ``include_paused`` also those paused by a career break at ``t``
+        (an event that ends or replaces a job must also end the paused job, or it would resume)."""
         out = []
         for item in self.items.values():
-            if not item.active[t]:
+            if not item.active[t] and not (include_paused and self.is_paused(item.item_id, t)):
                 continue
             if (class_ and item.class_ != class_) or (kind and item.kind != kind) or (
                     prefix and not item.item_id.startswith(prefix)):
@@ -300,9 +316,12 @@ class TimelineBuilder:
         self._build_context_items(contexts)
         self._build_salary_netpays(contexts)
         debt_balance = self._build_debts()
+        if self.home is not None:
+            debt_balance = debt_balance + self.home.mortgage
         groups, initial_insured = build_groups(self, contexts)
         self._build_lifestyle()
         macro = self._macro()
+        invest, macro = self._build_invest(macro)
         return Timeline(
             branch_id=self.branch.branch_id, label_path=self.branch.label_path, T=self.T,
             start_month=self.start_month, months=self.months, contexts=contexts, items=self.items,
@@ -311,7 +330,7 @@ class TimelineBuilder:
             modifiers=self.modifiers,
             warnings=sorted(set(self.refs.warnings) | set(self.branch.warnings)),
             assumptions=self.assumptions, messages=self.messages, job_slots=self.job_slots,
-            initial_insured=initial_insured, debt_balance=debt_balance,
+            initial_insured=initial_insured, debt_balance=debt_balance, invest=invest, home=self.home,
         )
 
     # profile debts: deterministic repayment schedule (plan 03 §7.7)
@@ -470,6 +489,44 @@ class TimelineBuilder:
                 self.warn("REFERENCE_MISSING", f"{exc}; default income elasticity "
                                                f"{self.cfg['default_income_elasticity']} used (placeholder)")
             return None
+
+    # saving and investment returns per month (plan 03 §7.7; ``invest_monthly`` replaces them from its start)
+    def _build_invest(self, macro: MacroSpec) -> tuple[InvestSpec, MacroSpec]:
+        prefs = self.profile.preferences
+        spec = InvestSpec(np.full(self.T, float(prefs.monthly_saving_chf)), np.full(self.T, macro.return_mean),
+                          np.full(self.T, macro.return_sd))
+        if not self.invest_changes:
+            return spec, macro
+        extra: list[TraceInput] = []
+        pref_inputs = (user_input("monthly saving", prefs.monthly_saving_chf, "CHF/month"),
+                       user_input("emergency buffer", prefs.emergency_buffer_chf, "CHF"))
+        segments: list[tuple[int, int, tuple[TraceInput, ...]]] = []
+        starts = [c[0] for c in self.invest_changes] + [self.T]
+        if starts[0] > 0:
+            segments.append((0, starts[0], pref_inputs))
+        for k, (t0, amount, risk, _event_id) in enumerate(self.invest_changes):
+            mean = self.refs.lookup("macro", "annual_rate", "mean", {"series": f"portfolio_return_{risk}"},
+                                    period="long_run")
+            sd = self.refs.lookup("macro", "annual_rate", "sd", {"series": f"portfolio_return_{risk}"},
+                                  period="long_run")
+            if mean is None or sd is None:
+                self.warn("REFERENCE_MISSING", f"portfolio return for risk '{risk}' missing; the profile's "
+                                               "portfolio return is kept")
+                m_t, s_t = macro.return_mean, macro.return_sd
+            else:
+                m_t, s_t = mean.value, sd.value
+                extra += [ref_input(f"portfolio return, {risk} risk (mean)", mean),
+                          ref_input(f"portfolio return, {risk} risk (sd)", sd)]
+            spec.saving[t0:] = amount
+            spec.return_mean[t0:] = m_t
+            spec.return_sd[t0:] = s_t
+            inputs: tuple[TraceInput, ...] = (user_input("monthly amount to invest", amount, "CHF/month"),
+                                              user_input("investment style", risk, ""),
+                                              user_input("emergency buffer", prefs.emergency_buffer_chf, "CHF"))
+            segments.append((t0, min(starts[k + 1], self.T), inputs))
+        spec.segments = [seg for seg in segments if seg[1] > seg[0]]
+        merged = tuple(dict.fromkeys(macro.inputs + tuple(extra)))
+        return spec, replace(macro, inputs=merged)
 
     # macro and balance parameters (plan 03 §7.1, §7.7)
     def _macro(self) -> MacroSpec:

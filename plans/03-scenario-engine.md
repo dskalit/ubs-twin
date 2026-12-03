@@ -145,6 +145,31 @@ Params: `label`, `target` (a profile category id or `new_item`), `mode` (`percen
 | `invest_monthly` | `amount_chf`, `risk_tolerance` | replaces the preference saving from `s` |
 | `buy_home` | `price_chf`, `city_id`, `property_type`, `rooms`, `down_payment_chf`, `mortgage_product` | affordability and equity checks with `rules.csv` (`mortgage_*`); if the expected path fails → branch `status = infeasible` with reasons (still simulated, flagged); share of paths without enough cash at `s` reported; rent item off; items `mortgage_interest`, `mortgage_amortisation`, `home_maintenance`; balances `home_value` (grows with CPI) and `mortgage` (in debt) |
 
+Implementation rules for the phase 2 templates (agreed 2026-12-03 after implementation):
+- `change_workload`: a workload factor (new/old) on the active job's gross from `s`; net pay is recomputed
+  through the net-pay functions (tax, social, BVG), so unemployment benefits also use the reduced salary.
+  Self-employed income is scaled directly (stated approximation). No active job at `s` → no change, warning
+  `NO_ACTIVE_JOB`.
+- `career_break`: job items are paused for `duration_months` (same salary item, same per-path draws and
+  streams resume afterwards); no job loss and no unemployment-insurance contribution months during the
+  break; a `start_job` or `start_studies` during the break ends the paused job. The previous employment mode
+  returns only if no later event changed it.
+- `invest_monthly`: replaces the preference saving from `s`; its `risk_tolerance` sets the return of the
+  whole portfolio from `s` (same `macro/returns` stream for every risk level).
+- `buy_home`: at most one per branch (422 otherwise). Own funds count as hard equity and lending value =
+  price (MVP), so the 10 % hard-equity check is implied by the 20 % equity check. The branch is
+  `infeasible` (still simulated) if equity < 20 %, if affordability cost (imputed 5 % on the mortgage +
+  maintenance rule + amortisation to 2/3 of the price over 15 years) > 33 % of the expected-path gross
+  income at `s`, or if expected cash at `s` is below the down payment. Checks run after the simulation in
+  `run_request`. The down payment is paid from cash without cutting flexible spending; a shortfall is
+  financed by the overdraft and the funding gap; the share of paths short of cash is a message, warning
+  `DOWN_PAYMENT_CASH_SHORT` above 5 %. The purchase applies the `move` modifiers (moving cost, city and
+  rooms, no new-lease premium); rent stops at `s`. Mortgage rate = latest `mortgage_rates.csv` value for the
+  product at or before `s`, held constant (assumption listed); linear amortisation; maintenance from the
+  rules table on the CPI-indexed home value. Notary/land-register costs and ownership tax effects are not
+  included (assumptions listed). `HOME_PRICE_FAR_FROM_REFERENCE` warns when the price per m² (placeholder
+  living areas by rooms) is outside [0.5, 2] × the `property_prices.csv` reference.
+
 ### 4.7 Phase 3 templates
 
 `have_child` (child costs, allowances, childcare, optional workload change; `family.csv`), `scholarship`

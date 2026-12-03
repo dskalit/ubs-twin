@@ -16,6 +16,8 @@ Ordered roughly by value for the product. Source = where the issue was found.
 | 7 | Job-loss hazard is an upper bound (all new SECO registrations) | Overstates risk | Use registrations from employment only, by age/canton | plan 04 §7.2 |
 | 8 | Monte Carlo: branch medians vary 1.6–2.0 % at 2,000 paths | Shown with a standard error (plan 04 §2) | Optional "precise" mode with 10–20k paths for a final report | M7 mc_error |
 | 8b | Paired median differences to the baseline vary CHF 1,000–3,000 across seeds (common random numbers help little when income differs structurally) | MC validation rule (b) fails | Show an MC standard error for `delta_vs_baseline` too (paired bootstrap or order statistics of differences); more paths for comparisons | mc-se agent |
+| 8c | `buy_home`: a down-payment shortfall on some paths becomes an interest-free funding gap; investments never count as own funds | Plan-agreed simplification (03 §4.6) | Count liquid investments as own funds; finance a shortfall as a costed loan or mark those paths | p2 review |
+| 8d | Result has no separate `home_value` / `mortgage` series (inside `net_worth` / `debt`) | Frontend cannot chart them separately | Add optional series (result schema minor) | p2 review |
 
 ## Reference data
 

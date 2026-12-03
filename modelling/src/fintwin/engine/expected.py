@@ -108,9 +108,12 @@ def _synthetic_segments(iid: str, meta, tl: Timeline, profile: Profile, values: 
     inputs = ()
     prefs = profile.preferences
     if iid == "saving":
+        formula = FORMULAS["saving"]
+        if tl.invest.segments:  # invest_monthly replaced the preference saving (plan 03 §4.6)
+            return [TraceSegment(iid, meta.label, meta.class_, meta.direction, lo, hi, formula, seg_inputs)
+                    for lo, hi, seg_inputs in tl.invest.segments]
         inputs = (user_input("monthly saving", prefs.monthly_saving_chf, "CHF/month"),
                   user_input("emergency buffer", prefs.emergency_buffer_chf, "CHF"))
-        formula = FORMULAS["saving"]
     elif iid == "unfunded":
         inputs = (config_input("credit limit", float(load_engine_config()["credit_limit_chf"]), "CHF"),)
         formula = FORMULAS["unfunded"]
