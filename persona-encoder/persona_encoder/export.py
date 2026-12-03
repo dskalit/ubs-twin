@@ -122,7 +122,8 @@ def build_profile_document(pid, model, mcfg, store, splits, profiles, evaluation
         notes.append(f"This profile is in the {split} split, so its learned-model row is in-sample.")
     return {
         "profile_id": pid,
-        "display_name": str(profiles.loc[pid, "display_name"]),
+        "display_name": (str(profiles.loc[pid, "display_name"])
+                         if "display_name" in profiles and isinstance(profiles.loc[pid, "display_name"], str) else None),
         "synthetic": True,
         "as_of": as_of,
         "history_months": n_months,

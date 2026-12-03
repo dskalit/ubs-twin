@@ -45,6 +45,29 @@ def split_profiles(profiles: pd.DataFrame, fractions=config.SPLIT_FRACTIONS, see
     return {"train": sorted(train), "val": sorted(val), "test": sorted(test)}
 
 
+def profile_sources(profiles: pd.DataFrame) -> pd.Series:
+    """Which dataset each profile comes from (the starter kit when the column is absent)."""
+    if "source_dataset" in profiles:
+        return profiles["source_dataset"]
+    return pd.Series(config.PRIMARY_SOURCE, index=profiles.index, name="source_dataset")
+
+
+def split_by_source(profiles: pd.DataFrame) -> dict[str, list[str]]:
+    """split_profiles applied to each source on its own, then merged.
+
+    A source's split depends only on its own profiles, so the starter-kit people get
+    exactly the split they had when the encoder was trained on the starter kit alone, and
+    the two encoders can be compared on the same test profiles."""
+    sources = profile_sources(profiles)
+    parts = [split_profiles(profiles[sources == s]) for s in sorted(sources.unique())]
+    return {name: sorted(p for part in parts for p in part[name]) for name in ("train", "val", "test")}
+
+
+def restrict(splits: dict[str, list[str]], keep) -> dict[str, list[str]]:
+    keep = set(keep)
+    return {name: [p for p in ids if p in keep] for name, ids in splits.items()}
+
+
 class EventStore:
     """Each profile's events as date-sorted numpy arrays, so a window is two binary searches.
 
@@ -93,10 +116,15 @@ class EventStore:
         return {k: v[lo:hi] for k, v in events.items()}
 
     def tokens(self, pid: str, end_month: int, n_months: int) -> np.ndarray:
-        """(events, 4) ids: category, amount bucket, recency bucket, calendar month."""
+        """(events, 5) ids: category, amount bucket, recency bucket, calendar month, relative amount.
+
+        The relative amount compares each event with the median of its category inside this
+        window, so it uses nothing after the as-of date.
+        """
         w = self.window(pid, end_month, n_months)
         recency = self.tokenizer.recency_ids(self.month_end_day[end_month] - w["day"])
-        return np.stack([w["category"], w["amount_id"], recency, w["month_of_year"]], axis=1)
+        relative = self.tokenizer.relative_ids(w["amount_chf"], w["category"])
+        return np.stack([w["category"], w["amount_id"], recency, w["month_of_year"], relative], axis=1)
 
     def monthly_sums(self, pid: str, end_month: int, n_months: int, counts: bool = False) -> np.ndarray:
         """(n_months, n_category) CHF summed per month and category id, oldest month first.

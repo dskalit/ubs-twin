@@ -61,16 +61,16 @@
     {
       "key": "irregular_income_probability",
       "label": "Irregular income (learned)",
-      "value": 0.0049,
-      "display": "Unlikely (0%), no held-out skill",
+      "value": 0.0418,
+      "display": "Unlikely (4%)",
       "provenance": "learned-model",
-      "confidence": 0.911,
+      "confidence": 0.958,
       "confidence_label": "high",
       "last_updated": "2025-12-31",
-      "method": "Gradient-boosted probe on the 64-dimensional persona-encoder embedding of the last 12 months. On 241 held-out profiles: ROC-AUC 0.672, PR-AUC 0.187, Brier 0.0798 against 0.0795 for the population rate. It showed no held-out skill over the population rate, so its confidence is only the population rate's (91% of people have regular income).",
-      "feeds": "Monte Carlo income noise: expected variation 5.4% = p x 21.0% + (1 - p) x 5.3%",
-      "expected_income_variation": 0.0541,
-      "held_out_skill": false
+      "method": "Gradient-boosted probe on the 64-dimensional persona-encoder embedding of the last 12 months. On 241 held-out profiles: ROC-AUC 0.752, PR-AUC 0.554, Brier 0.0620 against 0.0795 for the population rate.",
+      "feeds": "Monte Carlo income noise: expected variation 6.0% = p x 21.0% + (1 - p) x 5.3%",
+      "expected_income_variation": 0.0599,
+      "held_out_skill": true
     }
   ],
   "simulation_inputs": {

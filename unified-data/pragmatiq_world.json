@@ -1,0 +1,21 @@
+{
+  "n_users": 5000,
+  "seed": 11,
+  "start_date": "2023-01-01",
+  "months": 48,
+  "country_mix": {
+    "GB": 1.0
+  },
+  "archetype_mix": {
+    "salaried": 0.42,
+    "family": 0.17,
+    "high_net_worth": 0.02,
+    "pensioner": 0.18,
+    "freelancer": 0.12,
+    "trader": 0.03,
+    "student": 0.06
+  },
+  "fraud_rate": 0.0,
+  "mule_ring_count": 0,
+  "missing_field_rate": 0.0
+}
