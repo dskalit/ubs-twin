@@ -106,8 +106,9 @@ def _check_versions(root: Path, errors: list[str]) -> None:
         data = _load(path)
         if isinstance(data, dict) and "schema_version" in data:
             versions[path.name] = data["schema_version"]
-    if len(set(map(str, versions.values()))) > 1:
-        errors.append(f"schema_version differs between files: {versions}")
+    # minor and patch versions are per document (plan 05 §1.1: a new template is a minor change of the catalogue)
+    if len({str(v).split(".")[0] for v in versions.values()}) > 1:
+        errors.append(f"schema_version differs between files (major version): {versions}")
 
 
 def _questions(questionnaire: dict):

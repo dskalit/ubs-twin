@@ -38,10 +38,10 @@ class StartJobTemplate:
         keep = bool(p.get("keep_current_income", False))
         workload = float(p.get("workload_pct", 100))
         mods: list[Modifier] = [Modifier("remove", i.item_id, s, None, event_id=event.id)
-                                for i in ctx.active_items(s, kind="salary")]
+                                for i in ctx.active_items(s, kind="salary", include_paused=True)]
         if not keep:
             mods += [Modifier("remove", i.item_id, s, None, event_id=event.id)
-                     for i in ctx.active_items(s) if i.group == "current"]
+                     for i in ctx.active_items(s, include_paused=True) if i.group == "current"]
         mods += [Modifier("remove", i.item_id, s, None, event_id=event.id)
                  for i in ctx.active_items(s, class_="decision_cost") if i.category is not None]
         if relocate:

@@ -1,4 +1,4 @@
-"""Registry of event templates (plan 03 §4). Phase 2 and 3 templates are not implemented yet."""
+"""Registry of event templates (plan 03 §4). Phase 3 templates are not implemented yet."""
 
 from __future__ import annotations
 
@@ -7,6 +7,10 @@ from fintwin.events.base import EventTemplate, event_catalog
 
 
 def _templates() -> dict[str, EventTemplate]:
+    from fintwin.events.buy_home import BuyHomeTemplate
+    from fintwin.events.career_break import CareerBreakTemplate
+    from fintwin.events.change_workload import ChangeWorkloadTemplate
+    from fintwin.events.invest_monthly import InvestMonthlyTemplate
     from fintwin.events.move import MoveTemplate
     from fintwin.events.one_off import OneOffTemplate
     from fintwin.events.recurring_change import RecurringChangeTemplate
@@ -14,7 +18,8 @@ def _templates() -> dict[str, EventTemplate]:
     from fintwin.events.start_studies import StartStudiesTemplate
 
     return {t.id: t for t in (StartStudiesTemplate(), StartJobTemplate(), MoveTemplate(), OneOffTemplate(),
-                              RecurringChangeTemplate())}
+                              RecurringChangeTemplate(), ChangeWorkloadTemplate(), CareerBreakTemplate(),
+                              InvestMonthlyTemplate(), BuyHomeTemplate())}
 
 
 _CACHE: dict[str, EventTemplate] = {}

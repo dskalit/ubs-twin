@@ -34,6 +34,13 @@ FORMULAS = {
     "lifestyle": " × lifestyle factor (net income ratio ^ income elasticity × your lifestyle preference)",
     "planned": " × planned change (your answer)",
     "scale": " × (1 + {pct:g} %)",
+    "workload_salary": " × workload change (new workload ÷ current workload)",
+    "workload_current": " × net pay at the new workload ÷ net pay at the current workload (same tax and contribution rules)",
+    "career_break": "no salary during the career break; the job resumes at the same salary position afterwards",
+    "down_payment": "the own funds you put into the home, paid from cash in the purchase month (cash becomes home equity); equity and affordability are checked against the bank rules listed",
+    "mortgage_interest": "mortgage balance × mortgage interest rate (rate for the chosen product, held constant)",
+    "mortgage_amortisation": "linear repayment of the mortgage down to the target share of the home price within the amortisation period",
+    "home_maintenance": "home value × yearly maintenance rate ÷ 12 (price index since the purchase)",
 }
 
 

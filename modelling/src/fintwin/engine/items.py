@@ -89,6 +89,9 @@ class JobGroup:
     base_netpays: list[NetPay] | None = None
     base_idx: np.ndarray | None = None
     relocated: np.ndarray | None = None
+    #: current job after ``change_workload``: (T,) multiplier new ÷ old workload of the as_of gross salary
+    #: (plan 03 §4.6); None = never changed
+    workload_factor: np.ndarray | None = None
 
 
 @dataclass(frozen=True)
@@ -112,6 +115,41 @@ class PlannedSpec:
     sd: float
     index: int
     confidence: str
+
+
+@dataclass
+class InvestSpec:
+    """Saving and investment-return parameters per month (plan 03 §7.7, §4.6 ``invest_monthly``): the profile's
+    preference saving and portfolio, replaced from the start month of an ``invest_monthly`` event."""
+
+    saving: np.ndarray  # (T,) CHF/month moved from cash to investments
+    return_mean: np.ndarray  # (T,) annual
+    return_sd: np.ndarray  # (T,) annual
+    #: trace of the saving item: ``(from_t, to_t, inputs)``; empty = the profile's preference over the whole horizon
+    segments: list = field(default_factory=list)
+
+
+@dataclass
+class HomeSpec:
+    """A home bought by ``buy_home`` (plan 03 §4.6). All amounts nominal CHF; the mortgage schedule is
+    deterministic (rate held constant, linear amortisation)."""
+
+    event_id: str
+    start_t: int
+    month: str
+    price: float
+    down_payment: float
+    product: str
+    rate_annual: float
+    property_type: str
+    city_id: str
+    rooms: str
+    mortgage: np.ndarray  # (T,) closing mortgage balance
+    amortisation_monthly: float
+    amortise_months: int
+    #: rules of the affordability and equity checks, by id (value)
+    rules: dict[str, float]
+    rule_inputs: tuple[TraceInput, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -152,6 +190,8 @@ class Item:
     flexible: bool = False
     habit: bool = False
     requires: str | None = None  # event income item active only while this item is active (bonus)
+    index_base_t: int = 0  # index applies as P_t / P_base (home maintenance follows prices since the purchase)
+    no_cut: bool = False  # never reduced by the credit-limit cut of flexible spending (down payment)
     salary: SalarySpec | None = None
     layers: list[TraceLayer] = field(default_factory=list)
 
