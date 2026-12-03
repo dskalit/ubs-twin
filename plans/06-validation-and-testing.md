@@ -96,8 +96,9 @@ Checks that the Bayesian intervals are honest.
 3. **Pass**: (a) the shown `net_worth_end_mc_se` of the median matches the seed-to-seed sd of the median
    within a ratio of 0.7–1.3 in every branch; (b) the paired median difference to the baseline
    (`delta_vs_baseline.net_worth_end_median_difference`) varies across seeds by at most
-   max(1 % of the large run's baseline median, CHF 500) (sd); (c) probabilities within 2 standard errors
-   (probabilities below 1 % or above 99 % in the large run are excluded, their binomial standard error is
+   max(1 % of the large run's baseline median, CHF 500) (sd); (c) at least 90 % of the probability estimates within
+   2 standard errors (95 % expected; requiring all of 40 would fail a correct model ~87 % of the time;
+   probabilities below 1 % or above 99 % in the large run are excluded, their binomial standard error is
    degenerate). The report states the standard errors shown to users. Default `n_paths` stays 2000.
    Rule (b) is reported but does not block the MVP (owner decision 2026-12-03; backlog).
 
