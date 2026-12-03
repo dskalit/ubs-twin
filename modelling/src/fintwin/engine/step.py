@@ -68,6 +68,7 @@ class Simulator:
         self.life: dict[str, np.ndarray] = {}
         self.planned_now: dict[str, np.ndarray] = {}
         self.first_month = month_index(timeline.start_month)
+        self._groups = {g.group_id: g for g in timeline.groups}
         self.captured = 0.0
         self.occurred = 0.0
 
@@ -104,6 +105,16 @@ class Simulator:
             rel = np.where(par.mu > 1e-9, par.sigma / np.maximum(par.mu, 1e-9), 0.0)
             return np.maximum(0.0, ref * factor * (1.0 + e * rel))
         return np.maximum(0.0, par.mu + par.sigma * e)
+
+    def _relocation_ratio(self, group_id: str, t: int, gross: dict[str, np.ndarray]) -> np.ndarray | float:
+        """``net_pay(G_p, current canton) / net_pay(G_p, as_of canton)`` for the profile's current job after a
+        move (plan 03 §4.3); 1 otherwise."""
+        g = self._groups.get(group_id)
+        if g is None or g.relocated is None or not g.relocated[t] or group_id not in gross:
+            return 1.0
+        pay, base = g.netpays[g.netpay_idx[t]], g.base_netpays[g.base_idx[t]]
+        w = self.W[:, t]
+        return pay.net_annual(gross[group_id], w) / np.maximum(base.net_annual(gross[group_id], w), 1.0)
 
     def _event_amount(self, item: Item, t: int, u: np.ndarray, z: np.ndarray) -> np.ndarray:
         par = self.p.event[item.category]
@@ -198,8 +209,8 @@ class Simulator:
                 else:
                     if g.group_id not in gross_base:
                         mu = self.p.stream[g.base_item].mu * self.W[:, t]
-                        gross_base[g.group_id] = (g.netpays[g.netpay_idx[t]].gross_from_net(mu, self.W[:, t]),
-                                                  self.W[:, t])
+                        base = g.base_netpays[g.base_idx[t]] if g.base_netpays else g.netpays[g.netpay_idx[t]]
+                        gross_base[g.group_id] = (base.gross_from_net(mu, self.W[:, t]), self.W[:, t])
                     base, w0 = gross_base[g.group_id]
                     gross[g.group_id] = base * self.W[:, t] / w0
             states = emp.month(t, gross, self.W[:, t])
@@ -211,7 +222,7 @@ class Simulator:
             for k, item in enumerate(items):
                 if not item.active[t] or (self.ledger and item.kind == "debt"):
                     continue
-                amt = self._item_amount(item, t, eps, ev, states, salary_gross, sal_noise, flex)
+                amt = self._item_amount(item, t, eps, ev, states, salary_gross, sal_noise, flex, gross)
                 means[k, t] = float(amt.mean())
                 if item.class_ == "shock":
                     shock_total += amt
@@ -271,7 +282,7 @@ class Simulator:
                           out["interest"], out["unfunded"], ids, means, tallies, capped)
 
     def _item_amount(self, item: Item, t: int, eps, ev, states: dict[str, GroupMonth], salary_gross,
-                     sal_noise, flex) -> np.ndarray:
+                     sal_noise, flex, gross=None) -> np.ndarray:
         kind = item.kind
         if kind == "benefit":
             gm = states.get(item.item_id.split(":", 1)[1])
@@ -290,6 +301,8 @@ class Simulator:
             amt = self._event_amount(item, t, u, z) * item.mult[t] * self._index(item, t)
         else:  # profile_stream, context_stream
             amt = self._stream_amount(item, t, eps[item.category]) * item.mult[t] * self._index(item, t)
+        if item.group == "current" and gross is not None:
+            amt = amt * self._relocation_ratio(item.group, t, gross)
         if item.habit and item.category in self.life:
             amt = amt * self.life[item.category]
         if item.category in self.planned_now:

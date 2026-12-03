@@ -96,3 +96,49 @@ def test_hazard_warnings_do_not_mention_the_age_band_and_trace_inputs_are_unique
     for item in tl.items.values():
         for seg in item.trace_segments():
             assert len(seg.inputs) == len(set(seg.inputs)), (item.item_id, seg.formula)
+
+
+def test_move_rescales_the_pay_of_the_current_job_by_the_net_pay_ratio():
+    """VD -> ZH at month 6: income_main follows net_pay(G_p, ZH) / net_pay(G_p, VD), G_p from the net pay."""
+    from fintwin.engine.employment import expected_unemployment_share
+    from fintwin.engine.netpay import build_netpay
+    from fintwin.engine.refs import Refs
+    from fintwin.engine.streams import GROUPS
+
+    profile = employed_profile(income=5_200.0)
+    tree = node("root", [], [node("zh", [event("mv", "move", 6, city_id="zurich", housing_rooms="2")])])
+    request = request_for(profile, tree, n_paths=300, horizon=24)
+    from fintwin.engine.request import enumerate_branches
+    from fintwin.engine.timeline import compile_branch
+    base_b, zh_b = enumerate_branches(request)
+    runs = {}
+    for b in (base_b, zh_b):
+        tl = compile_branch(profile, b, request)
+        runs[b.branch_id] = (tl, simulate_branch(profile, tl, request, freeze=GROUPS, n_paths=1))
+    (tl0, r0), (tl1, r1) = runs["baseline"], runs["root/zh"]
+    k = r0.item_ids.index("income_main")
+    assert np.allclose(r0.item_means[k, :6], r1.item_means[k, :6])  # nothing changes before the move
+    g0, g1 = tl0.groups[0], tl1.groups[0]
+    u0 = expected_unemployment_share(g0.hazard, g0.active, g0.mean_duration)
+    u1 = expected_unemployment_share(g1.hazard, g1.active, g1.mean_duration)
+    vd = build_netpay(Refs(), "VD", "single", 30, "2027-07", "2027-01")
+    zh = build_netpay(Refs(), "ZH", "single", 30, "2027-07", "2027-01")
+    t = 12
+    wage = float(r0.item_means[k, t] / ((1 - u0[t]) * 5_200.0))  # W_t of the frozen macro path
+    g_p = float(vd.gross_from_net(5_200.0, 1.0))
+    expected = zh.net_annual(g_p * wage, wage) / vd.net_annual(g_p * wage, wage)
+    got = (r1.item_means[k, t] / (1 - u1[t])) / (r0.item_means[k, t] / (1 - u0[t]))
+    assert got == pytest.approx(float(expected), rel=2e-3)
+    assert got > 1.0  # Zurich taxes are lower than Vaud's at this income
+    segs = [s for s in tl1.items["income_main"].trace_segments() if s.from_t >= 6]
+    assert segs and all("net pay in ZH" in s.formula and "net pay in VD" in s.formula for s in segs)
+    assert not any("net pay in ZH" in s.formula for s in tl1.items["income_main"].trace_segments() if s.to_t <= 6)
+
+
+def test_move_without_a_current_job_leaves_income_unchanged():
+    profile = student_profile()
+    tree = node("root", [], [node("zh", [event("mv", "move", 6, city_id="zurich")])])
+    out = run_request(make_request(profile, tree, n_paths=200, horizon=24), profile)
+    k = out.baseline.run.item_ids.index("income_main")
+    a, b = out.baseline.run.item_means[k], out.by_id("root/zh").run.item_means[k]
+    assert np.allclose(a, b, rtol=0.02)

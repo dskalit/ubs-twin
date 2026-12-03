@@ -84,6 +84,11 @@ class JobGroup:
     initially_insured: bool = False
     inputs: tuple[TraceInput, ...] = ()
     start_t: int = 0
+    #: current job after a move: net-pay functions of the *as_of* canton (same household, age band, year) and
+    #: the months in which the person lives in another canton (plan 03 §4.3)
+    base_netpays: list[NetPay] | None = None
+    base_idx: np.ndarray | None = None
+    relocated: np.ndarray | None = None
 
 
 @dataclass(frozen=True)

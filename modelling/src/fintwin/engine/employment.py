@@ -119,8 +119,9 @@ def _hazard_for(b: TimelineBuilder, key: tuple[str, str], swiss, clip: tuple[flo
     return haz.value * rr_c * rr_a, inputs
 
 
-def _netpay_for_group(b: TimelineBuilder, contexts: list[Context], active: np.ndarray
-                      ) -> tuple[list[NetPay], np.ndarray]:
+def _netpay_for_group(b: TimelineBuilder, contexts: list[Context], active: np.ndarray,
+                      canton: str | None = None) -> tuple[list[NetPay], np.ndarray]:
+    """Net-pay functions per month; ``canton`` forces one canton (the as_of canton of the current job)."""
     cache: dict[tuple, int] = {}
     netpays: list[NetPay] = []
     idx = np.zeros(b.T, dtype=int)
@@ -128,12 +129,41 @@ def _netpay_for_group(b: TimelineBuilder, contexts: list[Context], active: np.nd
         if not active[t]:
             continue
         c = contexts[t]
-        key = (c.canton, household_kind(c.adults, c.children), bvg_band(c.age), int(b.months[t][:4]))
+        key = (canton or c.canton, household_kind(c.adults, c.children), bvg_band(c.age), int(b.months[t][:4]))
         if key not in cache:
             cache[key] = len(netpays)
             netpays.append(build_netpay(b.refs, key[0], key[1], c.age, b.months[t], b.start_month))
         idx[t] = cache[key]
     return netpays, idx
+
+
+def _relocation(b: TimelineBuilder, contexts: list[Context], active: np.ndarray, netpays: list[NetPay],
+                idx: np.ndarray) -> dict | None:
+    """After a move the pay of the profile's current job changes by the net-pay ratio of the two cantons
+    (same gross): net pay of the new canton ÷ net pay of the as_of canton. Returns the JobGroup fields and
+    adds a trace layer on the job's income items; None if the person never leaves the as_of canton."""
+    home = b.profile.context.canton
+    moved = np.array([active[t] and contexts[t].canton != home for t in range(b.T)])
+    if not moved.any():
+        return None
+    base_netpays, base_idx = _netpay_for_group(b, contexts, active, home)
+    t = 0
+    while t < b.T:
+        if not moved[t]:
+            t += 1
+            continue
+        end = t + 1
+        while end < b.T and moved[end] and contexts[end].canton == contexts[t].canton:
+            end += 1
+        new = netpays[idx[t]]
+        inputs = tuple(dict.fromkeys(base_netpays[base_idx[t]].inputs + new.inputs))
+        formula = (f" × net pay in {contexts[t].canton} ÷ net pay in {home} for the same gross salary "
+                   "(income tax and contributions of the new canton)")
+        for item in b.items.values():
+            if item.group == CURRENT and item.salary is None and item.kind in ("profile_stream", "profile_event"):
+                item.layers.append(TraceLayer("extra", t, end, formula, inputs))
+        t = end
+    return {"base_netpays": base_netpays, "base_idx": base_idx, "relocated": moved}
 
 
 def build_groups(b: TimelineBuilder, contexts: list[Context]) -> tuple[list[JobGroup], bool]:
@@ -157,12 +187,14 @@ def build_groups(b: TimelineBuilder, contexts: list[Context]) -> tuple[list[JobG
         hazard, mean_d, inputs = _hazard(b, contexts, active)
         netpays, idx = (_netpay_for_group(b, contexts, active) if salary_item is None else
                         (b.items[salary_item].salary.netpays, b.items[salary_item].salary.netpay_idx))
+        relocation = _relocation(b, contexts, active, netpays, idx) if gid == CURRENT else None
         groups.append(JobGroup(
             group_id=gid, active=active, hazard=hazard, mean_duration=mean_d, income_items=members,
             netpays=netpays, netpay_idx=idx, age=np.array([c.age for c in contexts]),
             children=np.array([c.children for c in contexts]), rules=rules, base_item=base,
             salary_item=salary_item, initially_insured=initial and gid == CURRENT, inputs=inputs,
             start_t=int(np.argmax(active)),
+            **(relocation or {}),
         ))
         _add_group_traces(b, groups[-1])
     return groups, initial
