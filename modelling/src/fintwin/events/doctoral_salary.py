@@ -64,9 +64,8 @@ def doctoral_salary_item(event: EventSpec, ctx: Any, s: int, end: int) -> Item |
         # the published scale value is shown as published; its wage-index growth to the start month separately
         inputs = [ref_input(f"gross annual salary of the doctoral scale, year {year} of the PhD", ref)]
         if abs(up.uprating_factor - 1.0) > 1e-9:
-            inputs.append(TraceInput(f"scale value grown with the wage index from {ref.period} to {ctx.start_month}",
-                                     up.uprating_factor, "ratio", "reference", ref.source_id, ref.fallback_level,
-                                     ref.quality))
+            inputs.append(ref_input(f"scale value grown with the wage index from {ref.period} to {ctx.start_month}",
+                                    ref, value=up.uprating_factor, unit="ratio"))
         workload = _scale_value(ctx, inst, year, "workload")
         if workload is not None:
             inputs.append(ref_input("workload the scale states", workload))
