@@ -102,8 +102,11 @@ FSO earnings tables.
 
 ### 4.4 Institutions (MVP, 19)
 
-ETH Zurich, EPFL, Universities of Zurich, Geneva, Lausanne, Bern, Basel, Fribourg, Neuchâtel, Lucerne,
-St. Gallen (HSG), USI; universities of applied sciences ZHAW, HES-SO, FHNW, BFH, HSLU, SUPSI, OST.
+Ids (use exactly these): `eth_zurich`, `epfl`, `uzh` (Zurich), `unige` (Geneva), `unil` (Lausanne),
+`unibe` (Bern), `unibas` (Basel), `unifr` (Fribourg), `unine` (Neuchâtel), `unilu` (Lucerne), `unisg`
+(St. Gallen, HSG), `usi` (Università della Svizzera italiana); universities of applied sciences `zhaw`,
+`hes_so`, `fhnw`, `bfh`, `hslu`, `supsi`, `ost`. Multi-site institutions use their main city in
+`city_id` and list other sites in `notes`.
 
 ### 4.5 Countries (P2, 9)
 
