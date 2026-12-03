@@ -76,7 +76,7 @@ def test_catalogue_lists_phase_two_and_matches_the_engine():
     assert {"change_workload", "career_break", "invest_monthly", "buy_home"} <= set(implemented_templates())
     assert set(implemented_templates()) == {t for t, d in catalog.items() if d["phase"] <= 2}
     doc = json.loads((Path(__file__).resolve().parents[2] / "contracts" / "event-catalog.json").read_text("utf-8"))
-    assert doc["schema_version"] == "1.1.0"
+    assert doc["schema_version"] == "1.2.0"
     for t in ("change_workload", "career_break", "invest_monthly", "buy_home"):
         assert catalog[t]["label"] and catalog[t]["description"] and catalog[t]["effects"]
         assert all(p.get("label") for p in catalog[t]["params"])

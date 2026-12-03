@@ -8,9 +8,10 @@ import numpy as np
 
 from fintwin.engine.errors import RequestError, ScenarioError
 from fintwin.engine.refs import institution
-from fintwin.engine.items import Assumption
+from fintwin.engine.items import Assumption, LifestyleChange
 from fintwin.engine.trace import FORMULAS, TraceLayer, ref_input, user_input
 from fintwin.events.base import EventSpec, Modifier, ValidationContext
+from fintwin.events.doctoral_salary import doctoral_salary_item
 from fintwin.events.move import move_modifiers
 from fintwin.reference.catalog import ReferenceMissing
 from fintwin.reference.lookup import lookup
@@ -24,6 +25,9 @@ def degree_key(level: str, inst_type: str) -> str:
         return "phd"
     return f"{level}_uas" if inst_type == "uas" else f"{level}_uni"
 
+
+PHD_DEFAULT_SEMESTERS = 8
+PHD_DURATION_SOURCE = "snsf_annex12_salary_bands_2026"
 
 class StartStudiesTemplate:
     id = "start_studies"
@@ -46,13 +50,18 @@ class StartStudiesTemplate:
         cur = ctx.context_at(s)
         relocate = p["relocate"] if "relocate" in p else inst["city_id"] != cur.city_id
         rooms = p.get("housing_rooms") or ("room_in_shared_flat" if relocate and cur.adults == 1 else None)
+        phd = p["level"] == "phd"
+        # a PhD is a paid, fixed-term doctoral position (plan 07 A): mode "doctoral" instead of "student"
+        mode = "doctoral" if phd else "student"
         mods: list[Modifier] = [
             Modifier("set_context", None, s, None, {"changes": {
-                "employment_mode": "student", "education_in_progress": degree, "workload_pct": 0.0}},
-                     event_id=event.id)]
+                "employment_mode": mode, "education_in_progress": degree,
+                "workload_pct": 100.0 if phd else 0.0}}, event_id=event.id)]
         mods += [Modifier("remove", i.item_id, s, None, event_id=event.id)
                  for i in ctx.active_items(s, kind="salary", include_paused=True)]
         mods += self._income(event, ctx, s, e)
+        if phd:
+            mods += self._doctoral_salary(event, ctx, s, e)
         mods += [Modifier("remove", i.item_id, s, None, event_id=event.id)
                  for i in ctx.active_items(s, class_="decision_cost") if i.category is not None]
         mods += self._tuition(event, ctx, origin, s, e)
@@ -66,7 +75,7 @@ class StartStudiesTemplate:
                 "education_completed": degree, "education_in_progress": None, "field_id": p["field_id"]}},
                                  event_id=event.id))
             mods.append(Modifier("set_context", None, e, None, {"changes": {"employment_mode": "not_working"},
-                                                                  "only_if": {"employment_mode": "student"}},
+                                                                  "only_if": {"employment_mode": mode}},
                                  event_id=event.id))
             if not any(ev.template == "start_job" and ev.start_t >= event.start_t
                        for ev in ctx.branch_events):
@@ -79,6 +88,12 @@ class StartStudiesTemplate:
         p = event.params
         if p.get("duration_semesters"):
             return int(p["duration_semesters"])
+        if p["level"] == "phd":  # no typical PhD duration is published; the SNSF funding period is the default
+            ctx.assume(Assumption("duration of the PhD (not given): the SNSF funding period of at most 4 years",
+                                  PHD_DEFAULT_SEMESTERS, "semesters", "estimate", "reference", PHD_DURATION_SOURCE,
+                                  (f"salary:{event.id}", f"tuition:{event.id}"),
+                                  "SNSF Annex 12: doctoral positions are funded for at most 4 years"))
+            return PHD_DEFAULT_SEMESTERS
         ref = ctx.refs.lookup("tuition", "typical_duration", "value",
                               {"institution_id": p["institution_id"], "level": p["level"], "student_origin": "all"},
                               drop=("student_origin",))
@@ -87,9 +102,18 @@ class StartStudiesTemplate:
                                 f"{p['institution_id']}; please give duration_semesters")
         return int(round(ref.value))
 
+    def _doctoral_salary(self, event: EventSpec, ctx: Any, s: int, e: int) -> list[Modifier]:
+        """The paid doctoral position: salary item from the published scale, lifestyle as for a new job."""
+        item = doctoral_salary_item(event, ctx, s, e)
+        if item is None:
+            return []
+        keep = event.params.get("side_income_mode") == "keep_current"
+        ctx.lifestyle.append(LifestyleChange(s, item.item_id, keep, event.id))
+        return [Modifier("add", item.item_id, s, e, {"item": item}, event_id=event.id)]
+
     def _income(self, event: EventSpec, ctx: Any, s: int, e: int) -> list[Modifier]:
         p = event.params
-        mode = p.get("side_income_mode", "keep_current")
+        mode = p.get("side_income_mode") or ("none" if p["level"] == "phd" else "keep_current")
         if mode == "keep_current":
             return []
         mods = [Modifier("remove", i.item_id, s, None, event_id=event.id)
