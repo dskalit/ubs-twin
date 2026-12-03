@@ -1,5 +1,23 @@
 # Contracts changelog
 
+## 1.3.0 — 2026-12-03 (scenario result) and 1.1.0 (scenario request)
+
+- `scenario-request.schema.json` 1.1.0: `schema_version` is `"1.0.0"` or `"1.1.0"` (the engine accepts both; a 1.0.0
+  request behaves as before). New optional `options.compare_to` (a branch id of the same request: `baseline` or node
+  ids joined by `/`; unknown id gives `INVALID_REQUEST` with `details.param = "options.compare_to"`) and
+  `options.balances` (non-empty subset of `cash`, `investments`, `debt`, `net_worth`, `liquid`; default all five).
+- `scenario-result.schema.json` `schema_version` `1.3.0`. All additions are optional in the schema and always emitted
+  by the engine (additive, minor): per goal `liquid_at_target` (quantiles of liquid assets at the target month, same
+  keys as `net_worth_end`), `median_gap_chf` (target minus median; positive = short) and
+  `month_median_reaches_target`, all `null` outside the horizon; `mc_standard_error` on each
+  `delta_vs_baseline.goal_probability_differences[]` item (paired); `summary.delta_vs_reference` (comparison with the
+  `compare_to` branch, same fields as `delta_vs_baseline` plus `reference_branch_id`, and `p_better_than_reference`);
+  `summary.cash_low` `{month, median_chf}`; `summary.break_even` `{against, month}`; `text.conflict_lines[]` (goals
+  whose chance is at least 15 points and more than 2 standard errors lower than on the comparison branch; config
+  `goal_conflict`) and `text.comparison_reference`. `series` now requires only `months`: with `options.balances` it
+  holds `months` plus the chosen keys. `examples/scenario-result.example.json` regenerated. Profiles, questionnaire
+  and event catalogue unchanged.
+
 ## 1.2.0 — 2026-12-03 (event catalogue only: PhD salary)
 
 - `event-catalog.json` 1.2.0: `start_studies` with `level = phd` is paid as a doctoral researcher according to the

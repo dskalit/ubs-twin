@@ -45,6 +45,19 @@ assumes the UI follows them.
 
    Unknown codes: show the `message`; it is always readable.
 
+10. **Goal wording: "chance", never "reached" or "not reached".** A goal is a probability over simulated
+    futures, not an event that happened. Show `goals[].probability` as "chance 62 %" and the gap
+    `median_gap_chf` as a statement about the typical future: "In a typical future you are CHF 3,200 short
+    of CHF 12,800 in 2029-12" (positive gap) or "about CHF 5,000 above" (negative gap), together with the range
+    of `liquid_at_target` (p5–p95). `month_median_reaches_target` reads "a typical future is at the target from
+    2028-02", and `null` means "a typical future does not get there within the simulated period".
+11. **Conflict lines** (`text.conflict_lines[]`) are shown as they are, next to the goal lines of the same
+    branch, with a neutral warning style (not an error): they say "this choice makes that goal clearly less
+    likely compared with the baseline (or with the branch the user chose to compare with)". Do not build them
+    yourself from `goal_probability_differences`: the backend already applies the 15-point and 2-standard-error
+    rules. Show nothing when the list is empty. Use `mc_standard_error` of a goal difference only to avoid
+    over-reading small differences (below about 2 standard errors is noise).
+
 ## Should
 
 - Show the **confidence** of the profile ("How well your twin knows you: 82 %") and the

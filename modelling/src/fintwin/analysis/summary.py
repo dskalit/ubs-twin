@@ -9,10 +9,9 @@ from typing import Any
 
 import numpy as np
 
+from fintwin.engine.request import BALANCES
 from fintwin.engine.simulate import BranchRun
 from fintwin.explain.trace import r2
-
-BALANCES = ("cash", "investments", "debt", "net_worth", "liquid")
 
 
 def qkey(q: int) -> str:
@@ -57,12 +56,14 @@ def output_points(T: int, resolution: str) -> list[int]:
     return points
 
 
-def series_block(run: BranchRun, qs: tuple[int, ...], resolution: str) -> dict[str, Any]:
+def series_block(run: BranchRun, qs: tuple[int, ...], resolution: str,
+                 balances: tuple[str, ...] = BALANCES) -> dict[str, Any]:
+    """``months`` plus the quantile series of the requested ``balances`` only (plan 09 §7.4)."""
     points = output_points(run.cash.shape[1], resolution)
     arrays = {"cash": run.cash, "investments": run.investments, "debt": run.debt, "net_worth": run.net_worth,
               "liquid": run.liquid}
     return {"months": [run.months[p] for p in points],
-            **{name: quantile_series(arrays[name], points, qs) for name in BALANCES}}
+            **{name: quantile_series(arrays[name], points, qs) for name in BALANCES if name in balances}}
 
 
 def net_worth_end(run: BranchRun) -> np.ndarray:
@@ -85,3 +86,21 @@ def summary_metrics(run: BranchRun, qs: tuple[int, ...]) -> dict[str, Any]:
         "median_months_cash_negative": float(np.median(run.tallies["months_cash_negative"])),
         "cash_low_p5": r2(np.percentile(path_min, 5, method="linear")),
     }
+
+
+def cash_low(run: BranchRun) -> dict[str, Any]:
+    """Month of the lowest median cash over the horizon (monthly data, whatever the output resolution) and that
+    median (plan 09 §7.3). The first such month when several tie."""
+    med = np.percentile(run.cash, 50, axis=0, method="linear")
+    t = int(np.argmin(med))
+    return {"month": run.months[t], "median_chf": r2(med[t])}
+
+
+def break_even(run: BranchRun, against: BranchRun) -> dict[str, Any]:
+    """First month from which the median over paths of the paired net-worth difference ``run - against`` stays
+    at or above 0 until the end of the horizon; ``month`` is null if the end month is still below 0 (plan 09 §7.3)."""
+    med = np.percentile(run.net_worth - against.net_worth, 50, axis=0, method="linear")
+    below = np.flatnonzero(med < 0)
+    if len(below) and below[-1] == len(med) - 1:
+        return {"against": against.branch_id, "month": None}
+    return {"against": against.branch_id, "month": run.months[int(below[-1]) + 1 if len(below) else 0]}

@@ -141,6 +141,11 @@ Deterministic English sentence templates filled with result numbers (frontend ma
   {p5} and CHF {p95})."
 - goal lines: "Chance of reaching '{goal}' by {month}: {p} %."
 - comparison: "Compared with changing nothing: median difference CHF {d}; better in {share} % of futures."
+- conflict line (plan 09 §7.2): "'{goal}' by {month}: chance {p} % on this path vs {q} % on '{reference label}'
+  ({d} points lower)." ({d} = difference of the two rounded whole percents; the reference label is the baseline's
+  "Nothing changes" or the branch's labels below the root joined by " / ").
+- comparison with a chosen branch (plan 09 §7.3): "Compared with '{reference label}': median difference CHF {d};
+  better in {share} % of futures."
 - uncertainty: "Largest source of uncertainty: {group label} ({share} %)."
 - disclaimer (always): "Simulations under stated assumptions, not forecasts or financial advice."
 Salary figures in VOI text name their price basis ("CHF of <start_month>"). Probabilities are never

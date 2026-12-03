@@ -1,5 +1,5 @@
 {
- "schema_version": "1.2.0",
+ "schema_version": "1.3.0",
  "request_id": "example-alexia-1",
  "profile_id": "P00001",
  "engine_version": "0.1.0",
@@ -273,7 +273,16 @@
       "target_month": "2029-12",
       "in_horizon": true,
       "probability": 0.0,
-      "mc_standard_error": 0.0
+      "mc_standard_error": 0.0,
+      "liquid_at_target": {
+       "p5": -16899.96,
+       "p25": -16899.96,
+       "p50": -16899.96,
+       "p75": -16899.96,
+       "p95": -16899.96
+      },
+      "median_gap_chf": 29699.96,
+      "month_median_reaches_target": null
      },
      {
       "goal_id": "G-P00001-02",
@@ -282,10 +291,19 @@
       "target_month": "2032-12",
       "in_horizon": false,
       "probability": null,
-      "mc_standard_error": null
+      "mc_standard_error": null,
+      "liquid_at_target": null,
+      "median_gap_chf": null,
+      "month_median_reaches_target": null
      }
     ],
-    "delta_vs_baseline": null
+    "delta_vs_baseline": null,
+    "delta_vs_reference": null,
+    "cash_low": {
+     "month": "2027-01",
+     "median_chf": -16899.96
+    },
+    "break_even": null
    },
    "shock_splits": [
     {
@@ -1551,7 +1569,9 @@
      "Chance of reaching 'Emergency savings' by 2029-12: <1 %.",
      "'Career transition' (2032-12) is after the end of this simulation."
     ],
+    "conflict_lines": [],
     "comparison": null,
+    "comparison_reference": null,
     "uncertainty": "Largest source of uncertainty: what we don't know yet about your spending and income habits (56 %)."
    }
   },
@@ -1803,7 +1823,16 @@
       "target_month": "2029-12",
       "in_horizon": true,
       "probability": 0.945,
-      "mc_standard_error": 0.0051
+      "mc_standard_error": 0.0051,
+      "liquid_at_target": {
+       "p5": 11351.56,
+       "p25": 37659.63,
+       "p50": 64848.45,
+       "p75": 97333.98,
+       "p95": 151500.1
+      },
+      "median_gap_chf": -52048.45,
+      "month_median_reaches_target": "2028-02"
      },
      {
       "goal_id": "G-P00001-02",
@@ -1812,7 +1841,10 @@
       "target_month": "2032-12",
       "in_horizon": false,
       "probability": null,
-      "mc_standard_error": null
+      "mc_standard_error": null,
+      "liquid_at_target": null,
+      "median_gap_chf": null,
+      "month_median_reaches_target": null
      }
     ],
     "delta_vs_baseline": {
@@ -1821,9 +1853,19 @@
      "goal_probability_differences": [
       {
        "goal_id": "G-P00001-01",
-       "difference": 0.945
+       "difference": 0.945,
+       "mc_standard_error": 0.0051
       }
      ]
+    },
+    "delta_vs_reference": null,
+    "cash_low": {
+     "month": "2027-01",
+     "median_chf": -14085.4
+    },
+    "break_even": {
+     "against": "baseline",
+     "month": "2027-01"
     }
    },
    "shock_splits": [
@@ -5234,7 +5276,9 @@
      "Chance of reaching 'Emergency savings' by 2029-12: 95 %.",
      "'Career transition' (2032-12) is after the end of this simulation."
     ],
+    "conflict_lines": [],
     "comparison": "Compared with changing nothing: median difference CHF 191,600; better in >99 % of futures.",
+    "comparison_reference": null,
     "uncertainty": "Largest source of uncertainty: how well-paid your future job will be (>99 %)."
    }
   },
@@ -5494,7 +5538,16 @@
       "target_month": "2029-12",
       "in_horizon": true,
       "probability": 0.0,
-      "mc_standard_error": 0.0
+      "mc_standard_error": 0.0,
+      "liquid_at_target": {
+       "p5": -10427.24,
+       "p25": -6776.72,
+       "p50": -4130.51,
+       "p75": -1593.29,
+       "p95": 2807.51
+      },
+      "median_gap_chf": 16930.51,
+      "month_median_reaches_target": "2030-06"
      },
      {
       "goal_id": "G-P00001-02",
@@ -5503,7 +5556,10 @@
       "target_month": "2032-12",
       "in_horizon": false,
       "probability": null,
-      "mc_standard_error": null
+      "mc_standard_error": null,
+      "liquid_at_target": null,
+      "median_gap_chf": null,
+      "month_median_reaches_target": null
      }
     ],
     "delta_vs_baseline": {
@@ -5512,9 +5568,19 @@
      "goal_probability_differences": [
       {
        "goal_id": "G-P00001-01",
-       "difference": 0.0
+       "difference": 0.0,
+       "mc_standard_error": 0.0
       }
      ]
+    },
+    "delta_vs_reference": null,
+    "cash_low": {
+     "month": "2027-01",
+     "median_chf": -16899.96
+    },
+    "break_even": {
+     "against": "baseline",
+     "month": "2027-01"
     }
    },
    "shock_splits": [
@@ -9319,7 +9385,9 @@
      "Chance of reaching 'Emergency savings' by 2029-12: <1 %.",
      "'Career transition' (2032-12) is after the end of this simulation."
     ],
+    "conflict_lines": [],
     "comparison": "Compared with changing nothing: median difference CHF 112,600; better in >99 % of futures.",
+    "comparison_reference": null,
     "uncertainty": "Largest source of uncertainty: how well-paid your future job will be (76 %)."
    }
   },
@@ -9586,7 +9654,16 @@
       "target_month": "2029-12",
       "in_horizon": true,
       "probability": 0.0,
-      "mc_standard_error": 0.0
+      "mc_standard_error": 0.0,
+      "liquid_at_target": {
+       "p5": -11782.33,
+       "p25": -7850.25,
+       "p50": -4895.65,
+       "p75": -2065.98,
+       "p95": 2895.91
+      },
+      "median_gap_chf": 17695.65,
+      "month_median_reaches_target": "2030-06"
      },
      {
       "goal_id": "G-P00001-02",
@@ -9595,7 +9672,10 @@
       "target_month": "2032-12",
       "in_horizon": false,
       "probability": null,
-      "mc_standard_error": null
+      "mc_standard_error": null,
+      "liquid_at_target": null,
+      "median_gap_chf": null,
+      "month_median_reaches_target": null
      }
     ],
     "delta_vs_baseline": {
@@ -9604,9 +9684,19 @@
      "goal_probability_differences": [
       {
        "goal_id": "G-P00001-01",
-       "difference": 0.0
+       "difference": 0.0,
+       "mc_standard_error": 0.0
       }
      ]
+    },
+    "delta_vs_reference": null,
+    "cash_low": {
+     "month": "2027-01",
+     "median_chf": -16899.96
+    },
+    "break_even": {
+     "against": "baseline",
+     "month": "2027-01"
     }
    },
    "shock_splits": [
@@ -13614,7 +13704,9 @@
      "Chance of reaching 'Emergency savings' by 2029-12: <1 %.",
      "'Career transition' (2032-12) is after the end of this simulation."
     ],
+    "conflict_lines": [],
     "comparison": "Compared with changing nothing: median difference CHF 118,300; better in >99 % of futures.",
+    "comparison_reference": null,
     "uncertainty": "Largest source of uncertainty: how well-paid your future job will be (81 %)."
    }
   }

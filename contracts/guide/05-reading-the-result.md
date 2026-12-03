@@ -81,6 +81,7 @@ as "the most likely future".
 }
 ```
 
+- With the request option `balances`, only `months` and the chosen keys are present (`months` always is).
 - Each array has the same length as `months`. With `output_resolution: "year"` the points are every
   12th month counted from `start_month` (December when the start is January) plus the last month; with `"month"` there is one point per month.
 - `cash`: bank account balance (can be **negative**: overdraft down to a credit limit of CHF 10,000).
@@ -103,9 +104,15 @@ as "the most likely future".
   "median_months_cash_negative": 7.0,
   "cash_low_p5": -16899.96,
   "goals": [{"goal_id": "G-P00001-01", "name": "Emergency savings", "target_chf": 12800.0, "target_month": "2029-12",
-             "in_horizon": true, "probability": 0.945, "mc_standard_error": 0.0051}],
+             "in_horizon": true, "probability": 0.945, "mc_standard_error": 0.0051,
+             "liquid_at_target": {"p5": 11351.56, "p25": 37659.63, "p50": 64848.45, "p75": 97333.98, "p95": 151500.1},
+             "median_gap_chf": -52048.45, "month_median_reaches_target": "2028-02"}],
   "delta_vs_baseline": {"net_worth_end_median_difference": 191638.81, "p_better_than_baseline": 1.0,
-                        "goal_probability_differences": [{"goal_id": "G-P00001-01", "difference": 0.945}]}
+                        "goal_probability_differences": [{"goal_id": "G-P00001-01", "difference": 0.945,
+                                                          "mc_standard_error": 0.0051}]},
+  "delta_vs_reference": null,
+  "cash_low": {"month": "2027-01", "median_chf": -14085.4},
+  "break_even": {"against": "baseline", "month": "2027-01"}
 }
 ```
 
@@ -119,7 +126,13 @@ as "the most likely future".
 | `median_months_cash_negative` | "typically 7 months with a negative balance" |
 | `cash_low_p5` | "In a bad case (1 in 20) your account dips to CHF −16,900" |
 | `goals[]` | one row per goal: name, target, date, `probability` as a whole percent ("95 %"). If `in_horizon` is `false`, the goal date is after the simulation end and `probability` is `null`: show "after the simulated period" |
-| `delta_vs_baseline` | `null` for the baseline. Otherwise: "Compared with changing nothing: CHF +191,600 (median difference); better in >99 % of futures"; per goal: change in percentage points |
+| `delta_vs_baseline` | `null` for the baseline. Otherwise: "Compared with changing nothing: CHF +191,600 (median difference); better in >99 % of futures"; per goal: change in percentage points. Each goal difference has `mc_standard_error`, the Monte Carlo standard error of that difference (paths are paired); a change smaller than about 2 of them is noise |
+| `goals[].liquid_at_target` | quantiles of liquid assets (cash + investments) in the target month, same keys as `net_worth_end`. `null` when `in_horizon` is `false`. Use it to say where the money typically stands at the date: "typically CHF 65,000 (90 % between CHF 11,000 and CHF 152,000)" |
+| `goals[].median_gap_chf` | `target_chf` minus the median of `liquid_at_target`. Positive: the typical future is **short** by that amount; negative: it is **above** the target by that amount. `null` outside the horizon |
+| `goals[].month_median_reaches_target` | first month in which the median liquid assets are at or above the target (`"2028-02"`), `null` if never within the simulated period or outside it. Say "a typical future is at the target from February 2028", not "you reach the goal" |
+| `delta_vs_reference` | only with the request option `compare_to`; `null` otherwise and for the reference branch itself. Same fields as `delta_vs_baseline` (paired paths) plus `reference_branch_id`, and `p_better_than_reference` instead of `p_better_than_baseline`. With `compare_to: "baseline"` the numbers equal `delta_vs_baseline` |
+| `cash_low` | `{month, median_chf}`: the month in which the **median** account balance is lowest over the whole horizon, and that median. Always computed on monthly data, also when `series` is yearly. Not the same as `cash_low_p5` (a bad-case path minimum). "Your account is typically at its lowest in March 2027 (CHF −14,100)" |
+| `break_even` | `{against, month}`: `against` is the `compare_to` branch if given, else `"baseline"`. `month` is the first month from which the median of the paired net-worth difference (this branch minus `against`) stays at or above 0 until the end; `null` if it is still below 0 at the end. The whole field is `null` for the `against` branch itself. "From March 2029 this choice typically pays off compared with changing nothing" |
 
 ### `shock_splits[]` and `worst_decile_drivers[]`: "what could go wrong"
 
@@ -223,7 +236,9 @@ end (CHF 99,300), >99 %." A call to action fits: "Have an offer? Enter the salar
 "text": {
   "headline": "Median net worth in 2031-12: CHF 47,000 (90 % of simulated futures between CHF -3,000 and CHF 104,000). In >99 % of simulated futures some spending could not be financed within the credit limit (a funding gap, e.g. family support or a study loan, counted as debt): median CHF 27,800 among those futures.",
   "goal_lines": ["Chance of reaching 'Emergency savings' by 2029-12: <1 %.", "'Career transition' (2032-12) is after the end of this simulation."],
+  "conflict_lines": ["'Emergency savings' by 2029-12: chance <1 % on this path vs 96 % on 'Start working now' (96 points lower)."],
   "comparison": "Compared with changing nothing: median difference CHF 118,300; better in >99 % of futures.",
+  "comparison_reference": "Compared with 'Start working now': median difference CHF -185,400; better in <1 % of futures.",
   "uncertainty": "Largest source of uncertainty: how well-paid your future job will be (81 %)."
 }
 ```
@@ -231,6 +246,9 @@ end (CHF 99,300), >99 %." A call to action fits: "Have an offer? Enter the salar
 English, deterministic, with numbers already rounded and probabilities never shown as exactly 0 % or
 100 %. Use them as they are (or translate them). `comparison` is `null` for the baseline, and
 `uncertainty` is `null` without a breakdown.
+
+- `conflict_lines[]` (always present, often empty): one sentence per goal whose chance on this branch is clearly lower than on the comparison branch (`compare_to` if given, else the baseline). "Clearly" means at least 15 percentage points lower **and** more than 2 standard errors of the paired difference. The baseline gets none (without `compare_to`), and neither does the reference branch. Show them next to the goal lines as a warning that this choice may collide with that goal.
+- `comparison_reference` is `null` without `compare_to` and for the reference branch itself.
 
 ## Sources: linking every number to the original publication
 
