@@ -263,7 +263,8 @@ def _read_upload(source: pd.DataFrame | list[dict[str, Any]] | str | Path) -> pd
             with path.open(encoding="utf-8") as fh:
                 return pd.DataFrame(json.load(fh))
         return pd.read_csv(path, dtype=str, keep_default_na=False)
-    return pd.DataFrame(list(source))
+    rows = list(source)
+    return pd.DataFrame(rows) if rows else pd.DataFrame(columns=list(REQUIRED_COLUMNS))
 
 
 def _upload_id(frame: pd.DataFrame, answers: dict[str, Any], as_of_date: str | None) -> str:

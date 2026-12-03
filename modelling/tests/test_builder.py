@@ -1,0 +1,135 @@
+"""build_profile end to end: determinism, modes, edge cases (plan 01 §9)."""
+
+from __future__ import annotations
+
+import json
+
+import pytest
+
+from fintwin.profile import ProfileInputError, ProfileInputs, build_profile, schema_errors
+from fintwin.profile.builder import ProfileSchemaError
+from fintwin.profile.ingest import list_profile_ids
+from fintwin.profile.priors import build_peer_priors, load_peer_priors
+
+
+def dump(profile) -> str:
+    return json.dumps(profile.to_json_dict(), sort_keys=True)
+
+
+def test_build_is_deterministic():
+    assert dump(build_profile("P00007")) == dump(build_profile("P00007"))
+
+
+def test_profile_is_schema_valid_and_sorted(alexia_profile):
+    doc = alexia_profile.to_json_dict()
+    assert schema_errors(doc) == []
+    warnings = [(w["code"], w["message"], w.get("category", "")) for w in doc["warnings"]]
+    assert warnings == sorted(warnings)
+    assert [c["category"] for c in doc["categories"]][:3] == ["income_main", "bonus", "rent"]
+
+
+def test_every_map_category_has_a_posterior_even_without_data(small_profiles):
+    p = small_profiles["minimal"]
+    names = {c.category for c in p.categories}
+    assert {"income_main", "bonus", "rent", "transport", "study_costs", "other_expense"} <= names
+    by = {c.category: c for c in p.categories}
+    assert by["transport"].months_observed == 0 and by["transport"].prior_weight == 1
+    assert by["study_costs"].event.eligible_months == [2, 9]
+    assert all((c.stream is None) != (c.event is None) for c in p.categories)
+
+
+def test_unknown_category_becomes_other_expense_with_warning(small_profiles):
+    p = small_profiles["full"]
+    other = next(c for c in p.categories if c.category == "other_expense")
+    assert other.ledger_categories == ["gym_membership"] and other.model == "stream" and other.direction == "out"
+    assert other.stream.mean_chf == pytest.approx(50, rel=0.05) and other.months_observed == 8
+    assert any(w.code == "UNKNOWN_CATEGORY" and "gym_membership" in w.message for w in p.warnings)
+
+
+def test_upload_history_posteriors_and_hand_checked_values(small_profiles):
+    p = small_profiles["full"]
+    assert (p.history.first_month, p.history.last_month, p.history.months_used) == ("2025-01", "2025-08", 8)
+    assert p.history.transactions_used == 58 and p.as_of_month == "2025-08"
+    rent = next(c for c in p.categories if c.category == "rent")
+    assert rent.stream.mean_chf == pytest.approx(1500, abs=2)  # data dominate the prior
+    assert rent.stream.posterior.kappa > 8 and rent.prior_weight < 0.01
+    unexpected = next(c for c in p.categories if c.category == "unexpected_expense")
+    assert unexpected.months_observed == 8 and unexpected.event.occurrence_posterior.a > 2  # 2 of 8 months
+    assert any(w.code == "CATEGORY_NOT_OBSERVED" and w.category == "transport" for w in p.warnings)
+
+
+def test_insufficient_history_warns_and_priors_dominate():
+    rows = [{"date": "2025-01-02", "amount_chf": 3000, "category": "salary_or_support"},
+            {"date": "2025-01-29", "amount_chf": -900, "category": "housing_rent"},
+            {"date": "2025-02-03", "amount_chf": 3000, "category": "salary_or_support"},
+            {"date": "2025-02-28", "amount_chf": -900, "category": "housing_rent"}]
+    answers = {"about.age": 30, "about.canton": "ZH", "about.employment_status": "employed", "money.cash_today_chf": 0}
+    p = build_profile(ProfileInputs.from_upload(rows, answers))
+    assert p.history.months_used == 2 and any(w.code == "INSUFFICIENT_HISTORY" for w in p.warnings)
+    income = next(c for c in p.categories if c.category == "income_main")
+    assert income.stream.mean_chf == pytest.approx(3000, rel=0.35) and 0 < income.prior_weight <= 1
+
+
+def test_no_transactions_is_prior_only_and_needs_a_date():
+    answers = {"about.age": 30, "about.canton": "ZH", "about.employment_status": "employed", "money.cash_today_chf": 0}
+    with pytest.raises(ProfileInputError, match="as_of_date"):
+        build_profile(ProfileInputs.from_upload([], answers))
+    p = build_profile(ProfileInputs.from_upload(
+        [{"date": "2025-01-01", "amount_chf": 0, "category": "x"}], answers, as_of_date="2026-03-15"))
+    assert p.as_of_month == "2026-03" and p.history.months_used == 0 and p.history.first_month is None
+    assert all(c.months_observed == 0 for c in p.categories if c.model == "stream")
+    assert 0 < p.confidence.overall <= 1
+
+
+def test_history_end_month_and_as_of_date_overrides():
+    full = build_profile("P00001")
+    cut = build_profile("P00001", history_end_month="2025-12")
+    assert (cut.as_of_month, cut.history.months_used) == ("2025-12", 12)
+    assert cut.context.age == 20 and full.context.age == 21
+    assert cut.state.cash_chf != full.state.cash_chf
+    early = build_profile("P00001", as_of_date="2026-06-15")  # later rows are future rows: dropped
+    assert early.as_of_month == "2026-05" and any(w.code == "FUTURE_TRANSACTIONS" for w in early.warnings)
+    assert early.history.dropped_months == ["2026-06"]
+
+
+def test_peer_priors_can_be_replaced():
+    ids = [i for i in list_profile_ids() if i != "P00001"][:200]
+    own = build_peer_priors(ids)
+    a, b = build_profile("P00001", peer_priors=own), build_profile("P00001")
+    assert a.peer_group.size != b.peer_group.size or a.confidence != b.confidence
+
+
+def test_apprentice_uses_student_peers(answers_small, ledger_small):
+    answers = {**answers_small["answers"], "about.employment_status": "apprentice", "about.age": 19}
+    p = build_profile(ProfileInputs.from_upload(ledger_small, answers))
+    assert p.context.employment.status == "apprentice" and p.peer_group.employment_status == "student"
+    assert p.peer_group.fallback_level == "status"
+
+
+def test_event_outside_eligible_months_is_ignored_with_warning():
+    rows = [{"date": f"2025-{m:02d}-{d:02d}", "amount_chf": a, "category": c} for m in range(1, 13) for d, a, c in
+            ((2, 3000, "salary_or_support"), (28, -900, "housing_rent"))]
+    rows.append({"date": "2025-06-10", "amount_chf": 5000, "category": "annual_bonus"})  # bonus is a December event
+    answers = {"about.age": 30, "about.canton": "ZH", "about.employment_status": "employed", "money.cash_today_chf": 0}
+    p = build_profile(ProfileInputs.from_upload(rows, answers))
+    bonus = next(c for c in p.categories if c.category == "bonus")
+    prior = load_peer_priors().groups["employed|26-35"].events["bonus"]
+    assert bonus.months_observed == 1  # December only
+    assert bonus.event.occurrence_posterior.a == pytest.approx(prior.a0)  # the June bonus is not counted
+    assert any(w.code == "EVENT_OUTSIDE_ELIGIBLE_MONTHS" for w in p.warnings)
+
+
+def test_schema_violation_fails_loudly_in_strict_mode(monkeypatch):
+    import fintwin.profile.builder as builder
+
+    monkeypatch.setattr(builder, "schema_errors", lambda doc: ["boom"])
+    with pytest.raises(ProfileSchemaError):
+        build_profile("P00001", strict=True)
+    loose = build_profile("P00001", strict=False)
+    assert any(w.code == "SCHEMA_INVALID" for w in loose.warnings)
+
+
+def test_event_sizes_are_capped_summary_is_finite(alexia_profile):
+    for c in alexia_profile.categories:
+        if c.event:
+            assert 0 < c.event.size_median_chf <= c.event.size_mean_chf < 1e6

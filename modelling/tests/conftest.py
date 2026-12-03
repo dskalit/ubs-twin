@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-import importlib
 import json
+import os
 import shutil
 from pathlib import Path
 
@@ -41,30 +41,43 @@ def reference_copy(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     catalog.clear_caches()
 
 
-def _profile_builder():
-    """``fintwin.profile.build_profile`` once milestone M2 exists, else skip."""
-    try:
-        module = importlib.import_module("fintwin.profile")
-    except ImportError:  # pragma: no cover
-        module = None
-    builder = getattr(module, "build_profile", None)
-    if builder is None:
-        pytest.skip("profile builder (plan 01, milestone M2) is not implemented yet")
-    return builder
+@pytest.fixture(autouse=True, scope="session")
+def _strict_profiles():
+    """Profile schema violations fail loudly in tests (plan 01 §9)."""
+    os.environ["FINTWIN_PROFILE_STRICT"] = "1"
 
 
-@pytest.fixture
-def small_profiles():
-    """Profiles built from ``fixtures/ledger_small.csv`` with fixed answers (needs M2)."""
-    _profile_builder()
-    pytest.skip("fixtures/ledger_small.csv arrives with milestone M2")
+@pytest.fixture(scope="session")
+def ledger_small() -> Path:
+    """``fixtures/ledger_small.csv``: 8 months of an upload ledger with one unknown category."""
+    return TESTS_DIR / "fixtures" / "ledger_small.csv"
 
 
-@pytest.fixture
+@pytest.fixture(scope="session")
+def answers_small() -> dict:
+    """``fixtures/answers_small.json``: answers to every question of the questionnaire."""
+    return json.loads((TESTS_DIR / "fixtures" / "answers_small.json").read_text(encoding="utf-8"))
+
+
+@pytest.fixture(scope="session")
+def small_profiles(ledger_small, answers_small) -> dict:
+    """Profiles built from ``ledger_small.csv`` with fixed answers (keys ``full``, ``minimal``)."""
+    from fintwin.profile import ProfileInputs, build_profile
+
+    minimal = {"about.age": 30, "about.canton": "BE", "about.employment_status": "employed",
+               "money.cash_today_chf": 1000}
+    return {
+        "full": build_profile(ProfileInputs.from_upload(ledger_small, answers_small)),
+        "minimal": build_profile(ProfileInputs.from_upload(ledger_small, minimal)),
+    }
+
+
+@pytest.fixture(scope="session")
 def alexia_profile():
-    """Dataset profile ``P00001`` built from the real ``Data/`` (needs M2)."""
-    _profile_builder()
-    pytest.skip("dataset profile building arrives with milestone M2")
+    """Dataset profile ``P00001`` built from the real ``Data/`` (integration tests only)."""
+    from fintwin.profile import build_profile
+
+    return build_profile("P00001")
 
 
 @pytest.fixture(scope="session")
