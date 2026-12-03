@@ -9,7 +9,7 @@
                "start_month", "horizon_months", "output_resolution", "quantiles", "disclaimer", "confidence",
                "baseline_branch_id", "branches", "sources", "assumptions", "warnings"],
   "properties": {
-    "schema_version": {"const": "1.2.0"},
+    "schema_version": {"const": "1.3.0"},
     "request_id": {"type": ["string", "null"]},
     "profile_id": {"type": "string"},
     "engine_version": {"type": "string"},
@@ -64,7 +64,8 @@
         "events": {"type": "array", "items": {"$ref": "#/$defs/resolved_event"}},
         "series": {
           "type": "object", "additionalProperties": false,
-          "required": ["months", "cash", "investments", "debt", "net_worth", "liquid"],
+          "required": ["months"],
+          "description": "months plus the balances asked for in the request option 'balances' (default: all five)",
           "properties": {
             "months": {"type": "array", "items": {"$ref": "#/$defs/month"}},
             "cash": {"$ref": "#/$defs/quantile_series"},
@@ -105,7 +106,23 @@
         "median_months_cash_negative": {"type": "number", "minimum": 0},
         "cash_low_p5": {"type": "number"},
         "goals": {"type": "array", "items": {"$ref": "#/$defs/goal_result"}},
-        "delta_vs_baseline": {"anyOf": [{"$ref": "#/$defs/delta"}, {"type": "null"}]}
+        "delta_vs_baseline": {"anyOf": [{"$ref": "#/$defs/delta"}, {"type": "null"}]},
+        "delta_vs_reference": {"anyOf": [{"$ref": "#/$defs/delta_reference"}, {"type": "null"}],
+                               "description": "Paired comparison with the branch of the request option 'compare_to'; null without that option and for the reference branch itself. Optional in the schema, always emitted by the engine"},
+        "cash_low": {"$ref": "#/$defs/cash_low", "description": "Month of the lowest median cash over the horizon (monthly data, whatever the output resolution). Optional in the schema, always emitted by the engine"},
+        "break_even": {"anyOf": [{"$ref": "#/$defs/break_even"}, {"type": "null"}],
+                       "description": "First month from which the median paired net-worth difference to 'against' stays >= 0 until the end; null for the 'against' branch itself. Optional in the schema, always emitted by the engine"}
+      }
+    },
+    "cash_low": {
+      "type": "object", "additionalProperties": false, "required": ["month", "median_chf"],
+      "properties": {"month": {"$ref": "#/$defs/month"}, "median_chf": {"type": "number"}}
+    },
+    "break_even": {
+      "type": "object", "additionalProperties": false, "required": ["against", "month"],
+      "properties": {
+        "against": {"type": "string", "description": "Branch id of the comparison: options.compare_to if given, else 'baseline'"},
+        "month": {"anyOf": [{"$ref": "#/$defs/month"}, {"type": "null"}], "description": "null if the median difference is still below 0 in the last month"}
       }
     },
     "goal_result": {
@@ -116,7 +133,21 @@
         "target_chf": {"type": "number"}, "target_month": {"$ref": "#/$defs/month"},
         "in_horizon": {"type": "boolean"},
         "probability": {"anyOf": [{"$ref": "#/$defs/fraction"}, {"type": "null"}]},
-        "mc_standard_error": {"anyOf": [{"type": "number", "minimum": 0}, {"type": "null"}]}
+        "mc_standard_error": {"anyOf": [{"type": "number", "minimum": 0}, {"type": "null"}]},
+        "liquid_at_target": {"anyOf": [{"$ref": "#/$defs/quantile_values"}, {"type": "null"}],
+                             "description": "Quantiles (same keys as net_worth_end) of liquid assets (cash + investments) at the target month; null when the target is outside the horizon. Optional in the schema, always emitted by the engine"},
+        "median_gap_chf": {"type": ["number", "null"],
+                           "description": "target_chf minus the median of liquid assets at the target month: positive = the median is short of the target, negative = above it; null outside the horizon"},
+        "month_median_reaches_target": {"anyOf": [{"$ref": "#/$defs/month"}, {"type": "null"}],
+                                        "description": "First month in which the median of liquid assets is >= target_chf; null if never within the horizon or the target is outside the horizon"}
+      }
+    },
+    "goal_probability_difference": {
+      "type": "object", "additionalProperties": false, "required": ["goal_id", "difference"],
+      "properties": {
+        "goal_id": {"type": "string"},
+        "difference": {"type": "number", "minimum": -1, "maximum": 1},
+        "mc_standard_error": {"type": "number", "minimum": 0, "description": "Monte Carlo standard error of the paired difference (sd of the paired success indicators / sqrt(n_paths)). Optional in the schema, always emitted by the engine"}
       }
     },
     "delta": {
@@ -125,9 +156,18 @@
       "properties": {
         "net_worth_end_median_difference": {"type": "number"},
         "p_better_than_baseline": {"$ref": "#/$defs/fraction"},
-        "goal_probability_differences": {"type": "array", "items": {
-          "type": "object", "additionalProperties": false, "required": ["goal_id", "difference"],
-          "properties": {"goal_id": {"type": "string"}, "difference": {"type": "number", "minimum": -1, "maximum": 1}}}}
+        "goal_probability_differences": {"type": "array", "items": {"$ref": "#/$defs/goal_probability_difference"}}
+      }
+    },
+    "delta_reference": {
+      "type": "object", "additionalProperties": false,
+      "required": ["reference_branch_id", "net_worth_end_median_difference", "p_better_than_reference",
+                   "goal_probability_differences"],
+      "properties": {
+        "reference_branch_id": {"type": "string"},
+        "net_worth_end_median_difference": {"type": "number"},
+        "p_better_than_reference": {"$ref": "#/$defs/fraction"},
+        "goal_probability_differences": {"type": "array", "items": {"$ref": "#/$defs/goal_probability_difference"}}
       }
     },
     "shock_split": {
@@ -245,7 +285,10 @@
       "properties": {
         "headline": {"type": "string"},
         "goal_lines": {"type": "array", "items": {"type": "string"}},
+        "conflict_lines": {"type": "array", "items": {"type": "string"},
+                           "description": "One sentence per goal whose chance is clearly lower than on the comparison branch (compare_to, else the baseline); may be empty. Optional in the schema, always emitted by the engine"},
         "comparison": {"type": ["string", "null"]},
+        "comparison_reference": {"type": ["string", "null"], "description": "Like 'comparison' but against the compare_to branch; null without that option and for the reference branch itself"},
         "uncertainty": {"type": ["string", "null"]}
       }
     },

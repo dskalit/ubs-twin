@@ -20,6 +20,7 @@ from fintwin.reference import catalog
 ID_RE = re.compile(r"^[a-z0-9_-]{1,40}$")
 BASELINE_ID = "baseline"
 DEFAULT_QUANTILES = (5, 25, 50, 75, 95)
+BALANCES = ("cash", "investments", "debt", "net_worth", "liquid")  # balance series of a result, in output order
 
 
 @dataclass(frozen=True)
@@ -29,6 +30,8 @@ class Options:
     include_expected_path: bool = True
     include_uncertainty_breakdown: bool = True
     include_value_of_information: bool = True
+    compare_to: str | None = None  # branch id every branch is also compared with (request 1.1.0, plan 09 §7.3)
+    balances: tuple[str, ...] = BALANCES  # balance series in the result (request 1.1.0, plan 09 §7.4)
 
 
 @dataclass(frozen=True)
@@ -120,6 +123,8 @@ def parse_request(doc: dict[str, Any], profile: Profile) -> ScenarioRequest:
         include_expected_path=opts.get("include_expected_path", True),
         include_uncertainty_breakdown=opts.get("include_uncertainty_breakdown", True),
         include_value_of_information=opts.get("include_value_of_information", True),
+        compare_to=opts.get("compare_to"),
+        balances=tuple(b for b in BALANCES if b in opts.get("balances", BALANCES)),  # canonical order
     )
     ids: dict[str, set[str]] = {"node": set(), "event": set()}
     categories = [c.category for c in profile.categories]
@@ -128,7 +133,10 @@ def parse_request(doc: dict[str, Any], profile: Profile) -> ScenarioRequest:
         profile_id=profile.profile_id, request_id=doc.get("request_id"), start_month=start_month,
         horizon_months=horizon, n_paths=n_paths, seed=int(doc.get("seed", 0)), options=options, tree=tree,
     )
-    enumerate_branches(request)  # validates the branch and event limits
+    branches = enumerate_branches(request)  # validates the branch and event limits
+    if options.compare_to is not None and options.compare_to not in {b.branch_id for b in branches}:
+        raise RequestError(f"invalid parameter 'options.compare_to': '{options.compare_to}' is not a branch of this "
+                           "request (use 'baseline' or the node ids of a branch joined by '/')", "INVALID_REQUEST")
     return request
 
 
