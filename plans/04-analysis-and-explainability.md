@@ -139,7 +139,9 @@ Deterministic English sentence templates filled with result numbers (frontend ma
 - comparison: "Compared with changing nothing: median difference CHF {d}; better in {share} % of futures."
 - uncertainty: "Largest source of uncertainty: {group label} ({share} %)."
 - disclaimer (always): "Simulations under stated assumptions, not forecasts or financial advice."
-Numbers: `CHF 12,300` (thousands separator `,`, rounded to 100 for amounts ≥ 10,000, to 10 otherwise).
+Salary figures in VOI text name their price basis ("CHF of <start_month>"). Probabilities are never
+shown as exactly 0 % or 100 % ("<1 %", ">99 %"). Trace segments that apply the price or wage index list
+the index inputs (long-run mean with source). Numbers: `CHF 12,300` (thousands separator `,`, rounded to 100 for amounts ≥ 10,000, to 10 otherwise).
 No LLM output is ever placed in the result.
 
 ## 8. Module layout
@@ -151,10 +153,12 @@ analysis/
 ├── splits.py      §3
 ├── breakdown.py   §4
 ├── voi.py         §5
-└── assemble.py    builds the branch block of ScenarioResult
+├── runs.py        cached analysis re-runs (identical runs computed once)
+├── history.py     projected profile after 6 more months (VOI)
+└── assemble.py    builds the branch block of ScenarioResult; entry point scenario_result(profile, request)
 explain/
 ├── trace.py       trace segment model + collection from the timeline
-├── templates.py   formula templates
+├── templates.py   formula templates (defined next to the engine's trace model in engine/trace.py, re-exported)
 ├── citations.py   sources and assumptions lists
 └── text.py        sentence templates
 ```
