@@ -916,12 +916,12 @@ function chart(svg,series,gs,opt={}){const W=330,H=+svg.getAttribute('viewBox').
   if(opt.roStart!=null){show(opt.roStart);cl.setAttribute('visibility','hidden');opt.roEnd=opt.ro.innerHTML}}}
 
 /* ================= survey: three short steps; the money part comes from the bank data ================= */
-const SCARF=['#111111','#9b9b9b','#ffffff'],SCN=['Black','Grey','White'];
+const SCARF=['#111111','#9b9b9b','#ffffff','#1f5fbf','#2e8b57','#f08cb8','#f2c230','#7b4fa8'],SCN=['Black','Grey','White','Blue','Green','Pink','Yellow','Purple'];
 function survey(stp){const s=$('survey');s.style.display='flex';
  const dots=`<div class="steps">${[0,1,2].map(i=>`<i class="${i<=stp?'on':''}"></i>`).join('')}</div>`;
  if(stp===0){s.innerHTML=`${dots}<h2>Hi ${P.name}! Meet your fox.</h2><p>Your fox walks your life path. Pick a scarf for it.</p>
   <svg viewBox="0 0 48 48" width="130" height="130" style="align-self:center;margin:8px 0" class="ink" id="svFox">${$('foxbob').innerHTML}</svg>
-  <div class="f">Scarf<div class="chips">${SCARF.map((c,i)=>`<button data-s="${i}" class="${P.scarf===i?'on':''}"><span style="display:block;height:12px;border:1px solid #111;background:${c};margin:0 10px 4px"></span>${SCN[i]}</button>`).join('')}</div></div>
+  <div class="f">Scarf<div class="chips" style="flex-wrap:wrap">${SCARF.map((c,i)=>`<button data-s="${i}" class="${P.scarf===i?'on':''}" style="min-width:64px"><span style="display:block;width:26px;height:12px;border:1px solid #111;background:${c};margin:0 auto 4px"></span>${SCN[i]}</button>`).join('')}</div></div>
   <div class="grow"></div><div class="btns"><button class="btn" id="svSkip">Skip</button><button class="btn pri" id="svNext">Next</button></div>`;
   const fx=$('svFox');fx.querySelectorAll('#scarf,#scarf2').forEach(p=>{p.removeAttribute('id');p.dataset.scarf='1';p.setAttribute('fill',SCARF[P.scarf])});drawIn(fx,.1,1.4);
   // a new scarf only recolours it: the fox is drawn once, not again on every pick
