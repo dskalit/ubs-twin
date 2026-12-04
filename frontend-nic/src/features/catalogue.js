@@ -2,7 +2,7 @@
 // This file adds what the presets need around them: icons, the lists that come from the twin, the words in the
 // choice boxes, plain-language versions of the twin's warnings, and a tidier "this doesn't work out" message.
 import { IC, OPTS, S, api, hooks, optLabel, fmt, lab, mOf, runMany, SAY } from '../app.js';
-import { JOBCITY } from '../presets.js';
+import { JOBCITY, AFTERCITY, WHL, uniCity, reduced } from '../presets.js';
 import './catalogue.css';
 
 /* ---------- icons, same 40x40 line style as Daria's ---------- */
@@ -12,8 +12,12 @@ IC.tag=`<path d="M6 8h15l13 13-13 13L6 21z" fill="#fff"/><circle cx="12.5" cy="1
 
 /* ---------- lists from the twin ---------- */
 // the cities for a job's location, and the spending categories of this person's profile
+const WHL_ALL=[...WHL];
 hooks.profile.push(async()=>{
  JOBCITY.splice(1,JOBCITY.length,...(OPTS.cities||[]));
+ AFTERCITY.splice(1,AFTERCITY.length,...(OPTS.cities||[]));
+ // "Reduce my job" only for a twin that has a job
+ WHL.splice(0,WHL.length,...WHL_ALL.filter(o=>o.value!=='reduce'||reduced({redp:100})));
  try{const l=await api('/catalog/options/profile_categories?profile_id='+encodeURIComponent(S.PID));
   OPTS.profile_categories=l.filter(o=>['habit_cost','context_cost'].includes(o.group))}
  catch(e){console.warn('twin: spending categories',e)}});
@@ -21,9 +25,14 @@ hooks.profile.push(async()=>{
 /* ---------- words in the choice boxes and sheets ---------- */
 const ROOMS={'room_in_shared_flat':'room in a shared flat','1':'1 room','2':'2 rooms','3':'3 rooms','4':'4 rooms','5_plus':'5+ rooms'};
 const STYLE={low:'Safe',medium:'Balanced',high:'Growth'};
+// income while studying and the job after (bachelor, master): "side job CHF 800 · then a graduate job in Geneva"
+const WHILE={none:'no income while studying',reduce:f=>'job at '+f.redp+'% while studying (about '+fmt(reduced(f))+' a month)',keep:'full income while studying',side:f=>'side job '+fmt(f.sidea)};
+const studyWords=f=>{const w=WHILE[f.whl||'keep'],c=f.acity||uniCity(f);
+ return[typeof w==='function'?w(f):w,f.aft==='grad'?'then a graduate job'+(c?' in '+optLabel('cities',c):''):'no job planned after']};
 hooks.summ.push(c=>{const f=c.f;
  switch(c.tpl){
-  case'msc':return[f.sem&&f.sem+' semesters',f.origin==='foreign'&&'foreign fees'];
+  case'msc':return[f.sem&&f.sem+' semesters',f.origin==='foreign'&&'foreign fees',...studyWords(f)];
+  case'epfl':return[f.sem&&f.sem+' semesters',...studyWords(f)];
   case'phd':return[f.semd&&f.semd+' semesters'];
   case'move':return[f.home&&ROOMS[f.home]];
   case'buy':return[fmt(f.price),f.rooms&&(f.rooms==='5_plus'?'5+':f.rooms)+' rooms',f.ptype==='house'&&'house',optLabel('cities',f.bcity)];

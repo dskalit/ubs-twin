@@ -123,6 +123,88 @@ Travel not). Instead:
 - Skip keeps Emergency savings only.
 - Work: lead (`app.js`, `style.css`).
 
+### R10 — Studies: income while studying, and a job after (approved 2026-12-04)
+Diagnosis (Yara P00434, bachelor at UNIGE from Sep 2027, 6 semesters; expected path, CHF a month):
+
+| | without | keep current income (app default) | no income | fixed CHF 1,000 |
+|---|---|---|---|---|
+| 2028 income | 4,182 + 143 unemployment benefit | **4,381** (full pay, no job-loss risk) | 0, funding gap 1,341 | 1,017 |
+| 2031 (after) income | 4,304 | 4,532 | **0 for good** | **0 for good** |
+| net worth Dec 2036 | 73k | **78k (higher than not studying)** | −422k | −386k |
+
+1. The app's studies presets send no `side_income_mode`, so the twin keeps the full current income while
+   studying full time. Student mode also turns off the job-loss risk, so studying looks free or even pays.
+2. With "no income" or "fixed", the current income is removed for good; nothing comes back after the degree
+   unless a job is added. The degree raises pay only through a `start_job` after it (graduate salary by degree,
+   field and years after graduation: `salaries_graduates.csv`, sourced).
+3. So the impact charts are flat because the default is "keep everything"; the real trade-off is never shown.
+
+Proposal:
+- **Form, "While studying"** (bachelor, master; PhD as today): *Stop working* · *Side job, CHF … a month*
+  · *Reduce my job to …%* (a `change_workload` at the start) · *Keep my full income* (labelled "only if you study
+  part-time"). Default: side job. The amount needs a sourced default: add students' earnings from FSO SSEE 2024
+  (source `fso_ssee_2024`, already in the registry) to the reference data (plan 02 workflow); until then the
+  field starts empty and must be filled.
+- **Form, "After the degree"**: *A graduate job in …* (city, default the university city; `start_job` with
+  occupation `graduate` at the end month, salary from the twin's graduate table) · *Back to my current job* ·
+  *Nothing planned yet*. Default: graduate job. The card says which.
+- **Backend (small, modelling owner)**: with `keep_current` the job-loss risk stays on (the income is still a job);
+  test with the golden file. Separate commit, contracts unchanged.
+
+### R11 — Impact chart shows the change, not two near-equal lines (approved 2026-12-04)
+- The card's chart plots **with minus without** (median net worth, CHF) around a zero line: red below, ink
+  above, start and break-even markers, "By Dec 2036: +CHF X" at the end. The scale fits the difference, so a
+  CHF 14,000 gain on a CHF 200,000 path is visible.
+- One line under it from `delta_vs_reference.p_better_than_reference`: "Better off by 2036 in N of 10 futures."
+- The two-line chart with the bands moves to the Range view ("Net worth by Dec 2036").
+- No band on the difference: the twin gives no paired quantiles per month. If wanted, backend addition
+  (plan 09): paired difference quantiles per month in `delta_vs_reference`.
+
+### R12 — Why a choice changes the outcome (proposal, 2026-12-04)
+Today the card says *what* happens (net worth higher or lower by a date, the chart) but not *why*. Proposal:
+- **"What changes", at most three lines in the card**, from the twin's expected path with and without the choice
+  (same cached answer): the biggest monthly differences per phase, e.g. "While studying (2028): income −CHF 3,400
+  a month, tuition +CHF 80 · After the degree (2031): income +CHF 600 a month". Phases come from the choice's own
+  events (start, end of studies, start of the job after). Each amount is tappable into the Money view for that
+  year.
+- **Phases on the impact chart**: the study period shaded light grey with a small label, so the dip and the
+  recovery line up with the words.
+- **"How the twin models this"** folded under the card: the event's `effects` list from the twin's event catalogue
+  (`contracts/event-catalog.json`), in plain words; no new numbers.
+- Work: lead, after R10 and R11 (same file).
+
+### R13 — Views analyse a chosen set of events together (approved 2026-12-04)
+Today Money and Range take one scenario (your path now, one choice, or compare two). Instead:
+- The chips at the top become **toggles, one per choice** (on the path or saved). Default: the choices on the
+  path. "Pick the choices to look at together."
+- Two columns: **Without them** = the path without the selected choices; **With them** = the same plus all selected
+  choices, in one run of the twin (their effects add up the way the twin combines them, not by summing results).
+  With the default selection this is "you as today" against "your whole path"; with one choice selected it is
+  today's single-choice view.
+- Choices that take the same place (one per category, except life events, workload and career breaks): selecting
+  one swaps out the other, with a one-line note.
+- "Compare two" stays on the path (compare bar and sheet), not in the views.
+- Both views use the same selection; the choice card's links open the view with that one choice selected.
+- Work: lead (`scenarios()`/`renderView` in `app.js`), small changes in `explain.js` and `insight.js` (labels);
+  after R10 and R11 are merged (same files).
+- **Chart at the top of both views (approved):** net worth *with them minus without them* (median, CHF) over
+  2027–2036 around a zero line (as R11), each selected choice marked on the timeline at its start month (its icon
+  and short name; a study period shaded until it ends), break-even marked. Tap or drag a month: the Money view's
+  year follows.
+
+### R13b — Using the views to compare events (proposal, 2026-12-04)
+- **Together | Each on its own** switch under the toggles. *Together*: one line, the combined effect (as above).
+  *Each on its own*: one difference line per selected choice, each against the same "without" (ink, red, grey
+  dashed; at most three), plus the combined line thin. Shows which choice drives the change and whether they
+  interact (the combined line is not the sum of the others).
+- In *Each on its own*, choices that cannot be on the path together (two masters, two jobs) may be selected side
+  by side: that is how alternatives are compared. *Together* swaps them as in R13.
+- **One summary table** under the chart, one row per selected choice and one for all together: change in net
+  worth by Dec 2036, break-even month, "better off in N of 10 futures", the goal whose chance moves most. Rows in
+  timeline order, never ranked (the twin does not recommend).
+- Money view in *Each on its own*: one column per choice (at most three), as the compare columns today.
+- Cost: one request with up to five branches (cached), as compare does today.
+
 ## 4. Work split (why not one agent per change)
 
 R3, R4, R5 and R7 touch the same two features (`explain`, `insight` + `readings`); one agent per change would edit
@@ -168,5 +250,7 @@ Defaults used for the build (change if decided otherwise): 1 sourced returns, no
 | 2026-12-04 | Started §4 before §2 steps 2–3; shell (tab bar, `hooks.views`, `scenarios()`, scenario chips, card links) built by the lead; Money, Range and path work (R1, R2, R6) done in parallel by three agents on separate files | Nicola asked to implement now with agents; the file split of §4 keeps them apart |
 | 2026-12-04 | R8 approved by Nicola and built: shared source sheet and list (`openSource`, `openSources` in `app.js`), labels tappable in the Money view, line sheet, card, ETF line, assumptions, About; views end with "N sources behind these numbers"; no backend change (registry and result checked) | Sources were in the data but two folds deep |
 | 2026-12-04 | R9 approved by Nicola and built: the survey starts with Emergency savings only, "+ Add a goal" form inside the survey, goals removable; New laptop and Travel no longer pre-set | A demo person starts with the one goal the bank profile gives; the rest is the user's |
+| 2026-12-04 | R10 and R11 approved. Side-job amount: the field starts empty until the SSEE 2024 student earnings are in the reference data (prepared in parallel, plan 02 workflow). Backend fix (job-loss risk under `keep_current`) skipped: with the new default (side job) it barely changes the result | Nicola's decisions |
 | 2026-12-04 | Open questions 1, 3, 4 built with the defaults above | No answer yet; all three are easy to change later |
 | 2026-12-04 | Built: R1 (add sheet says the year, form preset to January), R2 (moved = cumulative `balance_flow` line item; worth = investments with minus without at the same quantile, an approximation as the twin gives no paired quantiles; needed amount = buffer + monthly amount, the engine rule), R6 (no extra "By Dec 2036" line, since `plain()` and the chart readout already say it; hidden when the choice doesn't move net worth), R4 sources labelled "official figures" (a fee page is not statistics), R7 offer passed as the job's known salary, compare picks one choice at a time for drivers | What the build found; R1 to R7 otherwise as written |
+| 2026-12-04 | R10 built (`msc`, `epfl`) with one deviation: "Reduce my job to …%" does not send `change_workload`, because the twin applies it only to "employed" months and does nothing while studying (checked: identical result to "keep"). It sends `side_income_mode: fixed` with the share of the person's own `income_main` monthly mean instead. "Back to my current job" left out: no event brings the current job back after `none` or `fixed`. Semesters default to 4 (the twin's typical master length) because the typical duration is not in the API and the job month needs it | Found while verifying with Yara and Aline; a backend fix (change_workload and job return in student mode) would make both options clean |

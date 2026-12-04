@@ -1,6 +1,6 @@
 // Choice presets: friendly categories on top of the twin's event catalogue (GET /catalog/events).
 // From Daria's demo (frontend/demo2). Owned by the catalogue feature; app.js reads these objects.
-import { P, optLabel } from './app.js';
+import { P, PROF, OPTS, optLabel } from './app.js';
 
 // choices: the categories are friendly presets on top of the twin's event catalogue (GET /catalog/events)
 export const CATS=[
@@ -18,11 +18,19 @@ const semesters=a=>[{value:'',label:'Typical length'},...a.map(n=>({value:n,labe
 const HOMES=[['room_in_shared_flat','Shared flat room'],['1','1 to 1.5 rooms'],['2','2 to 2.5 rooms'],['3','3 to 3.5 rooms']];
 // "where I live now" first, then the twin's cities (catalogue.js fills the rest once the twin has answered)
 export const JOBCITY=[{value:'',label:'Where I live now'}];
+// the city of the first job after a degree: the university's city unless another is picked
+export const AFTERCITY=[{value:'',label:'University’s city'}];
+// "While studying"; catalogue.js drops "Reduce my job" for a twin without a job
+export const WHL=opt(['side','Side job'],['none','Stop working'],['reduce','Reduce my job to …%'],['keep','Keep my full income (only if you study part-time)']);
 export const FIELDS={inst:['University','institutions'],field:['Field','fields_of_study'],city:['City','cities'],occ:['Job','occupations'],
  rent:['Rent','CHF / month'],amt:['Amount','CHF / month'],once:['Amount','CHF'],dur:['Duration','months, optional'],pct:['Change','%'],
  sal:['Salary offer','CHF gross / year, optional'],wl:['Workload','%'],move:['Moving cost','CHF, optional'],
  // studies
  sem:['Duration','',semesters([2,3,4,5,6])],semd:['Duration','',semesters([6,8,10,12,14])],
+ // income while studying and the job after (bachelor, master; plan 11 R10)
+ whl:['While studying','',WHL],
+ sidea:['Side job','CHF / month'],redp:['Job kept','% of today'],
+ aft:['After the degree','',opt(['grad','A graduate job'],['none','Nothing planned yet'])],acity:['Graduate job in','',AFTERCITY],
  origin:['Fee category','',opt(['resident','Swiss or resident'],['foreign','Foreign student'])],
  house:['Housing during studies','',[{value:'',label:'Standard'},...opt(...HOMES)]],
  // buying a home
@@ -39,18 +47,42 @@ export const FIELDS={inst:['University','institutions'],field:['Field','fields_o
  style:['Investment style','',opt(['low','Safe'],['medium','Balanced'],['high','Growth'])],
  inc:['Amount','CHF'],pcat:['Spend less on','profile_categories'],
  cut:['By','',[5,10,15,20,25,30,40,50].map(n=>({value:n,label:n+'%'}))]};
+// fields that show only for one answer of another field: field → [controlling field, value]
+export const WHEN={sidea:['whl','side'],redp:['whl','reduce'],acity:['aft','grad']};
 export const SEL={inst:1,field:1,city:1,occ:1,bcity:1,pcat:1};
 // After a short sublet the next rent is unknown. Three outcomes; the weights and rents are illustrative placeholders.
 export const MKT=[{name:'Cheaper room',rent:700,p:.20},{name:'Typical room',rent:950,p:.45},{name:'Pricier room',rent:1250,p:.35}];
 export const pctTo=v=>Math.round((v/(P.rent||1800)-1)*1000)/10;   // a new rent as a % change of today's rent
 export const rc=(label,target,value,o={})=>({template:'recurring_change',params:{label,target,mode:o.mode||'amount',value,...(o.dir?{direction:o.dir}:{}),...(o.dur?{duration_months:o.dur}:{})}});
 const num=v=>v===''||v==null?undefined:+v;   // selects return text
+export const uniCity=f=>(((OPTS.institutions||[]).find(o=>o.value===f.inst)||{}).extra||{}).city_id;
+// What a bachelor or master sends: the studies (income while studying as the twin's side_income_mode) and a graduate job the month the studies end (6 months a semester).
+// "Keep my full income" is the twin's default and sends no mode; a job that would start after the horizon is left out.
+// Reducing the job: the twin's change_workload has no effect while one studies (the job counts only in "employed" months),
+// so the reduced pay is sent as the fixed income while studying: the share of the monthly income in the person's own twin.
+export const jobIncome=()=>{const c=((PROF&&PROF.categories)||[]).find(x=>x.category==='income_main'),st=PROF&&PROF.context&&PROF.context.employment&&PROF.context.employment.status;
+ return c&&c.stream&&['employed','part_time','self_employed'].includes(st)?c.stream.mean_chf:0};
+export const reduced=f=>Math.round(jobIncome()*(Math.max(10,Math.min(100,+f.redp||50)))/100);
+const studyEvs=(level,extra)=>f=>{const w=f.whl||'keep',n=num(f.sem),city=f.acity||uniCity(f);
+ const evs=[{template:'start_studies',params:{level,duration_semesters:n,...extra(f),
+  ...(w==='none'?{side_income_mode:'none'}:w==='side'?{side_income_mode:'fixed',side_income_monthly_chf:Math.max(0,+f.sidea||0)}
+   :w==='reduce'?{side_income_mode:'fixed',side_income_monthly_chf:reduced(f)}:{side_income_mode:'keep_current'})}}];
+ if(f.aft==='grad'&&n)evs.push({template:'start_job',label:'Graduate job',off:6*n,late:true,params:{occupation_id:'graduate',workload_pct:100,...(city?{city_id:city,relocate:true}:{})}});
+ return evs};
+// what must be filled in before saving (the form shows the message)
+const studyCheck=f=>{const w=f.whl||'keep';
+ if(w==='side'&&!(+f.sidea>0))return'Enter what you expect to earn a month in your side job.';
+ if(w==='reduce'&&!(+f.redp>=10&&+f.redp<=100))return'Enter the share of your job you keep, between 10 and 100%.';
+ if(w==='reduce'&&!jobIncome())return'Your twin shows no job income to reduce.';
+ if(f.aft==='grad'&&!num(f.sem))return'Choose how many semesters the degree takes, so the graduate job starts when it ends.'};
 export const TPL={
- msc:{name:'Master’s degree',ic:'study',start:20,f:{inst:'uzh',field:'business_economics',sem:'',origin:'resident',house:''},
-  note:'Standard housing: a room in a shared flat if the university is in another city, otherwise you keep your home. You keep your current income.',
-  ev:f=>[{template:'start_studies',params:{level:'master',institution_id:f.inst,field_id:f.field,duration_semesters:num(f.sem),student_origin:f.origin||'resident',housing_rooms:f.house||undefined}}]},
- epfl:{name:'Master in another city',ic:'globe',start:20,f:{inst:'epfl',field:'engineering'},note:'You move to the university’s city and rent a room in a shared flat there.',
-  ev:f=>[{template:'start_studies',params:{level:'master',institution_id:f.inst,field_id:f.field,relocate:true,housing_rooms:'room_in_shared_flat'}}]},
+ msc:{name:'Master’s degree',ic:'study',start:20,f:{inst:'uzh',field:'business_economics',sem:'4',origin:'resident',whl:'side',sidea:'',redp:50,aft:'grad',acity:'',house:''},
+  note:'Housing: a room in a shared flat if the university is in another city, otherwise you keep your home. A graduate job starts when the studies end, at typical pay for your degree; in another city, you move there.',
+  check:studyCheck,
+  ev:studyEvs('master',f=>({institution_id:f.inst,field_id:f.field,student_origin:f.origin||'resident',housing_rooms:f.house||undefined}))},
+ epfl:{name:'Master in another city',ic:'globe',start:20,f:{inst:'epfl',field:'engineering',sem:'4',whl:'side',sidea:'',redp:50,aft:'grad',acity:''},note:'You move to the university’s city and rent a room in a shared flat. A graduate job starts when the studies end, at typical pay for your degree; in another city, you move there.',
+  check:studyCheck,
+  ev:studyEvs('master',f=>({institution_id:f.inst,field_id:f.field,relocate:true,housing_rooms:'room_in_shared_flat'}))},
  phd:{name:'PhD',ic:'phd',start:20,f:{inst:'eth_zurich',field:'computer_science',semd:''},note:'The twin pays you as a doctoral researcher from the published salary scale of the university (the national research-funding scale if it has none), with a step up each year. Tuition is charged where the university publishes a doctoral fee.',
   ev:f=>[{template:'start_studies',params:{level:'phd',institution_id:f.inst,field_id:f.field,duration_semesters:num(f.semd)}}]},
  sch:{name:'Scholarship',ic:'award',start:8,f:{amt:500,dur:12},ev:f=>[rc('Scholarship','new_item',f.amt,{dir:'in',dur:f.dur})]},
