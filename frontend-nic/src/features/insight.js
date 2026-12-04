@@ -17,7 +17,7 @@ const none = '<p class="para">No answer from the twin.</p>';
 function endTable(scn, d) {
  const rows = d.branches.map((b, i) => { const s = b.summary, q = s.net_worth_end, se = s.net_worth_end_mc_se || {};
   return `<tr><td><b>${esc(scn.labels[i])}</b></td><td><b>${chf(q.p50, se.p50)}</b><span class="dl">${kf(q.p5)} to ${kf(q.p95)}</span></td></tr>` }).join('');
- const ref = scn.kind === 'choice' && scn.on ? 'your path without it' : 'your path as it is',
+ const ref = (scn.kind === 'choice' || scn.kind === 'set') && scn.on ? `your path ${scn.kind === 'set' ? 'without them' : 'without it'}` : 'your path as it is',
   be = scn.kind === 'now' ? '' : d.branches.slice(1).map((b, i) => catchUp(b, esc(scn.labels[i + 1]), ref, '')).filter(Boolean).map(t => `<p class="para">${t}</p>`).join('');
  const fig = scn.kind === 'now' ? '' : `<div class="legend"><span><i style="border-color:#9b9b9b;border-top-style:dashed"></i>${esc(scn.labels[0])}</span>${scn.labels.slice(1).map((l, i) => `<span><i style="border-color:${i ? '#E60000' : '#111'}"></i>${esc(l)}</span>`).join('')}<span><i class="bd"></i>90% of futures</span></div>
   <div class="fig"><svg id="rgc" viewBox="0 0 330 150"></svg></div><div class="readout" id="rgr"></div>`;
@@ -30,7 +30,7 @@ function drawRange(el, scn, d) {
  if (q.some(x => !x)) { svg.closest('.fig').remove(); return }
  const flat = x => ({ q10: x.q50, q25: x.q50, q50: x.q50, q75: x.q50, q90: x.q50 }),
   ser = [{ q: flat(q[0].nw), col: '#9b9b9b', dash: '4 3', name: scn.labels[0], thin: true }, ...q.slice(1).map((x, i) => ({ q: x.nw, col: i ? '#E60000' : '#111', name: scn.labels[i + 1] }))],
-  marks = scn.kind === 'choice' ? [{ m: scn.c.start, label: 'Starts', s: 1, col: '#111' }] : [];
+  marks = scn.kind === 'choice' ? [{ m: scn.c.start, label: 'Starts', s: 1, col: '#111' }] : scn.kind === 'set' ? scn.cs.map((c, i) => ({ m: c.start, label: c.title.length > 18 ? c.title.slice(0, 17) + '…' : c.title, col: '#111', row: i % 3 })) : [];
  chart(svg, ser, [], { band: true, ro: el.querySelector('#rgr'), roStart: N - 1, last: N - 1, marks }) }
 
 /* ---------- what drives the spread ---------- */

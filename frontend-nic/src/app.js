@@ -712,23 +712,70 @@ function openAbout(){const cf=META.confidence||(PROF&&PROF.confidence),h=PROF&&P
 // and the disclaimer, and calls render again whenever the path or the chosen scenario changes.
 // scn = {id, name, kind:'now'|'choice'|'compare', lists, labels, c?, on?}: lists are event lists for runDetailed
 // (the first one is the comparison), labels name them for the user, in the same order.
-let curView='path',curScn='now';
+let curView='path',curScn='sel';
+// the old list of single scenarios (debugging, and "Compare two" from the compare sheet)
 function scenarios(){const now=baseEvs(),L=[{id:'now',name:'Your path now',kind:'now',lists:[now],labels:['Your path now']}];
  choices.forEach(c=>{const on=committed[slot(c)]===c.id;
   L.push({id:c.id,name:c.title,kind:'choice',c,on,lists:[baseEvs(slot(c)),evsWith(c)],labels:on?['Without it',`With ${c.title}`]:['Your path now',`With ${c.title}`]})});
  if(compare&&V.c){const[a,b]=V.c;L.push({id:'cmp',name:'Compare two',kind:'compare',ca:a.c,cb:b.c,lists:[now,evsWith(a.c),evsWith(b.c)],labels:['Your path now',a.c.title,b.c.title]})}
  return L}
-function openView(name,scnId){if(scnId)curScn=scnId;curView=name;renderView()}
+// plan 11 R13: the views look at a set of choices together. sel: the chosen ids; null = the choices on the path
+// (follows the path until the user picks). "Without them" = the path without the chosen ones; "With them" = the
+// same plus all chosen ones, in one run of the twin; a chosen choice takes the place of the one in its slot.
+let sel=null,selNote='';
+const onPath=()=>choices.filter(c=>committed[slot(c)]===c.id);
+const stacks=c=>slot(c)!==c.cat;
+function selIds(){const s=sel||new Set(onPath().map(c=>c.id));return new Set([...s].filter(id=>C(id)))}
+function selScenario(){const S_=selIds(),cs=choices.filter(c=>S_.has(c.id)).sort((a,b)=>a.start-b.start);
+ if(!cs.length)return{id:'now',name:'Your path now',kind:'now',lists:[baseEvs()],labels:['Your path now'],cs:[]};
+ const taken=new Set(cs.map(slot)),keep=onPath().filter(c=>!S_.has(c.id)),
+  wo=keep.flatMap(c=>evOf(c)),wi=[...keep.filter(c=>!taken.has(slot(c))).flatMap(c=>evOf(c)),...cs.flatMap(c=>evOf(c))],
+  one=cs.length===1?cs[0]:null,on=cs.every(c=>committed[slot(c)]===c.id);
+ return{id:'sel:'+cs.map(c=>c.id).join(','),name:one?one.title:cs.map(c=>c.title).join(' + '),kind:one?'choice':'set',c:one||undefined,cs,on,
+  lists:[wo,wi],labels:[keep.length?(one?'Without it':'Without them'):'You as today',one?`With ${one.title}`:'With them']}}
+function openView(name,scnId){
+ if(scnId==='cmp')curScn='cmp';
+ else if(scnId==='now'){curScn='sel';sel=new Set()}
+ else if(scnId&&C(scnId)){curScn='sel';sel=new Set([scnId])}
+ else if(scnId==null&&curScn!=='cmp')curScn='sel';
+ selNote='';curView=name;renderView()}
+function toggleSel(id){const c=C(id),S_=selIds();curScn='sel';selNote='';
+ if(S_.has(id))S_.delete(id);
+ else{if(!stacks(c))[...S_].forEach(x=>{const o=C(x);if(o&&slot(o)===slot(c)){S_.delete(x);selNote=`${c.title} takes the place of ${o.title}: one ${CATS.find(k=>k.id===c.cat)?.name.toLowerCase()||c.cat} choice at a time.`}});S_.add(id)}
+ sel=S_;renderView()}
+// the shaded months of a choice's studies, from its own events
+const studySpans=c=>evOf(c).filter(e=>e.template==='start_studies').map(e=>{const sem=+(e.params.duration_semesters||0);return sem?{from:e.start,to:e.start+6*sem,label:'studying'}:null}).filter(Boolean);
+// with them minus without them, each chosen choice on the timeline (plan 11 R13)
+function drawSelChart(box,scn,d,onPick){
+ const[a,b]=d.branches.map(x=>x&&mapBranch(x,d.res));if(!box.isConnected||!a||!b||a.blank||b.blank){box.innerHTML='';return}
+ const diff=b.nw.q50.map((v,m)=>v-a.nw.q50[m]),sg=v=>(v<-.5?'−':'+')+fmt(Math.abs(v));
+ const be=((d.branches[1].summary||{}).break_even||{}).month,first=Math.min(...scn.cs.map(c=>c.start)),bm=be&&mOf(be)>first?mOf(be):null;
+ const p=((d.branches[1].summary||{}).delta_vs_reference||{}).p_better_than_reference,n=p==null?null:Math.round(p*10);
+ const short=t=>t.length>18?t.slice(0,17)+'…':t,marks=scn.cs.map((c,i)=>({m:c.start,label:short(c.title),col:'#111',row:i%3,s:0}));
+ if(bm!=null)marks.push({m:bm,label:'Break-even',col:'#E60000',pos:'bottom'});
+ box.innerHTML=`<div class="legend"><span><i style="border-color:#111"></i>Net worth ${esc0(lc1(scn.labels[1]))} minus ${esc0(lc1(scn.labels[0]))}, typical case</span></div>
+  <div class="fig"><svg id="vsc" viewBox="0 0 330 160"></svg></div><div class="readout" id="vsr"></div>
+  ${n==null?'':`<p class="note">Better off by ${lab(N-1)} in ${n<=0?'fewer than 1':n>=10?'more than 9':n} of 10 futures.${onPick?' Tap the chart to see that year below.':''}</p>`}`;
+ chart($('vsc'),[{q:{q50:diff},col:'#111',name:'Difference'}],[],{diff:true,ro:$('vsr'),roStart:N-1,last:N-1,marks,spans:scn.cs.flatMap(studySpans),onPick,
+  roText:m=>`<b>${lab(m)}</b>: <span style="color:${diff[m]<-.5?'#E60000':'#111'}">${sg(diff[m])}</span>`})}
+const lc1=t=>t.charAt(0).toLowerCase()+t.slice(1);
+const esc0=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function renderView(){const v=$('view');
  $('tabs').querySelectorAll('button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===curView?'page':'false'));
  if(curView==='path'){v.hidden=true;return}
- const L=scenarios();if(!L.some(s=>s.id===curScn))curScn='now';const scn=L.find(s=>s.id===curScn),def=hooks.views[curView];
+ const cmp=curScn==='cmp'?scenarios().find(s=>s.id==='cmp'):null;if(!cmp)curScn='sel';
+ const scn=cmp||selScenario(),S_=selIds(),def=hooks.views[curView],list=[...choices].sort((a,b)=>a.start-b.start);
  v.hidden=false;v.scrollTop=0;
  v.innerHTML=`<h2>${def?def.title:curView}</h2>${def&&def.lead?`<p class="lead">${def.lead}</p>`:''}
- <div class="vchips" aria-label="Which path">${L.map(s=>`<button data-s="${s.id}" class="${s.id===curScn?'on':''}" title="${s.name}">${s.name}<small>${s.kind==='now'?'as it is today':s.kind==='compare'?'side by side':s.on?'on your path':'not on your path'}</small></button>`).join('')}</div>
+ ${list.length?`<p class="note vpick">${cmp?'Comparing two choices from your path. Tap a choice to look at choices together instead.':'Pick the choices to look at together.'}</p>
+ <div class="vchips" aria-label="Choices to look at">${cmp?`<button class="on" data-cx="1">Compare two<small>${esc0(cmp.ca.title)} · ${esc0(cmp.cb.title)}</small></button>`:''}${list.map(c=>`<button data-t="${c.id}" class="${!cmp&&S_.has(c.id)?'on':''}" aria-pressed="${!cmp&&S_.has(c.id)}" title="${esc0(c.title)}">${esc0(c.title)}<small>${lab(c.start)}${committed[slot(c)]===c.id?' · on your path':''}</small></button>`).join('')}</div>
+ ${selNote?`<p class="note">${esc0(selNote)}</p>`:''}`:'<p class="note">Add choices to your path to look at them here; for now this is your path as it is.</p>'}
+ ${!cmp&&scn.kind!=='now'?'<div id="vchart"><p class="para">'+WAIT+'</p></div>':''}
  <div id="vbody">${def?'':'<p class="para">This view isn’t ready yet.</p>'}</div><div id="vsrc"></div><p class="note">${META.disclaimer}</p>`;
- v.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{curScn=b.dataset.s;renderView()});
+ v.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>toggleSel(b.dataset.t));
+ const cx=v.querySelector('[data-cx]');if(cx)cx.onclick=()=>{curScn='sel';renderView()};
  if(def)def.render($('vbody'),scn);
+ const vc=$('vchart');if(vc)runDetailed(scn.lists).then(d=>drawSelChart(vc,scn,d,def&&def.year?m=>def.year(ym(m).slice(0,4)):null),()=>{if(vc.isConnected)vc.innerHTML=''});
  // the sources behind this view's numbers (the same cached answer the view uses)
  const vs=$('vsrc');if(def)runDetailed(scn.lists).then(r=>{const ids=[...new Set((r.res.sources||[]).map(s=>s.source_id))];if(!vs.isConnected||!ids.length)return;
   vs.innerHTML=`<button class="opt"><b>${ids.length} sources behind these numbers</b><span>›</span><small>Official statistics, laws and publications. Each one opens its document.</small></button>`;
@@ -747,6 +794,8 @@ function chart(svg,series,gs,opt={}){const W=330,H=+svg.getAttribute('viewBox').
  let h='';const step=[500,1000,2000,5000,10000,20000,50000,100000,200000].find(s=>(hi-lo)/s<=6)||500000;
  for(let v=Math.ceil(lo/step)*step;v<=hi;v+=step)h+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="${v===0?'#111':'#e0e0e0'}" stroke-width="${v===0?.8:1}"/><text x="${pl-5}" y="${Y(v)+4}" font-size="10" text-anchor="end" fill="#6b6b6b">${v===0?'0':kf(v)}</text>`;
  for(let m=0;m<=last;m+=last>60?24:12)h+=`<text x="${X(m)}" y="${H-6}" font-size="10" text-anchor="middle" fill="#6b6b6b">${2027+m/12}</text>`;
+ // optional shaded periods: {from, to, label} (e.g. the months of studying)
+ (opt.spans||[]).forEach(p=>{const a=X(Math.max(0,p.from)),b=X(Math.min(last,p.to));if(b>a)h+=`<rect x="${a}" y="${pt}" width="${b-a}" height="${ih}" fill="#f1f1f1"/>${p.label?`<text x="${(a+b)/2}" y="${H-pb-4}" font-size="9" text-anchor="middle" fill="#6b6b6b">${p.label}</text>`:''}`});
  if(opt.band)series.filter(s=>!s.thin).forEach(s=>{let d='';for(let m=0;m<=last;m++)d+=(m?'L':'M')+X(m).toFixed(1)+' '+Y(s.q.q90[m]).toFixed(1);for(let m=last;m>=0;m--)d+='L'+X(m).toFixed(1)+' '+Y(s.q.q10[m]).toFixed(1);
   h+=`<path d="${d}Z" fill="${s.col==='#E60000'?'rgba(230,0,0,.10)':'rgba(17,17,17,.09)'}" stroke="none"/>`});
  // opt.diff: a difference around the zero line, the area and the line in ink above zero and in red below
@@ -756,7 +805,7 @@ function chart(svg,series,gs,opt={}){const W=330,H=+svg.getAttribute('viewBox').
  else series.forEach(s=>{let d='';for(let m=0;m<=last;m++)d+=(m?'L':'M')+X(m).toFixed(1)+' '+Y(s.q.q50[m]).toFixed(1);
   h+=`<path ${s.dash?'':'class="ink" pathLength="1"'} d="${d}" fill="none" stroke="${s.col}" stroke-width="${s.thin?1.2:2}" ${s.dash?`stroke-dasharray="${s.dash}"`:''} stroke-linejoin="round"/>`});
  // optional vertical markers: {m: month, label, col?, s?: series index for a dot on its line, pos?: 'bottom'}
- (opt.marks||[]).forEach(k=>{const m=Math.max(0,Math.min(last,k.m)),x=X(m),col=k.col||'#111',right=x>W-pr-84,y=k.pos==='bottom'?H-pb-6:pt+9;
+ (opt.marks||[]).forEach(k=>{const m=Math.max(0,Math.min(last,k.m)),x=X(m),col=k.col||'#111',right=x>W-pr-84,y=(k.pos==='bottom'?H-pb-6:pt+9)+(k.row||0)*12*(k.pos==='bottom'?-1:1);
   h+=`<line x1="${x}" x2="${x}" y1="${pt}" y2="${H-pb}" stroke="${col}" stroke-width="1" stroke-dasharray="${k.dash||'2 3'}"/>`;
   if(k.s!=null&&series[k.s])h+=`<circle cx="${x}" cy="${Y(series[k.s].q.q50[m])}" r="3.2" fill="#fff" stroke="${col}" stroke-width="1.5"/>`;
   h+=`<text x="${x+(right?-4:4)}" y="${y}" font-size="10" font-weight="600" text-anchor="${right?'end':'start'}" fill="${col}" style="paint-order:stroke;stroke:#fff;stroke-width:3px">${k.label}</text>`});
@@ -771,6 +820,7 @@ function chart(svg,series,gs,opt={}){const W=330,H=+svg.getAttribute('viewBox').
    opt.ro.innerHTML=opt.roText?opt.roText(m):`<b>${lab(m)}</b> · `+series.map(s=>`<span style="color:${s.col}">${s.name} ${fmt(s.q.q50[m])}</span>`).join(' · ')};
   hov.onpointermove=e=>{const r=svg.getBoundingClientRect(),xx=(e.clientX-r.left)*W/r.width;show(Math.max(0,Math.min(last,Math.round((xx-pl)/iw*last))))};
   hov.onpointerleave=()=>{cl.setAttribute('visibility','hidden');if(opt.roEnd)opt.ro.innerHTML=opt.roEnd};
+  if(opt.onPick)hov.onclick=e=>{const r=svg.getBoundingClientRect(),xx=(e.clientX-r.left)*W/r.width;opt.onPick(Math.max(0,Math.min(last,Math.round((xx-pl)/iw*last))))};
   if(opt.roStart!=null){show(opt.roStart);cl.setAttribute('visibility','hidden');opt.roEnd=opt.ro.innerHTML}}}
 
 /* ================= survey: three short steps; the money part comes from the bank data ================= */

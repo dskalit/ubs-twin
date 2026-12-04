@@ -136,7 +136,7 @@ async function render(el,scn){
  const brs=r.branches,ok=brs.every(b=>b&&b.expected_path&&b.expected_path.months&&b.expected_path.months.length);
  if(!ok){el.innerHTML='<p class="para">The twin gave no monthly budget for this one.</p>';return}
  const labels=scn.labels,srcs=srcMap(r.res),yrs=[...new Set(brs[0].expected_path.months.map(m=>m.slice(0,4)))];
- const starts=[scn.c,scn.ca,scn.cb].filter(Boolean).map(c=>c.start),first=starts.length?ym(Math.min(N-1,Math.min(...starts)+12)).slice(0,4):'2027';
+ const starts=[...(scn.cs||[]),scn.ca,scn.cb].filter(Boolean).map(c=>c.start),first=starts.length?ym(Math.min(N-1,Math.min(...starts)+12)).slice(0,4):'2027';
  let y=yearFor.get(scn.id);if(!yrs.includes(y))y=yrs.includes(first)?first:yrs[0];
  el.innerHTML=`<h4>Pick a year</h4><div class="chips ex-years">${yrs.map(v=>`<button data-y="${v}" class="${v===y?'on':''}">${v}</button>`).join('')}</div>
  <div id="exBody"><p class="para">${WAIT}</p></div><div id="exAssB"></div>`;
@@ -153,8 +153,11 @@ async function render(el,scn){
   wireSrc(body)};
  paint(y);
  el.querySelectorAll('[data-y]').forEach(b=>b.onclick=()=>{el.querySelectorAll('[data-y]').forEach(x=>x.classList.toggle('on',x===b));paint(b.dataset.y)});
+ // a year picked on the view's chart (plan 11 R13)
+ pickYear=v=>{if(!el.isConnected||!yrs.includes(v))return;el.querySelectorAll('[data-y]').forEach(x=>x.classList.toggle('on',x.dataset.y===v));paint(v);el.querySelector('.ex-years').scrollIntoView({block:'start',behavior:'smooth'})};
  assInto(el.querySelector('#exAssB'),r.res,'Assumptions behind these numbers')}
-hooks.views.money={title:'Where the money goes',lead:'A typical month in the year you pick, and where each number comes from.',render};
+let pickYear=()=>{};
+hooks.views.money={title:'Where the money goes',lead:'A typical month in the year you pick, and where each number comes from.',render,year:v=>pickYear(v)};
 
 /* ---------- one line: what it is, the formula, the inputs, the sources ---------- */
 function inputsHTML(inp,srcs){return `<table class="sb ex-in"><tr><th>Input</th><th>Value</th></tr>${inp.map(i=>

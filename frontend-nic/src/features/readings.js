@@ -51,8 +51,8 @@ export function bindFolds(el) {
  el.querySelectorAll('.rd-fold').forEach(b => b.onclick = () => { const d = b.nextElementSibling; d.hidden = !d.hidden; b.querySelector('span').textContent = d.hidden ? 'Show' : 'Hide' }) }
 
 // the names that stand for the twin's 'Scenario k' in its own sentences
-const pairsOf = scn => { const L = labelsOf(scn.lists), ref = scn.kind === 'choice' && scn.on ? 'your path without it' : 'your path as it is';
- return scn.kind === 'choice' ? [[L[0], ref], [L[1], `<b>${esc(scn.c.title)}</b>`]]
+const pairsOf = scn => { const one = scn.kind === 'choice' || scn.kind === 'set', L = labelsOf(scn.lists), ref = one && scn.on ? 'your path without ' + (scn.kind === 'set' ? 'them' : 'it') : 'your path as it is';
+ return one ? [[L[0], ref], [L[1], `<b>${esc(scn.c ? scn.c.title : scn.name)}</b>`]]
   : scn.kind === 'compare' ? [[L[0], ref], [L[1], `<b>${esc(scn.ca.title)}</b>`], [L[2], `<b>${esc(scn.cb.title)}</b>`]] : [] };
 
 // a typical future at the date of a goal, on one path: how far it is from the target, and when it gets there
@@ -75,7 +75,7 @@ export function goalsSection(scn, d, d2) {
   return head + goals.map(row).join('') + fold('Goal by goal', goals.map(more).join('') + '<p class="note">Chances are shares of 1,000 simulated futures. The typical future is the median.</p>') }
 
  const pairs = pairsOf(scn);
- if (scn.kind === 'choice') {
+ if (scn.kind === 'choice' || scn.kind === 'set') {
   const from = br[0], to = br[1], t = to.text || {}, cl = t.conflict_lines || [];
   if (!to.summary.delta_vs_reference) return `${head}<p class="para">No answer from the twin.</p>`;
   const { rows, quiet } = clearRows(to, cl),

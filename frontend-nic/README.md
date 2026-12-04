@@ -39,7 +39,7 @@ Plans: [plans/08-frontend-nic.md](../plans/08-frontend-nic.md), round 2 [plans/1
 | `hooks.about[]` | `(el)` | "About these numbers" |
 | `hooks.box[]` | `(button, item)` | each box beside the road (`item.kind`: past, habit, choice, goal, cmp; `item.id`) |
 | `hooks.beforeStart` | `async ()` | before the twin boots |
-| `hooks.views.<name>` | `{title, lead, render(el, scn)}` | a tab (`money`, `range`); `scn` = `{id, name, kind, lists, labels, c?}` from `scenarios()`; `render` is not awaited, so check `el.isConnected` after each await |
+| `hooks.views.<name>` | `{title, lead, render(el, scn), year?(y)}` | a tab (`money`, `range`); `scn` = `{id, name, kind: 'now'\|'choice'\|'set'\|'compare', lists, labels, c?, cs?, ca?, cb?}`: the choices the user picked at the top (plan 11 R13), `lists[0]` without them, `lists[1]` with them; `render` is not awaited, so check `el.isConnected` after each await; `year(y)` is called when a year is tapped on the view's chart |
 
 `runDetailed(list)` asks the twin for full answers (expected path with line items, uncertainty breakdown,
 value of information; with two or more lists also a comparison with the first one, or with `{compareTo: i}`)
