@@ -62,7 +62,7 @@ function provShort(p){p=String(p||'');
  if(abbr)return abbr;
  const first=p.split(/[ ,;(]/)[0];if(/^[A-Z]{2,6}$/.test(first))return first;
  return p.replace(/\(.*?\)/g,'').replace(/^Swiss /,'').trim().split(/\s+/).slice(0,2).join(' ')}
-const TOPIC=[[/student/i,'student survey'],[/höchstzinssatz|konsumkredit/i,'interest cap'],[/merkblatt|beitr/i,'contributions'],[/umzug|nebenkosten|moving/i,'moving costs'],[/tuition|\bfees?\b|gebühr|taxes univ|contributions|registration|\bkosten\b|\bcoût\b/i,'fees'],
+const TOPIC=[[/graduat/i,'graduate salaries'],[/doctoral|snsf/i,'doctoral salaries'],[/student/i,'student survey'],[/höchstzinssatz|konsumkredit/i,'interest cap'],[/merkblatt|beitr/i,'contributions'],[/umzug|nebenkosten|moving/i,'moving costs'],[/tuition|\bfees?\b|gebühr|taxes univ|contributions|registration|\bkosten\b|\bcoût\b/i,'fees'],
  [/consumer price|\bLIK\b/i,'price index'],[/wage index/i,'wage index'],[/mortgage/i,'mortgage rates'],[/premium|prämie/i,'premiums'],
  [/\brents?\b|mietpreise/i,'rents'],[/salar|wage|earning|lohn|gehalt/i,'wages'],[/shares|equities/i,'returns'],
  [/savings deposit|interest rate|exchange rate|\brates?\b/i,'rates'],[/unemploy|arbeitslos/i,'unemployment'],
@@ -81,7 +81,10 @@ const shortOf=d=>d?[provShort(d.provider),topicOf(d.dataset_title),yearOf(d)].fi
 const GROW=/^(long-run|savings deposit rate)/i;   // growth and rate assumptions come second, the line's own figure first
 const OR={profile:'from your transactions',user:'your input',reference:'official figures',rule:'law or rule',config:'model setting'};
 function mainOf(inputs){
- const prim=inputs.filter(i=>!GROW.test(i.name)),sp=prim.find(i=>i.source_id);
+ const prim=inputs.filter(i=>!GROW.test(i.name)),own=prim.find(i=>i.origin==='profile'&&/^CHF/.test(i.unit||''));
+ // a line built on the person's own figures (salary, rent, habits) is "from your transactions"; the risks and growth on top are in its sheet
+ if(own)return{id:null,note:null,origin:'profile',quality:own.quality};
+ const sp=prim.find(i=>i.source_id);
  const pick=sp||['profile','user','rule','reference','config'].map(o=>prim.find(i=>i.origin===o)).find(Boolean)||prim[0]||inputs[0]||{};
  return{id:sp&&sp.source_id,note:sp&&sp.source_note,origin:pick.origin,quality:pick.quality}}
 function originWords(m){return m.origin==='reference'&&m.quality==='estimate'?'published estimate':OR[m.origin]||''}
@@ -181,19 +184,22 @@ function lineSheet(ctx,y,k){const its=ctx.brs.map(b=>itemsOf(b).get(k)),it=its.f
  <div class="btns" style="margin-top:14px"><button class="btn" id="exBack">Back to the budget</button></div>`,()=>{
   wireMore($('sheet'));wireSrc($('sheet'),()=>lineSheet(ctx,y,k));$('exBack').onclick=closeSheet})}
 
-/* ---------- the choice card: one line, the sources of the choice's main costs (your choice's own cost first, at most two) ---------- */
+/* ---------- the choice card: one line, where the choice's costs and its pay come from (plan 11 R4) ---------- */
+// costs: your choice's own cost first, then the costs that change most (at most two); pay: income lines the choice adds
 hooks.choice.push(async(el,c,{without,with:w})=>{
  let r;try{r=track(await runDetailed([without,w]))}catch(e){return}
  if(!here(el))return;
  const [wo,wi]=r.branches;if(!wi||!wi.expected_path)return;
- const B=itemsOf(wo),tot=x=>x?x.values.reduce((s,v)=>s+v,0):0;
- const ids=[];[...itemsOf(wi).entries()].filter(([,a])=>a.direction==='out')
+ const B=itemsOf(wo),tot=x=>x?x.values.reduce((s,v)=>s+v,0):0,main=a=>mainOf((a.segments||[]).flatMap(s=>s.inputs||[]));
+ const pick=(filter,max)=>{const out=[];[...itemsOf(wi).entries()].filter(([k,a])=>filter(a,k))
   .map(([k,a])=>({a,d:Math.abs(tot(a)-tot(B.get(k)))})).filter(x=>x.d>=500).sort((p,q)=>(q.a.class==='decision_cost')-(p.a.class==='decision_cost')||q.d-p.d)
-  .forEach(({a})=>{const m=mainOf((a.segments||[]).flatMap(s=>s.inputs||[]));if(m.id&&!ids.some(x=>x.id===m.id))ids.push(m)});
- if(!ids.length)return;
- const top=ids.slice(0,2),ds=await Promise.all(top.map(m=>getSrc(m.id)));if(!here(el))return;
- const seen=new Set(),L=top.map((m,i)=>({m,t:shortOf(ds[i])})).filter(x=>x.t&&!seen.has(x.t)&&seen.add(x.t));
- if(L.length){el.innerHTML=`<p class="note">Costs from: ${L.map(x=>srcLink(x.m.id,x.t,x.m.note)).join(' · ')}</p>`;wireSrc(el,()=>openChoice(c.id))}});
+  .forEach(({a})=>{const m=main(a);if(m.id&&!out.some(x=>x.id===m.id))out.push(m)});return out.slice(0,max)};
+ const costs=pick(a=>a.direction==='out',2),pay=pick((a,k)=>a.class==='income'&&!B.has(k),1);
+ if(!costs.length&&!pay.length)return;
+ const all=[...costs,...pay],ds=await Promise.all(all.map(m=>getSrc(m.id)));if(!here(el))return;
+ const lab_=(L,i0)=>{const seen=new Set();return L.map((m,i)=>({m,t:shortOf(ds[i0+i])})).filter(x=>x.t&&!seen.has(x.t)&&seen.add(x.t)).map(x=>srcLink(x.m.id,x.t,x.m.note)).join(' · ')};
+ const a=lab_(costs,0),b=lab_(pay,costs.length);
+ el.innerHTML=`<p class="note">${a?`Costs from: ${a}`:''}${a&&b?'<br>':''}${b?`Pay from: ${b}`:''}</p>`;wireSrc(el,()=>openChoice(c.id))});
 
 /* ---------- assumptions: in the Money view and in "About these numbers" ---------- */
 const GROUPS=[['Your inputs',a=>a.origin==='user'||a.origin==='profile'],['Reference data',a=>a.origin==='reference'||a.origin==='rule'],['Model defaults',()=>true]];
