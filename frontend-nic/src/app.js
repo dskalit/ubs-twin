@@ -748,8 +748,11 @@ function openView(name,scnId){
 function toggleSel(id){const c=C(id),S_=selIds();curScn='sel';selNote='';
  if(S_.has(id))S_.delete(id);
  else if(selMode==='each'){if(S_.size>=3){selNote='At most three choices side by side. Take one off first.';sel=S_;return renderView()}S_.add(id)}
- else{if(!stacks(c))[...S_].forEach(x=>{const o=C(x);if(o&&slot(o)===slot(c)){S_.delete(x);selNote=`${c.title} takes the place of ${o.title}: one ${CATS.find(k=>k.id===c.cat)?.name.toLowerCase()||c.cat} choice at a time.`}});S_.add(id)}
+ else{const alt=stacks(c)?null:[...S_].map(C).find(o=>o&&slot(o)===slot(c));
+  if(alt&&S_.size<3){selMode='each';S_.add(id);selNote=`${c.title} and ${alt.title} can’t both be on your path, so they are shown side by side, each against ${lc1(selScenarioBase())}.`}
+  else{if(alt){S_.delete(alt.id);selNote=`${c.title} takes the place of ${alt.title}: one ${CATS.find(k=>k.id===c.cat)?.name.toLowerCase()||c.cat} choice at a time.`}S_.add(id)}}
  sel=S_;renderView()}
+const selScenarioBase=()=>onPath().some(c=>!selIds().has(c.id))?'Your path without them':'You as today';
 function setMode(m){selMode=m;selNote='';
  if(m==='together'){const S_=selIds(),seen=new Map();choices.filter(c=>S_.has(c.id)).sort((a,b)=>a.start-b.start).forEach(c=>{if(stacks(c))return;const k=slot(c);
   if(seen.has(k)){S_.delete(c.id);selNote=`${c.title} and ${seen.get(k).title} can’t both be on your path, so together shows ${seen.get(k).title}.`}else seen.set(k,c)});sel=S_}
@@ -759,25 +762,26 @@ const LINE=[{col:'#111'},{col:'#E60000'},{col:'#9b9b9b'}];   // each choice's li
 // each choice against the same "without", the combined line thin, and one row per choice in a table (R13b)
 function drawEachChart(box,scn,d,onPick){const B=d.branches.map(x=>x&&mapBranch(x,d.res));if(!box.isConnected||B.some(x=>!x||x.blank)){box.innerHTML='';return}
  const base=B[0].nw.q50,k=scn.cs.length,diffOf=b=>b.nw.q50.map((v,m)=>v-base[m]),sg=v=>(v<-.5?'−':'+')+fmt(Math.abs(v));
- const ser=scn.cs.map((c,i)=>({q:{q50:diffOf(B[i+1])},col:LINE[i].col,name:c.title}));
+ const ser=[{q:{q50:base.map(()=>0)},col:'#9b9b9b',dash:'4 3',thin:true,name:scn.labels[0],base:true},...scn.cs.map((c,i)=>({q:{q50:diffOf(B[i+1])},col:LINE[i].col,name:c.title}))];
  if(scn.all)ser.push({q:{q50:diffOf(B[k+1])},col:'#111',dash:'4 3',thin:true,name:'All together'});
- const marks=scn.cs.map((c,i)=>({m:c.start,label:c.title.length>18?c.title.slice(0,17)+'…':c.title,col:LINE[i].col,row:i,s:i}));
+ const marks=scn.cs.map((c,i)=>({m:c.start,label:c.title.length>18?c.title.slice(0,17)+'…':c.title,col:LINE[i].col,row:i,s:i+1}));
  // one row per choice and one for all together, from the twin's paired comparison with "without"
  const goalName=id=>((d.branches[0].summary.goals||[]).find(g=>g.goal_id===id)||{}).name||'a goal';
  const row=(name,col,br,start)=>{const s=br.summary,dv=s.delta_vs_reference||{},be=(s.break_even||{}).month,p=dv.p_better_than_reference,
    gd=(dv.goal_probability_differences||[]).filter(x=>Math.abs(x.difference)>=2*(x.mc_standard_error||0)&&Math.abs(x.difference)>=.005).sort((a,b)=>Math.abs(b.difference)-Math.abs(a.difference))[0],
    bet=be==null?(dv.net_worth_end_median_difference<0?'not by '+lab(N-1):'–'):mOf(be)<=start+1?'no dip':lab(mOf(be)),
    n=p==null?'–':(x=>x<=0?'<1':x>=10?'>9':x)(Math.round(p*10));
-  return `<tr><td><b style="color:${col}">${esc0(name)}</b>${gd?`<span class="dl">${esc0(goalName(gd.goal_id))} ${gd.difference>0?'+':'−'}${Math.round(Math.abs(gd.difference)*100)} pts</span>`:''}</td><td style="color:${dv.net_worth_end_median_difference<0?'#E60000':'#111'}">${dv.net_worth_end_median_difference==null?'–':sg(dv.net_worth_end_median_difference)}</td><td>${bet}</td><td>${n}/10</td></tr>`};
- const rows=scn.cs.map((c,i)=>row(c.title,LINE[i].col,d.branches[i+1],c.start)).join('')+(scn.all?row('All together','#111',d.branches[k+1],Math.min(...scn.cs.map(c=>c.start))):'');
+  return `<tr><td><b style="color:${col}">${esc0(name)}</b>${gd?`<span class="dl">${esc0(goalName(gd.goal_id))} ${gd.difference>0?'+':'−'}${Math.round(Math.abs(gd.difference)*100)} pts</span>`:''}</td><td><b>${fmt(s.net_worth_end.p50)}</b><span class="dl" style="color:${dv.net_worth_end_median_difference<0?'#E60000':'#6b6b6b'}">${dv.net_worth_end_median_difference==null?'':sg(dv.net_worth_end_median_difference)}</span></td><td>${bet}</td><td>${n}/10</td></tr>`};
+ const s0=d.branches[0].summary,g0=(s0.goals||[])[0];
+ const rows=`<tr class="vbase"><td><b>${esc0(scn.labels[0])}</b>${g0?`<span class="dl">${esc0(g0.name)} ${pc(g0.probability)}</span>`:''}</td><td><b>${fmt(s0.net_worth_end.p50)}</b><span class="dl">the comparison</span></td><td>–</td><td>–</td></tr>`+scn.cs.map((c,i)=>row(c.title,LINE[i].col,d.branches[i+1],c.start)).join('')+(scn.all?row('All together','#111',d.branches[k+1],Math.min(...scn.cs.map(c=>c.start))):'');
  box.innerHTML=`<div class="legend">${ser.map(x=>`<span><i style="border-color:${x.col}${x.dash?';border-top-style:dashed':''}"></i>${esc0(x.name)}</span>`).join('')}</div>
-  <p class="note" style="margin:2px 0 4px">Net worth with each one minus ${esc0(lc1(scn.labels[0]))}, typical case.</p>
+  <p class="note" style="margin:2px 0 4px">Each line: net worth with that choice minus ${esc0(lc1(scn.labels[0]))} (the dashed zero line), typical case.</p>
   <div class="fig"><svg id="vsc" viewBox="0 0 330 170"></svg></div><div class="readout" id="vsr"></div>
-  <table class="sb vsum"><tr><th></th><th>By ${lab(N-1)}</th><th>Break-even</th><th>Better off</th></tr>${rows}</table>
-  ${scn.clash?`<p class="note">${esc0(scn.cs.filter(c=>scn.cs.some(o=>o!==c&&slot(o)===slot(c))).map(c=>c.title).join(' and '))} can’t both be on your path, so there is no “all together” line.</p>`:''}
+  <table class="sb vsum"><tr><th></th><th>Net worth ${lab(N-1)}</th><th>Break-even</th><th>Better off</th></tr>${rows}</table>
+  ${scn.clash&&!selNote?`<p class="note">${esc0(scn.cs.filter(c=>scn.cs.some(o=>o!==c&&slot(o)===slot(c))).map(c=>c.title).join(' and '))} can’t both be on your path, so there is no “all together” line.</p>`:''}
   <p class="note">Better off: in how many of 10 simulated futures. The twin compares, it does not rank.${onPick?' Tap the chart to see that year below.':''}</p>`;
  chart($('vsc'),ser,[],{last:N-1,ro:$('vsr'),roStart:N-1,marks,spans:scn.cs.flatMap(studySpans),onPick,
-  roText:m=>`<b>${lab(m)}</b> · `+ser.map(x=>`<span style="color:${x.col}">${esc0(x.name)} ${sg(x.q.q50[m])}</span>`).join(' · ')})}
+  roText:m=>`<b>${lab(m)}</b> · `+ser.map(x=>`<span style="color:${x.base?'#6b6b6b':x.col}">${esc0(x.name)} ${x.base?fmt(base[m]):sg(x.q.q50[m])}</span>`).join(' · ')})}
 // the shaded months of a choice's studies, from its own events
 const studySpans=c=>evOf(c).filter(e=>e.template==='start_studies').map(e=>{const sem=+(e.params.duration_semesters||0);return sem?{from:e.start,to:e.start+6*sem,label:'studying'}:null}).filter(Boolean);
 // with them minus without them, each chosen choice on the timeline (plan 11 R13)
