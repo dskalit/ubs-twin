@@ -1,5 +1,5 @@
 // Daria's Life Path demo (frontend/demo2) as an ES module, with extension points for src/features/*.js.
-import { CATS, FIELDS, SEL, MKT, TPL, rc, pctTo } from './presets.js';
+import { CATS, FIELDS, SEL, WHEN, MKT, TPL, rc, pctTo } from './presets.js';
 
 const NS='http://www.w3.org/2000/svg', $=id=>document.getElementById(id);
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -188,7 +188,7 @@ async function boot(){busy(true,'Connecting to your twin…');
  busy(false);netState()}
 
 // scenarios: what is on the path, as the twin's events
-function evOf(c,k){const t=TPL[c.tpl];return t.ev(c.f,k??c.force??1).map(e=>({...e,label:e.params.label||c.title,start:c.start+(e.off||0)}))}
+function evOf(c,k){const t=TPL[c.tpl];return t.ev(c.f,k??c.force??1).map(e=>({...e,label:e.params.label||e.label||c.title,start:c.start+(e.off||0)})).filter(e=>!e.late||e.start<N)}   // a later event (a job after the studies) beyond the last month is left out
 function baseEvs(skip){const e=[];for(const k in committed){if(k===skip)continue;const c=C(committed[k]);if(c)e.push(...evOf(c))}
  P.habits.forEach(h=>{if(h.cut)e.push({...rc('Less '+h.name.toLowerCase(),h.cat,-h.cut*100,{mode:'percent'}),start:0})});
  activeGoals().forEach(g=>{if(g.kind==='spend'&&g.placed!=null)e.push({template:'one_off',start:g.placed,label:g.name,params:{label:g.name,amount_chf:Math.round(g.target),direction:'out'}})});return e}
@@ -471,18 +471,25 @@ function openForm(cid,tid,editId){const cat=CATS.find(c=>c.id===cid),ex=editId?C
  const n=choices.filter(c=>c.tpl===tid).length+1;
  // second room offer in the pitch story: a secure open lease at CHF 1,000
  const f=ex?ex.f:(tid==='room'&&n>1?{rent:1000,dur:0}:{...t.f}),title=ex?ex.title:t.name+(n>1?' '+n:'');
- const inp=k=>SEL[k]||Array.isArray(FIELDS[k][2])?`<div class="f">${FIELDS[k][0]}<select data-k="${k}" data-s="1">${Array.isArray(FIELDS[k][2])?FIELDS[k][2].map(o=>`<option value="${o.value}" ${String(o.value)===String(f[k])?'selected':''}>${o.label}</option>`).join(''):optHTML(FIELDS[k][1],f[k])}</select></div>`
-  :`<div class="f">${FIELDS[k][0]} <em>${FIELDS[k][1]}</em><input type="number" step="${['dur','pct','wl'].includes(k)?1:50}" data-k="${k}" value="${f[k]||''}" placeholder="${k==='dur'?'open-ended':['sal','move'].includes(k)?'optional':'0'}"></div>`;
+ const w=k=>WHEN[k]?` data-when="${WHEN[k].join('=')}"`:'';
+ const inp=k=>SEL[k]||Array.isArray(FIELDS[k][2])?`<div class="f"${w(k)}>${FIELDS[k][0]}<select data-k="${k}" data-s="1">${Array.isArray(FIELDS[k][2])?FIELDS[k][2].map(o=>`<option value="${o.value}" ${String(o.value)===String(f[k])?'selected':''}>${o.label}</option>`).join(''):optHTML(FIELDS[k][1],f[k])}</select></div>`
+  :`<div class="f"${w(k)}>${FIELDS[k][0]} <em>${FIELDS[k][1]}</em><input type="number" step="${['dur','pct','wl','redp'].includes(k)?1:50}" data-k="${k}" value="${f[k]||''}" placeholder="${k==='dur'?'open-ended':['sal','move'].includes(k)?'optional':k==='sidea'?'required':'0'}"></div>`;
  openSheet(`<h2>${ex?'Edit':'Add'} ${/^[aeiou]/i.test(cat.name)?'an':'a'} <em>${cat.name.toLowerCase()}</em> choice</h2>
  <div class="f">Title<input id="fT" value="${title}"></div>
  <div class="two">${Object.keys(t.f).map(inp).join('')}
  <div class="f">Starts<select id="fS">${monthOpts(ex?ex.start:(presetStart??t.start))}</select></div></div>
+ <p class="note" id="fErr" style="display:none;color:var(--ink)"></p>
  ${t.note?`<p class="note">${t.note}</p>`:''}
  <div class="btns" style="margin-top:14px"><button class="btn" id="fSave">Save</button><button class="btn pri" id="fPut">Put on my path</button></div>`,()=>{
  const read=()=>{const o={};sheet.querySelectorAll('[data-k]').forEach(i=>{if(i.dataset.s)o[i.dataset.k]=i.value;else{const v=parseFloat(i.value);o[i.dataset.k]=isNaN(v)?0:v}});return o};
+ // fields tied to another field show only for its answer; "Side job" needs its amount (the twin's typical student earnings are not in the reference data yet)
+ const sync=()=>{const o=read();sheet.querySelectorAll('[data-when]').forEach(e=>{const[k,v]=e.dataset.when.split('=');e.style.display=o[k]===v?'':'none'});
+  const side=t.check&&o.whl==='side'&&!(+o.sidea>0);$('fErr').style.display=side?'':'none';if(side)$('fErr').textContent='Typical student earnings will be filled in here once the twin has them.'};
+ sheet.querySelectorAll('[data-k]').forEach(i=>{i.oninput=sync;i.onchange=sync});sync();
+ const ok=()=>{const m=t.check&&t.check(read());if(m){$('fErr').textContent=m;$('fErr').style.display='';const bad=sheet.querySelector(m.startsWith('Enter what')?'[data-k=sidea]':m.startsWith('Enter the')?'[data-k=redp]':'[data-k=sem]');if(bad)bad.focus()}return!m};
  const save=()=>{const c=ex||{id:'c'+uid++,cat:cid,tpl:tid,ic:t.ic};c.title=$('fT').value.trim()||title;c.f=read();c.start=+$('fS').value;if(!ex)choices.push(c);return c};
- $('fSave').onclick=()=>{save();update();openCat(cid)};
- $('fPut').onclick=()=>{const c=save();commit(c.id)}})}
+ $('fSave').onclick=()=>{if(!ok())return;save();update();openCat(cid)};
+ $('fPut').onclick=()=>{if(!ok())return;const c=save();commit(c.id)}})}
 
 // 4 · a choice on the path (or saved): what the twin says, and the "what happens after?" fork
 function openChoice(id){const c=C(id),on=committed[slot(c)]===id,t=TPL[c.tpl];
@@ -506,15 +513,18 @@ function openChoice(id){const c=C(id),on=committed[slot(c)]===id,t=TPL[c.tpl];
  // the full answer for the same two lists (shared with the Money and Range views): impact chart, and what the ETF plan really invests
  {const my=sheetSeq;busy(true);runDetailed([baseEvs(slot(c)),evsWith(c)]).then(d=>{if(my!==sheetSeq)return;drawImpact(c,d,on);if(inv)drawInv(c,d)},
    e=>{if(my===sheetSeq){$('imp').innerHTML='';if(inv&&$('itx'))$('itx').textContent='The twin couldn’t give the full answer for this plan.'}}).finally(()=>busy(false))}})}
-// impact on net worth: the path now (grey, dashed), the path with this choice (ink, 90% band), where it starts and where it breaks even
+// impact on net worth (plan 11 R11): with it minus without it, median, around a zero line; where it starts and where it breaks even
 function drawImpact(c,d,on){const box=$('imp');if(!box)return;
  const[a,b]=d.branches.map(x=>x&&mapBranch(x,d.res));if(!a||!b||a.blank||b.blank||b.nw.q50.every((v,m)=>Math.abs(v-a.nw.q50[m])<50)){box.innerHTML='';return}   // nothing to show when the choice doesn't move net worth
- const flat=q=>({q10:q.q50,q25:q.q50,q50:q.q50,q75:q.q50,q90:q.q50}),now=on?'Without it':'Now';
+ const diff=b.nw.q50.map((v,m)=>v-a.nw.q50[m]),sg=v=>(v<-.5?'−':'+')+fmt(Math.abs(v)),end=lab(N-1);
  const be=((d.branches[1].summary||{}).break_even||{}).month,bm=be&&be>ym(c.start)?mOf(be):null;
- box.innerHTML=`<div class="legend"><span><i style="border-color:#9b9b9b;border-top-style:dashed"></i>${now}</span><span><i style="border-color:#111"></i>With ${c.title}</span><span><i class="bd"></i>90% of futures</span></div>
-  <div class="fig"><svg id="imc" viewBox="0 0 330 150"></svg></div><div class="readout" id="imr"></div>`;
- const marks=[{m:c.start,label:'Starts',s:1,col:'#111'}];if(bm!=null)marks.push({m:bm,label:'Break-even',col:'#E60000',pos:'bottom',s:1});
- chart($('imc'),[{q:flat(a.nw),col:'#9b9b9b',dash:'4 3',name:now,thin:true},{q:b.nw,col:'#111',name:'With it'}],[],{band:true,ro:$('imr'),roStart:N-1,last:N-1,marks})}
+ const p=((d.branches[1].summary||{}).delta_vs_reference||{}).p_better_than_reference,n=p==null?null:Math.round(p*10);
+ box.innerHTML=`<div class="legend"><span><i style="border-color:#111"></i>Net worth with it minus without it, typical case</span></div>
+  <div class="fig"><svg id="imc" viewBox="0 0 330 150"></svg></div><div class="readout" id="imr"></div>
+  ${n==null?'':`<p class="para">Better off by ${end} in ${n<=0?'fewer than 1':n>=10?'more than 9':n} of 10 futures.</p>`}`;
+ const marks=[{m:c.start,label:'Starts',s:0,col:'#111'}];if(bm!=null)marks.push({m:bm,label:'Break-even',col:'#E60000',pos:'bottom',s:0});
+ chart($('imc'),[{q:{q50:diff},col:'#111',name:'Difference'}],[],{diff:true,ro:$('imr'),roStart:N-1,last:N-1,marks,
+  roText:m=>`<b>${lab(m)}</b>: <span style="color:${diff[m]<-.5?'#E60000':'#111'}">${sg(diff[m])}</span>`})}
 // in plain words: net worth with vs without, the biggest goal change, and anything new the twin warns about
 function plain(c,wo,w){if(!wo||!w)return'Your twin can’t be reached, and there’s no saved answer for this choice yet.';
  const m=Math.min(N-1,c.start+(c.f.dur||12)),d=w.nw.q50[m]-wo.nw.q50[m],e=w.nw.q50[N-1]-wo.nw.q50[N-1];
@@ -702,23 +712,70 @@ function openAbout(){const cf=META.confidence||(PROF&&PROF.confidence),h=PROF&&P
 // and the disclaimer, and calls render again whenever the path or the chosen scenario changes.
 // scn = {id, name, kind:'now'|'choice'|'compare', lists, labels, c?, on?}: lists are event lists for runDetailed
 // (the first one is the comparison), labels name them for the user, in the same order.
-let curView='path',curScn='now';
+let curView='path',curScn='sel';
+// the old list of single scenarios (debugging, and "Compare two" from the compare sheet)
 function scenarios(){const now=baseEvs(),L=[{id:'now',name:'Your path now',kind:'now',lists:[now],labels:['Your path now']}];
  choices.forEach(c=>{const on=committed[slot(c)]===c.id;
   L.push({id:c.id,name:c.title,kind:'choice',c,on,lists:[baseEvs(slot(c)),evsWith(c)],labels:on?['Without it',`With ${c.title}`]:['Your path now',`With ${c.title}`]})});
  if(compare&&V.c){const[a,b]=V.c;L.push({id:'cmp',name:'Compare two',kind:'compare',ca:a.c,cb:b.c,lists:[now,evsWith(a.c),evsWith(b.c)],labels:['Your path now',a.c.title,b.c.title]})}
  return L}
-function openView(name,scnId){if(scnId)curScn=scnId;curView=name;renderView()}
+// plan 11 R13: the views look at a set of choices together. sel: the chosen ids; null = the choices on the path
+// (follows the path until the user picks). "Without them" = the path without the chosen ones; "With them" = the
+// same plus all chosen ones, in one run of the twin; a chosen choice takes the place of the one in its slot.
+let sel=null,selNote='';
+const onPath=()=>choices.filter(c=>committed[slot(c)]===c.id);
+const stacks=c=>slot(c)!==c.cat;
+function selIds(){const s=sel||new Set(onPath().map(c=>c.id));return new Set([...s].filter(id=>C(id)))}
+function selScenario(){const S_=selIds(),cs=choices.filter(c=>S_.has(c.id)).sort((a,b)=>a.start-b.start);
+ if(!cs.length)return{id:'now',name:'Your path now',kind:'now',lists:[baseEvs()],labels:['Your path now'],cs:[]};
+ const taken=new Set(cs.map(slot)),keep=onPath().filter(c=>!S_.has(c.id)),
+  wo=keep.flatMap(c=>evOf(c)),wi=[...keep.filter(c=>!taken.has(slot(c))).flatMap(c=>evOf(c)),...cs.flatMap(c=>evOf(c))],
+  one=cs.length===1?cs[0]:null,on=cs.every(c=>committed[slot(c)]===c.id);
+ return{id:'sel:'+cs.map(c=>c.id).join(','),name:one?one.title:cs.map(c=>c.title).join(' + '),kind:one?'choice':'set',c:one||undefined,cs,on,
+  lists:[wo,wi],labels:[keep.length?(one?'Without it':'Without them'):'You as today',one?`With ${one.title}`:'With them']}}
+function openView(name,scnId){
+ if(scnId==='cmp')curScn='cmp';
+ else if(scnId==='now'){curScn='sel';sel=new Set()}
+ else if(scnId&&C(scnId)){curScn='sel';sel=new Set([scnId])}
+ else if(scnId==null&&curScn!=='cmp')curScn='sel';
+ selNote='';curView=name;renderView()}
+function toggleSel(id){const c=C(id),S_=selIds();curScn='sel';selNote='';
+ if(S_.has(id))S_.delete(id);
+ else{if(!stacks(c))[...S_].forEach(x=>{const o=C(x);if(o&&slot(o)===slot(c)){S_.delete(x);selNote=`${c.title} takes the place of ${o.title}: one ${CATS.find(k=>k.id===c.cat)?.name.toLowerCase()||c.cat} choice at a time.`}});S_.add(id)}
+ sel=S_;renderView()}
+// the shaded months of a choice's studies, from its own events
+const studySpans=c=>evOf(c).filter(e=>e.template==='start_studies').map(e=>{const sem=+(e.params.duration_semesters||0);return sem?{from:e.start,to:e.start+6*sem,label:'studying'}:null}).filter(Boolean);
+// with them minus without them, each chosen choice on the timeline (plan 11 R13)
+function drawSelChart(box,scn,d,onPick){
+ const[a,b]=d.branches.map(x=>x&&mapBranch(x,d.res));if(!box.isConnected||!a||!b||a.blank||b.blank){box.innerHTML='';return}
+ const diff=b.nw.q50.map((v,m)=>v-a.nw.q50[m]),sg=v=>(v<-.5?'−':'+')+fmt(Math.abs(v));
+ const be=((d.branches[1].summary||{}).break_even||{}).month,first=Math.min(...scn.cs.map(c=>c.start)),bm=be&&mOf(be)>first?mOf(be):null;
+ const p=((d.branches[1].summary||{}).delta_vs_reference||{}).p_better_than_reference,n=p==null?null:Math.round(p*10);
+ const short=t=>t.length>18?t.slice(0,17)+'…':t,marks=scn.cs.map((c,i)=>({m:c.start,label:short(c.title),col:'#111',row:i%3,s:0}));
+ if(bm!=null)marks.push({m:bm,label:'Break-even',col:'#E60000',pos:'bottom'});
+ box.innerHTML=`<div class="legend"><span><i style="border-color:#111"></i>Net worth ${esc0(lc1(scn.labels[1]))} minus ${esc0(lc1(scn.labels[0]))}, typical case</span></div>
+  <div class="fig"><svg id="vsc" viewBox="0 0 330 160"></svg></div><div class="readout" id="vsr"></div>
+  ${n==null?'':`<p class="note">Better off by ${lab(N-1)} in ${n<=0?'fewer than 1':n>=10?'more than 9':n} of 10 futures.${onPick?' Tap the chart to see that year below.':''}</p>`}`;
+ chart($('vsc'),[{q:{q50:diff},col:'#111',name:'Difference'}],[],{diff:true,ro:$('vsr'),roStart:N-1,last:N-1,marks,spans:scn.cs.flatMap(studySpans),onPick,
+  roText:m=>`<b>${lab(m)}</b>: <span style="color:${diff[m]<-.5?'#E60000':'#111'}">${sg(diff[m])}</span>`})}
+const lc1=t=>t.charAt(0).toLowerCase()+t.slice(1);
+const esc0=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function renderView(){const v=$('view');
  $('tabs').querySelectorAll('button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===curView?'page':'false'));
  if(curView==='path'){v.hidden=true;return}
- const L=scenarios();if(!L.some(s=>s.id===curScn))curScn='now';const scn=L.find(s=>s.id===curScn),def=hooks.views[curView];
+ const cmp=curScn==='cmp'?scenarios().find(s=>s.id==='cmp'):null;if(!cmp)curScn='sel';
+ const scn=cmp||selScenario(),S_=selIds(),def=hooks.views[curView],list=[...choices].sort((a,b)=>a.start-b.start);
  v.hidden=false;v.scrollTop=0;
  v.innerHTML=`<h2>${def?def.title:curView}</h2>${def&&def.lead?`<p class="lead">${def.lead}</p>`:''}
- <div class="vchips" aria-label="Which path">${L.map(s=>`<button data-s="${s.id}" class="${s.id===curScn?'on':''}" title="${s.name}">${s.name}<small>${s.kind==='now'?'as it is today':s.kind==='compare'?'side by side':s.on?'on your path':'not on your path'}</small></button>`).join('')}</div>
+ ${list.length?`<p class="note vpick">${cmp?'Comparing two choices from your path. Tap a choice to look at choices together instead.':'Pick the choices to look at together.'}</p>
+ <div class="vchips" aria-label="Choices to look at">${cmp?`<button class="on" data-cx="1">Compare two<small>${esc0(cmp.ca.title)} · ${esc0(cmp.cb.title)}</small></button>`:''}${list.map(c=>`<button data-t="${c.id}" class="${!cmp&&S_.has(c.id)?'on':''}" aria-pressed="${!cmp&&S_.has(c.id)}" title="${esc0(c.title)}">${esc0(c.title)}<small>${lab(c.start)}${committed[slot(c)]===c.id?' · on your path':''}</small></button>`).join('')}</div>
+ ${selNote?`<p class="note">${esc0(selNote)}</p>`:''}`:'<p class="note">Add choices to your path to look at them here; for now this is your path as it is.</p>'}
+ ${!cmp&&scn.kind!=='now'?'<div id="vchart"><p class="para">'+WAIT+'</p></div>':''}
  <div id="vbody">${def?'':'<p class="para">This view isn’t ready yet.</p>'}</div><div id="vsrc"></div><p class="note">${META.disclaimer}</p>`;
- v.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{curScn=b.dataset.s;renderView()});
+ v.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>toggleSel(b.dataset.t));
+ const cx=v.querySelector('[data-cx]');if(cx)cx.onclick=()=>{curScn='sel';renderView()};
  if(def)def.render($('vbody'),scn);
+ const vc=$('vchart');if(vc)runDetailed(scn.lists).then(d=>drawSelChart(vc,scn,d,def&&def.year?m=>def.year(ym(m).slice(0,4)):null),()=>{if(vc.isConnected)vc.innerHTML=''});
  // the sources behind this view's numbers (the same cached answer the view uses)
  const vs=$('vsrc');if(def)runDetailed(scn.lists).then(r=>{const ids=[...new Set((r.res.sources||[]).map(s=>s.source_id))];if(!vs.isConnected||!ids.length)return;
   vs.innerHTML=`<button class="opt"><b>${ids.length} sources behind these numbers</b><span>›</span><small>Official statistics, laws and publications. Each one opens its document.</small></button>`;
@@ -737,12 +794,18 @@ function chart(svg,series,gs,opt={}){const W=330,H=+svg.getAttribute('viewBox').
  let h='';const step=[500,1000,2000,5000,10000,20000,50000,100000,200000].find(s=>(hi-lo)/s<=6)||500000;
  for(let v=Math.ceil(lo/step)*step;v<=hi;v+=step)h+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="${v===0?'#111':'#e0e0e0'}" stroke-width="${v===0?.8:1}"/><text x="${pl-5}" y="${Y(v)+4}" font-size="10" text-anchor="end" fill="#6b6b6b">${v===0?'0':kf(v)}</text>`;
  for(let m=0;m<=last;m+=last>60?24:12)h+=`<text x="${X(m)}" y="${H-6}" font-size="10" text-anchor="middle" fill="#6b6b6b">${2027+m/12}</text>`;
+ // optional shaded periods: {from, to, label} (e.g. the months of studying)
+ (opt.spans||[]).forEach(p=>{const a=X(Math.max(0,p.from)),b=X(Math.min(last,p.to));if(b>a)h+=`<rect x="${a}" y="${pt}" width="${b-a}" height="${ih}" fill="#f1f1f1"/>${p.label?`<text x="${(a+b)/2}" y="${H-pb-4}" font-size="9" text-anchor="middle" fill="#6b6b6b">${p.label}</text>`:''}`});
  if(opt.band)series.filter(s=>!s.thin).forEach(s=>{let d='';for(let m=0;m<=last;m++)d+=(m?'L':'M')+X(m).toFixed(1)+' '+Y(s.q.q90[m]).toFixed(1);for(let m=last;m>=0;m--)d+='L'+X(m).toFixed(1)+' '+Y(s.q.q10[m]).toFixed(1);
   h+=`<path d="${d}Z" fill="${s.col==='#E60000'?'rgba(230,0,0,.10)':'rgba(17,17,17,.09)'}" stroke="none"/>`});
- series.forEach(s=>{let d='';for(let m=0;m<=last;m++)d+=(m?'L':'M')+X(m).toFixed(1)+' '+Y(s.q.q50[m]).toFixed(1);
+ // opt.diff: a difference around the zero line, the area and the line in ink above zero and in red below
+ if(opt.diff)series.forEach(s=>{let d='';for(let m=0;m<=last;m++)d+=(m?'L':'M')+X(m).toFixed(1)+' '+Y(s.q.q50[m]).toFixed(1);const y0=Y(0),id='dz'+(svg.id||'');
+  h+=`<clipPath id="${id}a"><rect x="${pl}" y="0" width="${iw}" height="${y0+1}"/></clipPath><clipPath id="${id}b"><rect x="${pl}" y="${y0+1}" width="${iw}" height="${H}"/></clipPath>`;
+  [['a','#111','rgba(17,17,17,.09)'],['b','#E60000','rgba(230,0,0,.10)']].forEach(([k,col,fl])=>h+=`<g clip-path="url(#${id}${k})"><path d="${d}L${X(last)} ${y0}L${X(0)} ${y0}Z" fill="${fl}" stroke="none"/><path class="ink" pathLength="1" d="${d}" fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round"/></g>`)});
+ else series.forEach(s=>{let d='';for(let m=0;m<=last;m++)d+=(m?'L':'M')+X(m).toFixed(1)+' '+Y(s.q.q50[m]).toFixed(1);
   h+=`<path ${s.dash?'':'class="ink" pathLength="1"'} d="${d}" fill="none" stroke="${s.col}" stroke-width="${s.thin?1.2:2}" ${s.dash?`stroke-dasharray="${s.dash}"`:''} stroke-linejoin="round"/>`});
  // optional vertical markers: {m: month, label, col?, s?: series index for a dot on its line, pos?: 'bottom'}
- (opt.marks||[]).forEach(k=>{const m=Math.max(0,Math.min(last,k.m)),x=X(m),col=k.col||'#111',right=x>W-pr-84,y=k.pos==='bottom'?H-pb-6:pt+9;
+ (opt.marks||[]).forEach(k=>{const m=Math.max(0,Math.min(last,k.m)),x=X(m),col=k.col||'#111',right=x>W-pr-84,y=(k.pos==='bottom'?H-pb-6:pt+9)+(k.row||0)*12*(k.pos==='bottom'?-1:1);
   h+=`<line x1="${x}" x2="${x}" y1="${pt}" y2="${H-pb}" stroke="${col}" stroke-width="1" stroke-dasharray="${k.dash||'2 3'}"/>`;
   if(k.s!=null&&series[k.s])h+=`<circle cx="${x}" cy="${Y(series[k.s].q.q50[m])}" r="3.2" fill="#fff" stroke="${col}" stroke-width="1.5"/>`;
   h+=`<text x="${x+(right?-4:4)}" y="${y}" font-size="10" font-weight="600" text-anchor="${right?'end':'start'}" fill="${col}" style="paint-order:stroke;stroke:#fff;stroke-width:3px">${k.label}</text>`});
@@ -754,9 +817,10 @@ function chart(svg,series,gs,opt={}){const W=330,H=+svg.getAttribute('viewBox').
  if(!reduce){svg.querySelectorAll('path.ink').forEach((p,i)=>{p.style.setProperty('--delay',(.1+i*.15)+'s');p.style.setProperty('--dur','1.1s')});svg.classList.remove('drawing');void svg.getBoundingClientRect();svg.classList.add('drawing')}
  if(opt.ro){const hov=svg.querySelector('#hov'),cl=svg.querySelector('#cur');
   const show=m=>{cl.setAttribute('x1',X(m));cl.setAttribute('x2',X(m));cl.setAttribute('visibility','visible');
-   opt.ro.innerHTML=`<b>${lab(m)}</b> · `+series.map(s=>`<span style="color:${s.col}">${s.name} ${fmt(s.q.q50[m])}</span>`).join(' · ')};
+   opt.ro.innerHTML=opt.roText?opt.roText(m):`<b>${lab(m)}</b> · `+series.map(s=>`<span style="color:${s.col}">${s.name} ${fmt(s.q.q50[m])}</span>`).join(' · ')};
   hov.onpointermove=e=>{const r=svg.getBoundingClientRect(),xx=(e.clientX-r.left)*W/r.width;show(Math.max(0,Math.min(last,Math.round((xx-pl)/iw*last))))};
   hov.onpointerleave=()=>{cl.setAttribute('visibility','hidden');if(opt.roEnd)opt.ro.innerHTML=opt.roEnd};
+  if(opt.onPick)hov.onclick=e=>{const r=svg.getBoundingClientRect(),xx=(e.clientX-r.left)*W/r.width;opt.onPick(Math.max(0,Math.min(last,Math.round((xx-pl)/iw*last))))};
   if(opt.roStart!=null){show(opt.roStart);cl.setAttribute('visibility','hidden');opt.roEnd=opt.ro.innerHTML}}}
 
 /* ================= survey: three short steps; the money part comes from the bank data ================= */
@@ -835,7 +899,7 @@ async function restart(pid){S.PID=pid;cache.clear();dcache.clear();builtSig=null
 // debug hook for testing
 window.__lp={P,S,goals,choices,committed:()=>committed,V:()=>V,update,runMany,runDetailed,baseEvs,cache,META,openChoice,openGoal,openAbout,openAdd,openCompare,commit,restart,openView,scenarios};
 
-export {P,PROF,OPTS,online,META,goals,choices,committed,V,TODAY,N,
+export {mapBranch,P,PROF,OPTS,online,META,goals,choices,committed,V,TODAY,N,
  C,G,slot,activeGoals,optLabel,api,ensureProfile,runMany,runDetailed,gp,evOf,baseEvs,evsWith,
  IC,icon,inkify,drawIn,lab,yOfM,decOf,mOf,ym,fmt,pc,kf,
  openSheet,closeSheet,toast,forSheet,WAIT,summ,say,SAY,chart,update,follow,commit,

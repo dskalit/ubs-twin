@@ -2,7 +2,7 @@
 // One answer per question, each number once, the rest under a fold (plan 11 R3, R5, R7). The cards no longer carry
 // blocks of this feature; the goal readings come from readings.js.
 import './insight.css';
-import { hooks, runDetailed, evOf, fmt, pc, kf, lab, mOf, say, WAIT } from '../app.js';
+import { hooks, runDetailed, evOf, fmt, pc, kf, lab, mOf, say, WAIT, chart, mapBranch, N } from '../app.js';
 import { esc, fold, bindFolds, goalsSection, catchUp } from './readings.js';
 
 const ask = async (list, o) => { try { return await runDetailed(list, o) } catch (e) { console.warn('twin:', e); return null } };
@@ -17,9 +17,21 @@ const none = '<p class="para">No answer from the twin.</p>';
 function endTable(scn, d) {
  const rows = d.branches.map((b, i) => { const s = b.summary, q = s.net_worth_end, se = s.net_worth_end_mc_se || {};
   return `<tr><td><b>${esc(scn.labels[i])}</b></td><td><b>${chf(q.p50, se.p50)}</b><span class="dl">${kf(q.p5)} to ${kf(q.p95)}</span></td></tr>` }).join('');
- const ref = scn.kind === 'choice' && scn.on ? 'your path without it' : 'your path as it is',
+ const ref = (scn.kind === 'choice' || scn.kind === 'set') && scn.on ? `your path ${scn.kind === 'set' ? 'without them' : 'without it'}` : 'your path as it is',
   be = scn.kind === 'now' ? '' : d.branches.slice(1).map((b, i) => catchUp(b, esc(scn.labels[i + 1]), ref, '')).filter(Boolean).map(t => `<p class="para">${t}</p>`).join('');
- return `<h4>Net worth by ${endOf(d.branches[0])}</h4><table class="sb"><tr><th></th><th>Typical, and 90% of futures in between</th></tr>${rows}</table>${be}` }
+ const fig = scn.kind === 'now' ? '' : `<div class="legend"><span><i style="border-color:#9b9b9b;border-top-style:dashed"></i>${esc(scn.labels[0])}</span>${scn.labels.slice(1).map((l, i) => `<span><i style="border-color:${i ? '#E60000' : '#111'}"></i>${esc(l)}</span>`).join('')}<span><i class="bd"></i>90% of futures</span></div>
+  <div class="fig"><svg id="rgc" viewBox="0 0 330 150"></svg></div><div class="readout" id="rgr"></div>`;
+ return `<h4>Net worth by ${endOf(d.branches[0])}</h4><table class="sb"><tr><th></th><th>Typical, and 90% of futures in between</th></tr>${rows}</table>${fig}${be}` }
+
+// the typical path without (grey, dashed) and each choice with its 90% band, as the choice card used to show
+function drawRange(el, scn, d) {
+ const svg = el.querySelector('#rgc'); if (!svg) return;
+ const q = d.branches.map(b => mapBranch(b, d.res));
+ if (q.some(x => !x)) { svg.closest('.fig').remove(); return }
+ const flat = x => ({ q10: x.q50, q25: x.q50, q50: x.q50, q75: x.q50, q90: x.q50 }),
+  ser = [{ q: flat(q[0].nw), col: '#9b9b9b', dash: '4 3', name: scn.labels[0], thin: true }, ...q.slice(1).map((x, i) => ({ q: x.nw, col: i ? '#E60000' : '#111', name: scn.labels[i + 1] }))],
+  marks = scn.kind === 'choice' ? [{ m: scn.c.start, label: 'Starts', s: 1, col: '#111' }] : scn.kind === 'set' ? scn.cs.map((c, i) => ({ m: c.start, label: c.title.length > 18 ? c.title.slice(0, 17) + '…' : c.title, col: '#111', row: i % 3 })) : [];
+ chart(svg, ser, [], { band: true, ro: el.querySelector('#rgr'), roStart: N - 1, last: N - 1, marks }) }
 
 /* ---------- what drives the spread ---------- */
 function spread(b) { const on = ((b.uncertainty_breakdown || {}).sources || []).filter(x => x.share > 0).slice(0, 4);
@@ -103,5 +115,5 @@ hooks.views.range = { title: 'What drives the range', lead: 'Why net worth could
     sel = two ? `<p class="note in-for">The next sections are for:</p><div class="in-pick" aria-label="Which choice">${[scn.ca, scn.cb].map((c, k) => `<button data-k="${k + 1}" class="${pick === k + 1 ? 'on' : ''}">${esc(c.title)}</button>`).join('')}</div>` : '';
     el.innerHTML = endTable(scn, d) + sel + spread(b) + clearer(b) + wrong(b) + goals + more(b, d.res);
     el.querySelectorAll('.in-pick [data-k]').forEach(x => x.onclick = () => { pick = +x.dataset.k; paint() });
-    bindFolds(el); offerForm(el, scn) };
+    drawRange(el, scn, d); bindFolds(el); offerForm(el, scn) };
   paint() } };
