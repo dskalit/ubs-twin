@@ -110,6 +110,19 @@ in `reference-data/sources.csv` have a URL (except `placeholder`); all 25 source
 - Done when: from the Money view, the document of any sourced number is reached in two taps.
 - Work: lead (`app.js`, `explain.js`); small, no agents.
 
+### R9 — "What do you want?" starts with one goal (added 2026-12-04)
+Today the survey's last step lists three preset goals as checkboxes (Emergency savings and New laptop ticked,
+Travel not). Instead:
+- The step shows only **Emergency savings** (from the bank profile when the profile has a goal, as today), with
+  its amount and year.
+- Below it a **"+ Add a goal"** button opens a small form inside the survey (no sheet, the survey covers the app):
+  preset chips New laptop, Travel, Car, Something else; name, amount, year, "save and keep" or "save then buy";
+  "Add". Each added goal appears as its own box with amount, year and a remove link. Any number of goals.
+- The app starts with Emergency savings only (New laptop and Travel are no longer pre-set goals; they stay as
+  presets in the add form and in the goal sheet on the path).
+- Skip keeps Emergency savings only.
+- Work: lead (`app.js`, `style.css`).
+
 ## 4. Work split (why not one agent per change)
 
 R3, R4, R5 and R7 touch the same two features (`explain`, `insight` + `readings`); one agent per change would edit
@@ -154,5 +167,6 @@ Defaults used for the build (change if decided otherwise): 1 sourced returns, no
 |---|---|---|
 | 2026-12-04 | Started §4 before §2 steps 2–3; shell (tab bar, `hooks.views`, `scenarios()`, scenario chips, card links) built by the lead; Money, Range and path work (R1, R2, R6) done in parallel by three agents on separate files | Nicola asked to implement now with agents; the file split of §4 keeps them apart |
 | 2026-12-04 | R8 approved by Nicola and built: shared source sheet and list (`openSource`, `openSources` in `app.js`), labels tappable in the Money view, line sheet, card, ETF line, assumptions, About; views end with "N sources behind these numbers"; no backend change (registry and result checked) | Sources were in the data but two folds deep |
+| 2026-12-04 | R9 approved by Nicola and built: the survey starts with Emergency savings only, "+ Add a goal" form inside the survey, goals removable; New laptop and Travel no longer pre-set | A demo person starts with the one goal the bank profile gives; the rest is the user's |
 | 2026-12-04 | Open questions 1, 3, 4 built with the defaults above | No answer yet; all three are easy to change later |
 | 2026-12-04 | Built: R1 (add sheet says the year, form preset to January), R2 (moved = cumulative `balance_flow` line item; worth = investments with minus without at the same quantile, an approximation as the twin gives no paired quantiles; needed amount = buffer + monthly amount, the engine rule), R6 (no extra "By Dec 2036" line, since `plain()` and the chart readout already say it; hidden when the choice doesn't move net worth), R4 sources labelled "official figures" (a fee page is not statistics), R7 offer passed as the job's known salary, compare picks one choice at a time for drivers | What the build found; R1 to R7 otherwise as written |

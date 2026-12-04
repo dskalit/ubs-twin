@@ -76,9 +76,9 @@ let PROF=null,OPTS={},online=null;
 const META={disclaimer:'Simulations under stated assumptions, not forecasts or financial advice.',assumptions:[],sources:{},confidence:null};
 const goals=[
  {id:'em',name:'Emergency savings',ic:'shield',kind:'save',type:'emergency_fund',target:3000,due:decOf(2028),on:true,placed:null,bank:true},
- {id:'lap',name:'New laptop',ic:'course',kind:'spend',type:'other',target:2000,due:mOf('2027-08'),on:true,placed:null},
- {id:'trip',name:'Travel',ic:'plane',kind:'spend',type:'travel',target:3000,due:mOf('2028-06'),on:false,placed:null},
 ];
+// goals one can add at the start (plan 11 R9): name, icon, amount, year, kind, type
+const GPRE=[['New laptop','course',2000,2027,'spend','other'],['Travel','plane',3000,2028,'spend','travel'],['Car','car',15000,2030,'spend','car'],['Something else','flag',2000,2028,'spend','other']];
 const choices=[];          // saved options: {id,cat,tpl,title,ic,f,start}
 let committed={};          // slot → choice id that is on the path
 let compare=null;          // [id1,id2]
@@ -781,11 +781,33 @@ function survey(stp){const s=$('survey');s.style.display='flex';
   <div class="grow"></div><div class="btns"><button class="btn" id="svBack">Back</button><button class="btn pri" id="svNext">Next</button></div>`;
   if($('svRetry'))$('svRetry').onclick=async()=>{await boot();survey(1)};
   $('svBack').onclick=()=>survey(0);$('svNext').onclick=()=>survey(2)}
- if(stp===2){s.innerHTML=`${dots}<h2>What do you want?</h2><p>Your goals become badges. Every choice you try is checked against them.</p>
-  ${goals.slice(0,4).map(g=>`<div class="gbox"><label class="t"><input type="checkbox" data-g="${g.id}" ${g.on?'checked':''}>${icon(g.ic)} ${g.name}${g.bank?' <em style="font-style:normal;color:#6b6b6b;font-size:12px">from your bank profile</em>':''}</label><div class="two"><div class="f">Amount <em>CHF</em><input type="number" step="500" data-gt="${g.id}" value="${Math.round(g.target)}"></div><div class="f">By<select data-gd="${g.id}">${Array.from({length:10},(_,i)=>2027+i).map(y=>`<option ${y===2027+Math.floor(g.due/12)?'selected':''}>${y}</option>`).join('')}</select></div></div></div>`).join('')}
+ if(stp===2){const yrs=d=>Array.from({length:10},(_,i)=>2027+i).map(y=>`<option ${y===d?'selected':''}>${y}</option>`).join(''),yOf=g=>2027+Math.floor(g.due/12);
+  const box=g=>`<div class="gbox"><div class="t">${icon(g.ic)}<b>${g.name}</b>${g.bank?'<em>from your bank profile</em>':`<em>${g.kind==='save'?'save and keep':'save then buy'}</em>`}${g.id==='em'?'':`<button class="gdel" data-del="${g.id}">Remove</button>`}</div>
+   <div class="two"><div class="f">Amount <em>CHF</em><input type="number" step="500" data-gt="${g.id}" value="${Math.round(g.target)}"></div><div class="f">By<select data-gd="${g.id}">${yrs(yOf(g))}</select></div></div></div>`;
+  const on=activeGoals().sort((a,b)=>(b.id==='em')-(a.id==='em'));
+  s.innerHTML=`${dots}<h2>What do you want?</h2><p>Your goals become badges. Every choice you try is checked against them. Start with a safety net, then add what you save for.</p>
+  ${on.map(box).join('')}
+  <button class="gadd" id="svAdd">+ Add a goal</button>
+  <div class="gbox gform" id="svF" hidden>
+   <div class="chips">${GPRE.map((p,i)=>`<button data-p="${i}" class="${i?'':'on'}">${p[0]}</button>`).join('')}</div>
+   <div class="f">Name<input id="svN" value="${GPRE[0][0]}"></div>
+   <div class="two"><div class="f">Amount <em>CHF</em><input id="svA" type="number" step="500" value="${GPRE[0][2]}"></div><div class="f">By<select id="svY">${yrs(GPRE[0][3])}</select></div></div>
+   <div class="f">What happens to the money?<div class="chips"><button data-kd="save">Save and keep</button><button data-kd="spend" class="on">Save then buy</button></div></div>
+   <div class="btns"><button class="btn" id="svFX">Cancel</button><button class="btn pri" id="svFA">Add goal</button></div></div>
   <div class="grow"></div><div class="btns"><button class="btn" id="svBack">Back</button><button class="btn pri" id="svGo">Start my path</button></div>`;
-  const keep=()=>goals.slice(0,4).forEach(g=>{g.on=s.querySelector(`[data-g="${g.id}"]`).checked;const v=parseFloat(s.querySelector(`[data-gt="${g.id}"]`).value);if(!isNaN(v))g.target=v;
-   const y=+s.querySelector(`[data-gd="${g.id}"]`).value;if(y!==2027+Math.floor(g.due/12))g.due=decOf(y)});
+  // what is typed in the goal boxes is kept before anything re-draws the step
+  const keep=()=>activeGoals().forEach(g=>{const t=s.querySelector(`[data-gt="${g.id}"]`),d=s.querySelector(`[data-gd="${g.id}"]`);if(!t||!d)return;
+   const v=parseFloat(t.value);if(!isNaN(v)&&v>0)g.target=v;const y=+d.value;if(y!==yOf(g))g.due=decOf(y)});
+  s.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{keep();const i=goals.findIndex(g=>g.id===b.dataset.del);if(i>=0)goals.splice(i,1);survey(2)});
+  let pi=0,kind=GPRE[0][4];const F=$('svF');
+  const paintK=()=>F.querySelectorAll('[data-kd]').forEach(b=>b.classList.toggle('on',b.dataset.kd===kind));
+  F.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{pi=+b.dataset.p;const p=GPRE[pi];F.querySelectorAll('[data-p]').forEach(x=>x.classList.toggle('on',x===b));
+   $('svN').value=p[0];$('svA').value=p[2];$('svY').value=p[3];kind=p[4];paintK()});
+  F.querySelectorAll('[data-kd]').forEach(b=>b.onclick=()=>{kind=b.dataset.kd;paintK()});
+  $('svAdd').onclick=()=>{F.hidden=false;$('svAdd').hidden=true;F.scrollIntoView({block:'nearest',behavior:reduce?'auto':'smooth'})};
+  $('svFX').onclick=()=>{F.hidden=true;$('svAdd').hidden=false};
+  $('svFA').onclick=()=>{keep();const p=GPRE[pi],name=$('svN').value.trim()||p[0],amt=+$('svA').value||p[2];
+   goals.push({id:'g'+uid++,name,ic:p[1],kind,type:p[5],target:amt,due:decOf(+$('svY').value),on:true,placed:null});survey(2)};
   $('svBack').onclick=()=>{keep();survey(1)};$('svGo').onclick=()=>{keep();finish()}}}
 function finish(){$('survey').style.display='none';
  ['scarf','scarf2'].forEach(i=>$(i).setAttribute('fill',SCARF[P.scarf]));
