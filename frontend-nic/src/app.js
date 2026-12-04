@@ -496,11 +496,13 @@ function openChoice(id){const c=C(id),on=committed[slot(c)]===id,t=TPL[c.tpl];
  const fork=t.fork&&c.f.dur>0,inv=c.tpl==='etf';
  openSheet(`<h2>${c.title}</h2><p class="lead">${summ(c)} · from ${lab(c.start)}</p>
  <div class="plain" id="pl">${WAIT}</div>
+ <div id="wc"></div>
  <div id="imp"></div>
  ${t.note&&!inv?`<p class="note">${t.note}</p>`:''}
  ${inv?invHTML(c):''}
  ${fork?forkHTML(c):''}
  ${hooks.choice.map((_,i)=>`<div data-hk="c${i}"></div>`).join('')}
+ <div id="hw"></div>
  <div class="vlinks"><button data-ov="money">Money<small>where the money goes</small></button><button data-ov="range">Range<small>what drives the range</small></button></div>
  <div class="btns" style="margin-top:14px">${on?`<button class="btn" id="oOff">Take off my path</button>`:`<button class="btn pri" id="oOn">Put on my path</button>`}<button class="btn" id="oEd">Edit</button></div>`,()=>{
  if($('oOn'))$('oOn').onclick=()=>commit(id);
@@ -508,11 +510,47 @@ function openChoice(id){const c=C(id),on=committed[slot(c)]===id,t=TPL[c.tpl];
  $('oEd').onclick=()=>openForm(c.cat,c.tpl,id);
  sheet.querySelectorAll('[data-ov]').forEach(b=>b.onclick=()=>{closeSheet();openView(b.dataset.ov,c.id)});
  hooks.choice.forEach((h,i)=>h(sheet.querySelector(`[data-hk="c${i}"]`),c,{without:baseEvs(slot(c)),with:evsWith(c)}));
+ howHTML(c);
  const list=[baseEvs(slot(c)),evsWith(c)];if(fork)MKT.forEach((k,i)=>list.push([...baseEvs(slot(c)),...evOf(c,i)]));
  forSheet(list,r=>{$('pl').innerHTML=plain(c,r[0],r[1]);if(fork)paintFork(c,r.slice(2))});
  // the full answer for the same two lists (shared with the Money and Range views): impact chart, and what the ETF plan really invests
- {const my=sheetSeq;busy(true);runDetailed([baseEvs(slot(c)),evsWith(c)]).then(d=>{if(my!==sheetSeq)return;drawImpact(c,d,on);if(inv)drawInv(c,d)},
+ {const my=sheetSeq;busy(true);runDetailed([baseEvs(slot(c)),evsWith(c)]).then(d=>{if(my!==sheetSeq)return;drawChanges(c,d);drawImpact(c,d,on);if(inv)drawInv(c,d)},
    e=>{if(my===sheetSeq){$('imp').innerHTML='';if(inv&&$('itx'))$('itx').textContent='The twin couldn’t give the full answer for this plan.'}}).finally(()=>busy(false))}})}
+// plan 11 R12: why a choice changes the outcome. The choice's own events cut time into phases (start, end of the
+// studies, a job after); per phase the twin's expected path with and without it, a typical month in the phase's
+// first year: the lines that change most, before → after, and what is left over. Same cached answer as the chart.
+function phasesOf(c){const ev=evOf(c).filter(e=>e.start<N),st=ev.find(e=>e.template==='start_studies'),
+  sEnd=st&&+st.params.duration_semesters?st.start+6*st.params.duration_semesters:null,cuts=new Set([c.start]);
+ ev.forEach(e=>{if(e.start>c.start)cuts.add(e.start)});if(sEnd!=null&&sEnd<N)cuts.add(sEnd);
+ const L=[...cuts].sort((a,b)=>a-b);
+ return L.slice(0,2).map((a,i)=>{const b=Math.min(L[i+1]??N,N);
+  const name=st&&a===st.start?'While studying':sEnd!=null&&a>=sEnd?'After the degree':i?'From '+lab(a):'Once it starts';
+  const when=b<N&&L[i+1]!=null?`${lab(a)} – ${lab(b-1)}`:`from ${lab(a)}`;
+  return{name,when,from:a,to:Math.min(b,a+12)}})}
+const lineMap=b=>{const ep=b&&b.expected_path;if(!ep)return null;const at=new Map(ep.months.map((m,i)=>[m,i]));
+ return{at,items:new Map((ep.line_items||[]).map(i=>[i.item_id.replace(/:b\d+e(\d+)$/,':e$1'),i]))}};
+function drawChanges(c,d){const box=$('wc');if(!box)return;const A=lineMap(d.branches[0]),B=lineMap(d.branches[1]);if(!A||!B){box.innerHTML='';return}
+ const avg=(M,it,a,b)=>{if(!it)return 0;let s=0,n=0;for(let m=a;m<b;m++){const i=M.at.get(ym(m));if(i!=null){s+=it.values[i]||0;n++}}return n?s/n:0};
+ const left=(M,a,b)=>{let s=0;M.items.forEach(it=>{const v=avg(M,it,a,b);if(it.direction==='in'&&it.class!=='balance_flow')s+=v;else if(it.direction==='out')s-=v});return s};
+ const amt=v=>Math.abs(v)<5?'0':fmt(v).replace('CHF ','');
+ const blocks=phasesOf(c).map(p=>{const keys=new Set([...A.items.keys(),...B.items.keys()]);
+  const rows=[...keys].map(k=>{const a=avg(A,A.items.get(k),p.from,p.to),b=avg(B,B.items.get(k),p.from,p.to),it=B.items.get(k)||A.items.get(k);return{it,a,b,d:Math.abs(b-a)}})
+   .filter(r=>r.d>=20).sort((x,y)=>y.d-x.d).slice(0,3);
+  if(!rows.length)return'';
+  const la=left(A,p.from,p.to),lb=left(B,p.from,p.to),y=ym(Math.min(N-1,p.from+6)).slice(0,4);
+  return `<div class="wcp"><p class="para"><b>${p.name}</b> <span class="dl">${p.when}</span> <button class="wcy" data-y="${y}">in Money ›</button></p>
+   <table class="sb wct">${rows.map(r=>`<tr><td>${r.it.label}</td><td>${amt(r.a)} → <b${r.it.class==='balance_flow'&&r.it.direction==='in'&&r.b>r.a?' style="color:#E60000"':''}>${amt(r.b)}</b></td></tr>`).join('')}
+   <tr class="wcn"><td>Left over a month</td><td>${amt(la)} → <b style="color:${lb<la-5?'#E60000':'#111'}">${amt(lb)}</b></td></tr></table></div>`}).filter(Boolean);
+ box.innerHTML=blocks.length?`<h4>What changes</h4><p class="note wcl">CHF a month, a typical month in the first year of each phase: without → with it.</p>${blocks.join('')}`:'';
+ box.querySelectorAll('[data-y]').forEach(b=>b.onclick=()=>{S.viewYear=b.dataset.y;closeSheet();openView('money',c.id)})}
+// how the twin models the choice: the effects its event catalogue lists for each event the choice sends (no numbers)
+let catP=null;const catalogEvents=()=>catP||(catP=api('/catalog/events').then(d=>new Map((d.templates||[]).map(t=>[t.id,t]))).catch(()=>{catP=null;return new Map()}));
+async function howHTML(c){const box=$('hw');if(!box)return;const my=sheetSeq,cat=await catalogEvents();if(my!==sheetSeq||!box.isConnected)return;
+ const ids=[...new Set(evOf(c).map(e=>e.template))].filter(t=>cat.has(t));if(!ids.length)return;
+ const phd=evOf(c).some(e=>e.params&&e.params.level==='phd'),fit=e=>phd||!/phd|doctoral/i.test(e);   // the doctoral-salary effect only for a PhD
+ box.innerHTML=`<button class="opt" id="hwB"><b>How the twin models this</b><span>Show</span><small>What each part of this choice changes in the simulation</small></button>
+ <div id="hwC" hidden>${ids.map(t=>{const x=cat.get(t);return `<p class="para"><b>${x.label}</b></p>${(x.effects||[]).filter(fit).map(e=>`<p class="note hwe">${e}</p>`).join('')}`}).join('')}</div>`;
+ $('hwB').onclick=()=>{const x=$('hwC');x.hidden=!x.hidden;$('hwB').querySelector('span').textContent=x.hidden?'Show':'Hide'}}
 // impact on net worth (plan 11 R11): with it minus without it, median, around a zero line; where it starts and where it breaks even
 function drawImpact(c,d,on){const box=$('imp');if(!box)return;
  const[a,b]=d.branches.map(x=>x&&mapBranch(x,d.res));if(!a||!b||a.blank||b.blank||b.nw.q50.every((v,m)=>Math.abs(v-a.nw.q50[m])<50)){box.innerHTML='';return}   // nothing to show when the choice doesn't move net worth
@@ -523,7 +561,7 @@ function drawImpact(c,d,on){const box=$('imp');if(!box)return;
   <div class="fig"><svg id="imc" viewBox="0 0 330 150"></svg></div><div class="readout" id="imr"></div>
   ${n==null?'':`<p class="para">Better off by ${end} in ${n<=0?'fewer than 1':n>=10?'more than 9':n} of 10 futures.</p>`}`;
  const marks=[{m:c.start,label:'Starts',s:0,col:'#111'}];if(bm!=null)marks.push({m:bm,label:'Break-even',col:'#E60000',pos:'bottom',s:0});
- chart($('imc'),[{q:{q50:diff},col:'#111',name:'Difference'}],[],{diff:true,ro:$('imr'),roStart:N-1,last:N-1,marks,
+ chart($('imc'),[{q:{q50:diff},col:'#111',name:'Difference'}],[],{diff:true,ro:$('imr'),roStart:N-1,last:N-1,marks,spans:studySpans(c),
   roText:m=>`<b>${lab(m)}</b>: <span style="color:${diff[m]<-.5?'#E60000':'#111'}">${sg(diff[m])}</span>`})}
 // in plain words: net worth with vs without, the biggest goal change, and anything new the twin warns about
 function plain(c,wo,w){if(!wo||!w)return'Your twin can’t be reached, and there’s no saved answer for this choice yet.';

@@ -140,7 +140,7 @@ async function render(el,scn){
  if(!ok){el.innerHTML='<p class="para">The twin gave no monthly budget for this one.</p>';return}
  const labels=scn.labels,srcs=srcMap(r.res),yrs=[...new Set(brs[0].expected_path.months.map(m=>m.slice(0,4)))];
  const starts=[...(scn.cs||[]),scn.ca,scn.cb].filter(Boolean).map(c=>c.start),first=starts.length?ym(Math.min(N-1,Math.min(...starts)+12)).slice(0,4):'2027';
- let y=yearFor.get(scn.id);if(!yrs.includes(y))y=yrs.includes(first)?first:yrs[0];
+ let y=S.viewYear&&yrs.includes(S.viewYear)?S.viewYear:yearFor.get(scn.id);S.viewYear=null;if(!yrs.includes(y))y=yrs.includes(first)?first:yrs[0];
  el.innerHTML=`<h4>Pick a year</h4><div class="chips ex-years">${yrs.map(v=>`<button data-y="${v}" class="${v===y?'on':''}">${v}</button>`).join('')}</div>
  <div id="exBody"><p class="para">${WAIT}</p></div><div id="exAssB"></div>`;
  const body=el.querySelector('#exBody');let seq=0;
