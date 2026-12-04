@@ -22,6 +22,11 @@ def worker():
     return employed_profile()
 
 
+@pytest.fixture(scope="module")
+def student():
+    return student_profile()
+
+
 def test_occupation_salary_uses_the_job_region_and_uprates_to_start_month(worker):
     tl = job_tl(worker, occupation_id="commercial_employee", city_id="lausanne")
     spec = tl.items["salary:j"].salary
@@ -49,6 +54,29 @@ def test_workload_scales_gross_but_not_a_known_offer(worker):
                    known_gross_annual_salary_chf=90_000).items["salary:j"].salary
     assert known.known and known.sigma_ln.max() == 0.0 and known.mu_ln[6] == pytest.approx(math.log(90_000))
     assert known.workload[6] == 1.0 and known.anchor_t == 6
+
+
+def test_known_graduate_offer_keeps_the_reference_pay_progression(student):
+    ref = job_tl(student, occupation_id="graduate").items["salary:j"].salary
+    # an offer exactly at the reference median (z = 0) follows the reference median path
+    median = float(np.exp(ref.mu_ln[6]))
+    at = job_tl(student, occupation_id="graduate", known_gross_annual_salary_chf=median).items["salary:j"]
+    assert at.salary.sigma_ln.max() == 0.0
+    assert at.salary.mu_ln[6:] == pytest.approx(ref.mu_ln[6:])
+    assert at.salary.mu_ln[6 + 48] > at.salary.mu_ln[6]  # 1 -> 5 years after graduation
+    # a higher offer starts higher and still grows; growth uses the same z as the engine's draw
+    hi = job_tl(student, occupation_id="graduate", known_gross_annual_salary_chf=median * 1.3).items["salary:j"].salary
+    z = math.log(1.3) / ref.sigma_ln[6]
+    assert hi.mu_ln[6] == pytest.approx(math.log(median * 1.3))
+    assert hi.mu_ln[100] == pytest.approx(ref.mu_ln[100] + ref.sigma_ln[100] * z)
+    seg = at.trace_segments()[0]
+    assert "pay progression" in seg.formula and any(i.origin == "user" for i in seg.inputs)
+    assert any(i.source_id for i in seg.inputs)  # the reference behind the progression is cited
+
+
+def test_known_offer_for_an_occupation_is_flat_without_age_bands(worker):
+    known = job_tl(worker, occupation_id="cook", known_gross_annual_salary_chf=90_000).items["salary:j"].salary
+    assert known.mu_ln[6:] == pytest.approx(math.log(90_000))
 
 
 def test_job_ends_current_income_unless_kept(worker):

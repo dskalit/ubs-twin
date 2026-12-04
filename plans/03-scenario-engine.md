@@ -103,8 +103,12 @@ At `s`:
   - occupation: `salaries_occupations` for the job city's great region, the person's age band (re-looked
     up when the age band changes; the table currently has `all` ages only, so the wildcard is used and
     no warning is raised for it). Monthly values include 1/12 of annual bonuses: `G = 12 × monthly`.
-  - `known_gross_annual_salary_chf` given → degenerate distribution (no salary uncertainty); it is the actual
-    salary at the chosen workload, so it is not scaled again.
+  - `known_gross_annual_salary_chf` given → no salary uncertainty; the offer is the actual salary at the chosen
+    workload at `s`, so it is not scaled again. Afterwards it follows the job's reference progression (graduate
+    1 → 5 years; occupation age bands) at the offer's own position in the reference range: the model draws one
+    `z` per job (log G = μ(t) + σ(t)·z), so the offer pins `z* = (ln(offer ÷ workload) − μ(s)) ÷ σ(s)`, clipped to
+    ±3, and log G(t) = ln(offer) + μ(t) − μ(s) + (σ(t) − σ(s))·z*. Without reference data the offer stays flat
+    (× wage index). This keeps "enter your offer" consistent with value of information, which fixes the same `z`.
   - Workload scales gross linearly.
 - Employment mode → `employed`; job-loss process on (§7.5).
 - Habit costs rescale by lifestyle (§7.4) using the ratio of the new expected net income to the current

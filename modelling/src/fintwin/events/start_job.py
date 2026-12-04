@@ -63,12 +63,18 @@ class StartJobTemplate:
         mu, sigma = np.zeros(T), np.zeros(T)
         known = p.get("known_gross_annual_salary_chf")
         wl = np.full(T, workload / 100.0)
-        if known is not None:
-            kind, layers = "known", self._known(known, mu, sigma, wl, s)
-        elif p["occupation_id"] == GRADUATE:
-            kind, layers = "graduate", self._graduate(event, ctx, mu, sigma, region, workload)
+        if p["occupation_id"] == GRADUATE:
+            try:
+                kind, layers = "graduate", self._graduate(event, ctx, mu, sigma, region, workload)
+            except ScenarioError:
+                if known is None:
+                    raise
+                kind, layers = "graduate", []  # a known offer needs no reference: it then stays flat
+                mu[:], sigma[:] = 0.0, 0.0
         else:
-            kind, layers = "occupation", self._occupation(event, ctx, mu, sigma, city_id, canton)
+            kind, layers = "occupation", self._occupation(event, ctx, mu, sigma, city_id, canton, known is not None)
+        if known is not None:
+            kind, layers = "known", self._known(known, mu, sigma, wl, s, workload, layers)
         item = ctx.new_item(f"salary:{event.id}", f"Salary: {event.label}", "income", "in", "salary", group=slot)
         item.salary = SalarySpec(slot=slot, mu_ln=mu, sigma_ln=sigma, workload=wl, netpays=[],
                                  netpay_idx=np.zeros(T, dtype=int), anchor_t=s if known is not None else 0,
@@ -78,11 +84,36 @@ class StartJobTemplate:
             item.layers.append(TraceLayer("base", from_t, to_t, formula, inputs))
         return item
 
-    def _known(self, known: float, mu: np.ndarray, sigma: np.ndarray, wl: np.ndarray, s: int):
-        """A known gross salary is the actual salary of the job: it is not scaled by the workload (plan 03)."""
-        mu[:] = math.log(max(known, 1.0))
+    def _known(self, known: float, mu: np.ndarray, sigma: np.ndarray, wl: np.ndarray, s: int, workload: float,
+               ref_layers: list):
+        """A known offer fixes the salary at the start; later it follows the job's reference pay progression
+        at the offer's position in the reference range (plan 03 §4.2).
+
+        On entry ``mu``/``sigma`` hold the reference log-salary (FTE) of the job, or zeros if there is none.
+        The model draws one z per job, log G(t) = mu(t) + sigma(t)·z, so the offer pins
+        z* = (ln(offer at 100 %) − mu(s)) / sigma(s) and the path is ln(offer) + Δmu(t) + Δsigma(t)·z*,
+        without salary uncertainty. The offer is the actual gross of the job: not scaled by the workload.
+        """
+        has_ref = bool(ref_layers) and sigma[s] > 0
+        fte = max(known, 1.0) / max(workload / 100.0, 0.01)
+        z = float(np.clip((math.log(fte) - mu[s]) / sigma[s], -self.Z_CAP, self.Z_CAP)) if has_ref else 0.0
+        step = (mu - mu[s]) + (sigma - sigma[s]) * z if has_ref else np.zeros_like(mu)
+        mu[:] = math.log(max(known, 1.0)) + step
+        sigma[:] = 0.0
         wl[:] = 1.0  # the offer is the actual gross salary of the job (not scaled by workload)
-        return [(s, len(mu), (user_input("your offered gross salary", float(known), "CHF/year"),))]
+        T = len(mu)
+        inputs = [user_input("your offered gross salary", float(known), "CHF/year")]
+        if has_ref:
+            inputs.append(TraceInput("your offer's position in the typical pay range (0 = median)", round(z, 2),
+                                     "standard deviations", "rule"))
+            inputs += [i for _, _, ins in ref_layers for i in ins if i.origin != "user"]
+            if float(step[T - 1]) != 0.0:
+                inputs.append(TraceInput("pay progression of the job until the end (reference)",
+                                         round(float(np.exp(step[T - 1]) - 1.0), 4), "fraction", "rule"))
+        return [(s, T, tuple(dict.fromkeys(inputs)))]
+
+    #: an offer far outside the reference range does not extrapolate the progression further than this
+    Z_CAP = 3.0
 
     def _graduate(self, event: EventSpec, ctx: Any, mu: np.ndarray, sigma: np.ndarray, region: str | None,
                   workload: float):
@@ -140,7 +171,8 @@ class StartJobTemplate:
         return default, f"{default} (assumed)"
 
     def _occupation(self, event: EventSpec, ctx: Any, mu: np.ndarray, sigma: np.ndarray,
-                    city_id: str | None, canton: str):
+                    city_id: str | None, canton: str, optional: bool = False):
+        """Reference salary of an occupation by age band. ``optional`` (a known offer): no data → no layers."""
         s, T = event.start_t, ctx.T
         occ = event.params["occupation_id"]
         geo = geo_for(city_id, canton) if city_id else GeoKey("canton", canton)
@@ -153,7 +185,13 @@ class StartJobTemplate:
             while end < T and next((lab for lo, hi, lab in bands if lo <= ctx.age_at(end) <= hi), "all") == band:
                 end += 1
             if band not in cache:
-                cache[band] = self._distribution(ctx, occ, band, geo, event.id)
+                try:
+                    cache[band] = self._distribution(ctx, occ, band, geo, event.id)
+                except ScenarioError:
+                    if not optional:
+                        raise
+                    mu[:], sigma[:] = 0.0, 0.0
+                    return []
             dist, up, shift = cache[band]
             mu[t:end] = dist.mu + math.log(12.0) + math.log(up.uprating_factor)
             sigma[t:end] = dist.sigma
