@@ -386,6 +386,41 @@ $('scrim').onclick=closeSheet;
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sheet.classList.contains('on'))closeSheet()});
 let tt;function toast(s){const t=$('toast');t.innerHTML=s;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),4200)}
 const WAIT='<span class="wait">Asking your twin…</span>';
+
+/* ================= sources (plan 11 R8): every source one tap from its document ================= */
+const srcInfo=new Map();
+const getSource=id=>{if(!srcInfo.has(id))srcInfo.set(id,api('/sources/'+encodeURIComponent(id)).catch(()=>{srcInfo.delete(id);return null}));return srcInfo.get(id)};
+const escH=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const okUrl=u=>/^https?:\/\//.test(u||'')?u:null;
+// a tappable source label; wireSrc(root, back) makes every label in root open the source sheet (back: how to return)
+const srcLink=(id,text,note)=>`<button type="button" class="srcl" data-src="${escH(id)}"${note?` data-note="${escH(note)}"`:''}>${escH(text)}</button>`;
+function wireSrc(root,back){root.querySelectorAll('[data-src]').forEach(b=>{b.onclick=e=>{e.stopPropagation();e.preventDefault();openSource(b.dataset.src,{note:b.dataset.note,back})};
+ b.onkeydown=e=>e.stopPropagation()})}
+// one source: who published it, where the number sits in it, and a button to the document itself
+async function openSource(id,o={}){const back=o.back;
+ openSheet(`<h2>Source</h2><div id="srcB"><p class="para">${WAIT}</p></div>`);const my=sheetSeq;
+ const d=await getSource(id);if(my!==sheetSeq)return;
+ const B=$('srcB'),bk=back?'<button class="btn" id="srcBack">Back</button>':'';
+ if(!d){B.innerHTML=`<p class="para">The twin couldn’t find this source just now.</p><div class="btns">${bk}</div>`}
+ else{const u=okUrl(d.url),L=(k,v)=>v?`<tr><td>${k}</td><td>${escH(v)}</td></tr>`:'';
+  sheet.querySelector('h2').textContent=d.provider;
+  B.innerHTML=`<p class="lead">${escH([d.geography&&d.geography.split(/[ (;]/)[0],d.reference_period].filter(Boolean).join(' · '))}</p>
+  <p class="plain">${escH(d.dataset_title)}</p>
+  ${o.note?`<h4>Where this number is in it</h4><p class="para">${escH(o.note)}</p>`:''}
+  <div class="btns srcbtns">${u?`<a class="btn pri" id="srcDoc" href="${escH(u)}" target="_blank" rel="noopener">Open the document</a>`:''}${bk}</div>
+  <p class="note">${u?`Opens ${escH(new URL(u).hostname.replace(/^www\./,''))} in a new tab.`:'This source has no link.'}</p>
+  <button class="opt" id="srcMore"><b>More about this source</b><span>Show</span><small>Coverage, licence, when the twin retrieved it</small></button>
+  <div id="srcMoreB" hidden><table class="sb srct">${L('Dataset',d.dataset_code)}${L('Covers',d.geography)}${L('Period',d.reference_period)}${L('Retrieved',d.retrieved)}${L('Licence',d.license)}${L('Attribution',d.attribution)}${L('Notes',d.notes)}${L('Source id',d.source_id)}</table></div>`;
+  const m=$('srcMore');m.onclick=()=>{const x=$('srcMoreB');x.hidden=!x.hidden;m.querySelector('span').textContent=x.hidden?'Show':'Hide'}}
+ const b=$('srcBack');if(b)b.onclick=back}
+// a list of sources (a view's or "About"'s): each opens its source sheet
+async function openSources(ids,o={}){ids=[...new Set(ids.filter(Boolean))];
+ openSheet(`<h2>${o.title||'Sources'}</h2><p class="lead">${o.lead||'The publications, statistics and laws behind these numbers. Each one opens its document.'}</p><div id="srcL"><p class="para">${WAIT}</p></div>`);const my=sheetSeq;
+ const ds=await Promise.all(ids.map(getSource));if(my!==sheetSeq)return;
+ const L=ids.map((id,i)=>({id,d:ds[i]})).sort((a,b)=>String(a.d&&a.d.provider).localeCompare(String(b.d&&b.d.provider)));
+ $('srcL').innerHTML=L.map(({id,d})=>`<button class="opt" data-src="${escH(id)}"><b>${escH(d?d.provider:id)}</b><span>›</span><small>${escH(d?[String(d.dataset_title).replace(/,\s*Table.*$/,''),d.reference_period].filter(Boolean).join(' · '):'')}</small></button>`).join('')
+  +(o.back?'<div class="btns" style="margin-top:12px"><button class="btn" id="srcLBack">Back</button></div>':'');
+ const again=()=>openSources(ids,o);wireSrc($('srcL'),again);const b=$('srcLBack');if(b)b.onclick=o.back}
 // run something for an open sheet; drop the answer if the sheet was closed or replaced in the meantime
 async function forSheet(list,paint){const my=sheetSeq;busy(true);let r;try{r=await runMany(list)}finally{busy(false)}if(my===sheetSeq)paint(r)}
 
@@ -507,8 +542,6 @@ function invHTML(c){return `<h4>What the twin invests</h4>
 // money the twin moved from cash into investments, month by month, cumulative: the expected path's "Saving moved to investments" line item
 const movedOf=br=>{const it=((br&&br.expected_path||{}).line_items||[]).find(l=>l.class==='balance_flow'&&/moved to investments/i.test(l.label)),out=[];let t=0;
  for(let m=0;m<N;m++){t+=it&&it.values[m]||0;out.push(t)}return{cum:out,it}};
-const srcInfo=new Map();
-const srcOf=id=>{if(!srcInfo.has(id))srcInfo.set(id,api('/sources/'+id).catch(()=>null));return srcInfo.get(id)};
 async function drawInv(c,d){if(!$('ich'))return;
  const[a,b]=d.branches.map(x=>x&&mapBranch(x,d.res));if(!a||!b||b.blank){$('itx').textContent='No answer from the twin.';return}
  const L=N-1,sub=k=>b.inv[k].map((v,m)=>v-a.inv[k][m]),inv={q10:sub('q10'),q50:sub('q50'),q90:sub('q90')}   // the plan's part: investments with it minus without it, at the same level of the 1,000 futures;
@@ -525,8 +558,9 @@ async function drawInv(c,d){if(!$('ich'))return;
  $('itx').innerHTML=t;
  // style and where its returns come from, as the twin states them
  const risk=c.f.style||'medium',as=d.res.assumptions||[],mean=as.find(x=>x.name==='portfolio return, '+risk+' risk (mean)'),sd=as.find(x=>x.name==='portfolio return, '+risk+' risk (sd)'),
-  sty=((FIELDS.style[2]||[]).find(o=>o.value===risk)||{}).label||risk,src=mean&&mean.source_id,info=src&&await srcOf(src);
- if($('isrc'))$('isrc').innerHTML=`${sty} style${mean?`: ${(mean.value*100).toFixed(1)}% a year on average${sd?`, ± ${(sd.value*100).toFixed(1)}%`:''}`:''}${info?`, from ${info.provider}: ${String(info.dataset_title).replace(/,\s*Table.*$/,'')}`:src?`, source ${src}`:''}. Past returns are no promise. Not investment advice.`}
+  sty=((FIELDS.style[2]||[]).find(o=>o.value===risk)||{}).label||risk,src=mean&&mean.source_id,info=src&&await getSource(src);
+ if($('isrc'))$('isrc').innerHTML=`${sty} style${mean?`: ${(mean.value*100).toFixed(1)}% a year on average${sd?`, ± ${(sd.value*100).toFixed(1)}%`:''}`:''}${info?`, from ${srcLink(src,info.provider+': '+String(info.dataset_title).replace(/,\s*Table.*$/,''),mean.source_note)}`:''}. Past returns are no promise. Not investment advice.`;
+ if($('isrc'))wireSrc($('isrc'),()=>openChoice(c.id))}
 function forkHTML(c){const end=c.start+c.f.dur;
  return `<h4>What happens after ${lab(end)}?</h4>
  <p class="para">The sublet ends after ${c.f.dur} months. Then your next room could cost:</p>
@@ -657,12 +691,11 @@ function openAbout(){const cf=META.confidence||(PROF&&PROF.confidence),h=PROF&&P
  ${cf?`<h4>How well your twin knows you</h4><p class="para"><b>${pc(cf.overall)}</b> confidence${h?`, from ${h.transactions_used} transactions over ${h.months_used} months`:''}.${cf.net_flow_mean_chf!=null?` A usual month leaves you ${fmt(cf.net_flow_mean_chf)} (90% between ${fmt(cf.net_flow_ci90_chf[0])} and ${fmt(cf.net_flow_ci90_chf[1])}).`:''}${cf.projected_overall_after_6_more_months?` With 6 more months of data: ${pc(cf.projected_overall_after_6_more_months)}.`:''}</p>`:''}
  ${ws.length?`<h4>What the twin flags</h4>${ws.filter(w=>{const k=say(w);if(seen.has(k))return false;seen.add(k);return true}).map(w=>`<p class="para wn2">${say(w)}</p>`).join('')}`:''}
  ${hooks.about.map((_,i)=>`<div data-hk="a${i}"></div>`).join('')}
- ${src.length?`<h4>Sources</h4><button class="opt" id="abSrc"><b>All ${src.length} sources</b><span>Show</span><small>The official publications behind the reference figures</small></button>
- <div id="abSrcB" hidden>${src.map(s=>`<p class="note">${s.url?`<a href="${s.url}" target="_blank" rel="noopener">`:''}${s.citation.split(' — ').slice(0,2).join(' — ')}${s.url?'</a>':''}${s.quality?` · ${s.quality}`:''}</p>`).join('')}</div>`:''}
+ ${src.length?`<h4>Sources</h4><button class="opt" id="abSrc"><b>All ${src.length} sources</b><span>›</span><small>The official publications behind the reference figures, each with its document</small></button>`:''}
  <p class="note">Profile ${S.PID}${S.PID.startsWith('U-')?' from your upload':' from the challenge data set'}. ${online===false?'The twin is offline: these are saved results.':''}</p>`,
  // the assumptions come from the explain feature (grouped and folded); the sources fold too, so the sheet starts short
  ()=>{hooks.about.forEach((h,i)=>h(sheet.querySelector(`[data-hk="a${i}"]`)));
-  const b=sheet.querySelector('#abSrc');if(b)b.onclick=()=>{const d=sheet.querySelector('#abSrcB');d.hidden=!d.hidden;b.querySelector('span').textContent=d.hidden?'Show':'Hide'}})}
+  const b=sheet.querySelector('#abSrc');if(b)b.onclick=()=>openSources(src.map(s=>s.source_id),{back:openAbout})})}
 
 /* ================= views: Path · Money · Range (plan 11 R5) ================= */
 // A feature registers hooks.views[name]={title, lead?, render(el, scn)}. The shell draws the frame, the scenario chips
@@ -683,9 +716,13 @@ function renderView(){const v=$('view');
  v.hidden=false;v.scrollTop=0;
  v.innerHTML=`<h2>${def?def.title:curView}</h2>${def&&def.lead?`<p class="lead">${def.lead}</p>`:''}
  <div class="vchips" aria-label="Which path">${L.map(s=>`<button data-s="${s.id}" class="${s.id===curScn?'on':''}" title="${s.name}">${s.name}<small>${s.kind==='now'?'as it is today':s.kind==='compare'?'side by side':s.on?'on your path':'not on your path'}</small></button>`).join('')}</div>
- <div id="vbody">${def?'':'<p class="para">This view isn’t ready yet.</p>'}</div><p class="note">${META.disclaimer}</p>`;
+ <div id="vbody">${def?'':'<p class="para">This view isn’t ready yet.</p>'}</div><div id="vsrc"></div><p class="note">${META.disclaimer}</p>`;
  v.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{curScn=b.dataset.s;renderView()});
- if(def)def.render($('vbody'),scn)}
+ if(def)def.render($('vbody'),scn);
+ // the sources behind this view's numbers (the same cached answer the view uses)
+ const vs=$('vsrc');if(def)runDetailed(scn.lists).then(r=>{const ids=[...new Set((r.res.sources||[]).map(s=>s.source_id))];if(!vs.isConnected||!ids.length)return;
+  vs.innerHTML=`<button class="opt"><b>${ids.length} sources behind these numbers</b><span>›</span><small>Official statistics, laws and publications. Each one opens its document.</small></button>`;
+  vs.firstChild.onclick=()=>openSources(ids)},()=>{})}
 {const TI={path:'flag',money:'invest',range:'range'};
  $('tabs').querySelectorAll('button').forEach(b=>{b.insertAdjacentHTML('afterbegin',icon(TI[b.dataset.v]));b.onclick=()=>{closeSheet();openView(b.dataset.v)}});
  $('tabs').querySelector('[data-v="path"]').setAttribute('aria-current','page')}
@@ -778,4 +815,4 @@ export {P,PROF,OPTS,online,META,goals,choices,committed,V,TODAY,N,
  IC,icon,inkify,drawIn,lab,yOfM,decOf,mOf,ym,fmt,pc,kf,
  openSheet,closeSheet,toast,forSheet,WAIT,summ,say,SAY,chart,update,follow,commit,
  openAdd,openCat,openForm,openChoice,openGoal,openGoalForm,openAbout,openCompare,survey,busy,start,restart,
- openView,renderView,scenarios};
+ openView,renderView,scenarios,getSource,srcLink,wireSrc,openSource,openSources};

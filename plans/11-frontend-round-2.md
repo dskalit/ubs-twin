@@ -93,6 +93,23 @@ health insurance 2, groceries 1, …; only the funding gap has none, it is a mod
 From Daria's demo2 (c436b30): in the Range view, a salary-offer input on a job choice reruns the twin and shows the
 net-worth range before and after the offer is known (value of information made concrete). Needs engine 0.1.1 (§2).
 
+### R8 — Every source is one tap from its document (added 2026-12-04)
+Diagnosis (2026-12-04): the document links exist only in the folded list under "About these numbers" and two taps
+deep in a Money line's detail sheet. The short labels people see ("UZH fees 2026" under a budget line, "Costs from"
+in the choice card, "from Pictet …" in the ETF card) are plain text. Backend checked, no fix needed: all 99 sources
+in `reference-data/sources.csv` have a URL (except `placeholder`); all 25 source ids in an example result resolve with
+`GET /sources/{id}`; inputs without a source are the person's own values (profile, answers) or model settings
+(credit limit, carry-over exponents), labelled as such.
+- One shared **source sheet** (`openSource(id, note)` in `app.js`): provider, title, period, "Where to find it"
+  (the twin's `source_note` for that number, if given), licence/attribution, and a button **Open the document**
+  (the source URL, new tab).
+- Every short source label becomes a link to that sheet: under each Money line, in the card's "Costs from" line,
+  in the ETF style line.
+- Money and Range views end with one line "**N sources behind these numbers**" that opens a list sheet; each entry
+  opens its source sheet. About keeps its list, each entry opening the source sheet too.
+- Done when: from the Money view, the document of any sourced number is reached in two taps.
+- Work: lead (`app.js`, `explain.js`); small, no agents.
+
 ## 4. Work split (why not one agent per change)
 
 R3, R4, R5 and R7 touch the same two features (`explain`, `insight` + `readings`); one agent per change would edit
@@ -136,5 +153,6 @@ Defaults used for the build (change if decided otherwise): 1 sourced returns, no
 | Date | Decision | Why |
 |---|---|---|
 | 2026-12-04 | Started §4 before §2 steps 2–3; shell (tab bar, `hooks.views`, `scenarios()`, scenario chips, card links) built by the lead; Money, Range and path work (R1, R2, R6) done in parallel by three agents on separate files | Nicola asked to implement now with agents; the file split of §4 keeps them apart |
+| 2026-12-04 | R8 approved by Nicola and built: shared source sheet and list (`openSource`, `openSources` in `app.js`), labels tappable in the Money view, line sheet, card, ETF line, assumptions, About; views end with "N sources behind these numbers"; no backend change (registry and result checked) | Sources were in the data but two folds deep |
 | 2026-12-04 | Open questions 1, 3, 4 built with the defaults above | No answer yet; all three are easy to change later |
 | 2026-12-04 | Built: R1 (add sheet says the year, form preset to January), R2 (moved = cumulative `balance_flow` line item; worth = investments with minus without at the same quantile, an approximation as the twin gives no paired quantiles; needed amount = buffer + monthly amount, the engine rule), R6 (no extra "By Dec 2036" line, since `plain()` and the chart readout already say it; hidden when the choice doesn't move net worth), R4 sources labelled "official figures" (a fee page is not statistics), R7 offer passed as the job's known salary, compare picks one choice at a time for drivers | What the build found; R1 to R7 otherwise as written |

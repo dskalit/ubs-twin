@@ -2,14 +2,13 @@
 // grouped, one column per scenario, every line with its main source in one muted line (R4); tap a line for the
 // formula, the inputs and all sources. Also: one line of cost sources in the choice card, and the assumptions in
 // "About these numbers" (see README).
-import { S, hooks, api, runDetailed, baseEvs, N, lab, mOf, ym, fmt, WAIT, openSheet, closeSheet, openView } from '../app.js';
+import { S, hooks, api, runDetailed, baseEvs, N, lab, mOf, ym, fmt, WAIT, openSheet, closeSheet, openView, openChoice, openAbout, getSource, srcLink, wireSrc } from '../app.js';
 import './explain.css';
 
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const num=n=>fmt(n).replace('CHF ','');
 const mon=s=>/^\d{4}-\d{2}$/.test(s||'')?lab(mOf(s)):esc(s);
-const safe=u=>/^https?:\/\//.test(u||'')?u:null;
 const here=el=>$('sheet').contains(el);
 
 // the twin's own words for classes, origins and quality
@@ -45,7 +44,7 @@ const wireMore=root=>root.querySelectorAll('.ex-more').forEach(b=>b.onclick=()=>
  else{b.dataset.short=t.textContent;t.textContent=b.dataset.full;b.textContent='less';b.dataset.on='1'}});
 
 const srcMap=res=>Object.fromEntries((res.sources||[]).map(s=>[s.source_id,s]));
-const srcLine=(id,srcs)=>{const s=srcs[id],u=s&&safe(s.url);return u?` · <a href="${esc(u)}" target="_blank" rel="noopener">source</a>`:''};
+const srcLine=(id,srcs,note)=>` · ${srcLink(id,'source',note)}`;
 
 // the latest detailed answer, for "About these numbers"
 let latest=null;
@@ -54,8 +53,7 @@ let health=null;
 const getHealth=()=>health||(health=api('/health').catch(()=>null).then(h=>{if(!h)health=null;return h}));
 
 /* ---------- sources: fetched once, shortened to "FSO rents 2022–24" ---------- */
-const srcCache=new Map();
-const getSrc=id=>{if(!srcCache.has(id))srcCache.set(id,api('/sources/'+encodeURIComponent(id)).catch(()=>{srcCache.delete(id);return null}));return srcCache.get(id)};
+const getSrc=getSource;   // shared cache in app.js
 
 const UNI={zurich:'UZH',geneva:'UNIGE',lausanne:'UNIL',bern:'Uni Bern',basel:'Uni Basel',fribourg:'Uni Fribourg',lucerne:'Uni Luzern','st.gallen':'HSG'};
 function provShort(p){p=String(p||'');
@@ -85,11 +83,11 @@ const OR={profile:'from your transactions',user:'your input',reference:'official
 function mainOf(inputs){
  const prim=inputs.filter(i=>!GROW.test(i.name)),sp=prim.find(i=>i.source_id);
  const pick=sp||['profile','user','rule','reference','config'].map(o=>prim.find(i=>i.origin===o)).find(Boolean)||prim[0]||inputs[0]||{};
- return{id:sp&&sp.source_id,origin:pick.origin,quality:pick.quality}}
+ return{id:sp&&sp.source_id,note:sp&&sp.source_note,origin:pick.origin,quality:pick.quality}}
 function originWords(m){return m.origin==='reference'&&m.quality==='estimate'?'published estimate':OR[m.origin]||''}
 // the one muted line under a line's name
 function sourceLine(m,short){const o=originWords(m),ph=m.quality==='placeholder'?' · <span class="ex-q placeholder">placeholder</span>':'';
- if(m.id&&short[m.id])return esc(short[m.id])+(o?' · '+esc(o):'')+ph;
+ if(m.id&&short[m.id])return srcLink(m.id,short[m.id],m.note)+(o?' · '+esc(o):'')+ph;
  return esc(o)+ph}
 
 /* ---------- the budget of one year ---------- */
@@ -151,7 +149,8 @@ async function render(el,scn){
   body.innerHTML=budgetHTML(brs,labels,R,short,v);
   body.querySelectorAll('.ex-grp').forEach(b=>b.onclick=()=>{const c=b.dataset.g,d=b.nextElementSibling,on=d.hidden;d.hidden=!on;b.classList.toggle('on',on);
    b.setAttribute('aria-expanded',on);b.querySelector('span').textContent=on?'Hide':'Show';on?open.add(c):open.delete(c)});
-  body.querySelectorAll('.ex-row').forEach(x=>{const go=()=>lineSheet(ctx,y,x.dataset.k);x.onclick=go;x.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}})};
+  body.querySelectorAll('.ex-row').forEach(x=>{const go=()=>lineSheet(ctx,y,x.dataset.k);x.onclick=go;x.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}});
+  wireSrc(body)};
  paint(y);
  el.querySelectorAll('[data-y]').forEach(b=>b.onclick=()=>{el.querySelectorAll('[data-y]').forEach(x=>x.classList.toggle('on',x===b));paint(b.dataset.y)});
  assInto(el.querySelector('#exAssB'),r.res,'Assumptions behind these numbers')}
@@ -159,24 +158,10 @@ hooks.views.money={title:'Where the money goes',lead:'A typical month in the yea
 
 /* ---------- one line: what it is, the formula, the inputs, the sources ---------- */
 function inputsHTML(inp,srcs){return `<table class="sb ex-in"><tr><th>Input</th><th>Value</th></tr>${inp.map(i=>
- `<tr><td><b>${esc(i.name)}</b><span class="dl">${ORIGIN[i.origin]||esc(i.origin||'')}${i.quality?` · <span class="ex-q ${esc(i.quality)}">${QUAL[i.quality]||esc(i.quality)}</span>`:''}${i.fallback_level&&i.fallback_level!=='exact'?` · figure at ${esc(i.fallback_level)} level`:''}${i.source_id?srcLine(i.source_id,srcs):''}</span>${noteHTML(i.source_note)}</td><td>${show(i.value,i.unit)}</td></tr>`).join('')}</table>`}
+ `<tr><td><b>${esc(i.name)}</b><span class="dl">${ORIGIN[i.origin]||esc(i.origin||'')}${i.quality?` · <span class="ex-q ${esc(i.quality)}">${QUAL[i.quality]||esc(i.quality)}</span>`:''}${i.fallback_level&&i.fallback_level!=='exact'?` · figure at ${esc(i.fallback_level)} level`:''}${i.source_id?srcLine(i.source_id,srcs,i.source_note):''}</span>${noteHTML(i.source_note)}</td><td>${show(i.value,i.unit)}</td></tr>`).join('')}</table>`}
 
-function srcHTML(id,srcs){const s=srcs[id],u=s&&safe(s.url);if(!s)return `<div class="ex-src"><p class="para">${esc(id)}</p></div>`;
- const t=esc(s.citation.split(' — ').slice(0,2).join(' — '));
- return `<div class="ex-src" data-sid="${esc(id)}"><p class="para">${u?`<a href="${esc(u)}" target="_blank" rel="noopener">${t}</a>`:t}</p>
- <span class="dl">${QUAL[s.quality]||esc(s.quality||'')}${s.license?' · '+esc(s.license):''}</span>
- <button class="ex-lnk ex-about">About this source</button><div class="ex-det"></div></div>`}
-function wireSources(root){root.querySelectorAll('.ex-about').forEach(b=>b.onclick=async()=>{
- const box=b.parentNode.querySelector('.ex-det'),id=b.parentNode.dataset.sid;
- if(box.dataset.on){box.innerHTML='';box.dataset.on='';return}
- box.dataset.on='1';box.innerHTML=WAIT;
- const d=await getSrc(id);
- if(!here(box)||!box.dataset.on)return;
- if(!d){box.innerHTML='<p class="note">The twin couldn’t give more about this source just now.</p>';return}
- const L=(k,v)=>v?`<p class="note"><b>${k}</b> ${esc(v)}</p>`:'';
- box.innerHTML=L('Provider',d.provider)+L('Dataset',d.dataset_title+(d.dataset_code?' ('+d.dataset_code+')':''))+L('Covers',[d.geography,d.reference_period].filter(Boolean).join(', '))+
-  L('Licence',d.license)+L('Attribution',d.attribution)+L('Retrieved',d.retrieved)+L('Notes',d.notes)})}
-
+function srcHTML(id,srcs){const s=srcs[id],c=s?s.citation.split(' — '):[id];
+ return `<button class="opt" data-src="${esc(id)}"><b>${esc(c[0])}</b><span>›</span><small>${esc(String(c[1]||'').replace(/,\s*Table.*$/,''))}${s&&s.quality?' · '+esc(QUAL[s.quality]||s.quality):''} · open the document</small></button>`}
 function lineSheet(ctx,y,k){const its=ctx.brs.map(b=>itemsOf(b).get(k)),it=its.find(Boolean),srcs=ctx.srcs,L=ctx.labels;
  const vals=its.map((x,i)=>x?avg(x,ctx.brs[i].expected_path.months,y):null);
  const sg=its.map(x=>segsIn(x,y)),ids=[...new Set(sg.flat().flatMap(s=>s.inputs.map(i=>i.source_id)).filter(Boolean))];
@@ -191,7 +176,7 @@ function lineSheet(ctx,y,k){const its=ctx.brs.map(b=>itemsOf(b).get(k)),it=its.f
  ${how?`<h4>How the twin works it out</h4>${how}`:'<p class="note">The twin gave no formula for this line.</p>'}
  <h4>Sources</h4>${ids.length?ids.map(id=>srcHTML(id,srcs)).join(''):'<p class="para">No outside source: this comes from your own transactions, your answers or the twin’s own settings.</p>'}
  <div class="btns" style="margin-top:14px"><button class="btn" id="exBack">Back to the budget</button></div>`,()=>{
-  wireMore($('sheet'));wireSources($('sheet'));$('exBack').onclick=closeSheet})}
+  wireMore($('sheet'));wireSrc($('sheet'),()=>lineSheet(ctx,y,k));$('exBack').onclick=closeSheet})}
 
 /* ---------- the choice card: one line, the sources of the choice's main costs (your choice's own cost first, at most two) ---------- */
 hooks.choice.push(async(el,c,{without,with:w})=>{
@@ -201,24 +186,24 @@ hooks.choice.push(async(el,c,{without,with:w})=>{
  const B=itemsOf(wo),tot=x=>x?x.values.reduce((s,v)=>s+v,0):0;
  const ids=[];[...itemsOf(wi).entries()].filter(([,a])=>a.direction==='out')
   .map(([k,a])=>({a,d:Math.abs(tot(a)-tot(B.get(k)))})).filter(x=>x.d>=500).sort((p,q)=>(q.a.class==='decision_cost')-(p.a.class==='decision_cost')||q.d-p.d)
-  .forEach(({a})=>{const m=mainOf((a.segments||[]).flatMap(s=>s.inputs||[]));if(m.id&&!ids.includes(m.id))ids.push(m.id)});
+  .forEach(({a})=>{const m=mainOf((a.segments||[]).flatMap(s=>s.inputs||[]));if(m.id&&!ids.some(x=>x.id===m.id))ids.push(m)});
  if(!ids.length)return;
- const ds=await Promise.all(ids.slice(0,2).map(getSrc));if(!here(el))return;
- const t=[...new Set(ds.map(shortOf).filter(Boolean))];
- if(t.length)el.innerHTML=`<p class="note">Costs from: ${esc(t.join(' · '))}</p>`});
+ const top=ids.slice(0,2),ds=await Promise.all(top.map(m=>getSrc(m.id)));if(!here(el))return;
+ const seen=new Set(),L=top.map((m,i)=>({m,t:shortOf(ds[i])})).filter(x=>x.t&&!seen.has(x.t)&&seen.add(x.t));
+ if(L.length){el.innerHTML=`<p class="note">Costs from: ${L.map(x=>srcLink(x.m.id,x.t,x.m.note)).join(' · ')}</p>`;wireSrc(el,()=>openChoice(c.id))}});
 
 /* ---------- assumptions: in the Money view and in "About these numbers" ---------- */
 const GROUPS=[['Your inputs',a=>a.origin==='user'||a.origin==='profile'],['Reference data',a=>a.origin==='reference'||a.origin==='rule'],['Model defaults',()=>true]];
 function assRow(a,srcs){const used=(a.used_in||[]),u=used.slice(0,3).map(esc).join(', ')+(used.length>3?' and '+(used.length-3)+' more':'');
- return `<tr><td><b>${esc(a.name)}</b><span class="dl"><span class="ex-q ${esc(a.quality||'')}">${QUAL[a.quality]||esc(a.quality||'')}</span>${u?' · used in '+u:''}${a.source_id?srcLine(a.source_id,srcs):''}</span>${noteHTML(a.source_note)}</td><td>${show(a.value,a.unit)}</td></tr>`}
+ return `<tr><td><b>${esc(a.name)}</b><span class="dl"><span class="ex-q ${esc(a.quality||'')}">${QUAL[a.quality]||esc(a.quality||'')}</span>${u?' · used in '+u:''}${a.source_id?srcLine(a.source_id,srcs,a.source_note):''}</span>${noteHTML(a.source_note)}</td><td>${show(a.value,a.unit)}</td></tr>`}
 // the grouped assumptions of one answer, folded under one line
-function assInto(box,res,title){const srcs=srcMap(res),as=res.assumptions||[],left=new Set(as);
+function assInto(box,res,title,back){const srcs=srcMap(res),as=res.assumptions||[],left=new Set(as);
  const gs=GROUPS.map(([n,t])=>{const g=[...left].filter(t);g.forEach(x=>left.delete(x));return[n,g]}).filter(g=>g[1].length);
  if(!as.length){box.innerHTML='<p class="para">The twin lists no assumptions for this answer.</p>';return}
  const html=gs.map(([n,g])=>`<h4>${n} (${g.length})</h4><table class="sb">${g.map(a=>assRow(a,srcs)).join('')}</table>`).join('');
  box.innerHTML=`<button class="opt ex-tog"><b>${esc(title||'All assumptions')} (${as.length})</b><span>Show</span><small>${gs.map(([n,g])=>n+' '+g.length).join(' · ')}</small></button><div class="ex-all" hidden>${html}</div>`;
  const tg=box.querySelector('.ex-tog');tg.onclick=()=>{const a=box.querySelector('.ex-all');a.hidden=!a.hidden;tg.querySelector('span').textContent=a.hidden?'Show':'Hide'};
- wireMore(box)}
+ wireMore(box);wireSrc(box,back)}
 
 hooks.about.push(el=>{
  el.className='ex-blk';
@@ -229,7 +214,7 @@ hooks.about.push(el=>{
  const ready=latest&&latest.pid===S.PID?Promise.resolve({res:latest.res}):runDetailed([baseEvs()]).then(track);
  el.querySelector('#exPath').onclick=()=>{closeSheet();openView('money','now')};
  Promise.all([ready,getHealth()]).then(([r,h])=>{if(!here(el))return;const res=r.res;
-  assInto(el.querySelector('#exAss'),res,'All assumptions');
+  assInto(el.querySelector('#exAss'),res,'All assumptions',openAbout);
   const row=(k,v)=>v==null?'':`<tr><td>${k}</td><td>${esc(v)}</td></tr>`;
   el.querySelector('#exCalc').innerHTML=`<table class="sb">${row('Engine version',res.engine_version)}${row('Contracts version',h&&h.contracts_version)}${row('Result schema',res.schema_version)}${row('Simulated futures per branch',res.n_paths)}${row('Random seed',res.seed)}<tr><td>Reference data (hash)</td><td class="ex-hash">${esc(res.reference_data_hash)}</td></tr></table>
   <p class="note">The same request with the same seed gives the same numbers.</p>`

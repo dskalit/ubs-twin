@@ -19,9 +19,6 @@ table.sb.ex-in td:last-child{max-width:118px;overflow-wrap:anywhere}
 .ex-q.estimate{color:var(--ink);font-weight:600}
 .ex-sn{display:block;font-size:11px;color:var(--soft);margin-top:3px;line-height:1.3}
 .ex-lnk{border:0;background:none;padding:0;font-size:11px;font-weight:600;color:var(--ink);text-decoration:underline;text-underline-offset:2px}
-.ex-src{border-top:1px solid var(--line);padding:9px 0}
-.ex-src .para{margin:0 0 2px}
-.ex-src a{color:var(--ink)}
 .ex-det{margin-top:6px}
 .ex-det .note{margin-top:3px}
 .ex-hash{font-size:11px;overflow-wrap:anywhere}
