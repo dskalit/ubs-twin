@@ -53,7 +53,8 @@ export function bindFolds(el) {
 // the names that stand for the twin's 'Scenario k' in its own sentences
 const pairsOf = scn => { const one = scn.kind === 'choice' || scn.kind === 'set', L = labelsOf(scn.lists), ref = one && scn.on ? 'your path without ' + (scn.kind === 'set' ? 'them' : 'it') : 'your path as it is';
  return one ? [[L[0], ref], [L[1], `<b>${esc(scn.c ? scn.c.title : scn.name)}</b>`]]
-  : scn.kind === 'compare' ? [[L[0], ref], [L[1], `<b>${esc(scn.ca.title)}</b>`], [L[2], `<b>${esc(scn.cb.title)}</b>`]] : [] };
+  : scn.kind === 'compare' ? [[L[0], ref], [L[1], `<b>${esc(scn.ca.title)}</b>`], [L[2], `<b>${esc(scn.cb.title)}</b>`]]
+  : scn.kind === 'each' ? [[L[0], 'your path without them'], ...scn.alts.map((c, i) => [L[i + 1], `<b>${esc(c.title)}</b>`])] : [] };
 
 // a typical future at the date of a goal, on one path: how far it is from the target, and when it gets there
 const gapLine = (r, name) => {
@@ -87,6 +88,13 @@ export function goalsSection(scn, d, d2) {
    + fold('Goal by goal', to.summary.goals.map(g => goalTable(g, goalOf(from, g.goal_id), diffs[g.goal_id])).join('')
     + (t.comparison_reference ? `<p class="para">${said(t.comparison_reference, pairs)}</p>` : '')
     + '<p class="note">A change in chance compares the same simulated futures with and without this choice. “±” is the simulation’s own precision; a change of less than twice that is not shown as a change.</p>') }
+
+ // each on its own (plan 11 R13b): one column per choice, each against the same "without"
+ if (scn.kind === 'each') {
+  const col = ['#111', '#E60000', '#6b6b6b'], alts = scn.alts, cls = br.slice(1).flatMap(x => (x.text || {}).conflict_lines || []);
+  const tab = `<table class="sb"><tr><th></th><th>${esc(scn.labels[0])}</th>${alts.map((c, i) => `<th style="color:${col[i]}">${esc(c.title)}</th>`).join('')}</tr>
+   ${goals.map(g => `<tr><td><b>${esc(g.name)}</b></td><td>${pc((goalOf(br[0], g.goal_id) || {}).probability)}</td>${alts.map((c, i) => `<td style="color:${col[i]}"><b>${pc((goalOf(br[i + 1], g.goal_id) || {}).probability)}</b></td>`).join('')}</tr>`).join('')}</table>`;
+  return head + cls.map(l => `<p class="plain rd-conf">${said(l, pairs)}</p>`).join('') + tab }
 
  // two choices, each against your path as it is; the second against the first from the second request
  const [, a, b] = br, cls = [a, b].map(x => (x.text || {}).conflict_lines || []);

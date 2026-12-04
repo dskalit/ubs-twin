@@ -722,12 +722,18 @@ function scenarios(){const now=baseEvs(),L=[{id:'now',name:'Your path now',kind:
 // plan 11 R13: the views look at a set of choices together. sel: the chosen ids; null = the choices on the path
 // (follows the path until the user picks). "Without them" = the path without the chosen ones; "With them" = the
 // same plus all chosen ones, in one run of the twin; a chosen choice takes the place of the one in its slot.
-let sel=null,selNote='';
+let sel=null,selNote='',selMode='together';   // selMode: 'together' (one combined line) or 'each' (one line per choice, R13b)
 const onPath=()=>choices.filter(c=>committed[slot(c)]===c.id);
 const stacks=c=>slot(c)!==c.cat;
 function selIds(){const s=sel||new Set(onPath().map(c=>c.id));return new Set([...s].filter(id=>C(id)))}
 function selScenario(){const S_=selIds(),cs=choices.filter(c=>S_.has(c.id)).sort((a,b)=>a.start-b.start);
  if(!cs.length)return{id:'now',name:'Your path now',kind:'now',lists:[baseEvs()],labels:['Your path now'],cs:[]};
+ if(selMode==='each'&&cs.length>1){const keep=onPath().filter(c=>!S_.has(c.id)),wo=keep.flatMap(c=>evOf(c)),
+   withOne=c=>[...keep.filter(k=>slot(k)!==slot(c)).flatMap(k=>evOf(k)),...evOf(c)],
+   slots=cs.map(slot),clash=slots.length!==new Set(slots).size,taken=new Set(slots),
+   all=clash?null:[...keep.filter(k=>!taken.has(slot(k))).flatMap(k=>evOf(k)),...cs.flatMap(c=>evOf(c))];
+  return{id:'each:'+cs.map(c=>c.id).join(','),name:cs.map(c=>c.title).join(' · '),kind:'each',cs,alts:cs,on:cs.every(c=>committed[slot(c)]===c.id),
+   lists:[wo,...cs.map(withOne)],labels:[keep.length?'Without them':'You as today',...cs.map(c=>c.title)],all,clash}}
  const taken=new Set(cs.map(slot)),keep=onPath().filter(c=>!S_.has(c.id)),
   wo=keep.flatMap(c=>evOf(c)),wi=[...keep.filter(c=>!taken.has(slot(c))).flatMap(c=>evOf(c)),...cs.flatMap(c=>evOf(c))],
   one=cs.length===1?cs[0]:null,on=cs.every(c=>committed[slot(c)]===c.id);
@@ -741,8 +747,37 @@ function openView(name,scnId){
  selNote='';curView=name;renderView()}
 function toggleSel(id){const c=C(id),S_=selIds();curScn='sel';selNote='';
  if(S_.has(id))S_.delete(id);
+ else if(selMode==='each'){if(S_.size>=3){selNote='At most three choices side by side. Take one off first.';sel=S_;return renderView()}S_.add(id)}
  else{if(!stacks(c))[...S_].forEach(x=>{const o=C(x);if(o&&slot(o)===slot(c)){S_.delete(x);selNote=`${c.title} takes the place of ${o.title}: one ${CATS.find(k=>k.id===c.cat)?.name.toLowerCase()||c.cat} choice at a time.`}});S_.add(id)}
  sel=S_;renderView()}
+function setMode(m){selMode=m;selNote='';
+ if(m==='together'){const S_=selIds(),seen=new Map();choices.filter(c=>S_.has(c.id)).sort((a,b)=>a.start-b.start).forEach(c=>{if(stacks(c))return;const k=slot(c);
+  if(seen.has(k)){S_.delete(c.id);selNote=`${c.title} and ${seen.get(k).title} can’t both be on your path, so together shows ${seen.get(k).title}.`}else seen.set(k,c)});sel=S_}
+ else{const S_=selIds(),ids=choices.filter(c=>S_.has(c.id)).sort((a,b)=>a.start-b.start).map(c=>c.id);if(ids.length>3){sel=new Set(ids.slice(0,3));selNote='At most three choices side by side: the first three are shown.'}}
+ renderView()}
+const LINE=[{col:'#111'},{col:'#E60000'},{col:'#9b9b9b'}];   // each choice's line in "each on its own"
+// each choice against the same "without", the combined line thin, and one row per choice in a table (R13b)
+function drawEachChart(box,scn,d,onPick){const B=d.branches.map(x=>x&&mapBranch(x,d.res));if(!box.isConnected||B.some(x=>!x||x.blank)){box.innerHTML='';return}
+ const base=B[0].nw.q50,k=scn.cs.length,diffOf=b=>b.nw.q50.map((v,m)=>v-base[m]),sg=v=>(v<-.5?'−':'+')+fmt(Math.abs(v));
+ const ser=scn.cs.map((c,i)=>({q:{q50:diffOf(B[i+1])},col:LINE[i].col,name:c.title}));
+ if(scn.all)ser.push({q:{q50:diffOf(B[k+1])},col:'#111',dash:'4 3',thin:true,name:'All together'});
+ const marks=scn.cs.map((c,i)=>({m:c.start,label:c.title.length>18?c.title.slice(0,17)+'…':c.title,col:LINE[i].col,row:i,s:i}));
+ // one row per choice and one for all together, from the twin's paired comparison with "without"
+ const goalName=id=>((d.branches[0].summary.goals||[]).find(g=>g.goal_id===id)||{}).name||'a goal';
+ const row=(name,col,br,start)=>{const s=br.summary,dv=s.delta_vs_reference||{},be=(s.break_even||{}).month,p=dv.p_better_than_reference,
+   gd=(dv.goal_probability_differences||[]).filter(x=>Math.abs(x.difference)>=2*(x.mc_standard_error||0)&&Math.abs(x.difference)>=.005).sort((a,b)=>Math.abs(b.difference)-Math.abs(a.difference))[0],
+   bet=be==null?(dv.net_worth_end_median_difference<0?'not by '+lab(N-1):'–'):mOf(be)<=start+1?'no dip':lab(mOf(be)),
+   n=p==null?'–':(x=>x<=0?'<1':x>=10?'>9':x)(Math.round(p*10));
+  return `<tr><td><b style="color:${col}">${esc0(name)}</b>${gd?`<span class="dl">${esc0(goalName(gd.goal_id))} ${gd.difference>0?'+':'−'}${Math.round(Math.abs(gd.difference)*100)} pts</span>`:''}</td><td style="color:${dv.net_worth_end_median_difference<0?'#E60000':'#111'}">${dv.net_worth_end_median_difference==null?'–':sg(dv.net_worth_end_median_difference)}</td><td>${bet}</td><td>${n}/10</td></tr>`};
+ const rows=scn.cs.map((c,i)=>row(c.title,LINE[i].col,d.branches[i+1],c.start)).join('')+(scn.all?row('All together','#111',d.branches[k+1],Math.min(...scn.cs.map(c=>c.start))):'');
+ box.innerHTML=`<div class="legend">${ser.map(x=>`<span><i style="border-color:${x.col}${x.dash?';border-top-style:dashed':''}"></i>${esc0(x.name)}</span>`).join('')}</div>
+  <p class="note" style="margin:2px 0 4px">Net worth with each one minus ${esc0(lc1(scn.labels[0]))}, typical case.</p>
+  <div class="fig"><svg id="vsc" viewBox="0 0 330 170"></svg></div><div class="readout" id="vsr"></div>
+  <table class="sb vsum"><tr><th></th><th>By ${lab(N-1)}</th><th>Break-even</th><th>Better off</th></tr>${rows}</table>
+  ${scn.clash?`<p class="note">${esc0(scn.cs.filter(c=>scn.cs.some(o=>o!==c&&slot(o)===slot(c))).map(c=>c.title).join(' and '))} can’t both be on your path, so there is no “all together” line.</p>`:''}
+  <p class="note">Better off: in how many of 10 simulated futures. The twin compares, it does not rank.${onPick?' Tap the chart to see that year below.':''}</p>`;
+ chart($('vsc'),ser,[],{last:N-1,ro:$('vsr'),roStart:N-1,marks,spans:scn.cs.flatMap(studySpans),onPick,
+  roText:m=>`<b>${lab(m)}</b> · `+ser.map(x=>`<span style="color:${x.col}">${esc0(x.name)} ${sg(x.q.q50[m])}</span>`).join(' · ')})}
 // the shaded months of a choice's studies, from its own events
 const studySpans=c=>evOf(c).filter(e=>e.template==='start_studies').map(e=>{const sem=+(e.params.duration_semesters||0);return sem?{from:e.start,to:e.start+6*sem,label:'studying'}:null}).filter(Boolean);
 // with them minus without them, each chosen choice on the timeline (plan 11 R13)
@@ -769,13 +804,16 @@ function renderView(){const v=$('view');
  v.innerHTML=`<h2>${def?def.title:curView}</h2>${def&&def.lead?`<p class="lead">${def.lead}</p>`:''}
  ${list.length?`<p class="note vpick">${cmp?'Comparing two choices from your path. Tap a choice to look at choices together instead.':'Pick the choices to look at together.'}</p>
  <div class="vchips" aria-label="Choices to look at">${cmp?`<button class="on" data-cx="1">Compare two<small>${esc0(cmp.ca.title)} · ${esc0(cmp.cb.title)}</small></button>`:''}${list.map(c=>`<button data-t="${c.id}" class="${!cmp&&S_.has(c.id)?'on':''}" aria-pressed="${!cmp&&S_.has(c.id)}" title="${esc0(c.title)}">${esc0(c.title)}<small>${lab(c.start)}${committed[slot(c)]===c.id?' · on your path':''}</small></button>`).join('')}</div>
+ ${!cmp&&S_.size>1?`<div class="chips vmode" role="group" aria-label="How to look at them"><button data-mode="together" class="${selMode==='together'?'on':''}">Together<small>one line, all at once</small></button><button data-mode="each" class="${selMode==='each'?'on':''}">Each on its own<small>one line each, side by side</small></button></div>`:''}
  ${selNote?`<p class="note">${esc0(selNote)}</p>`:''}`:'<p class="note">Add choices to your path to look at them here; for now this is your path as it is.</p>'}
  ${!cmp&&scn.kind!=='now'?'<div id="vchart"><p class="para">'+WAIT+'</p></div>':''}
  <div id="vbody">${def?'':'<p class="para">This view isn’t ready yet.</p>'}</div><div id="vsrc"></div><p class="note">${META.disclaimer}</p>`;
  v.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>toggleSel(b.dataset.t));
+ v.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{if(b.dataset.mode!==selMode)setMode(b.dataset.mode)});
  const cx=v.querySelector('[data-cx]');if(cx)cx.onclick=()=>{curScn='sel';renderView()};
  if(def)def.render($('vbody'),scn);
- const vc=$('vchart');if(vc)runDetailed(scn.lists).then(d=>drawSelChart(vc,scn,d,def&&def.year?m=>def.year(ym(m).slice(0,4)):null),()=>{if(vc.isConnected)vc.innerHTML=''});
+ const vc=$('vchart'),pick=def&&def.year?m=>def.year(ym(m).slice(0,4)):null;
+ if(vc)(scn.kind==='each'?runDetailed(scn.all?[...scn.lists,scn.all]:scn.lists).then(d=>drawEachChart(vc,scn,d,pick)):runDetailed(scn.lists).then(d=>drawSelChart(vc,scn,d,pick))).catch(()=>{if(vc.isConnected)vc.innerHTML=''});
  // the sources behind this view's numbers (the same cached answer the view uses)
  const vs=$('vsrc');if(def)runDetailed(scn.lists).then(r=>{const ids=[...new Set((r.res.sources||[]).map(s=>s.source_id))];if(!vs.isConnected||!ids.length)return;
   vs.innerHTML=`<button class="opt"><b>${ids.length} sources behind these numbers</b><span>›</span><small>Official statistics, laws and publications. Each one opens its document.</small></button>`;
