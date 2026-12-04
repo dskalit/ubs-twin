@@ -205,6 +205,32 @@ Today Money and Range take one scenario (your path now, one choice, or compare t
 - Money view in *Each on its own*: one column per choice (at most three), as the compare columns today.
 - Cost: one request with up to five branches (cached), as compare does today.
 
+### R14 — A purchase goal spends its money, so later goals feel it (approved and built 2026-12-04)
+**Bug seen by Nicola:** house goal in 2032, then a car goal (CHF 20k, 2028): the house's chance does not drop.
+**Cause:** the twin reads every goal as "cash and investments ≥ target at the month" (`analysis/goals.py`); it
+never spends the money. The app spends a "save then buy" goal only after the user presses "Place on my path"
+(a `one_off` out the month after). Unplaced, the car is a reading only, so it cannot touch the house.
+Proposal (frontend only, no engine change):
+- **A "save then buy" goal is on the path from the moment it is saved** (goal form, survey step 2, presets):
+  `placed = placeAt(g)`, i.e. a `one_off` expense the month after its date. Its own chance is still read at its
+  date, before the money leaves, so buying it does not lower its own chance; every later goal and the net worth
+  after it carry the cost. Changing the date or amount moves the expense with it.
+- **The goal keeps showing its chance** ("In reach · 64 %" / "Not in reach yet · 12 %") instead of "On your
+  path · Jan 2029"; the box beside the road stays as today.
+- **Goal sheet:** "Place on my path" goes. In its place "What buying it costs your other goals": House 55 % →
+  41 % (one run without the purchase, cached), and **"Don't buy it (keep as a target only)"**, which takes the
+  expense off the path as "Take off my path" does today; "Buy it after all" puts it back.
+- **Toast on save:** "Car saved: CHF 20,000 spent in Jan 2029. House 55 % → 41 %." (as after placing today).
+- **Order matters:** a purchase after another goal's date does not change that goal (car in 2033 leaves the
+  house in 2032 as it is), as expected.
+- **Known simplification:** the expense is paid in every simulated future, also in those where the money isn't
+  there (cash goes below zero, which the twin covers as a funding gap / credit as for any one-off). Buying only
+  where it is affordable would need an engine change ("conditional purchase": skip the `one_off` on paths where
+  liquid < amount), a later backend item (plan 09), not in this fix.
+- "Save and keep" goals (emergency fund) are unchanged: the money stays, so they never lower other goals.
+- Work: lead, `app.js` (goal form, survey step 2, `goalState`, `openGoal`); one screenshot test with Yara
+  (house 2032 + car 2028 → house chance drops; car in 2033 → house unchanged).
+
 ## 4. Work split (why not one agent per change)
 
 R3, R4, R5 and R7 touch the same two features (`explain`, `insight` + `readings`); one agent per change would edit
@@ -259,3 +285,4 @@ Defaults used for the build (change if decided otherwise): 1 sourced returns, no
 | 2026-12-04 | Built: R1 (add sheet says the year, form preset to January), R2 (moved = cumulative `balance_flow` line item; worth = investments with minus without at the same quantile, an approximation as the twin gives no paired quantiles; needed amount = buffer + monthly amount, the engine rule), R6 (no extra "By Dec 2036" line, since `plain()` and the chart readout already say it; hidden when the choice doesn't move net worth), R4 sources labelled "official figures" (a fee page is not statistics), R7 offer passed as the job's known salary, compare picks one choice at a time for drivers | What the build found; R1 to R7 otherwise as written |
 | 2026-12-04 | R10 built (`msc`, `epfl`) with one deviation: "Reduce my job to …%" does not send `change_workload`, because the twin applies it only to "employed" months and does nothing while studying (checked: identical result to "keep"). It sends `side_income_mode: fixed` with the share of the person's own `income_main` monthly mean instead. "Back to my current job" left out: no event brings the current job back after `none` or `fixed`. Semesters default to 4 (the twin's typical master length) because the typical duration is not in the API and the job month needs it | Found while verifying with Yara and Aline; a backend fix (change_workload and job return in student mode) would make both options clean |
 | 2026-12-04 | R12 built with small deviations: "What changes" shows up to two phases (from the choice's own events: start, end of studies), each with its three biggest line-item differences (≥ CHF 20 a month, a typical month in the phase's first year, "without → with") plus a "Left over a month" row; one "in Money ›" link per phase opens the Money view at that year (not one link per amount). Study period shaded on the impact chart. "How the twin models this" folds the catalogue's `effects`, leaving out the doctoral-salary line unless the choice is a PhD | A table per phase reads faster than a sentence of amounts; a link per amount was too many targets on a phone |
+| 2026-12-04 | R14 built as written. The "save then buy" state is derived on every run (`syncPlaced`: spent the month after its date unless kept as a target only, `g.skip`); a purchase dated in the last month of the horizon is not spent (it would fall on its own scoring month). The goal sheet's "what it costs" lists only goals dated on or after the purchase, plus net worth Dec 2036; the "what it takes to reach 60 %" help now also shows for purchases. Checked with Yara: house CHF 40k by 2032 95 % → 59 % with a CHF 20k car in 2028, back to 95 % with the car in 2033 | Nicola: a car goal did not lower the house goal's chance |

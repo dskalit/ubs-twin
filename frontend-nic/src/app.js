@@ -89,6 +89,8 @@ const G=id=>goals.find(g=>g.id===id);
 const slot=c=>c.cat==='life'||['hours','brk'].includes(c.tpl)?c.cat+':'+c.id:c.cat;
 const activeGoals=()=>goals.filter(g=>g.on);
 const placeAt=g=>Math.min(N-1,g.due+1);             // a purchase happens the month after its goal date, so the goal is still scored on time
+// plan 11 R14: a "save then buy" goal is spent on the path from the moment it is saved (unless the user keeps it as a target only, g.skip); a goal dated in the last month is bought after the horizon
+const syncPlaced=()=>goals.forEach(g=>{g.placed=g.on&&g.kind==='spend'&&!g.skip&&g.due+1<N?g.due+1:null});
 const optLabel=(src,v)=>{const o=(OPTS[src]||[]).find(o=>o.value===v);return o?o.label.replace(/\s*\(.*\)$/,''):String(v).replace(/_/g,' ')};
 
 /* ================= the twin: API client, cache, offline fallback ================= */
@@ -189,12 +191,12 @@ async function boot(){busy(true,'Connecting to your twin…');
 
 // scenarios: what is on the path, as the twin's events
 function evOf(c,k){const t=TPL[c.tpl];return t.ev(c.f,k??c.force??1).map(e=>({...e,label:e.params.label||e.label||c.title,start:c.start+(e.off||0)})).filter(e=>!e.late||e.start<N)}   // a later event (a job after the studies) beyond the last month is left out
-function baseEvs(skip){const e=[];for(const k in committed){if(k===skip)continue;const c=C(committed[k]);if(c)e.push(...evOf(c))}
+function baseEvs(skip){syncPlaced();const e=[];for(const k in committed){if(k===skip)continue;const c=C(committed[k]);if(c)e.push(...evOf(c))}
  P.habits.forEach(h=>{if(h.cut)e.push({...rc('Less '+h.name.toLowerCase(),h.cat,-h.cut*100,{mode:'percent'}),start:0})});
  activeGoals().forEach(g=>{if(g.kind==='spend'&&g.placed!=null)e.push({template:'one_off',start:g.placed,label:g.name,params:{label:g.name,amount_chf:Math.round(g.target),direction:'out'}})});return e}
 const evsWith=c=>[...baseEvs(slot(c)),...evOf(c)];
 // money that leaves in one go: placed purchases and one-off costs of choices on the path
-function spends(){const s=[];activeGoals().forEach(g=>{if(g.kind==='spend'&&g.placed!=null)s.push({m:g.placed,amt:g.target,name:g.name})});
+function spends(){syncPlaced();const s=[];activeGoals().forEach(g=>{if(g.kind==='spend'&&g.placed!=null)s.push({m:g.placed,amt:g.target,name:g.name})});
  Object.values(committed).forEach(id=>{const c=C(id);const a=c&&(c.f.once||c.f.move);if(a)s.push({m:c.start,amt:a,name:c.title})});return s}
 /* ================= the road: past above, future below ================= */
 const TODAY=2026.92, BORN=()=>P.birth+.5;
@@ -247,7 +249,7 @@ async function compute(){
  V.g={};activeGoals().forEach(g=>V.g[g.id]={p:gp(V.base,g)});
  V.c=compare?compare.map((id,i)=>{const o=r[i+1]||blank();return{c:C(id),o,q:o.nw,g:Object.fromEntries(activeGoals().map(g=>[g.id,gp(o,g)]))}}):null}
 const ok=p=>p!=null&&p>=.6;
-function goalState(g){const p=V.g[g.id]&&V.g[g.id].p;if(g.kind==='spend'&&g.placed!=null)return['placed','On your path · '+lab(g.placed)];
+function goalState(g){const p=V.g[g.id]&&V.g[g.id].p;
  if(ok(p))return['reach',(g.kind==='spend'?'In reach · ':'On track · ')+pc(p)];
  return['locked',(g.kind==='spend'?'Not in reach yet · ':'At risk · ')+pc(p)]}
 
@@ -255,7 +257,7 @@ function goalState(g){const p=V.g[g.id]&&V.g[g.id].p;if(g.kind==='spend'&&g.plac
 let prevState={};
 function renderHUD(){const h=$('hud'),gs=activeGoals();
  h.innerHTML=gs.map(g=>{const[st,txt]=goalState(g);
-  return `<button class="gb ${g.kind} ${st}" data-g="${g.id}" title="${g.name}: ${txt}" aria-label="${g.name}, ${g.kind==='save'?'save and keep':'save then buy'}: ${txt}"><svg class="rg" viewBox="0 0 44 44" aria-hidden="true"><circle class="tr" cx="22" cy="22" r="20"/><circle class="ar" cx="22" cy="22" r="20" pathLength="100" stroke-dasharray="0 100"/></svg><span class="v"></span><span class="ic">${icon(g.ic)}</span></button>`}).join('')
+  return `<button class="gb ${g.kind} ${st}${g.placed!=null?' placed':''}" data-g="${g.id}" title="${g.name}: ${txt}" aria-label="${g.name}, ${g.kind==='save'?'save and keep':'save then buy'}: ${txt}"><svg class="rg" viewBox="0 0 44 44" aria-hidden="true"><circle class="tr" cx="22" cy="22" r="20"/><circle class="ar" cx="22" cy="22" r="20" pathLength="100" stroke-dasharray="0 100"/></svg><span class="v"></span><span class="ic">${icon(g.ic)}</span></button>`}).join('')
   +(gs.length<=4?`<span class="hl"><span><i></i>keep</span><span><i class="r"></i>spend</span></span>`:'');
  h.style.gap=gs.length>4?'12px':'18px';
  h.querySelectorAll('.gb').forEach(b=>{const id=b.dataset.g,st=b.classList[2];if(prevState[id]&&prevState[id]!==st)b.classList.add('pop');prevState[id]=st;b.onclick=()=>openGoal(id)});
@@ -637,40 +639,50 @@ function openGoalForm(cid,editId){const g=editId?G(editId):null;
  <p class="note" id="gNote"></p>
  <button class="btn pri wide" id="gSave">Save goal</button>`,()=>{
  const paint=()=>{sheet.querySelectorAll('[data-kd]').forEach(b=>b.classList.toggle('on',b.dataset.kd===kind));
-  $('gNote').textContent=kind==='spend'?'You save up first, then spend it. Place it on your path and your money drops the month after.':'The money stays yours. The twin checks how likely you are to have it in cash and investments by then.'};
+  $('gNote').textContent=kind==='spend'?'You save up first, then spend it: the money leaves your path the month after, so goals after it feel the cost.':'The money stays yours. The twin checks how likely you are to have it in cash and investments by then.'};
  sheet.querySelectorAll('[data-kd]').forEach(b=>b.onclick=()=>{kind=b.dataset.kd;paint()});
  sheet.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const p=presets[+b.dataset.p];ic=p[1];kind=p[4];ty=p[5];$('gN').value=p[0];$('gA').value=p[2];$('gY').value=p[3];sheet.querySelectorAll('[data-p]').forEach(x=>x.classList.toggle('mine',x===b));paint()});
  paint();
  $('gSave').onclick=()=>{const name=$('gN').value.trim()||'Goal',amt=+$('gA').value||1000,due=decOf(+$('gY').value);
-  if(g){g.name=name;g.target=amt;g.due=due;if(g.kind!==kind){g.kind=kind;g.placed=null}if(g.placed!=null)g.placed=placeAt(g)}
-  else{const ex=goals.find(x=>x.name===name&&!x.on);if(ex){ex.on=true;ex.target=amt;ex.due=due;ex.kind=kind;ex.placed=null}else goals.push({id:'g'+uid++,name,ic,kind,type:ty,target:amt,due,on:true,placed:null})}
-  closeSheet();update();toast(`Goal saved: ${name}, ${fmt(amt)} by ${$('gY').value} (${kind==='save'?'save and keep':'save then buy'}).`)}})}
+  const before=Object.fromEntries(activeGoals().map(x=>[x.id,V.g[x.id]&&V.g[x.id].p])),e0=endNW();let it=g;
+  if(g){g.name=name;g.target=amt;g.due=due;if(g.kind!==kind){g.kind=kind;g.skip=false}}
+  else{const ex=goals.find(x=>x.name===name&&!x.on);if(ex){ex.on=true;ex.target=amt;ex.due=due;ex.kind=kind;ex.skip=false;it=ex}else goals.push(it={id:'g'+uid++,name,ic,kind,type:ty,target:amt,due,on:true,placed:null})}
+  syncPlaced();if(!g&&it.placed!=null)justPlaced=it.id;closeSheet();
+  update().then(()=>toast(`Goal saved: ${name}, ${fmt(amt)} by ${$('gY').value}${it.placed!=null?`, spent in ${lab(it.placed)}`:` (${kind==='save'?'save and keep':'save then buy'})`}.${changeText(before,e0)}`))}})}
 
 // what it takes: the smallest extra monthly amount (from a short list) that lifts a goal to 60%; one request, eight scenarios
 const AMTS=[100,200,300,500,800,1200,1600,2000];
 const extraEvs=a=>[...baseEvs(),{...rc('Save more','new_item',a,{dir:'in'}),start:0}];
 
-function openGoal(id){const g=G(id),v=V.g[id]||{},[st,txt]=goalState(g),spend=g.kind==='spend';
- const others=activeGoals().filter(x=>x!==g),placing=spend&&g.placed==null,helping=!ok(v.p)&&!(spend&&g.placed!=null);
+function openGoal(id){const g=G(id),v=V.g[id]||{},[st,txt]=goalState(g),spend=g.kind==='spend';syncPlaced();
+ // R14: a purchase on the path shows what it costs the goals after it (a run without it); one kept as a target only shows what buying it would cost
+ const bought=spend&&g.placed!=null,placing=spend&&g.skip&&g.due+1<N,at=bought?g.placed:placeAt(g),later=activeGoals().filter(x=>x!==g&&x.due>=at),helping=!ok(v.p);
  const months=!spend&&g.type==='emergency_fund'&&P.spend?` It covers <b>${(g.target/P.spend).toFixed(1)} months</b> of your usual spending if your income stops.`:'';
- openSheet(`<h2>${g.name}</h2><p class="lead">${spend?`Save up ${fmt(g.target)}, then spend it ${g.placed!=null?'in '+lab(g.placed):'after '+lab(g.due)}`:`Have ${fmt(g.target)} by ${lab(g.due)} and keep it`}.${months}</p>
+ openSheet(`<h2>${g.name}</h2><p class="lead">${spend?`Save up ${fmt(g.target)} by ${lab(g.due)}, then ${bought?'spend it in '+lab(g.placed):g.skip?'decide (not spent on your path for now)':'spend it after '+lab(g.due)}`:`Have ${fmt(g.target)} by ${lab(g.due)} and keep it`}.${months}</p>
  <div class="row" style="align-items:center;justify-content:flex-start;gap:14px"><span class="big">${pc(v.p)}</span><span class="para" style="margin:0">chance to ${spend?'afford it':'have it'} on time<br><b>${txt}</b></span></div>
  <p class="note">The twin counts your cash and investments (today ${fmt(P.liq0)}).</p>
  ${helping?`<div class="plain" id="gHelp">${WAIT}</div>`:''}
  <div class="fig"><svg id="gch" viewBox="0 0 330 170"></svg></div>
  <p class="note">Cash and investments across 1,000 simulated futures; the grey band holds 90% of them. Conditional outcomes, not a forecast.</p>
  ${hooks.goal.map((_,i)=>`<div data-hk="g${i}"></div>`).join('')}
- ${placing&&others.length?`<h4>If you buy it in ${lab(placeAt(g))}</h4><div id="gPrev">${WAIT}</div>`:''}
- <div class="btns" style="margin-top:14px">${spend?(g.placed==null?`<button class="btn pri" id="gPl">${ok(v.p)?'Place on my path':'Place it anyway'}</button>`:`<button class="btn" id="gUn">Take off my path</button>`):''}<button class="btn" id="gEd">Edit goal</button></div>`,()=>{
+ ${bought||placing?`<h4>${bought?'What buying it costs your other goals':'If you buy it in '+lab(at)}</h4><div id="gPrev">${WAIT}</div>`:''}
+ <div class="btns" style="margin-top:14px">${bought?`<button class="btn" id="gUn">Don’t buy it (keep as a target only)</button>`:placing?`<button class="btn pri" id="gPl">Buy it after all</button>`:''}<button class="btn" id="gEd">Edit goal</button></div>`,()=>{
  hooks.goal.forEach((h,i)=>h(sheet.querySelector(`[data-hk="g${i}"]`),g));
  if(V.base)chart($('gch'),[{q:V.base.liq,col:'#111',dash:'4 3',name:'Cash and investments'}],[g],{band:true});
  if($('gPl'))$('gPl').onclick=()=>placeGoal(id);
- if($('gUn'))$('gUn').onclick=()=>{g.placed=null;closeSheet();update();toast(`${g.name} is a goal again, not on your path.`)};
+ if($('gUn'))$('gUn').onclick=async()=>{const before=Object.fromEntries(activeGoals().map(x=>[x.id,V.g[x.id]&&V.g[x.id].p])),e0=endNW();
+  g.skip=true;closeSheet();await update();toast(`${g.name} stays a target: the money is not spent on your path.${changeText(before,e0)}`)};
  $('gEd').onclick=()=>openGoalForm(null,id);
- const list=[];if(placing&&others.length)list.push([...baseEvs(),{template:'one_off',start:placeAt(g),label:g.name,params:{label:g.name,amount_chf:Math.round(g.target),direction:'out'}}]);
+ const list=[];if(bought){g.skip=true;list.push(baseEvs());g.skip=false;syncPlaced()}
+ else if(placing)list.push([...baseEvs(),{template:'one_off',start:at,label:g.name,params:{label:g.name,amount_chf:Math.round(g.target),direction:'out'}}]);
  if(helping)AMTS.forEach(a=>list.push(extraEvs(a)));
  if(list.length)forSheet(list,r=>{let i=0;
-  if(placing&&others.length){const o=r[i++];$('gPrev').innerHTML=others.map(x=>{const a=V.g[x.id].p,b=gp(o,x);const d=a!=null&&b!=null?Math.round((b-a)*100):0;return `<div class="outc"><b>${x.name}</b><span>${pc(a)} → ${pc(b)}${d?` (${d>0?'+':''}${d})`:''}</span></div>`}).join('')}
+  if(bought||placing){const o=r[i++],row=(n,a,b,d)=>`<div class="outc"><b>${n}</b><span>${a} → ${b}${d}</span></div>`;
+   // without → with the purchase: for one on the path the run without it comes first, for one not on the path the current state does
+   const pr=x=>{const cur=V.g[x.id]&&V.g[x.id].p,alt=gp(o,x),[a,b]=bought?[alt,cur]:[cur,alt],d=a!=null&&b!=null?Math.round((b-a)*100):0;return row(x.name,pc(a),pc(b),d?` (${d>0?'+':''}${d})`:'')};
+   const n0=V.base&&V.base.nw.q50[N-1],n1=o&&o.nw?o.nw.q50[N-1]:null,[na,nb]=bought?[n1,n0]:[n0,n1];
+   $('gPrev').innerHTML=(later.length?later.map(pr).join(''):`<p class="note">No goal of yours comes after ${lab(at)}, so buying it changes no other goal.</p>`)
+    +(na!=null&&nb!=null?row('Net worth '+lab(N-1),kf(na),kf(nb),''):'')+`<p class="note">Without it → with it, typical case for net worth. Goals before ${lab(at)} don’t change.</p>`}
   if(helping){const rs=r.slice(i),k=rs.findIndex(x=>ok(gp(x,g)));
    $('gHelp').innerHTML=k>=0?`To get to 60%: save <b>${fmt(AMTS[k])} more a month</b> from ${lab(0)}.<button class="btn wide" id="gSm" style="margin-top:8px">Add “Save ${fmt(AMTS[k])} more” to my path</button>`
     :`Even ${fmt(AMTS[AMTS.length-1])} more a month doesn’t get this to 60% by ${lab(g.due)} (${pc(gp(rs[rs.length-1],g))}). Try a later date, a smaller amount, or a bigger change like a job.`;
@@ -694,8 +706,8 @@ const endNW=()=>V.base?V.base.nw.q50[N-1]:null;
 function changeText(before,e0){const ch=activeGoals().map(x=>{const a=before[x.id],b=V.g[x.id]&&V.g[x.id].p;if(a==null||b==null)return null;const d=Math.round((b-a)*100);return d?`${x.name} ${pc(a)} → ${pc(b)}`:null}).filter(Boolean);
  const e1=endNW();if(e0!=null&&e1!=null&&Math.abs(e1-e0)>=100)ch.unshift(`Net worth ${lab(N-1)}: ${kf(e0)} → ${kf(e1)}`);return ch.length?' '+ch.join(' · ')+'.':''}
 async function placeGoal(id){const g=G(id),before=Object.fromEntries(activeGoals().map(x=>[x.id,V.g[x.id]&&V.g[x.id].p])),e0=endNW();
- g.placed=placeAt(g);justPlaced=g.id;closeSheet();await update();
- walkTo(yOfM(g.placed));toast(`<b>${g.name}</b> placed in ${lab(g.placed)}.${changeText(before,e0)}`)}
+ g.skip=false;syncPlaced();justPlaced=g.id;closeSheet();await update();
+ walkTo(yOfM(g.placed));toast(`<b>${g.name}</b>: bought in ${lab(g.placed)}.${changeText(before,e0)}`)}
 async function commit(id,fromCompare){const c=C(id),before=Object.fromEntries(activeGoals().map(x=>[x.id,V.g[x.id]&&V.g[x.id].p])),e0=endNW();
  committed[slot(c)]=id;if(fromCompare)compare=null;justPlaced=id;closeSheet();await update();walkTo(yOfM(c.start)+.05);
  toast(`<b>${c.title}</b> is on your path.${changeText(before,e0)}`)}
