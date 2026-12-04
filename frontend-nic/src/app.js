@@ -767,8 +767,11 @@ function survey(stp){const s=$('survey');s.style.display='flex';
   <svg viewBox="0 0 48 48" width="130" height="130" style="align-self:center;margin:8px 0" class="ink" id="svFox">${$('foxbob').innerHTML}</svg>
   <div class="f">Scarf<div class="chips">${SCARF.map((c,i)=>`<button data-s="${i}" class="${P.scarf===i?'on':''}"><span style="display:block;height:12px;border:1px solid #111;background:${c};margin:0 10px 4px"></span>${SCN[i]}</button>`).join('')}</div></div>
   <div class="grow"></div><div class="btns"><button class="btn" id="svSkip">Skip</button><button class="btn pri" id="svNext">Next</button></div>`;
-  const fx=$('svFox');fx.querySelectorAll('#scarf,#scarf2').forEach(p=>{p.removeAttribute('id');p.setAttribute('fill',SCARF[P.scarf])});drawIn(fx,.1,1.4);
-  s.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{P.scarf=+b.dataset.s;survey(0)});
+  const fx=$('svFox');fx.querySelectorAll('#scarf,#scarf2').forEach(p=>{p.removeAttribute('id');p.dataset.scarf='1';p.setAttribute('fill',SCARF[P.scarf])});drawIn(fx,.1,1.4);
+  // a new scarf only recolours it: the fox is drawn once, not again on every pick
+  s.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{P.scarf=+b.dataset.s;
+   fx.querySelectorAll('[data-scarf]').forEach(p=>p.setAttribute('fill',SCARF[P.scarf]));
+   s.querySelectorAll('[data-s]').forEach(x=>x.classList.toggle('on',x===b))});
   $('svNext').onclick=()=>survey(1);$('svSkip').onclick=()=>finish()}
  if(stp===1){const cf=PROF&&PROF.confidence,h=PROF&&PROF.history;
   s.innerHTML=`${dots}<h2>What your twin learned</h2><p>${PROF?`From ${h?h.transactions_used+' transactions over '+h.months_used+' months':'your account'}. Nothing to type.`:'Your twin can’t be reached right now.'}</p>
